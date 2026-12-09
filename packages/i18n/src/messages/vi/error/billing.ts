@@ -1,0 +1,63 @@
+import type { PartialTranslation } from "../../../message";
+import type { messages as source } from "../../en/error/billing";
+
+export const messages = {
+  "error.billing.lifecycleFailed": "Không thể thay đổi gói máy chủ. Hãy làm mới mục Thanh toán rồi thử lại.",
+  "error.billing.confirmMismatch": "Hãy nhập tên máy chủ để xóa.",
+  "error.billing.restartBusy": "Máy chủ hiện không thể khởi động lại. Hãy thử lại sau một phút.",
+  "error.billing.restartUnavailable": "Không thể khởi động lại máy chủ này từ đây. Hãy liên hệ bộ phận hỗ trợ.",
+  "error.billing.planRequired": "Gói của máy chủ này đã hết hạn. Hãy gia hạn để khởi động máy chủ.",
+  "error.billing.planSoldOut": "Gói này đã hết chỗ. Hãy chọn gói khác.",
+  "error.billing.storageUnavailable": "Dung lượng lưu trữ này không khả dụng cho máy chủ này.",
+  "error.billing.storagePaymentFailed":
+    "Thanh toán dung lượng lưu trữ thất bại. Hãy cập nhật phương thức thanh toán rồi thử lại.",
+  "error.billing.planChangeUnavailable": "Thay đổi gói này không khả dụng cho máy chủ này.",
+  "error.billing.planPaymentFailed": "Thanh toán gói mới thất bại. Hãy cập nhật phương thức thanh toán rồi thử lại.",
+  "error.billing.planQuoteExpired": "Giá đã thay đổi. Hãy kiểm tra giá mới rồi thử lại.",
+  "error.billing.licenseExists": "Tài khoản này đã có giấy phép. Hãy thay đổi số lượng người dùng của giấy phép đó.",
+  "error.billing.licenseCurrency": "Giấy phép phải dùng cùng đơn vị tiền tệ với các gói khác của bạn.",
+  "error.billing.planCurrency": "Gói mới phải dùng cùng đơn vị tiền tệ với các gói khác của bạn.",
+  "error.billing.licenseUsersInUse": "Giấy phép không thể có số người dùng ít hơn số người đang sử dụng hiện tại.",
+  "error.billing.licensePaymentFailed":
+    "Thanh toán cho những người dùng được thêm thất bại. Hãy cập nhật phương thức thanh toán rồi thử lại.",
+  "error.billing.licenseUnavailable": "Giấy phép hiện không khả dụng.",
+  "error.billing.creditsUnavailable": "Tín dụng hiện không khả dụng.",
+  "error.billing.creditsNotEnough": "Không đủ tín dụng để chuyển.",
+  "error.billing.creditsServerOwner": "Chỉ chủ sở hữu máy chủ mới có thể chuyển tín dụng của máy chủ đó.",
+  "error.billing.creditsServerMember": "Bạn chỉ có thể mua tín dụng cho máy chủ mà bạn là thành viên.",
+  "error.billing.creditsCurrency": "Tín dụng phải dùng cùng đơn vị tiền tệ với các gói khác của bạn.",
+  "error.billing.creditsSpendNotEnough": "Không đủ tín dụng cho lượt tạo này.",
+  "error.billing.creditsSpendMember": "Bạn chỉ có thể dùng tín dụng của máy chủ mà bạn là thành viên.",
+  "error.billing.creditsJobConflict": "Lượt tạo này đã sử dụng nguồn tín dụng khác.",
+  "error.billing.creditCodeInvalid": "Mã này không hợp lệ. Hãy kiểm tra lại rồi thử lại.",
+  "error.billing.creditCodeRedeemed": "Bạn đã đổi mã này rồi.",
+  "error.billing.creditCodeExpired": "Mã này đã hết hạn.",
+  "error.billing.creditCodeUsed": "Mã này đã được sử dụng.",
+  "error.billing.creditCodeAttempts": "Thử quá nhiều lần. Hãy thử lại sau một giờ.",
+  "error.billing.creditCodeServerMember": "Bạn chỉ có thể đổi mã cho máy chủ mà bạn là thành viên.",
+  "error.billing.mediaUnavailable": "Tính năng tạo bằng tín dụng hiện không khả dụng. Hãy thử lại sau.",
+  "error.billing.mediaModelUnavailable": "Mô hình này không khả dụng để tạo bằng tín dụng.",
+  "error.billing.mediaRequestInvalid": "Cài đặt tạo không khớp với mô hình này.",
+  "error.billing.mediaRequestRefused": "Mô hình đã từ chối lượt tạo này. Không tốn tín dụng nào.",
+  "error.billing.mediaContentRefused":
+    "Bộ kiểm tra an toàn của mô hình đã từ chối prompt hoặc hình ảnh. Hệ thống thường từ chối người thật, nhân vật nổi tiếng, thương hiệu, bạo lực và nội dung người lớn. Hãy thay đổi nội dung rồi thử lại. Không tốn tín dụng nào.",
+  "error.billing.mediaBusy": "Hệ thống tạo hiện đang bận. Hãy thử lại sau giây lát.",
+  "error.billing.mediaJobNotFound": "Không tìm thấy lượt tạo này.",
+  "error.billing.mediaResultUnavailable": "Kết quả của lượt tạo này hiện chưa khả dụng. Hãy thử lại sau.",
+  "error.billing.mediaSignInRequired": "Hãy đăng nhập hoặc dùng một máy chủ để tạo bằng tín dụng.",
+  "error.billing.licenseOneUser": "Giấy phép này dành cho 1 người dùng. Hãy đổi sang gói Nhóm để thêm người dùng.",
+  "error.billing.licensePlanChange": "Giấy phép này không thể đổi sang gói đó. Hãy hủy giấy phép và mua gói mới.",
+  "error.billing.noLicense": "Tài khoản này chưa có giấy phép.",
+  "error.billing.countryRequired":
+    "Hãy cung cấp quốc gia thanh toán trước khi thanh toán. Hãy cập nhật OpenBot để thực hiện việc này rồi thử lại.",
+  "error.billing.detailsInvalid":
+    "Hãy kiểm tra quốc gia và mã số thuế GTGT (VAT ID). Mã VAT ID phải thuộc quốc gia đã chọn.",
+  "error.billing.vatIdInvalid":
+    "Hệ thống VAT của EU không nhận diện được mã VAT ID này. Hãy kiểm tra lại mã số hoặc tiếp tục mà không dùng VAT ID.",
+  "error.billing.vatUnavailable": "Thanh toán hiện không khả dụng. Hãy thử lại sau.",
+  "error.billing.invalidRequest": "Yêu cầu thanh toán không hợp lệ.",
+  "error.billing.invalidResponse": "Phản hồi thanh toán không hợp lệ.",
+  "error.billing.notStripePage": "Trang thanh toán không phải là trang Stripe.",
+  "error.billing.customServerOfferMissing": "Máy chủ này không có gói nào cần thanh toán.",
+  "error.billing.checkoutUnavailable": "Hiện không thể bắt đầu thanh toán. Hãy thử lại sau một phút.",
+} as const satisfies PartialTranslation<typeof source>;

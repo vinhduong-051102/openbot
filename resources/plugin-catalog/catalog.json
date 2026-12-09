@@ -21,6 +21,12 @@
       "detailSha256": "87aab86daff02a34bf784170934b315ae6f6cd83429578974e951f968a6c2e69"
     },
     {
+      "slug": "openproject",
+      "version": "1.0.0",
+      "featured": false,
+      "detailSha256": "4d745077829d32cbc2ce56d9552dcfc40e4c2f9f99ffa00fe65556d28e345c82"
+    },
+    {
       "slug": "notion",
       "version": "1.0.0",
       "featured": true,

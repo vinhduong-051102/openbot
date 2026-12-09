@@ -1,0 +1,43 @@
+[
+  {
+    "version": "0.85.0",
+    "date": "2026-12-05",
+    "notices": [
+      "Hãy cập nhật cả các máy chủ đã tham gia lên phiên bản này. Thẻ yêu cầu, thẻ thử lại khi nhà cung cấp Claude đang bận, phát video nhanh hơn trong đoạn chat và nhiều bản sửa lỗi bên dưới chỉ hoạt động trên máy chủ khi máy chủ cũng ở phiên bản này."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Khi nhà cung cấp Claude đang bận, đoạn chat hiển thị thời điểm OpenBot thử lại. Khi OpenBot ngừng thử, một thẻ sẽ cho phép bạn thử lại lượt đó hoặc chuyển sang mô hình khác của agent.",
+          "Menu khay hệ thống hoặc thanh menu hiển thị từng agent đang dùng Điều khiển máy tính cùng tùy chọn dừng. Chỉ tính năng Điều khiển máy tính dừng lại: agent, lượt xử lý và đoạn chat vẫn giữ nguyên.",
+          "Trình xem ảnh có thiết kế mới. Vuốt ngang trên bàn di chuột để chuyển ảnh, kéo xuống để đóng và nhấp đúp vào ảnh để phóng to.",
+          "Báo cáo mức sử dụng hiển thị tỷ lệ trúng bộ nhớ đệm prompt cho toàn bộ mức dùng cũng như theo từng mô hình và từng agent.",
+          "Trên Windows, mục Cài đặt › Hành vi ứng dụng có công tắc \"Sử dụng card đồ họa\". Hãy tắt tùy chọn này nếu Dynamic Island hoặc thanh neo agent xuất hiện vệt đen, sau đó khởi động lại OpenBot."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Khi agent đặt câu hỏi, xin phê duyệt hoặc cần bạn thao tác trong trình duyệt của nó, yêu cầu hiện hiển thị gọn trong một thẻ ngay phía trên ô nhập tin nhắn. Nhấn phím 1–9 để chọn câu trả lời và nhấn Enter để gửi.",
+          "Các agent nhấp chuột, nhập liệu và mở trang nhanh hơn trong trình duyệt OpenBot cũng như Chrome của bạn. Khi đọc lại cùng một trang, agent chỉ nhận những phần đã thay đổi nên tốn ít token hơn.",
+          "Trên máy chủ đã tham gia, video trong đoạn chat bắt đầu phát ngay trước khi tải xong toàn bộ tệp.",
+          "Mỗi agent dùng Điều khiển máy tính cùng lúc đều có viền cửa sổ và con trỏ riêng."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Khi lượt xử lý của agent gặp lỗi trước khi kịp viết câu trả lời, đoạn chat hiện giữ lại một dòng giải thích nguyên nhân.",
+          "Máy chủ có nhiều agent không còn bị đơ vài giây khi mở đoạn chat, gửi cập nhật chat hoặc chọn lượt tiếp theo. Tìm kiếm tin nhắn dài không còn làm khựng ứng dụng.",
+          "Tin nhắn bạn gửi trong lúc agent đang xử lý yêu cầu từ một agent khác hiện sẽ chờ trong hàng đợi và nhận câu trả lời riêng.",
+          "Agent OpenCode hoặc agent chạy qua ACP không còn lặp lại cùng một bước hàng trăm lần. OpenBot sẽ dừng lượt xử lý sau 8 bước giống hệt nhau.",
+          "Trên máy chủ đã tham gia, các tệp bạn đính kèm vào tin nhắn vẫn được giữ nguyên khi máy chủ khởi động lại.",
+          "Trên Windows, chuột không còn bị giật trễ khi agent thao tác ứng dụng trên máy tính của bạn.",
+          "Câu trả lời dài của Claude hiện hiển thị trọn vẹn trong một tin nhắn thay vì có thể bị ngắt làm đôi giữa từ như trước.",
+          "Các lệnh của agent ChatGPT (Codex) đã tin cậy lại chứng chỉ gốc của máy tính, ví dụ khi chạy sau mạng doanh nghiệp."
+        ]
+      }
+    ]
+  }
+]

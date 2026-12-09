@@ -1,0 +1,20 @@
+import type { PartialTranslation } from "../../message";
+import type { messages as source } from "../en/sharedTable";
+
+export const messages = {
+  "sharedTable.title": "Bảng dữ liệu",
+  "sharedTable.description": "Dữ liệu các agent lưu giữ giữa các tác vụ, kèm theo agent đã khởi tạo từng tập bản ghi",
+  "sharedTable.close": "Đóng bảng dữ liệu",
+  "sharedTable.loading": "Đang tải bảng dữ liệu…",
+  "sharedTable.empty":
+    "Chưa có bảng dữ liệu nào. Agent sẽ tự tạo bảng khi tác vụ cần lưu bản ghi giữa các lượt và mọi agent đều có thể sử dụng.",
+  "sharedTable.loadFailed": "Không thể tải bảng dữ liệu.",
+  "sharedTable.deleteFailed": "Không thể xóa mục này.",
+  "sharedTable.madeOutside": "Được tạo bên ngoài OpenBot · bất kỳ agent nào cũng có thể xóa",
+  "sharedTable.keptBy": "Lưu bởi {name}",
+  "sharedTable.keptByDeleted": "Lưu bởi một agent không còn tồn tại",
+  "sharedTable.deleteName": "Xóa {name}",
+  "sharedTable.confirmDelete": "Xóa bảng này đối với mọi agent? Không thể khôi phục các bản ghi.",
+  "sharedTable.notCounted": "chưa đếm",
+  "sharedTable.records": { other: "{count} bản ghi" },
+} as const satisfies PartialTranslation<typeof source>;

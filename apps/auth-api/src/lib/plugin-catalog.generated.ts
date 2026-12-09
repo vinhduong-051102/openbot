@@ -17,7 +17,7 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "a4afb78c679f4f965d604aa23298e063fc87062657799cf7765e9b7037d70ced",
+  catalogSha256: "863a4d4e8521562d71aff7554c41e9128373a03768ea19c51965962f7e5c2c6c",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
@@ -37,6 +37,12 @@ export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
       version: "1.0.0",
       featured: false,
       detailSha256: "87aab86daff02a34bf784170934b315ae6f6cd83429578974e951f968a6c2e69",
+    },
+    {
+      slug: "openproject",
+      version: "1.0.0",
+      featured: false,
+      detailSha256: "4d745077829d32cbc2ce56d9552dcfc40e4c2f9f99ffa00fe65556d28e345c82",
     },
     {
       slug: "notion",
@@ -1721,6 +1727,66 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://linear.app",
     privacyPolicyUrl: "https://linear.app/privacy",
     termsUrl: "https://linear.app/terms",
+    skills: [],
+  },
+  openproject: {
+    slug: "openproject",
+    name: "OpenProject",
+    tagline: "Work packages and project tracking",
+    description:
+      "OpenProject lets agents list projects, search and read work packages, create and update them, change statuses and assignees, add comments, and attach files on your own OpenProject instance. The local server talks to the OpenProject API v3 with your instance address and a personal API token, which are passed to it as environment variables.",
+    category: "coding",
+    creatorName: "OpenProject",
+    iconUrl: "https://www.openproject.org/favicon.ico",
+    version: "1.0.0",
+    prompts: [
+      { id: "prompt-my-work", text: "Which open work packages are assigned to me in OpenProject?" },
+      { id: "prompt-triage", text: "List the New bugs in my project and summarize what each one is about." },
+      { id: "prompt-resolve", text: "Add a comment with the fix details to this work package and set it to Resolved." },
+    ],
+    apps: [
+      {
+        id: "app-openproject-mcp",
+        name: "OpenProject",
+        description:
+          "Project and work package search, creation, updates, comments and attachments, over a local MCP server with an OpenProject API token.",
+        iconUrl: "https://www.openproject.org/favicon.ico",
+        server: {
+          name: "openproject",
+          transport: "stdio",
+          command: "npx",
+          args: ["-y", "@htilssu/openproject-mcp@1.2.0"],
+          env: { OPENPROJECT_RELAY_ENABLED: "false" },
+          auth: [
+            {
+              id: "openproject-key",
+              kind: "key",
+              label: "API token",
+              fields: [
+                {
+                  id: "url",
+                  label: "Instance address",
+                  env: "OPENPROJECT_URL",
+                  placeholder: "https://openproject.example.com",
+                  hint: "The address you open OpenProject at, without /api/v3.",
+                },
+                {
+                  id: "token",
+                  label: "API token",
+                  env: "OPENPROJECT_API_TOKEN",
+                  hint: "In OpenProject, open My account > Access tokens and generate an API token.",
+                },
+              ],
+              docsUrl: "https://www.openproject.org/docs/user-guide/my-account/#access-tokens",
+              docsLabel: "Get a token",
+            },
+          ],
+        },
+      },
+    ],
+    websiteUrl: "https://www.openproject.org",
+    privacyPolicyUrl: "https://www.openproject.org/legal/privacy/",
+    termsUrl: "https://www.openproject.org/legal/terms-of-service/",
     skills: [],
   },
   notion: {

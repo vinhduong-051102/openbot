@@ -149,6 +149,72 @@ const LINEAR: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/linear",
 };
 
+const OPENPROJECT: MarketplacePluginDetail = {
+  id: "plugin-openproject",
+  slug: "openproject",
+  name: "OpenProject",
+  tagline: "Work packages and project tracking",
+  description:
+    "OpenProject lets agents list projects, search and read work packages, create and update them, change statuses and assignees, add comments, and attach files on your own OpenProject instance. The local server talks to the OpenProject API v3 with your instance address and a personal API token, which are passed to it as environment variables.",
+  category: "coding",
+  creatorName: "OpenProject",
+  iconUrl: "https://www.openproject.org/favicon.ico",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-my-work", text: "Which open work packages are assigned to me in OpenProject?" },
+    { id: "prompt-triage", text: "List the New bugs in my project and summarize what each one is about." },
+    { id: "prompt-resolve", text: "Add a comment with the fix details to this work package and set it to Resolved." },
+  ],
+  apps: [
+    {
+      id: "app-openproject-mcp",
+      name: "OpenProject",
+      description:
+        "Project and work package search, creation, updates, comments and attachments, over a local MCP server with an OpenProject API token.",
+      iconUrl: "https://www.openproject.org/favicon.ico",
+      server: {
+        name: "openproject",
+        transport: "stdio",
+        command: "npx",
+        args: ["-y", "@htilssu/openproject-mcp@1.2.0"],
+        env: { OPENPROJECT_RELAY_ENABLED: "false" },
+        auth: [
+          {
+            id: "openproject-key",
+            kind: "key",
+            label: "API token",
+            fields: [
+              {
+                id: "url",
+                label: "Instance address",
+                env: "OPENPROJECT_URL",
+                placeholder: "https://openproject.example.com",
+                hint: "The address you open OpenProject at, without /api/v3.",
+              },
+              {
+                id: "token",
+                label: "API token",
+                env: "OPENPROJECT_API_TOKEN",
+                hint: "In OpenProject, open My account > Access tokens and generate an API token.",
+              },
+            ],
+            docsUrl: "https://www.openproject.org/docs/user-guide/my-account/#access-tokens",
+            docsLabel: "Get a token",
+          },
+        ],
+      },
+    },
+  ],
+  websiteUrl: "https://www.openproject.org",
+  privacyPolicyUrl: "https://www.openproject.org/legal/privacy/",
+  termsUrl: "https://www.openproject.org/legal/terms-of-service/",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/openproject",
+};
+
 const NOTION: MarketplacePluginDetail = {
   id: "plugin-notion",
   slug: "notion",
@@ -10888,6 +10954,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   AAVE,
   CANVA,
   LINEAR,
+  OPENPROJECT,
   NOTION,
   OBSIDIAN,
   ATLASSIAN,
