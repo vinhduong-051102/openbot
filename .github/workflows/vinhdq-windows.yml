@@ -1,0 +1,58 @@
+name: Bản riêng - bộ cài Windows
+
+# Bản riêng (nhánh vinhdq/custom): build bộ cài NSIS cho Windows x64, KHÔNG ký số,
+# rồi tạo GitHub Release đính kèm file .exe. Chạy khi đẩy tag `win-v*` hoặc bấm Run workflow.
+on:
+  push:
+    tags: ["win-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vinhdq-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build bộ cài Windows
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-bun
+
+      - name: Build
+        shell: bash
+        run: bun run dist:win
+
+      - name: Tìm file cài đặt
+        id: exe
+        shell: bash
+        run: |
+          f=$(ls dist/*.exe | head -1)
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          ls -l dist/*.exe
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: openbot-windows
+          path: ${{ steps.exe.outputs.file }}
+          retention-days: 14
+
+      - name: Tạo GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.exe.outputs.file }}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "OpenBot bản riêng (Windows) $GITHUB_REF_NAME" \
+            --notes "Bộ cài Windows x64 chưa ký số (Windows SmartScreen sẽ cảnh báo: More info → Run anyway). Giao diện tiếng Việt, plugin OpenProject, phòng tối đa 5 việc. Nhớ tắt tự cập nhật trong cài đặt để không bị bản chính thức ghi đè."
