@@ -28,9 +28,27 @@ jobs:
 
       - uses: ./.github/actions/setup-bun
 
-      - name: Build
-        shell: bash
-        run: bun run dist:win
+      # Giống job windows của release.yml gốc: cài sẵn runtime trước khi build (có token để tránh API GitHub chặn 403).
+      - name: Cài remote desktop runtime
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun scripts/install-remote-desktop-runtime.ts win32 x64 && bun run verify:remote-desktop-runtime --windows
+
+      - name: Cài runtime của các provider
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          bun scripts/install-codex-runtime.ts win32 x64
+          bun scripts/install-claude-runtime.ts win32 x64
+          bun scripts/install-grok-runtime.ts win32 x64
+
+      - name: Build bộ cài NSIS
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          bun run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Tìm file cài đặt
         id: exe
