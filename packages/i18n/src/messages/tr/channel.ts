@@ -38,6 +38,10 @@ export const messages = {
   "channel.settings.browser": "Tarayıcı",
   "channel.settings.browserEveryone": "Tüm üyeler",
   "channel.settings.browserNone": "Hiç kimse",
+  "channel.settings.parallelLimit": "Paralel görevler",
+  "channel.settings.parallelLimitDefault": "Varsayılan ({count})",
+  "channel.settings.parallelLimitDescription":
+    "Ajanların bu kanalda aynı anda üzerinde çalıştığı en fazla görev sayısı.",
   "channel.settings.memoryCount": { one: "{count} kayıtlı", other: "{count} kayıtlı" },
   "channel.settings.newConversation.title": "Yeni konuşma",
   "channel.settings.newConversation.description": "Üyeler önceki mesajları unutur. Kanal ayarları kalır.",

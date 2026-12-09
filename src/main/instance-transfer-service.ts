@@ -40,6 +40,7 @@ import {
   isChannelBrowser,
   isChannelDraft,
   isChannelIcon,
+  isChannelParallelLimit,
   isCodexLiveVoice,
   isCustomProviderContextWindow,
   isCustomProviderHarness,
@@ -552,6 +553,7 @@ export class InstanceTransferService {
         members,
         lead: channel.leadAgentId ? (keys.get(channel.leadAgentId) ?? null) : null,
         ...(channel.isolated === undefined ? {} : { isolated: channel.isolated }),
+        ...(isChannelParallelLimit(channel.parallelLimit) ? { parallelLimit: channel.parallelLimit } : {}),
         ...(channel.browser ? { browser: transferBrowser(channel.browser, (agentId) => keys.get(agentId)) } : {}),
         ...(channel.icon ? { icon: channel.icon } : {}),
         image,
@@ -1602,6 +1604,7 @@ export class InstanceTransferService {
       members,
       leadAgentId,
       ...(source.isolated === undefined ? {} : { isolated: source.isolated }),
+      ...(isChannelParallelLimit(source.parallelLimit) ? { parallelLimit: source.parallelLimit } : {}),
       ...(source.browser === undefined
         ? {}
         : {

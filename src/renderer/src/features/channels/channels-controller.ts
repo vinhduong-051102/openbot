@@ -54,6 +54,7 @@ export interface ChannelsEnvironment {
   taskCancelSupported: () => boolean;
   isolationSupported: () => boolean;
   browserSupported: () => boolean;
+  parallelLimitSupported: () => boolean;
   pictureSupported: () => boolean;
   contextActionsSupported: () => boolean;
   foldersMode: () => ChannelFoldersMode | null;
@@ -701,6 +702,7 @@ export function createChannelsController(env: ChannelsEnvironment) {
     taskCancelSupported: () => supported() && env.taskCancelSupported(),
     isolationSupported: () => supported() && env.isolationSupported(),
     browserSupported: () => supported() && env.browserSupported(),
+    parallelLimitSupported: () => supported() && env.parallelLimitSupported(),
     messageDeletionSupported,
     deletesAnyMessage: env.deletesAnyMessage,
     deleteMessage,

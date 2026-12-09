@@ -1,5 +1,13 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { Channel, ChannelBrowser, ChannelDraft, ChannelIcon } from "@openbot/contracts/ipc";
+import {
+  CHANNEL_PARALLEL_LIMIT,
+  CHANNEL_PARALLEL_LIMIT_MAX,
+  type Channel,
+  type ChannelBrowser,
+  type ChannelDraft,
+  type ChannelIcon,
+  isChannelParallelLimit,
+} from "@openbot/contracts/ipc";
 import {
   Button,
   buttonVariants,
@@ -280,6 +288,25 @@ export function ChannelEditor(props: ChannelEditorProps) {
     });
   }
 
+  const parallelLimitOptions = [
+    "default",
+    ...Array.from({ length: CHANNEL_PARALLEL_LIMIT_MAX }, (_, index) => String(index + 1)),
+  ];
+  const parallelLimitValue = () => {
+    const limit = channel()?.parallelLimit;
+    return isChannelParallelLimit(limit) ? String(limit) : "default";
+  };
+  function parallelLimitLabel(value: string): string {
+    return value === "default" ? t("channel.settings.parallelLimitDefault", { count: CHANNEL_PARALLEL_LIMIT }) : value;
+  }
+  function chooseParallelLimit(value: string | null): void {
+    if (!value || value === parallelLimitValue()) return;
+    const limit = value === "default" ? null : Number(value);
+    void commit((draft) => {
+      draft.parallelLimit = limit;
+    });
+  }
+
   const pictureChannel = () => (channels.pictureSupported() ? channel() : undefined);
 
   async function selectIcon(icon: ChannelIcon): Promise<void> {
@@ -393,6 +420,30 @@ export function ChannelEditor(props: ChannelEditorProps) {
             </SelectTrigger>
             <SelectContent />
           </Select>
+        </SettingsField>
+      </Show>
+      <Show when={channels.parallelLimitSupported()}>
+        <SettingsField label={t("channel.settings.parallelLimit")}>
+          <Select<string>
+            options={parallelLimitOptions}
+            value={parallelLimitValue()}
+            onChange={chooseParallelLimit}
+            disabled={channel()?.archived === true}
+            itemComponent={(selectProps) => (
+              <SelectItem item={selectProps.item}>{parallelLimitLabel(selectProps.item.rawValue)}</SelectItem>
+            )}
+          >
+            <SelectTrigger aria-label={t("channel.settings.parallelLimit")}>
+              <SelectValue<string>>
+                {(state) => {
+                  const value = state.selectedOption();
+                  return value && parallelLimitLabel(value);
+                }}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent />
+          </Select>
+          <span class="ui-field-description">{t("channel.settings.parallelLimitDescription")}</span>
         </SettingsField>
       </Show>
       <Show when={channels.isolationSupported()}>

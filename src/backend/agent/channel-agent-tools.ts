@@ -4,8 +4,11 @@ import {
   type AgentSummary,
   AVATAR_HUES,
   CHANNEL_ICON_NAMES,
+  CHANNEL_PARALLEL_LIMIT,
+  CHANNEL_PARALLEL_LIMIT_MAX,
   type Channel,
   type ChannelDraft,
+  channelParallelLimit,
   isAvatarHue,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
@@ -37,6 +40,12 @@ const channelFields = {
     .max(INPUT_LIMITS.agentDescription)
     .describe("What the channel is for and how its members work. Every member reads it."),
   isolated: z.boolean().describe("true: memories made in the channel stay in the channel."),
+  parallelLimit: z
+    .number()
+    .int()
+    .min(1)
+    .max(CHANNEL_PARALLEL_LIMIT_MAX)
+    .describe(`How many tasks may run at once in the channel. Without it: ${CHANNEL_PARALLEL_LIMIT}.`),
   icon: z.strictObject({
     name: z.enum(CHANNEL_ICON_NAMES),
     hue: z
@@ -66,6 +75,7 @@ export const createChannelToolSchema = z
       .describe("The member that routes requests that name no member. Omit it for the first member.")
       .optional(),
     isolated: channelFields.isolated.optional(),
+    parallelLimit: channelFields.parallelLimit.optional(),
     icon: channelFields.icon.describe(ICON_TEXT).optional(),
     imagePath: channelFields.imagePath.describe(IMAGE_TEXT).optional(),
   })
@@ -83,6 +93,10 @@ export const updateChannelToolSchema = z
       .optional(),
     leadAgentId: agentId.nullable().describe("A member to make the lead, or null for no lead.").optional(),
     isolated: channelFields.isolated.optional(),
+    parallelLimit: channelFields.parallelLimit
+      .nullable()
+      .describe(`How many tasks may run at once in the channel. null goes back to ${CHANNEL_PARALLEL_LIMIT}.`)
+      .optional(),
     icon: channelFields.icon.nullable().describe(`${ICON_TEXT} null removes it.`).optional(),
     imagePath: channelFields.imagePath.nullable().describe(`${IMAGE_TEXT} null removes it.`).optional(),
     archived: z
@@ -148,6 +162,7 @@ function createdChannelDraft(args: CreateChannelArgs, agents: readonly AgentSumm
     members: args.memberAgentIds.map((id) => ({ agentId: id })),
     leadAgentId,
     ...(args.isolated === undefined ? {} : { isolated: args.isolated }),
+    ...(args.parallelLimit === undefined ? {} : { parallelLimit: args.parallelLimit }),
     ...channelIcon(args.icon),
   };
 }
@@ -180,6 +195,7 @@ function updatedChannelDraft(
     members,
     leadAgentId,
     ...(args.isolated === undefined ? {} : { isolated: args.isolated }),
+    ...(args.parallelLimit === undefined ? {} : { parallelLimit: args.parallelLimit }),
     ...channelIcon(args.icon),
   };
 }
@@ -201,6 +217,7 @@ function channelResult(channel: Channel, agents: readonly AgentSummary[]) {
     members: channel.members.map((member) => ({ agentId: member.agentId, name: name(member.agentId) })),
     leadAgentId: channel.leadAgentId,
     isolated: channel.isolated === true,
+    parallelLimit: channelParallelLimit(channel),
     icon: channel.icon ?? null,
     hasImage: Boolean(channel.imageUrl),
     archived: channel.archived,

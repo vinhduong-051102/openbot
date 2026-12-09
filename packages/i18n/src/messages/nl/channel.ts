@@ -38,6 +38,10 @@ export const messages = {
   "channel.settings.browser": "Browser",
   "channel.settings.browserEveryone": "Alle leden",
   "channel.settings.browserNone": "Niemand",
+  "channel.settings.parallelLimit": "Parallelle taken",
+  "channel.settings.parallelLimitDefault": "Standaard ({count})",
+  "channel.settings.parallelLimitDescription":
+    "Het maximale aantal taken waaraan de agents tegelijk werken in dit kanaal.",
   "channel.settings.memoryCount": { one: "{count} opgeslagen", other: "{count} opgeslagen" },
   "channel.settings.newConversation.title": "Nieuw gesprek",
   "channel.settings.newConversation.description":

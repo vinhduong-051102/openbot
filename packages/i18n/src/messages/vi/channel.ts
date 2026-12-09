@@ -38,6 +38,9 @@ export const messages = {
   "channel.settings.browser": "Trình duyệt",
   "channel.settings.browserEveryone": "Mọi thành viên",
   "channel.settings.browserNone": "Không ai cả",
+  "channel.settings.parallelLimit": "Số việc chạy song song",
+  "channel.settings.parallelLimitDefault": "Mặc định ({count})",
+  "channel.settings.parallelLimitDescription": "Số việc tối đa các agent làm cùng lúc trong phòng này.",
   "channel.settings.memoryCount": { other: "Đã lưu {count}" },
   "channel.settings.newConversation.title": "Cuộc trò chuyện mới",
   "channel.settings.newConversation.description":

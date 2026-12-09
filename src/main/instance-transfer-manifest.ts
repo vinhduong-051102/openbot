@@ -149,6 +149,7 @@ const Channel = Schema.Struct({
   members: Schema.Array(Key).check(Schema.isMaxLength(INPUT_LIMITS.hostAgents)),
   lead: Schema.NullOr(Key),
   isolated: Schema.optionalKey(Schema.Boolean),
+  parallelLimit: Schema.optionalKey(Schema.Unknown),
   browser: Schema.optionalKey(Schema.Unknown),
   icon: Schema.optionalKey(Schema.Unknown),
   image: Schema.NullOr(text(512)),

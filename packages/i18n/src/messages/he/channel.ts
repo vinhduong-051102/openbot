@@ -36,6 +36,9 @@ export const messages = {
   "channel.settings.browser": "דפדפן",
   "channel.settings.browserEveryone": "כל החברים",
   "channel.settings.browserNone": "אף אחד",
+  "channel.settings.parallelLimit": "משימות במקביל",
+  "channel.settings.parallelLimitDefault": "ברירת מחדל ({count})",
+  "channel.settings.parallelLimitDescription": "המספר המרבי של משימות שהסוכנים עובדים עליהן בו־זמנית בערוץ הזה.",
   "channel.settings.memoryCount": {
     one: "זיכרון אחד שמור",
     two: "שני זיכרונות שמורים",

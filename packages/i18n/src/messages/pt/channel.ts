@@ -39,6 +39,10 @@ export const messages = {
   "channel.settings.browser": "Navegador",
   "channel.settings.browserEveryone": "Todos os membros",
   "channel.settings.browserNone": "Ninguém",
+  "channel.settings.parallelLimit": "Tarefas em paralelo",
+  "channel.settings.parallelLimitDefault": "Padrão ({count})",
+  "channel.settings.parallelLimitDescription":
+    "O máximo de tarefas em que os agentes trabalham ao mesmo tempo neste canal.",
   "channel.settings.memoryCount": { one: "{count} salva", other: "{count} salvas" },
   "channel.settings.newConversation.title": "Nova conversa",
   "channel.settings.newConversation.description":

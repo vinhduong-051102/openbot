@@ -43,6 +43,10 @@ function storedBrowser(channel: Channel | undefined): Pick<Channel, "browser"> {
   return channel?.browser === undefined ? {} : { browser: channel.browser };
 }
 
+function storedParallelLimit(channel: Channel | undefined): Pick<Channel, "parallelLimit"> {
+  return channel?.parallelLimit === undefined ? {} : { parallelLimit: channel.parallelLimit };
+}
+
 export interface MockChannelSeed {
   channel: Channel;
   messages: ChannelMessage[];
@@ -101,6 +105,7 @@ export function createMockChannels(
               ...storedPicture(channels.get(input.channelId)),
               ...(channels.get(input.channelId)?.isolated ? { isolated: true } : {}),
               ...storedBrowser(channels.get(input.channelId)),
+              ...storedParallelLimit(channels.get(input.channelId)),
               ...input.draft,
               id: input.channelId,
               revision: channels.get(input.channelId)?.revision ?? 0,
@@ -111,6 +116,7 @@ export function createMockChannels(
       if (input.type === "archive" && (tasks.get(input.channelId) ?? []).some((task) => task.state === "running"))
         throw new Error(sourceText("error.backend.channelArchiveRunning"));
       channel = withBrowserMember({ ...channel, revision: channel.revision + 1 });
+      if (channel.parallelLimit === null) delete channel.parallelLimit;
       if (input.type === "archive" || input.type === "restore") channel.archived = input.type === "archive";
       const work = tasks.get(channel.id) ?? [];
       if (input.type === "archive")

@@ -11,6 +11,7 @@ export const CHANNEL_DELETE_CAPABILITY = "channel-delete-v1";
 export const CHANNEL_TASK_CANCEL_CAPABILITY = "channel-task-cancel-v1";
 export const SIGNED_OUT_CHANNEL_MEMBER_ID = "local";
 export const CHANNEL_PARALLEL_LIMIT = 5;
+export const CHANNEL_PARALLEL_LIMIT_MAX = 20;
 export const CHANNEL_ASSIGNMENT_LIMIT = 8;
 export const CHANNEL_ASSIGNMENT_LIMIT_ERROR =
   "The automatic assignment limit was reached. Continue or reassign this task.";
@@ -58,6 +59,16 @@ export interface ChannelDraft {
   isolated?: boolean;
   browser?: ChannelBrowser;
   icon?: ChannelIcon | null;
+  /** How many tasks may run at once in the channel. Absent or null: CHANNEL_PARALLEL_LIMIT. A save with null goes back to the default. */
+  parallelLimit?: number | null;
+}
+
+export function isChannelParallelLimit(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= CHANNEL_PARALLEL_LIMIT_MAX;
+}
+
+export function channelParallelLimit(channel: Pick<ChannelDraft, "parallelLimit">): number {
+  return isChannelParallelLimit(channel.parallelLimit) ? channel.parallelLimit : CHANNEL_PARALLEL_LIMIT;
 }
 
 export type ChannelBrowser = { kind: "members" } | { kind: "none" } | { kind: "member"; agentId: string };
@@ -238,9 +249,15 @@ export function normalizeChannelDraft(value: unknown): DynamicRecord | undefined
 }
 
 function normalizeSavedChannel(value: unknown): DynamicRecord | undefined {
-  const channel = readableLead(readableBrowser(normalizeChannelDraft(value)));
+  const channel = readableParallelLimit(readableLead(readableBrowser(normalizeChannelDraft(value))));
   if (!channel || channel.icon === undefined || channel.icon === null || isChannelIcon(channel.icon)) return channel;
   const { icon: _unreadable, ...rest } = channel;
+  return rest;
+}
+
+function readableParallelLimit(channel: DynamicRecord | undefined): DynamicRecord | undefined {
+  if (!channel || channel.parallelLimit === undefined || isChannelParallelLimit(channel.parallelLimit)) return channel;
+  const { parallelLimit: _unreadable, ...rest } = channel;
   return rest;
 }
 
@@ -269,6 +286,9 @@ export function isChannelDraft(
     isBoundedString(value.title, INPUT_LIMITS.agentTitle) &&
     isBoundedString(value.instructions, instructionsLimit) &&
     (value.isolated === undefined || typeof value.isolated === "boolean") &&
+    (value.parallelLimit === undefined ||
+      value.parallelLimit === null ||
+      isChannelParallelLimit(value.parallelLimit)) &&
     (value.browser === undefined || isChannelBrowser(value.browser)) &&
     Array.isArray(value.members) &&
     value.members.length <= INPUT_LIMITS.hostAgents &&
@@ -304,7 +324,7 @@ export function isChannelIcon(value: unknown): value is ChannelIcon {
 }
 
 function draftFields(draft: ChannelDraft): ChannelDraft {
-  const { name, title, instructions, members, leadAgentId, isolated, browser, icon } = draft;
+  const { name, title, instructions, members, leadAgentId, isolated, browser, icon, parallelLimit } = draft;
   return {
     name,
     title,
@@ -314,6 +334,7 @@ function draftFields(draft: ChannelDraft): ChannelDraft {
     ...(isolated === undefined ? {} : { isolated }),
     ...(browser === undefined ? {} : { browser }),
     ...(icon === undefined ? {} : { icon }),
+    ...(parallelLimit === undefined ? {} : { parallelLimit }),
   };
 }
 

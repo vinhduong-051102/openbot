@@ -13,7 +13,6 @@ import {
   CHANNEL_ASSIGNMENT_LIMIT,
   CHANNEL_ASSIGNMENT_LIMIT_ERROR,
   CHANNEL_CHANGE_ITEM_TYPE,
-  CHANNEL_PARALLEL_LIMIT,
   CHANNEL_WAIT_FOLDER_NAME_LIMIT,
   type Channel,
   type ChannelCommand,
@@ -28,6 +27,7 @@ import {
   type ConversationMessage,
   type ConversationSnapshot,
   type CreateChannelMemoryInput,
+  channelParallelLimit,
   channelRoutingConversationEventItemType,
   type DeleteChannelMemoryInput,
   type DeleteChannelMessageInput,
@@ -170,6 +170,12 @@ interface ChannelHandoffCommand {
 type ChannelServiceCommand = ChannelCommand | ChannelHandoffCommand;
 
 const CHANNEL_HANDOFF_AUTHOR_PREFIX = "agent:";
+
+function withoutDefaultParallelLimit(channel: Channel): Channel {
+  if (channel.parallelLimit !== null) return channel;
+  const { parallelLimit: _default, ...rest } = channel;
+  return rest;
+}
 
 function withoutFolders({ folders: _folders, ...channel }: Channel): Channel {
   return channel;
@@ -691,7 +697,7 @@ export class ChannelService {
           : [];
       const result = yield* channelSync(() =>
         this.store.update(
-          { ...channel, ...command.draft },
+          withoutDefaultParallelLimit({ ...channel, ...command.draft }),
           {
             messages: notes,
             tasks: [
@@ -1170,12 +1176,19 @@ export class ChannelService {
           (assignment.agentId === task.ownerAgentId && assignment.channelId === task.channelId),
       ) ||
       (task.ownerAgentId !== null && this.#agentAtChannelLimit(task.ownerAgentId, assignments)) ||
-      assignments.filter((assignment) => assignment.channelId === task.channelId).length >= CHANNEL_PARALLEL_LIMIT ||
+      this.#channelFull(
+        task.channelId,
+        assignments.filter((assignment) => assignment.channelId === task.channelId).length,
+      ) ||
       task.dependencies.some((id) => {
         const dependency = tasks.get(id);
         return !dependency || !settled(dependency);
       })
     );
+  }
+
+  #channelFull(channelId: string, active: number): boolean {
+    return active > 0 && active >= channelParallelLimit(this.store.get(channelId));
   }
 
   #agentAtChannelLimit(agentId: string, assignments: readonly ChannelAssignment[]): boolean {
@@ -2050,7 +2063,7 @@ export class ChannelService {
             channelName: busyIn.channel.name,
           },
         ];
-      if (assignments.length >= CHANNEL_PARALLEL_LIMIT)
+      if (this.#channelFull(channelId, assignments.length))
         return [
           {
             taskId: task.id,

@@ -38,6 +38,10 @@ export const messages = {
   "channel.settings.browser": "Navegador",
   "channel.settings.browserEveryone": "Todos los miembros",
   "channel.settings.browserNone": "Nadie",
+  "channel.settings.parallelLimit": "Tareas en paralelo",
+  "channel.settings.parallelLimitDefault": "Predeterminado ({count})",
+  "channel.settings.parallelLimitDescription":
+    "El máximo de tareas en las que los agentes trabajan a la vez en este canal.",
   "channel.settings.memoryCount": {
     one: "{count} guardado",
     other: "{count} guardados",

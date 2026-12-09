@@ -4,6 +4,7 @@ import { ATTACHMENT_PREVIEW_CODEC, isAttachmentPreviewRoute } from "./attachment
 import { isChannelAttentionRoute, withChannelAttention } from "./channel-attention-v1";
 import { withChannelBrowser, withChannelDraftBrowser } from "./channel-browser-v1";
 import { withChannelDraftIsolation, withChannelIsolation } from "./channel-isolation-v1";
+import { withChannelDraftParallelLimit, withChannelParallelLimit } from "./channel-parallel-limit-v1";
 import {
   channelPictureRoute,
   isChannelPictureRoute,
@@ -34,6 +35,7 @@ export interface TeamSideRouteOptions {
   channelIsolation?: boolean;
   channelPicture?: boolean;
   channelBrowser?: boolean;
+  channelParallelLimit?: boolean;
   channelSeenSubtasks?: boolean;
   channelTaskWaits?: boolean;
   channelTaskWaitsV2?: boolean;
@@ -54,7 +56,8 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
     const projected = channelRequest(path, value);
     const isolated = options?.channelIsolation ? withChannelDraftIsolation(path, projected, value) : projected;
     const pictured = options?.channelPicture ? withChannelDraftPicture(path, isolated, value) : isolated;
-    return options?.channelBrowser ? withChannelDraftBrowser(path, pictured, value) : pictured;
+    const browser = options?.channelBrowser ? withChannelDraftBrowser(path, pictured, value) : pictured;
+    return options?.channelParallelLimit ? withChannelDraftParallelLimit(path, browser, value) : browser;
   },
   response: (path, status, value, options) => {
     const projected = channelResponse(path, status, value);
@@ -65,7 +68,10 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
     const isolated = options?.channelIsolation && status < 400 ? withChannelIsolation(path, extended, value) : extended;
     const pictured = options?.channelPicture && status < 400 ? withChannelPicture(path, isolated, value) : isolated;
     const browser = options?.channelBrowser && status < 400 ? withChannelBrowser(path, pictured, value) : pictured;
-    const seen = options?.channelSeenSubtasks && status < 400 ? withChannelSeenSubtasks(path, browser, value) : browser;
+    const parallel =
+      options?.channelParallelLimit && status < 400 ? withChannelParallelLimit(path, browser, value) : browser;
+    const seen =
+      options?.channelSeenSubtasks && status < 400 ? withChannelSeenSubtasks(path, parallel, value) : parallel;
     const waits =
       status >= 400
         ? seen
@@ -90,7 +96,8 @@ const CHANNEL_PICTURE_CODEC: TeamSideRouteCodec = {
       ? withChannelIsolation(CHANNEL_ROUTES.command, projected, value)
       : projected;
     const pictured = options?.channelPicture ? withChannelPicture(path, isolated, value) : isolated;
-    return options?.channelBrowser ? withChannelBrowser(CHANNEL_ROUTES.command, pictured, value) : pictured;
+    const browser = options?.channelBrowser ? withChannelBrowser(CHANNEL_ROUTES.command, pictured, value) : pictured;
+    return options?.channelParallelLimit ? withChannelParallelLimit(CHANNEL_ROUTES.command, browser, value) : browser;
   },
 };
 const MCP_CODEC: TeamSideRouteCodec = {

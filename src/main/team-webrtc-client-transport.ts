@@ -617,6 +617,7 @@ export class TeamWebRtcClientTransport extends EventEmitter<TeamWebRtcClientTran
                       channelIsolation: true,
                       channelPicture: true,
                       channelBrowser: true,
+                      channelParallelLimit: true,
                       providerManyAccounts: true,
                       providerManyAccountsV2: true,
                     })
@@ -676,6 +677,7 @@ export class TeamWebRtcClientTransport extends EventEmitter<TeamWebRtcClientTran
                     channelIsolation: true,
                     channelPicture: true,
                     channelBrowser: true,
+                    channelParallelLimit: true,
                     channelSeenSubtasks: true,
                     channelTaskWaits: true,
                     channelTaskWaitsV2: true,

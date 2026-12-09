@@ -36,6 +36,9 @@ export const messages = {
   "channel.settings.browser": "المتصفح",
   "channel.settings.browserEveryone": "كل الأعضاء",
   "channel.settings.browserNone": "لا أحد",
+  "channel.settings.parallelLimit": "المهام المتوازية",
+  "channel.settings.parallelLimitDefault": "الافتراضي ({count})",
+  "channel.settings.parallelLimitDescription": "أقصى عدد من المهام التي يعمل عليها الوكلاء في وقت واحد في هذه القناة.",
   "channel.settings.memoryCount": {
     zero: "لا شيء محفوظ",
     one: "عنصر واحد محفوظ",

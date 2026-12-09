@@ -38,6 +38,10 @@ export const messages = {
   "channel.settings.browser": "Przeglądarka",
   "channel.settings.browserEveryone": "Każdy członek",
   "channel.settings.browserNone": "Nikt",
+  "channel.settings.parallelLimit": "Zadania równoległe",
+  "channel.settings.parallelLimitDefault": "Domyślnie ({count})",
+  "channel.settings.parallelLimitDescription":
+    "Największa liczba zadań, nad którymi agenci pracują naraz w tym kanale.",
   "channel.settings.memoryCount": {
     one: "{count} zapisane",
     few: "{count} zapisane",

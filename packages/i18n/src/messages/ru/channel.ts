@@ -38,6 +38,10 @@ export const messages = {
   "channel.settings.browser": "Браузер",
   "channel.settings.browserEveryone": "Все участники",
   "channel.settings.browserNone": "Никто",
+  "channel.settings.parallelLimit": "Параллельные задачи",
+  "channel.settings.parallelLimitDefault": "По умолчанию ({count})",
+  "channel.settings.parallelLimitDescription":
+    "Наибольшее число задач, над которыми агенты работают одновременно в этом канале.",
   "channel.settings.memoryCount": {
     one: "Сохранено: {count}",
     few: "Сохранено: {count}",
