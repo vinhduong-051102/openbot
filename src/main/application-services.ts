@@ -274,7 +274,7 @@ import {
   readDevelopmentHostEmail,
   startDevelopmentRemoteRole,
 } from "./development-remote-bootstrap";
-import { DOWNLOAD_URL } from "./download-url";
+import { CUSTOM_RELEASE_FEED, DOWNLOAD_URL } from "./download-url";
 import { performDynamicIslandCriticalAction } from "./dynamic-island-actions";
 import { DynamicIslandFailed, DynamicIslandWindowController, toDynamicIslandFailed } from "./dynamic-island-window";
 import type { EmailService } from "./email/email-operations";
@@ -4875,8 +4875,9 @@ export async function createApplicationServices({
     log: (message) => logger.info(message),
   });
   teardown.push(TEARDOWN_ORDER.idleRestart, "the restart when idle", () => idleRestart.dispose());
+  // Bản riêng: phiên bản tối thiểu của dịch vụ chính thức không áp dụng (cập nhật lấy từ repo riêng).
   const requiredUpdate =
-    app.isPackaged && !localServerChild
+    app.isPackaged && !localServerChild && !CUSTOM_RELEASE_FEED
       ? new RequiredUpdate({
           surface: hostedServer || serverModeEnvironment ? "host" : "desktop",
           currentVersion,

@@ -6,6 +6,18 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.85.1] - 2026-12-09
+
+### Added
+
+- Bản riêng: mỗi phòng đặt được số việc chạy song song (Sửa phòng > Cài đặt); để Mặc định thì dùng 5.
+- Bản riêng: giao diện tiếng Việt và plugin OpenProject.
+
+### Changed
+
+- Bản riêng: OpenBot tự kiểm tra và tải bản mới từ GitHub Releases của repo vinhduong-051102/openbot, không dùng
+  bản cập nhật chính thức, và bỏ kiểm tra phiên bản tối thiểu của dịch vụ chính thức.
+
 ## [0.85.0] - 2026-12-05
 
 ### Added
