@@ -9,6 +9,16 @@ export const messages = {
   "extension.signIn.cancelled": "Đã hủy đăng nhập.",
   "extension.signIn.failed": "Đăng nhập thất bại.",
   "extension.signIn.sessionFailed": "Không thể kiểm tra phiên này.",
+  "extension.signIn.unreachable":
+    "OpenBot không kết nối được {host} từ trình duyệt này. Hãy đảm bảo tiện ích có quyền truy cập {host} trong cài đặt Quyền truy cập trang web, và không có tường lửa, VPN hay chính sách công ty nào chặn. Sau đó thử lại.",
+  "extension.signIn.accessOff": "Chrome đang chặn OpenBot",
+  "extension.signIn.accessOffDetail": "Quyền truy cập {host} đang tắt.",
+  "extension.signIn.allow": "Cho phép",
+  "extension.signIn.cannotReach": "Không kết nối được OpenBot",
+  "extension.signIn.tipVpn": "Tắt VPN hoặc proxy.",
+  "extension.signIn.tipIt": "Nhờ bộ phận IT cho phép {host}.",
+  "extension.signIn.tipFirewall": "Cho Chrome đi qua tường lửa.",
+  "extension.signIn.connected": "Đã kết nối OpenBot",
   "extension.signIn.companyUnsupported":
     "Email này đăng nhập qua công ty của bạn. Hãy quay lại và dùng Đăng nhập bằng openbot.run.",
   "extension.connection.connecting": "Đang kết nối tới {server}…",

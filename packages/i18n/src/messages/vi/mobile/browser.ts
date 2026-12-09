@@ -55,6 +55,7 @@ export const messages = {
   "mobile.browser.notice.navigateFailed": "Trang không phản hồi. Hãy thử lại.",
   "mobile.browser.notice.openTabFailed": "Không thể mở thẻ mới.",
   "mobile.browser.notice.closeTabFailed": "Không thể đóng thẻ.",
+  "mobile.browser.notice.copyLinkFailed": "Không sao chép được liên kết.",
   "mobile.browser.help.title": "Dùng trình duyệt",
   "mobile.browser.help.movingAround": "Di chuyển",
   "mobile.browser.help.scroll.title": "Cuộn",

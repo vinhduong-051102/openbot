@@ -7,7 +7,6 @@ export const messages = {
     "Cài đặt agent trên máy chủ này. Gỡ runtime vẫn giữ nguyên cài đặt, thông tin xác thực và cuộc trò chuyện của agent.",
   "customProvider.registry.search": "Tìm trong danh mục",
   "customProvider.registry.empty": "Không có agent nào khớp với tìm kiếm này.",
-  "customProvider.registry.agentId": "ID agent tùy chỉnh",
   "customProvider.registry.install": "Cài đặt",
   "customProvider.registry.update": "Cập nhật",
   "customProvider.registry.remove": "Gỡ runtime",

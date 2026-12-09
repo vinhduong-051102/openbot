@@ -40,7 +40,6 @@ export const messages = {
   "mobile.search.loading": "Đang tìm kiếm…",
   "mobile.search.failedTitle": "Không tải được toàn bộ kết quả",
   "mobile.search.errorBody": "Hãy kiểm tra kết nối tới máy tính này, rồi thử lại.",
-  "mobile.search.retry": "Thử lại",
   "mobile.search.showMore": "Xem thêm tin nhắn",
   "mobile.search.showMoreFiles": "Xem thêm tệp",
   "mobile.search.youWrote": "Bạn: {text}",

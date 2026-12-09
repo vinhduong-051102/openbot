@@ -6,6 +6,7 @@ export const messages = {
   "mobile.share.signInDescription":
     "Quét mã QR trong OpenBot trên máy tính của bạn. Sau đó bạn có thể chọn agent nhận nội dung bạn đã chia sẻ.",
   "mobile.share.reading": "Đang đọc nội dung bạn đã chia sẻ…",
+  "mobile.share.readFailedTitle": "Không đọc được nội dung chia sẻ",
   "mobile.share.readFailed": "OpenBot không thể đọc nội dung bạn đã chia sẻ. Hãy chia sẻ lại.",
   "mobile.share.content": "Nội dung chia sẻ",
   "mobile.share.footer":

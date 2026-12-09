@@ -81,6 +81,7 @@ export const messages = {
   "browser.preview.image": "Xem trước {title}",
   "browser.preview.openLabel": "Mở",
   "browser.preview.close": "Đóng {title}",
+  "browser.fullView.pageShownElsewhere": "Trình duyệt đang hiển thị trang khác. Chọn trang này để hiển thị tại đây.",
   "browser.secret.label": "Xác thực bảo mật",
   "browser.secret.title.password": "Nhập mật khẩu của bạn",
   "browser.secret.title.authenticator": "Nhập mã xác thực",

@@ -15,6 +15,7 @@ export const messages = {
   "error.email.server": "Máy chủ thư đã từ chối yêu cầu. Hãy thử lại sau.",
   "error.email.keywords": "Máy chủ thư này không thể lưu thẻ phân loại trên thư.",
   "error.email.duplicate": "Mục này đã tồn tại.",
+  "error.email.limit": "Máy chủ này đã đạt số hộp thư tối đa. Hãy gỡ một hộp thư trước khi thêm hộp thư khác.",
   "error.email.missing": "Mục này không còn tồn tại. Hãy tải lại thư.",
   "error.email.tooLarge": "Tệp quá lớn. Hãy gửi ít tệp hơn hoặc các tệp nhỏ hơn.",
   "error.email.filesGone": "Các tệp đính kèm không còn trên máy chủ. Hãy gỡ chúng rồi đính kèm lại.",

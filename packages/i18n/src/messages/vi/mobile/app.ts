@@ -40,6 +40,7 @@ export const messages = {
   "mobile.app.route.remoteDesktop": "Điều khiển máy tính",
   "mobile.app.route.marketplace": "Kho tiện ích",
   "mobile.app.route.library": "Thư viện",
+  "mobile.app.route.dashboard": "Bảng điều khiển",
   "mobile.app.quickAction.search": "Tìm kiếm",
   "mobile.app.quickAction.share": "Chia sẻ OpenBot",
   "mobile.app.quickAction.support": "Khoan, đừng xoá tôi!",

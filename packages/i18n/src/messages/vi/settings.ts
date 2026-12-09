@@ -567,6 +567,7 @@ export const messages = {
   "settings.profile.share.fileName": "openbot-activity.png",
   "settings.profile.share.caption": "Sáu tháng qua của tôi cùng OpenBot",
   "settings.profile.activity.title": "Hoạt động trên máy tính này",
+  "settings.profile.activity.serverTitle": "Hoạt động trên {server}",
   "settings.profile.activity.activeDays": { other: "{count} ngày hoạt động trong năm qua" },
   "settings.profile.activity.empty": "Chưa có hoạt động nào",
   "settings.profile.activity.loading": "Đang tải hoạt động…",
@@ -765,8 +766,8 @@ export const messages = {
   "settings.voice.language.description": "Ngôn ngữ bạn nói. Chế độ Tự động sẽ nhận diện từ bản ghi âm.",
   "settings.voice.language.modelLanguages":
     "Ngôn ngữ bạn nói. Mô hình này chỉ hỗ trợ các ngôn ngữ dưới đây và không tự nhận diện ngôn ngữ.",
-  "settings.voice.language.modelDetects":
-    "Parakeet tự nhận diện ngôn ngữ nói. Để chọn cố định ngôn ngữ, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
+  "settings.voice.language.parakeetChoose":
+    "Parakeet tự nhận ra ngôn ngữ nói. Nếu nó ghi sai ngôn ngữ, hãy chọn ngôn ngữ của bạn ở đây. Khi đó tính năng đọc chính tả dùng Whisper large-v3 turbo ({size}), và văn bản chỉ hiển thị sau khi bạn dừng.",
   "settings.voice.language.englishOnly":
     "Bark chỉ nhận diện tiếng Anh. Để chọn ngôn ngữ khác, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.language.parakeetUnifiedEnglishOnly":
@@ -1056,6 +1057,8 @@ export const messages = {
   "settings.transfer.copy.new": "Mới",
   "settings.transfer.copy.notCopied":
     "Kênh, luồng tác vụ định kỳ, quy trình và thư mục Dùng chung của chúng cũng được sao chép. Khóa API, phiên đăng nhập, trình kết nối và lịch sử đoạn chat không được sao chép. Hãy thiết lập lại trên máy chủ kia.",
+  "settings.transfer.copy.notCopiedNoFiles":
+    "Các kênh, luồng tác vụ định kỳ và quy trình của chúng cũng được sao chép. Khóa API, phiên đăng nhập, trình kết nối và lịch sử chat không được sao chép. Hãy thiết lập lại trên máy chủ kia.",
   "settings.transfer.copy.submit": { other: "Sao chép {count} agent" },
   "settings.transfer.copy.duplicatesTitle": "Sao chép agent trùng tên?",
   "settings.transfer.copy.duplicatesDescription":

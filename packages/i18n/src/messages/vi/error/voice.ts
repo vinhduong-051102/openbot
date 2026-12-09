@@ -3,6 +3,12 @@ import type { messages as source } from "../../en/error/voice";
 
 export const messages = {
   "error.voice.downloadFailed": "Không thể tải xuống mô hình giọng nói. Hãy thử lại.",
+  "error.voice.downloadUnreachable":
+    "Không kết nối được huggingface.co để tải mô hình giọng nói. Hãy kiểm tra kết nối internet và cài đặt proxy, rồi thử lại.",
+  "error.voice.downloadDiskSpace":
+    "Không đủ dung lượng đĩa trống cho mô hình giọng nói. Hãy giải phóng bớt dung lượng, rồi thử lại.",
+  "error.voice.downloadDamaged": "Bản tải mô hình giọng nói bị hỏng. Hãy thử lại.",
+  "error.voice.downloadUnavailable": "huggingface.co hiện không gửi được mô hình giọng nói. Hãy thử lại sau.",
   "error.voice.downloadStopped": "Đã dừng tải xuống mô hình giọng nói.",
   "error.voice.removeBusy": "Hãy đợi quá trình chuyển giọng nói thành văn bản kết thúc rồi mới gỡ mô hình.",
   "error.voice.removeFailed": "Không thể gỡ mô hình giọng nói. Hãy thử lại.",

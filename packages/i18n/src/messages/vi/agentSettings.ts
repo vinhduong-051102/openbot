@@ -245,6 +245,17 @@ export const messages = {
   "agentSettings.builtinMemory.title": "Bộ nhớ OpenBot",
   "agentSettings.builtinMemory.description":
     "Agent tự lưu và đọc các ghi nhớ của mình. Hãy tắt nếu chỉ muốn dùng ứng dụng bộ nhớ ngoài như Mem0. Các ghi nhớ đã lưu vẫn được giữ nguyên.",
+  "agentSettings.memorySource.title": "Bộ nhớ",
+  "agentSettings.memorySource.openbot": "OpenBot",
+  "agentSettings.memorySource.off": "Tắt",
+  "agentSettings.memorySource.account": "Tài khoản {name}",
+  "agentSettings.memorySource.signedIn": "Đã đăng nhập",
+  "agentSettings.memorySource.signIn": "Đăng nhập",
+  "agentSettings.memorySource.signingIn": "Đang đăng nhập",
+  "agentSettings.memorySource.signInTitle": "Đăng nhập {name} cho {agent}",
+  "agentSettings.memorySource.signInDescription":
+    "{agent} lưu và tìm ký ức trong tài khoản {name} của bạn. Mỗi agent dùng phiên đăng nhập riêng. Các ký ức OpenBot đã lưu vẫn được giữ.",
+  "agentSettings.memorySource.readFailed": "Không đọc được cài đặt bộ nhớ.",
   "agentSettings.browserProfile.label": "Hồ sơ trình duyệt",
   "agentSettings.browserProfile.shared": "Dùng chung",
   "agentSettings.browserProfile.agent": "Chỉ agent này",

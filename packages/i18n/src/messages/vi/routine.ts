@@ -259,6 +259,10 @@ export const messages = {
   "routine.webhook.urlPendingOffline": "Hiển thị khi máy host kết nối với trạm chuyển tiếp.",
   "routine.webhook.relayOffline":
     "Máy host đang ngoại tuyến. Các yêu cầu tới điểm cuối này sẽ thất bại cho đến khi kết nối lại.",
+  "routine.webhook.hostRemoved":
+    "OpenBot này đã bị gỡ khỏi tài khoản của bạn, nên endpoint này đã ngừng hoạt động. Hãy kết nối lại để nhận endpoint mới, và gửi nó cho bên gửi.",
+  "routine.webhook.connectAgain": "Kết nối lại",
+  "routine.webhook.connectAgainFailed": "OpenBot này không kết nối lại được. Hãy thử lại.",
   "routine.webhook.events": "Sự kiện",
   "routine.webhook.filterEvents": "Lọc sự kiện",
   "routine.webhook.eventsAll": "Tất cả sự kiện",
@@ -349,4 +353,12 @@ export const messages = {
   "routine.settings.discardDescription": "Các thay đổi chưa lưu của tác vụ định kỳ này sẽ bị mất.",
   "routine.settings.discardConfirm": "Hủy thay đổi",
   "routine.settings.keepEditing": "Tiếp tục sửa",
+  "routine.webhook.domainUse": "Dùng tên miền riêng",
+  "routine.webhook.domainChange": "Đổi tên miền",
+  "routine.webhook.domainLabel": "Tên miền webhook",
+  "routine.webhook.domainPlaceholder": "hooks.example.com",
+  "routine.webhook.domainHint":
+    "Proxy trên tên miền này phải chuyển nguyên vẹn từng yêu cầu đến hooks.openbot.run. Mọi endpoint webhook trên máy chủ này đều dùng nó. Để trống để dùng mặc định.",
+  "routine.webhook.domainChecking": "Đang kiểm tra tên miền…",
+  "routine.webhook.domainFailed": "Không lưu được tên miền.",
 } as const satisfies PartialTranslation<typeof source>;

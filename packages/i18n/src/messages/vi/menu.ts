@@ -9,6 +9,7 @@ export const messages = {
   "menu.zoomIn": "Phóng to",
   "menu.zoomOut": "Thu nhỏ",
   "menu.closeDeveloperTools": "Đóng công cụ nhà phát triển",
+  "menu.copyEmailAddress": "Sao chép địa chỉ email",
   "menu.copyLink": "Sao chép liên kết",
   "menu.copyImage": "Sao chép hình ảnh",
   "menu.quit": "Thoát OpenBot",

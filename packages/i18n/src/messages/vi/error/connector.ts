@@ -101,6 +101,8 @@ export const messages = {
     "Không thể cài đặt Bitwarden CLI trên máy chủ này. Hãy kiểm tra kết nối mạng của máy chủ rồi kết nối lại.",
   "error.connector.bitwardenCliCannotStart":
     "Bitwarden CLI không khởi động được trên máy chủ này. Hãy kết nối lại. Nếu vẫn không khởi động được, hãy chọn Trợ giúp > Báo cáo sự cố.",
+  "error.connector.bitwardenCliOutdated":
+    "Bitwarden đã từ chối Bitwarden CLI trên máy chủ này vì phiên bản quá cũ. Hãy cập nhật OpenBot trên máy chủ này, rồi kết nối lại. Nếu bạn tự cài bw trên máy chủ này, hãy cập nhật cả nó.",
   "error.connector.bitwardenFileUnreadable": "Không thể đọc tệp kết nối Bitwarden.",
   "error.connector.passwordManagerUnknown": "OpenBot không nhận diện được trình quản lý mật khẩu này.",
   "error.connector.passwordManagerMethod": "Trình quản lý mật khẩu này không thể kết nối theo cách này.",

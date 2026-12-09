@@ -111,6 +111,7 @@ export const messages = {
   "app.socialFollow.redditTitle": "Cách tôi dùng OpenBot",
   "app.rail.usageRings": "Mức dùng {name}: {windows}. Mở mức dùng",
   "app.rail.usageUnavailable": "Mức dùng {name} không khả dụng. Mở mức dùng",
+  "app.rail.usageVerifyAccount": "Google cần xác minh {name}. Mở mức sử dụng",
   "app.rail.customAgentUsage": "Mức dùng {name}. Mở mức dùng",
   "app.rail.moreUsage": { other: "Thêm {count} tài khoản. Mở mức dùng" },
   "app.rail.moreUsageCount": "+{count}",

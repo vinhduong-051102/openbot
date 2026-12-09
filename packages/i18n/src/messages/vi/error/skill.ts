@@ -52,6 +52,10 @@ export const messages = {
   "error.skill.localNotFound": "Kỹ năng cục bộ này không tồn tại. Hãy kiểm tra ID trong danh sách kỹ năng cục bộ.",
   "error.skill.localRevisionNotFound":
     "Kỹ năng cục bộ này không có bản sửa đổi {revision}. Bản sửa đổi mới nhất là {latest}.",
+  "error.skill.localRevisionAhead":
+    "Bản sửa đổi {revision} của kỹ năng này chưa tồn tại. Bản sửa đổi mới nhất là {latest}. Hãy đặt expectedRevision thành {latest}.",
+  "error.skill.localRevisionChanged":
+    "Kỹ năng này đã thay đổi sau bản sửa đổi {revision}. Bản sửa đổi mới nhất là {latest}. Hãy đọc nó trước khi sửa đổi.",
   "error.skill.localNameTaken": "Đã có kỹ năng cục bộ mang tên này. Hãy cập nhật bản sửa đổi cho kỹ năng đó.",
   "error.skill.localNameClash":
     'Tên này và kỹ năng cục bộ "{name}" đều tạo ra slug "{slug}". Để sửa kỹ năng đó, hãy cập nhật bản sửa đổi. Để thêm kỹ năng mới, hãy đổi các chữ cái Latin hoặc chữ số trong tên này.',

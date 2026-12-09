@@ -22,6 +22,7 @@ export const messages = {
   "mobile.link.unavailable.title": "Liên kết không khả dụng",
   "mobile.link.unavailable.description":
     "Liên kết này không hợp lệ, không còn khả dụng hoặc không được hỗ trợ trên thiết bị di động.",
+  "mobile.link.unavailable.home": "Về trang chủ",
   "mobile.link.template.signInTitle": "Đăng nhập để thêm agent này",
   "mobile.link.template.signInDescription":
     "Quét mã QR trong OpenBot trên máy tính của bạn. Sau đó bạn có thể xem lại agent trước khi thêm.",

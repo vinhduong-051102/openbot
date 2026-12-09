@@ -403,6 +403,40 @@ export const messages = {
     "Đây là số cuối cùng nên WhatsApp Orchestrator và các cuộc trò chuyện của nó sẽ bị xóa khỏi OpenBot.",
   "connector.whatsapp.keep": "Giữ liên kết",
   "connector.whatsapp.close": "Đóng",
+  "connector.whatsappAgent.description":
+    "Trò chuyện với agent OpenBot ngay trong đoạn chat WhatsApp của bạn. WhatsApp cấp cho mỗi agent một khóa trong Cài đặt > Agent.",
+  "connector.whatsappAgent.descriptionHost":
+    "Trò chuyện với agent trên máy chủ này ngay trong đoạn chat WhatsApp của bạn. WhatsApp cấp cho mỗi agent một khóa trong Cài đặt > Agent.",
+  "connector.whatsappAgent.summary": { other: "{count} agent trong WhatsApp" },
+  "connector.whatsappAgent.attentionTitle": { other: "{count} agent WhatsApp cần chú ý" },
+  "connector.whatsappAgent.connect": "Kết nối WhatsApp",
+  "connector.whatsappAgent.addKey": "Thêm agent",
+  "connector.whatsappAgent.chatsTitle": "Agent trong WhatsApp",
+  "connector.whatsappAgent.rowNote": "{agent} trả lời trong đoạn chat WhatsApp của bạn.",
+  "connector.whatsappAgent.rowNoAgent":
+    "Không có agent OpenBot nào trả lời đoạn chat này. Hãy kết nối lại khóa với một agent.",
+  "connector.whatsappAgent.helpInvalidKey":
+    "WhatsApp hiện không chấp nhận khóa này. Hãy tạo khóa mới trong WhatsApp, rồi kết nối lại.",
+  "connector.whatsappAgent.helpError": "OpenBot không kết nối được WhatsApp. Sẽ sớm thử lại.",
+  "connector.whatsappAgent.newKey": "Kết nối lại",
+  "connector.whatsappAgent.dialogTitle": "Kết nối agent WhatsApp",
+  "connector.whatsappAgent.dialogDescription":
+    "Chỉ bạn có thể nhắn cho agent này trong WhatsApp. Tin nhắn đi qua máy chủ của WhatsApp và không được mã hóa đầu cuối.",
+  "connector.whatsappAgent.stepSettings": "Trong WhatsApp trên điện thoại, mở Cài đặt, rồi Agent",
+  "connector.whatsappAgent.stepAdd": "Nhấn Thêm agent, nhập tên, và sao chép khóa API",
+  "connector.whatsappAgent.stepPaste": "Dán khóa vào đây và chọn agent sẽ trả lời",
+  "connector.whatsappAgent.keyLabel": "Khóa API",
+  "connector.whatsappAgent.keyInvalid": "Dán đầy đủ khóa từ WhatsApp, không có khoảng trắng.",
+  "connector.whatsappAgent.agentLabel": "Agent trả lời",
+  "connector.whatsappAgent.connectButton": "Kết nối",
+  "connector.whatsappAgent.disconnectTitle": "Ngắt kết nối {name}?",
+  "connector.whatsappAgent.disconnectDescription":
+    "OpenBot sẽ xóa khóa và ngừng đọc đoạn chat WhatsApp này. Để gỡ agent khỏi WhatsApp, hãy xóa nó trong Cài đặt > Agent.",
+  "connector.whatsappAgent.disconnectEffect": "Bạn sẽ không thể nhắn cho {name} trong WhatsApp nữa.",
+  "connector.whatsappAgent.disconnectKept": "Agent và các cuộc trò chuyện của nó vẫn được giữ trong OpenBot.",
+  "connector.whatsappAgent.legacyLabel": "Cách cũ: liên kết số điện thoại như một thiết bị",
+  "connector.whatsappAgent.legacyDescription":
+    "Cách cũ. OpenBot liên kết một số WhatsApp như thiết bị liên kết bằng mã QR, và những người bạn cho phép có thể nhắn tới số đó.",
   "connector.whatsapp.sendersTitle": "Ai có thể nhắn tới {number}",
   "connector.whatsapp.sendersDescription": "Các liên hệ và nhóm này có thể giao việc cho agent của bạn.",
   "connector.whatsapp.sendersEmpty": "Chỉ bạn mới có thể nhắn tin. Hãy thêm một liên hệ hoặc nhóm.",

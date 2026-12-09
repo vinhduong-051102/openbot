@@ -18,14 +18,9 @@ export const messages = {
   "mobile.auth.scanner.keepCentered": "Giữ mã QR ở giữa khung.",
   "mobile.auth.scanner.connectFallback": "OpenBot không thể kết nối điện thoại này.",
   "mobile.auth.scanner.cameraFailed": "Không thể khởi động máy ảnh. Hãy thử lại.",
-  "mobile.auth.camera.title": "Cần quyền truy cập máy ảnh",
   "mobile.auth.camera.pairingReason":
     "OpenBot chỉ dùng máy ảnh để quét mã QR dùng một lần hiển thị trong ứng dụng máy tính.",
   "mobile.auth.camera.invitationReason": "OpenBot chỉ dùng máy ảnh để quét mã QR lời mời.",
-  "mobile.auth.camera.blocked":
-    "Quyền truy cập máy ảnh bị chặn. Hãy bật cho OpenBot trong cài đặt thiết bị, rồi quay lại đây để quét mã.",
-  "mobile.auth.camera.allow": "Cho phép truy cập máy ảnh",
-  "mobile.auth.camera.openSettings": "Mở cài đặt",
   "mobile.auth.signIn.title": "Agent của bạn, ở mọi nơi.",
   "mobile.auth.signIn.subtitle": "Kết nối với OpenBot trên máy tính của bạn.",
   "mobile.auth.signIn.helpTitle": "Mã QR ở đâu?",
@@ -74,6 +69,8 @@ export const messages = {
   "mobile.auth.email.error.tooManyAttempts": "Quá nhiều mã không đúng. Hãy gửi mã mới.",
   "mobile.auth.email.error.verifyFailed": "OpenBot không thể xác minh mã. Hãy thử lại.",
   "mobile.auth.error.sessionEnded": "Phiên của bạn đã kết thúc. Hãy đăng nhập lại.",
+  "mobile.auth.sessionEnded.title": "Bạn đã bị đăng xuất",
+  "mobile.auth.sessionEnded.signIn": "Đăng nhập",
   "mobile.auth.error.connectionInProgress": "Một kết nối khác đang được thực hiện. Hãy chờ nó hoàn tất.",
   "mobile.auth.error.invalidCode": "Đây không phải là mã OpenBot Mobile Connect hợp lệ.",
   "mobile.auth.error.codeOutdated": "Hãy tạo mã Mobile Connect mới trong ứng dụng máy tính đã cập nhật.",

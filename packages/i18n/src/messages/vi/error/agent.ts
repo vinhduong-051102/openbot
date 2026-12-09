@@ -245,4 +245,5 @@ export const messages = {
   "error.agent.terminalFailed": "Không thể khởi động terminal.",
   "error.agent.retryUnavailable": "Hiện không thể thử lại lượt này.",
   "error.agent.retryModelUnavailable": "Mô hình này hiện không khả dụng cho agent này.",
+  "error.agent.memorySourceAccount": "Trước tiên hãy đăng nhập ứng dụng bộ nhớ cho agent này.",
 } as const satisfies PartialTranslation<typeof source>;

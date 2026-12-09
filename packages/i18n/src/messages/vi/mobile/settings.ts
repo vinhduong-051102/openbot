@@ -158,7 +158,7 @@ export const messages = {
   "mobile.settings.sessions.title": "Thiết bị đã đăng nhập",
   "mobile.settings.sessions.loading": "Đang tải phiên…",
   "mobile.settings.sessions.refresh": "Làm mới phiên",
-  "mobile.settings.sessions.updateFailed": "Không thể cập nhật các phiên tài khoản. Hãy làm mới và thử lại.",
+  "mobile.settings.sessions.loadFailed": "Không tải được danh sách thiết bị đã đăng nhập.",
   "mobile.settings.sessions.empty": "Không có phiên tài khoản nào đang hoạt động.",
   "mobile.settings.sessions.row": "{kind} · Hoạt động lần cuối {date}",
   "mobile.settings.sessions.rowCurrent": "{kind} · Hoạt động lần cuối {date} · Thiết bị này",
@@ -167,6 +167,7 @@ export const messages = {
   "mobile.settings.sessions.disconnectBody":
     "Thao tác này cũng kết thúc các kết nối từ xa đang hoạt động của tài khoản. Thiết bị có thể đăng nhập lại.",
   "mobile.settings.sessions.disconnect": "Ngắt kết nối",
+  "mobile.settings.sessions.disconnectFailed": "Không ngắt kết nối được thiết bị.",
   "mobile.settings.dictation.footer":
     "Ngôn ngữ bạn nói với bộ nhận dạng giọng nói trên điện thoại, trong cuộc trò chuyện bằng giọng nói và khi đọc chính tả. Tự động dùng ngôn ngữ của bàn phím bạn đang gõ, sau đó là ngôn ngữ đầu tiên trong cài đặt điện thoại mà nó hỗ trợ.",
   "mobile.settings.dictation.automatic": "Tự động",
@@ -373,7 +374,6 @@ export const messages = {
   "mobile.settings.notificationRules.channels": "Kênh",
   "mobile.settings.notificationRules.offline": "Ngoại tuyến",
   "mobile.settings.notificationRules.loadFailed": "Không thể tải cài đặt thông báo của {server}.",
-  "mobile.settings.notificationRules.retry": "Thử lại",
   "mobile.settings.notificationRules.devicesTitle": "Giữa các thiết bị",
   "mobile.settings.notificationRules.awayOnly": "Chỉ gửi đến điện thoại khi tôi vắng mặt",
   "mobile.settings.notificationRules.awayOnlyHint": "Khi bạn đang dùng máy tính, điện thoại sẽ im lặng.",
@@ -468,9 +468,6 @@ export const messages = {
   "mobile.settings.conversations.fullQualityPhotos": "Gửi ảnh với chất lượng đầy đủ",
   "mobile.settings.conversations.fullQualityPhotosFooter":
     "Khi tắt, ứng dụng gửi bản sao nhỏ hơn của mỗi ảnh, tối đa 2048 pixel ở cạnh dài. Ảnh đến nhanh hơn trên kết nối chậm. Bật tuỳ chọn này để gửi ảnh gốc.",
-  "mobile.settings.conversations.fullScreenCamera": "Dùng camera toàn màn hình",
-  "mobile.settings.conversations.fullScreenCameraFooter":
-    "Khi bật, Camera mở camera của hệ thống, với thu phóng và mọi ống kính. Khi tắt, một camera nhỏ mở trong cuộc trò chuyện.",
   "mobile.settings.profile.nameUnsafe": "Hãy xoá ngắt dòng và ký tự điều khiển khỏi tên của bạn.",
   "mobile.settings.profile.nameLength": "Hãy dùng 3–20 ký tự cho tên hiển thị của bạn.",
   "mobile.settings.profile.saveFailed": "Không thể lưu thay đổi. Hãy thử lại.",
@@ -531,6 +528,7 @@ export const messages = {
   "mobile.settings.voice.unavailable":
     "Phiên bản ứng dụng này không thể đọc to phản hồi. Hãy cập nhật ứng dụng để dùng cuộc trò chuyện bằng giọng nói.",
   "mobile.settings.voice.removeFailed": "Không thể xoá. Hãy thử lại.",
+  "mobile.settings.voice.models.chooseFailed": "Không chuyển được sang mô hình này. Hãy thử lại.",
   "mobile.settings.voice.engine.title": "Giọng đọc phản hồi",
   "mobile.settings.voice.engine.supertonic": "Supertonic 3",
   "mobile.settings.voice.supertonic.title": "Supertonic 3",

@@ -365,6 +365,10 @@ export const messages = {
   "server.settings.experimentalEmail": "Email",
   "server.settings.experimentalEmailDescription":
     "Hiển thị trang Email cho tất cả thành viên và kiểm tra thư mới trong hộp thư. Khi tắt đi, các tài khoản vẫn được giữ lại.",
+  "server.settings.experimentalEmailDefault": "Hộp thư mặc định",
+  "server.settings.experimentalEmailDefaultDescription":
+    "Trang Email sẽ mở hộp thư này. Ứng dụng từ bản phát hành trước chỉ hiển thị hộp thư này.",
+  "server.settings.experimentalMailboxEmpty": "Hãy kết nối một hộp thư trước.",
   "server.settings.agentDefaultsTitle": "Mặc định của agent",
   "server.settings.threadsCard": "Luồng và múi giờ",
   "server.settings.creditsCard": "Tín dụng",
@@ -468,6 +472,7 @@ export const messages = {
   "server.settings.signalHomePlaceSydney": "Sydney",
   "server.settings.signalHomePlaceSingapore": "Singapore",
   "server.settings.signalHomePlaceTokyo": "Tokyo",
+  "server.settings.signalHomePlaceSaoPaulo": "São Paulo",
   "server.settings.voiceModel.section": "Nhận dạng giọng nói",
   "server.settings.voiceModel.description":
     "Các agent trên máy chủ này dùng mô hình này để chép lời âm thanh của các video không có phụ đề.",

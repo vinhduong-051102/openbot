@@ -39,6 +39,16 @@ export const messages = {
     'Hãy xóa thông tin bí mật hoặc địa chỉ email khỏi tác vụ định kỳ "{name}" trước khi xuất bản.',
   "error.marketplace.secretInSkill":
     'Hãy xóa thông tin bí mật hoặc địa chỉ email khỏi kỹ năng "{name}" trước khi xuất bản.',
+  "error.marketplace.savedSecretInName":
+    "Một từ trong tên là, hoặc chứa, mật khẩu hay bí mật khác mà OpenBot đang lưu. Hãy đổi từ đó hoặc bí mật đó, rồi xuất bản lại.",
+  "error.marketplace.savedSecretInTitle":
+    "Một từ trong tiêu đề là, hoặc chứa, mật khẩu hay bí mật khác mà OpenBot đang lưu. Hãy đổi từ đó hoặc bí mật đó, rồi xuất bản lại.",
+  "error.marketplace.savedSecretInInstructions":
+    "Một từ trong phần hướng dẫn là, hoặc chứa, mật khẩu hay bí mật khác mà OpenBot đang lưu. Hãy đổi từ đó hoặc bí mật đó, rồi xuất bản lại.",
+  "error.marketplace.savedSecretInRoutine":
+    'Một từ trong tác vụ định kỳ "{name}" là, hoặc chứa, mật khẩu hay bí mật khác mà OpenBot đang lưu. Hãy đổi từ đó hoặc bí mật đó, rồi xuất bản lại.',
+  "error.marketplace.savedSecretInSkill":
+    'Một từ trong kỹ năng "{name}" là, hoặc chứa, mật khẩu hay bí mật khác mà OpenBot đang lưu. Hãy đổi từ đó hoặc bí mật đó, rồi xuất bản lại.',
   "error.marketplace.catalogLoadFailed": "Không thể tải Kho tiện ích. Hãy thử lại.",
   "error.marketplace.templateUnreadable": "Không thể đọc agent được chia sẻ này. Có thể chủ sở hữu đã gỡ bỏ.",
 } as const satisfies PartialTranslation<typeof source>;

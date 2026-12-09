@@ -12,6 +12,8 @@ export const messages = {
   "mobile.workspace.status.attempt": "Lần thử {attempt}/{limit}",
   "mobile.workspace.status.attemptPrefix": "Lần thử ",
   "mobile.workspace.status.retryIn": "Thử lại sau {seconds} giây",
+  "mobile.workspace.status.savedCopy": "Bản đã lưu",
+  "mobile.workspace.status.tryNow": "Thử ngay",
   "mobile.workspace.section.agents": "Agent",
   "mobile.workspace.error.directoryUnavailable": "Không có thư mục của máy chủ.",
   "mobile.workspace.error.sectionsLoadFailed": "Không tải được các thư mục. Hãy thử lại.",

@@ -119,6 +119,8 @@ export const messages = {
   "composer.send.voice": "Gửi tin nhắn thoại",
   "composer.send.message": "Gửi tin nhắn",
   "composer.send.answer": "Gửi câu trả lời",
+  "composer.send.nextQuestion": "Câu hỏi tiếp",
+  "composer.send.answers": "Gửi câu trả lời",
   "composer.send.stop": "Dừng agent",
   "composer.send.hint.enter": "Gửi (Enter). Shift+Enter để xuống dòng.",
   "composer.send.hint.modEnterMac": "Gửi (⌘Enter). Enter để xuống dòng.",
@@ -145,6 +147,13 @@ export const messages = {
   "composer.voice.prepareFailed": "Không thể chuẩn bị mô hình giọng nói. Hãy thử lại.",
   "composer.voice.noSpeechRecorded": "Không ghi nhận được giọng nói nào.",
   "composer.voice.noSpeechDetected": "Không phát hiện thấy giọng nói.",
+  "composer.voice.silentMicrophone": "Micro “{microphone}” không thu được âm thanh.",
+  "composer.voice.silentMicrophoneUnnamed": "Micro không thu được âm thanh.",
+  "composer.voice.silentMicrophoneHelp.mac":
+    "Mở Cài đặt hệ thống → Âm thanh, và chọn micro của bạn trong mục Đầu vào. Đồng thời đảm bảo micro được cho phép trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô.",
+  "composer.voice.silentMicrophoneHelp.windows": "Mở Settings → System → Sound, và chọn micro của bạn trong mục Input.",
+  "composer.voice.silentMicrophoneHelp.linux":
+    "Mở cài đặt âm thanh của máy tính, và chọn micro của bạn làm thiết bị đầu vào.",
   "composer.voice.readFailed": "Không thể đọc to phản hồi.",
   "composer.voice.languageUnsupported": "Không thể đọc to phản hồi. Ngôn ngữ này hiện chưa được hỗ trợ.",
   "composer.error.saveEditTryAgain": "Không thể lưu chỉnh sửa này trên máy tính. Hãy thử lại.",

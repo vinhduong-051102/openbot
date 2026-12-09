@@ -12,6 +12,9 @@ export const messages = {
   "email.side.moveUp": "Chuyển lên",
   "email.side.moveDown": "Chuyển xuống",
   "email.side.moved": "Đã chuyển tới vị trí {position}/{total}.",
+  "email.accounts.label": "Tài khoản hộp thư, {account}",
+  "email.accounts.add": "Thêm tài khoản",
+  "email.accounts.defaultTag": "Mặc định",
   "email.list.resize": "Đổi kích thước danh sách luồng thư",
   "email.list.label": "Luồng thư",
   "email.list.empty": "Không có thư",
@@ -29,6 +32,8 @@ export const messages = {
   "email.place.tag": "Thẻ",
 
   "email.scope.label": "{place}, {scope}",
+  "email.scope.isDefault": "Hộp thư mặc định",
+  "email.scope.useDefault": "Dùng {address} làm hộp thư mặc định",
   "email.scope.remove": "Gỡ {address}",
   "email.scope.removed": "Đã gỡ {address}",
   "email.scope.removedHint": "Thư vẫn được giữ trên máy chủ thư.",
@@ -72,6 +77,7 @@ export const messages = {
 
   "email.row.count": { other: "{count} thư" },
   "email.row.actions": "Thao tác cho {subject}",
+  "email.action.copyAddress": "Sao chép địa chỉ email",
 
   "email.action.markRead": "Đánh dấu đã đọc",
   "email.action.markAllRead": "Đánh dấu tất cả đã đọc",

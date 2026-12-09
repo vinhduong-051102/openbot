@@ -51,6 +51,7 @@ export const messages = {
   "mobile.marketplace.loadMore": "Tải thêm",
   "mobile.marketplace.installFailed": "Chưa cài đặt xong.",
   "mobile.marketplace.listing.notFound": "Mục này hiện không còn trong Kho tiện ích.",
+  "mobile.marketplace.listing.loadFailed": "Không tải được mục này.",
   "mobile.marketplace.listing.creator": "Bởi {name}",
   "mobile.marketplace.facts.installs": "Lượt cài",
   "mobile.marketplace.facts.category": "Danh mục",
@@ -64,8 +65,6 @@ export const messages = {
   "mobile.marketplace.facts.accessNone": "Không cần đăng nhập",
   "mobile.marketplace.facts.accessMac": "Chỉ Mac",
   "mobile.marketplace.permission.admin": "Chỉ chủ sở hữu và quản trị viên mới có thể cài từ Kho tiện ích.",
-  "mobile.marketplace.permission.unavailable":
-    "Máy chủ này đang ngoại tuyến, hoặc OpenBot của nó quá cũ để dùng tính năng này. Hãy cập nhật OpenBot trên máy tính chạy máy chủ.",
   "mobile.marketplace.error.agentUnsupported": "Hãy cập nhật OpenBot trên máy chủ để thêm agent từ Kho tiện ích.",
   "mobile.marketplace.error.agentUpdateUnsupported":
     "Hãy cập nhật OpenBot trên máy chủ để cập nhật agent từ Kho tiện ích.",
@@ -85,6 +84,7 @@ export const messages = {
   "mobile.marketplace.skill.add": "Thêm kỹ năng",
   "mobile.marketplace.skill.adding": "Đang thêm kỹ năng",
   "mobile.marketplace.skill.chooseAgents": "Chọn agent",
+  "mobile.marketplace.skill.loadFailed": "Không tải được kỹ năng.",
   "mobile.marketplace.skill.addNamed": "Thêm {name} vào",
   "mobile.marketplace.skill.addToHint": "Chọn các agent sẽ có kỹ năng này.",
   "mobile.marketplace.skill.hasIt": "Đã thêm",

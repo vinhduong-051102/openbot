@@ -11,12 +11,16 @@ export const messages = {
     "{provider} không thể kết nối tới máy chủ của mình. Đang thử lại lần {attempt}/{maxAttempts}.",
   "status.provider.retryServerError":
     "Máy chủ {provider} đang bận hoặc gặp lỗi. Đang thử lại lần {attempt}/{maxAttempts}.",
+  "status.provider.retryUnreachableAgain": "{provider} không kết nối được máy chủ của mình và đang thử lại.",
+  "status.provider.retryServerErrorAgain": "Máy chủ {provider} đang bận hoặc gặp lỗi. {provider} đang thử lại.",
   "status.provider.modelRetryUnreachable":
     "{provider} không thể kết nối tới nhà cung cấp mô hình. Đang thử lại: lần {attempt}.",
   "status.provider.modelRetryServerError":
     "Nhà cung cấp mô hình đang bận hoặc gặp lỗi. {provider} đang thử lại: lần {attempt}.",
   "status.provider.modelRetryOutOfMemory":
     "Máy chủ mô hình đã hết bộ nhớ cho đoạn chat này. {provider} đang thử lại: lần {attempt}. Đoạn chat mới sẽ tốn ít bộ nhớ hơn.",
+  "status.provider.modelRetryRateLimited":
+    "Nhà cung cấp mô hình giới hạn số yêu cầu. {provider} đang thử lại: lần {attempt}.",
   "status.provider.endpointRetryNotFound":
     'OpenBot không tìm thấy {host}, địa chỉ của "{provider}". Đang thử lại: lần {attempt}.',
   "status.provider.endpointRetryRefused":

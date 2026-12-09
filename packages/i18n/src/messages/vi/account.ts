@@ -21,6 +21,7 @@ export const messages = {
   "account.usage.value.notReported": "Chưa báo cáo",
   "account.usage.providerNotReported": "Chưa có số liệu mức dùng",
   "account.usage.readFailed": "Không thể đọc mức dùng",
+  "account.usage.verifyAccount": "Google cần xác minh tài khoản này. Hãy xác minh trong trình duyệt.",
   "account.usage.row.unavailable": "{name}, không khả dụng",
   "account.usage.row.notReported": "{name}, chưa báo cáo mức dùng",
   "account.usage.row.loading": "{name}, đang tải",

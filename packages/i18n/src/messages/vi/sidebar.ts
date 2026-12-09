@@ -114,7 +114,7 @@ export const messages = {
   "sidebar.state.working": "Đang suy nghĩ",
   "sidebar.state.responded": "Đã phản hồi",
   "sidebar.state.unread": { other: "{count} phản hồi mới" },
-  "sidebar.state.unreadThreads": "Phản hồi mới trong luồng",
+  "sidebar.state.unreadThreads": { other: "{count} phản hồi mới trong luồng" },
   "sidebar.state.waitingQuestion": "Đang chờ câu trả lời của bạn",
   "sidebar.state.waitingApproval": "Đang chờ bạn phê duyệt",
   "sidebar.state.waitingTakeover": "Đang chờ bạn trong trình duyệt",

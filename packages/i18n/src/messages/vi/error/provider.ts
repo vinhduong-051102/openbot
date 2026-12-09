@@ -388,6 +388,8 @@ export const messages = {
     "Dịch vụ Grok đang bận hoặc gặp lỗi. Hãy thử lại sau vài phút hoặc chọn mô hình khác.",
   "error.provider.grokConnectionFailed":
     "Grok không thể kết nối tới dịch vụ của nó. Hãy kiểm tra kết nối internet, rồi gửi lại tin nhắn.",
+  "error.provider.grokRefused":
+    "Mô hình Grok đã từ chối yêu cầu này. Hãy đổi yêu cầu, hoặc chọn mô hình khác cho agent này, rồi thử lại.\n{detail}",
   "error.provider.antigravityRemoteWindowsSignIn":
     "Trên máy host Windows, Gemini mở trang Google ngay trên máy host. Hãy kết nối Gemini trên máy tính host.",
   "error.provider.cursorArchivePath": "Tệp nén Cursor chứa một tệp không mong đợi.",
@@ -399,6 +401,8 @@ export const messages = {
   "error.provider.cursorSignIn": "Hãy đăng nhập bằng Cursor hoặc đặt CURSOR_API_KEY để dùng Cursor.",
   "error.provider.cursorSignInUnusable":
     "Cursor không thể kết nối tới máy chủ của nó bằng thông tin đăng nhập của bạn. Hãy kiểm tra kết nối internet, rồi đăng nhập lại Cursor.",
+  "error.provider.copilotAccountRefused":
+    "GitHub không cho tài khoản này dùng Copilot CLI. Đăng nhập lại cũng không giúp được. Hãy nhờ quản trị viên tổ chức GitHub của bạn bật chính sách Copilot CLI, hoặc kiểm tra gói Copilot của bạn.",
   "error.provider.cursorNoModels":
     "Cursor không gửi danh sách mô hình. Hãy chọn Kết nối để đăng nhập lại Cursor. Nếu thông báo này vẫn còn, hãy kiểm tra gói Cursor của bạn có bao gồm mô hình hay không.",
   "error.provider.geminiNoModels":
@@ -443,6 +447,10 @@ export const messages = {
   "error.provider.usageLimitReached": "Tài khoản đã đạt giới hạn sử dụng.",
   "error.provider.claudeContextFull":
     "Cuộc trò chuyện này đã quá dài đối với Claude. OpenBot đã bắt đầu phiên Claude Code mới với lịch sử trò chuyện. Hãy thử lại.",
+  "error.provider.codexContextFull":
+    "Đoạn chat này đã quá dài với {provider}. OpenBot đã bắt đầu phiên {provider} mới với lịch sử chat gần đây. Hãy gửi lại tin nhắn. Nếu thông báo này lại xuất hiện, hãy mở cài đặt agent và bắt đầu đoạn chat mới.",
+  "error.provider.codexContextRestarted":
+    "Đoạn chat này đã quá dài với {provider}. OpenBot đã bắt đầu phiên {provider} mới với lịch sử chat gần đây và gửi lại tin nhắn của bạn.",
   "error.provider.claudeApiKeyNoCredit":
     "Số dư tín dụng của khoá API Anthropic quá thấp. Gói Claude không chi trả cho các yêu cầu dùng khoá API. Hãy nạp thêm tín dụng trong Anthropic Console, hoặc đăng nhập Claude trong Cài đặt và chọn tài khoản Claude trong menu mô hình của agent.",
   "error.provider.claudeAccountNoCredit":

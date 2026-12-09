@@ -7,6 +7,8 @@ export const messages = {
   "error.backend.creditsHoldAdminOnly":
     "Chỉ chủ sở hữu hoặc quản trị viên máy chủ này mới có thể cho phép agent dùng tín dụng.",
   "error.backend.creditsHoldShort": "Hiện chưa có đủ tín dụng.",
+  "error.backend.creditsHoldAgentsOff":
+    "Agent trên máy chủ này không thể dùng tín dụng. Hãy nhờ chủ sở hữu hoặc quản trị viên máy chủ bật tính năng này.",
   "error.backend.webhookRouteLimit": "Một máy host có thể có tối đa {limit} tác vụ định kỳ webhook.",
   "error.backend.webhookSettingsInvalid": "Hãy kiểm tra cài đặt webhook rồi thử lại.",
   "error.backend.webhookSenderSecretInvalid":
@@ -123,6 +125,8 @@ export const messages = {
     "Yêu cầu này vượt quá giới hạn ngữ cảnh định tuyến. Hãy chọn một thành viên hoặc gửi yêu cầu ngắn hơn.",
   "error.backend.channelTaskMemberRequired": "Hãy chọn một thành viên cho tác vụ này.",
   "error.backend.channelTaskStopped": "Đã dừng. Hãy tiếp tục hoặc giao lại tác vụ này.",
+  "error.backend.channelSteerUnconfirmed":
+    "Agent chưa xác nhận đã nhận tin nhắn mới của bạn. Hãy kiểm tra câu trả lời gần nhất của nó, rồi tiếp tục hoặc giao lại công việc này.",
   "error.backend.channelRoutingUnreadable":
     "Trưởng nhóm không thể định tuyến tin nhắn này. Hãy giao lại cho một thành viên.",
   "error.backend.channelRoutingFailed": "Định tuyến thất bại. Hãy chọn một thành viên hoặc thử lại.",
@@ -313,6 +317,9 @@ export const messages = {
     "Máy chủ đã từ chối tài khoản bạn dùng để đăng nhập. Hãy kiểm tra tài khoản này có thể dùng dịch vụ hay không. Để dùng tài khoản khác, hãy đăng xuất rồi đăng nhập lại.",
   "error.backend.mcpSignInClientRefused":
     "Máy chủ đăng nhập không chấp nhận OpenBot khi hoàn tất đăng nhập. Hãy đăng nhập lại: OpenBot sẽ đăng ký lại với máy chủ.",
+  "error.backend.googleSignInNeedsAccount":
+    "Trước tiên hãy đăng nhập tài khoản OpenBot. OpenBot cần tài khoản này để hoàn tất đăng nhập Google.",
+  "error.backend.googleSignInUnavailable": "OpenBot không hoàn tất được đăng nhập Google. Hãy thử lại sau.",
   "error.backend.mcpSignInAppRefused":
     "Máy chủ đăng nhập không chấp nhận ứng dụng đăng nhập của máy chủ này. Hãy kiểm tra client ID và client secret của ứng dụng đăng nhập, rồi đăng nhập lại.",
   "error.backend.mcpSignInAppSecretMissing":
@@ -509,6 +516,14 @@ export const messages = {
     "Trang web hoặc proxy của hồ sơ trình duyệt này đã đóng kết nối mà không phản hồi nên trang không mở được. Nếu không trang web nào mở được, hãy kiểm tra proxy của hồ sơ.",
   "error.backend.browserProxyComputerUnreachable":
     "Máy tính mà hồ sơ này sử dụng không phản hồi nên trang không mở được.",
+  "error.backend.browserProxyMemberComputerOffline":
+    "Máy tính của {name} đang ngoại tuyến, nên trang không mở được. Hãy mở OpenBot trên máy tính đó. Chủ sở hữu hoặc quản trị viên cũng có thể đổi proxy của hồ sơ trình duyệt này thành Tự động.",
+  "error.backend.browserProxyComputerOffline":
+    "Máy tính mà hồ sơ này dùng đang ngoại tuyến, nên trang không mở được. Hãy mở OpenBot trên máy tính đó. Chủ sở hữu hoặc quản trị viên cũng có thể đổi proxy của hồ sơ trình duyệt này thành Tự động.",
+  "error.backend.browserProxyComputerSiteNotFound":
+    "Máy tính mà hồ sơ này dùng không tìm thấy trang web này, nên trang không mở được. Hãy kiểm tra địa chỉ. Nếu không trang nào mở được, hãy kiểm tra kết nối internet của máy tính đó.",
+  "error.backend.browserProxyComputerSiteNoAnswer":
+    "Trang web này không phản hồi máy tính mà hồ sơ này dùng, nên trang không mở được. Hãy thử lại sau. Nếu không trang nào mở được, hãy kiểm tra kết nối internet của máy tính đó.",
   "error.backend.browserProxyComputerLocalAddress":
     "Máy tính mà hồ sơ này sử dụng chỉ mở các trang web công khai. Nó không mở địa chỉ trong mạng cục bộ nên trang không mở được.",
   "error.backend.browserCertificateUntrusted":
@@ -587,4 +602,15 @@ export const messages = {
   "error.backend.taskRemoteUnsupported": "Tác vụ chỉ khả dụng cho agent trên máy tính này.",
   "error.backend.taskMessageFailed": "OpenBot không thể gửi tin nhắn tới tác vụ. Hãy thử lại sau.",
   "error.backend.taskStartFailed": "OpenBot không thể bắt đầu tác vụ. Hãy thực hiện công việc ngay trong lượt này.",
+  "error.backend.uiBlockActionRunning": "OpenBot vẫn đang xử lý việc này. Hãy chờ đến khi xong.",
+  "error.backend.gmailDraftChanged":
+    "Thư nháp đã thay đổi sau khi OpenBot hiển thị, nên chưa được gửi. Hãy nhờ agent hiển thị lại.",
+  "error.backend.gmailSendFailed": "Gmail không gửi được thư nháp: {reason}",
+  "error.backend.memorySourceSignedOut":
+    "{name} chưa đăng nhập cho agent này. Hãy nhờ người dùng đăng nhập lại trong cài đặt của bạn.",
+  "error.backend.webhookDomainInvalid": "Nhập tên miền, ví dụ hooks.example.com.",
+  "error.backend.webhookDomainUnreachable":
+    "OpenBot không kết nối được https://{domain}. Hãy kiểm tra bản ghi DNS và chứng chỉ TLS, rồi thử lại.",
+  "error.backend.webhookDomainNotForwarded":
+    "{domain} không chuyển nguyên vẹn các yêu cầu webhook đến hooks.openbot.run. Hãy kiểm tra proxy, rồi thử lại.",
 } as const satisfies PartialTranslation<typeof source>;

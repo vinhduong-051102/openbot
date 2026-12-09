@@ -586,6 +586,61 @@ export const messages = {
   "marketplace.plugin.trello.prompt.myCards": "Những thẻ Trello nào đang được giao cho tôi?",
   "marketplace.plugin.trello.prompt.board": "Tóm tắt những việc đang triển khai trên bảng Trello của tôi.",
   "marketplace.plugin.trello.prompt.newCards": "Thêm các đầu việc này thành thẻ trên bảng Trello của tôi.",
+  "marketplace.plugin.gmail.tagline": "Tìm email, thư nháp và nhãn",
+  "marketplace.plugin.gmail.description":
+    "Gmail cho phép agent tìm và đọc chuỗi email và thư, viết thư nháp, thêm và gỡ nhãn, tạo nhãn, chuyển email vào thùng rác và khôi phục, và đánh dấu email là thư rác. Agent chỉ gửi email khi được duyệt: agent viết thư nháp, OpenBot hiển thị người nhận, tiêu đề và nội dung, và email chỉ được gửi khi chủ sở hữu máy chủ hoặc quản trị viên nhấn Gửi. Agent không thể xóa vĩnh viễn email. Đây là máy chủ MCP Gmail chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Email từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc email không đáng tin cậy.",
+  "marketplace.plugin.gmail.app":
+    "Tìm email, thư nháp, nhãn và thùng rác, qua máy chủ MCP Gmail của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.gmail.prompt.unread": "Tóm tắt các email chưa đọc của tôi hôm nay.",
+  "marketplace.plugin.gmail.prompt.thread":
+    "Gắn nhãn Newsletters cho các bản tin chưa đọc trong tuần này và chuyển chúng vào thùng rác.",
+  "marketplace.plugin.gmail.prompt.draft": "Viết thư nháp trả lời email mới nhất từ quản lý của tôi.",
+  "marketplace.plugin.googleDrive.tagline": "Tìm, đọc và thêm tệp",
+  "marketplace.plugin.googleDrive.description":
+    "Google Drive cho phép agent tìm tệp, liệt kê các tệp gần đây, đọc nội dung và thông tin tệp, xem ai có quyền truy cập tệp, và tạo, sao chép tệp. Agent có thể đọc mọi tệp mà người dùng mở được. Agent có thể tạo tệp và sao chép bất kỳ tệp nào đọc được. Máy chủ Drive của Google không có công cụ nào để sửa, di chuyển hay xóa tệp. Đây là máy chủ MCP Drive chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Tệp từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc tệp không đáng tin cậy.",
+  "marketplace.plugin.googleDrive.app":
+    "Tìm, đọc và tạo tệp, qua máy chủ MCP Drive của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.googleDrive.prompt.find": "Tìm kế hoạch marketing trong Google Drive của tôi và tóm tắt nó.",
+  "marketplace.plugin.googleDrive.prompt.recent": "Liệt kê các tệp tôi dùng gần đây nhất trong Google Drive.",
+  "marketplace.plugin.googleDrive.prompt.access": "Tạo bản sao tệp ngân sách trong Google Drive của tôi cho năm sau.",
+  "marketplace.plugin.googleDocs.tagline": "Đọc và sửa tài liệu",
+  "marketplace.plugin.googleDocs.description":
+    "Google Docs cho phép agent đọc tài liệu và thay đổi nội dung của chúng. Agent có thể đọc mọi tài liệu mà người dùng mở được, và sửa các tài liệu mà người dùng có quyền sửa. Đây là máy chủ MCP Docs chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Tài liệu từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc tài liệu không đáng tin cậy.",
+  "marketplace.plugin.googleDocs.app":
+    "Đọc và sửa tài liệu, qua máy chủ MCP Docs của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.googleDocs.prompt.summarize":
+    "Tóm tắt các câu hỏi còn mở trong tài liệu kế hoạch ra mắt của tôi.",
+  "marketplace.plugin.googleDocs.prompt.edit": "Thêm một đoạn tóm tắt ngắn ở đầu tài liệu ghi chú cuộc họp của tôi.",
+  "marketplace.plugin.googleDocs.prompt.review": "Tìm các câu chưa rõ ràng trong tài liệu đề xuất dự án của tôi.",
+  "marketplace.plugin.googleSheets.tagline": "Đọc và cập nhật bảng tính",
+  "marketplace.plugin.googleSheets.description":
+    "Google Sheets cho phép agent đọc bảng tính và giá trị ô, ghi giá trị và công thức, thêm hàng và cột, và thay đổi bảng tính. Agent có thể đọc mọi bảng tính mà người dùng mở được, và thay đổi các bảng tính mà người dùng có quyền sửa. Đây là máy chủ MCP Sheets chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Bảng tính từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc bảng tính không đáng tin cậy.",
+  "marketplace.plugin.googleSheets.app":
+    "Giá trị, công thức và cập nhật bảng tính, qua máy chủ MCP Sheets của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.googleSheets.prompt.summarize": "Tóm tắt các khoản tổng trong bảng tính ngân sách của tôi.",
+  "marketplace.plugin.googleSheets.prompt.addRows":
+    "Thêm các khoản chi này thành hàng mới trong bảng tính chi tiêu của tôi.",
+  "marketplace.plugin.googleSheets.prompt.formula": "Thêm một cột tính tổng từng hàng vào bảng tính doanh số của tôi.",
+  "marketplace.plugin.googleSlides.tagline": "Đọc và sửa bản trình bày",
+  "marketplace.plugin.googleSlides.description":
+    "Google Slides cho phép agent đọc bản trình bày, trang chiếu và ảnh thu nhỏ của trang chiếu, và thay đổi nội dung bản trình bày: thêm, sửa và xóa trang chiếu, văn bản, hình khối và hình ảnh. Agent có thể đọc mọi bản trình bày mà người dùng mở được, và sửa các bản trình bày mà người dùng có quyền sửa. Máy chủ Slides của Google không có công cụ nào để tạo hay xóa bản trình bày. Đây là máy chủ MCP Slides chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Bản trình bày từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc bản trình bày không đáng tin cậy.",
+  "marketplace.plugin.googleSlides.app":
+    "Đọc và sửa bản trình bày, qua máy chủ MCP Slides của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.googleSlides.prompt.summary":
+    "Tóm tắt từng trang chiếu trong bản trình bày đánh giá quý của tôi.",
+  "marketplace.plugin.googleSlides.prompt.agenda":
+    "Thêm trang chiếu chương trình họp sau trang tiêu đề trong bản trình bày họp nhóm của tôi.",
+  "marketplace.plugin.googleSlides.prompt.typos":
+    "Tìm và sửa lỗi chính tả trong bản trình bày ra mắt sản phẩm của tôi.",
+  "marketplace.plugin.googleCalendar.tagline": "Sự kiện, lịch và thời gian rảnh",
+  "marketplace.plugin.googleCalendar.description":
+    "Google Calendar cho phép agent liệt kê lịch, đọc và tìm sự kiện, tìm thời gian mọi người rảnh, tạo, sửa và xóa sự kiện, và trả lời lời mời. Đây là máy chủ MCP Calendar chính thức của Google, đang ở giai đoạn Developer Preview. Mỗi người dùng đăng nhập tài khoản Google của mình qua trình duyệt và chấp thuận quyền truy cập trên trang đồng ý của Google. OpenBot có ứng dụng đăng nhập Google riêng, nên người dùng không cần thiết lập Google Cloud. Sự kiện từ người khác có thể chứa chỉ dẫn cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc sự kiện không đáng tin cậy.",
+  "marketplace.plugin.googleCalendar.app":
+    "Lịch, sự kiện và thời gian rảnh, qua máy chủ MCP Calendar của Google với đăng nhập bằng trình duyệt.",
+  "marketplace.plugin.googleCalendar.prompt.today": "Hôm nay Google Calendar của tôi có gì?",
+  "marketplace.plugin.googleCalendar.prompt.week": "Tóm tắt các cuộc họp của tôi trong tuần này.",
+  "marketplace.plugin.googleCalendar.prompt.freeTime":
+    "Tìm một giờ trống vào tuần sau và thêm cuộc họp với Alex vào lịch của tôi.",
   "marketplace.plugin.clickup.tagline": "Công việc, tài liệu và cập nhật nhóm",
   "marketplace.plugin.clickup.description":
     "ClickUp cho phép agent tìm kiếm công việc, tài liệu, bình luận và đoạn chat, tạo và cập nhật công việc, danh sách cùng tài liệu, đăng bình luận, gửi tin nhắn chat và theo dõi thời gian. Mỗi người dùng đăng nhập vào tài khoản ClickUp riêng qua trình duyệt. Agent có cùng quyền hạn như người dùng, có thể chuyển công việc vào thùng rác và xóa bình luận.",

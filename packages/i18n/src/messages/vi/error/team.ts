@@ -197,6 +197,8 @@ export const messages = {
   "error.team.profileGenerationUnsupported": "Ứng dụng khách này không hỗ trợ tạo hồ sơ.",
   "error.team.searchQueryRequired": "Cần nhập từ khóa tìm kiếm hợp lệ.",
   "error.team.agentAnalyticsUnsupported": "Ứng dụng khách này không hỗ trợ thống kê agent.",
+  "error.team.serverRecapUnsupported": "Ứng dụng này không hỗ trợ Một năm của bạn với OpenBot.",
+  "error.team.serverRecapUnavailable": "Một năm của bạn với OpenBot chưa có cho năm nay.",
   "error.team.membersCannotDeleteAgents": "Thành viên không thể xóa agent.",
   "error.team.membersCannotHideAgents": "Thành viên không thể ẩn hoặc khôi phục agent.",
   "error.team.avatarType": "Hãy chọn ảnh PNG, JPEG hoặc WebP.",
