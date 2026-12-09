@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*.*.*"
+      # Bản riêng: tag vi-v* do vinhdq-release.yml phát hành, không chạy bản gốc.
+      - "!vi-v*"
   workflow_dispatch:
     inputs:
       publish:

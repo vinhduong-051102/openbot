@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*.*.*"
+      # Bản riêng: tag vi-v* do vinhdq-release.yml phát hành, không chạy bản gốc.
+      - "!vi-v*"
   # A manual run publishes nothing. `host-signing` exercises the Host signing keychain on its own,
   # so a credential or keychain problem is found without pushing a tag; it builds nothing, and it
   # must run on a tag ref because the `release` environment admits only tags. `windows-signing`
