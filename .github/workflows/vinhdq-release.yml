@@ -120,7 +120,18 @@ jobs:
         run: |
           set -euo pipefail
           ls -l out
-          gh release create "$GITHUB_REF_NAME" out/* \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "OpenBot bản riêng ${GITHUB_REF_NAME#vi-v}" \
-            --notes "Bản riêng: giao diện tiếng Việt, plugin OpenProject, cấu hình số việc song song cho từng phòng. Tự cập nhật từ repo này. Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway)."
+          notes="Bản riêng: giao diện tiếng Việt, plugin OpenProject, cấu hình số việc song song cho từng phòng. Tự cập nhật từ repo này. Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway)."
+          # Chạy lại được: Release đã có (lần trước lỗi giữa chừng) thì chỉ tải file lên đè.
+          for i in 1 2 3; do
+            if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --clobber &&
+                gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest && exit 0
+            else
+              gh release create "$GITHUB_REF_NAME" out/* \
+                --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+                --title "OpenBot bản riêng ${GITHUB_REF_NAME#vi-v}" --notes "$notes" && exit 0
+            fi
+            echo "Lần $i lỗi, thử lại sau 20 giây" >&2
+            sleep 20
+          done
+          exit 1
