@@ -6,6 +6,14 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.1] - 2026-12-14
+
+### Changed
+
+- Bản riêng: gộp OpenBot 0.89.0 chính thức, giữ các thay đổi của bản riêng (giao diện tiếng Việt, plugin
+  OpenProject, số việc chạy song song của từng phòng, cập nhật từ repo vinhduong-051102/openbot).
+- Dịch bổ sung đầy đủ 434 key tiếng Việt mới của bản 0.89.0.
+
 ## [0.89.0] - 2026-12-13
 
 ### Added
