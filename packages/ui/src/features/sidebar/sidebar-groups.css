@@ -215,18 +215,17 @@
 }
 
 /* Quick Group & Edit Group Dialog */
-.sidebar-group-dialog {
-  width: min(460px, calc(100vw - 32px));
-  max-height: min(82vh, 680px);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.ui-dialog-content.ui-confirm-dialog.sidebar-group-dialog {
+  width: min(480px, 100%);
+  max-height: min(84vh, 700px);
 }
 
 .sidebar-group-dialog-header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--openbot-space-3);
+  padding: var(--openbot-space-6) var(--openbot-space-6) var(--openbot-space-3);
 }
 
 .sidebar-group-dialog-preview {
@@ -248,8 +247,9 @@
   flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
-  gap: var(--openbot-space-3);
+  gap: var(--openbot-space-4);
   overflow-y: auto;
+  padding: var(--openbot-space-1) var(--openbot-space-6) var(--openbot-space-6);
 }
 
 .sidebar-group-field {
@@ -267,7 +267,8 @@
 .sidebar-group-swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--openbot-space-1-5);
+  gap: var(--openbot-space-2);
+  padding: var(--openbot-space-1) var(--openbot-space-0-5);
 }
 
 .sidebar-group-swatch {
@@ -290,7 +291,7 @@
 
 .sidebar-group-swatch.is-selected {
   box-shadow:
-    0 0 0 2px var(--openbot-bg-surface),
+    0 0 0 2px var(--openbot-bg-sidebar),
     0 0 0 4px var(--sidebar-group-accent, var(--openbot-text-primary));
 }
 

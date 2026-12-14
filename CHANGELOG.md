@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.87.3] - 2026-12-14
+
+### Fixed
+
+- Thanh bên (Sidebar): bổ sung khoảng đệm (padding) cho tiêu đề, nội dung và bảng chọn màu trong hộp thoại **Gom nhóm các agent liên quan** / **Tùy chỉnh nhóm**.
+
 ## [0.87.2] - 2026-12-14
 
 ### Added
