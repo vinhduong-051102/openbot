@@ -752,6 +752,9 @@ export const messages = defineMessages("server", {
   "server.desktop.stopFailed": "Could not stop remote control.",
   "server.settings.providersTitle": "Providers",
   "server.settings.providersDescription": "Manage the AI providers of the computer that runs this server.",
+  "server.settings.modelProfilesTitle": "Model profiles",
+  "server.settings.modelProfilesDescription":
+    "Combine models across providers and switch automatically based on remaining quota.",
   "server.settings.providersSwitchNote": "Switch to {name} to manage its AI providers.",
   "server.settings.providersSwitch": "Switch to this server",
   "server.settings.updatesTitle": "Updates",

@@ -270,4 +270,12 @@ export const messages = {
   "agentSettings.runtime.workspaceEnforcedProcess":
     "Toàn bộ tiến trình {provider} chạy trong sandbox nên thao tác ghi ra bên ngoài sẽ thất bại. Chỉ khả dụng trên macOS.",
   "agentSettings.voice.liveNote": "Các thay đổi về trò chuyện thoại sẽ áp dụng cho cuộc trò chuyện thoại tiếp theo.",
+  "agentSettings.modelProfile.label": "Hồ sơ mô hình",
+  "agentSettings.modelProfile.none": "Không dùng (thủ công)",
+  "agentSettings.modelProfile.missing": "Hồ sơ đã xóa",
+  "agentSettings.modelProfile.manage": "Quản lý",
+  "agentSettings.modelProfile.activeNote":
+    "Agent đang dùng hồ sơ dùng chung {name} (tự chuyển chủ động theo ngưỡng % hạn mức), nên Mô hình dự phòng riêng lẻ tạm ẩn khi đang gắn hồ sơ.",
+  "agentSettings.modelProfile.emptyNote":
+    "Dùng Hồ sơ mô hình để áp dụng chung cho nhiều agent và chuyển chủ động theo % hạn mức còn lại. Nếu chỉ muốn chỉnh lẻ cho agent này hoặc bật chế độ hỏi trước khi chuyển lúc chạm 100%, hãy dùng Mô hình dự phòng bên dưới.",
 } as const satisfies PartialTranslation<typeof source>;

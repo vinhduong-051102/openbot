@@ -290,6 +290,9 @@ export async function routeAgents(
     if (method === "GET" && action === "usage") {
       return json(200, await runCauseEffect(agents.getUsage(agentId)));
     }
+    if (method === "GET" && action === "model-profile-state") {
+      return json(200, { state: agents.agentModelProfileState?.(agentId) ?? null });
+    }
     if (method === "GET" && action === "skills") {
       const problems = capabilities.has(SKILL_PROBLEMS_CAPABILITY);
       return json(200, skills ? await runCauseEffect(skills.listInstalledForChatTags(agentId, { problems })) : []);

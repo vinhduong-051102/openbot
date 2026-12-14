@@ -63,6 +63,7 @@ import {
   isBusyMessageMode,
   isCodexLiveVoice,
   isHiddenAt,
+  isModelProfileId,
   isProviderAccountId,
   isReasoningEffort,
   isSidebarLayoutSnapshot,
@@ -106,6 +107,7 @@ type PersistedStoredAgent = Omit<StoredAgent, "avatarUrl" | "provider" | "access
   busyMessageMode?: BusyMessageMode;
   taskLimit?: number;
   providerAccountId?: string;
+  modelProfileId?: string;
   backupModels?: AgentBackupModels;
   usageLimitReturn?: AgentUsageLimitReturn;
   pendingRuntime?: AgentPendingRuntime;
@@ -384,6 +386,10 @@ export class AgentStore {
       record.avatarSeed = input.avatarSeed;
       record.avatarHue = input.avatarHue;
       applyAvatarColor(record, input.avatarHue, input.avatarColor);
+      if (input.modelProfileId != null) {
+        if (!isModelProfileId(input.modelProfileId)) throw new Error("Invalid model profile id.");
+        record.modelProfileId = input.modelProfileId;
+      }
       if (profileOperationId) yield* this.#profileCreationRecovery.begin(record.id, profileOperationId);
       yield* storedIO(() => mkdir(record.workspacePath, { recursive: true, mode: 0o700 }));
       this.#state.agents.unshift(record);
@@ -445,6 +451,7 @@ export class AgentStore {
       if (source.memory === false) record.memory = false;
       if (source.busyMessageMode) record.busyMessageMode = source.busyMessageMode;
       if (source.taskLimit !== undefined) record.taskLimit = source.taskLimit;
+      if (source.modelProfileId) record.modelProfileId = source.modelProfileId;
       if (source.backupModels) record.backupModels = structuredClone(source.backupModels);
       if (source.browserProfileId !== undefined) {
         record.browserProfileId = source.browserProfileId;
@@ -833,6 +840,11 @@ export class AgentStore {
         if (!isAgentTaskLimit(input.taskLimit)) throw new Error("Invalid task limit.");
         next.taskLimit = input.taskLimit;
       }
+      if (input.modelProfileId === null) delete next.modelProfileId;
+      else if (input.modelProfileId !== undefined) {
+        if (!isModelProfileId(input.modelProfileId)) throw new Error("Invalid model profile id.");
+        next.modelProfileId = input.modelProfileId;
+      }
       if (input.backupModels === null) delete next.backupModels;
       else if (input.backupModels !== undefined) {
         if (!isAgentBackupModels(input.backupModels)) throw new Error("Invalid backup models.");
@@ -913,6 +925,7 @@ export class AgentStore {
       if (next.busyMessageMode === undefined) delete agent.busyMessageMode;
       if (next.taskLimit === undefined) delete agent.taskLimit;
       if (next.providerAccountId === undefined) delete agent.providerAccountId;
+      if (next.modelProfileId === undefined) delete agent.modelProfileId;
       if (next.backupModels === undefined) delete agent.backupModels;
       if (next.additionalFolders === undefined) delete agent.additionalFolders;
       if (next.excludedFolders === undefined) delete agent.excludedFolders;
@@ -937,6 +950,7 @@ export class AgentStore {
         if (previous.busyMessageMode === undefined) delete agent.busyMessageMode;
         if (previous.taskLimit === undefined) delete agent.taskLimit;
         if (previous.providerAccountId === undefined) delete agent.providerAccountId;
+        if (previous.modelProfileId === undefined) delete agent.modelProfileId;
         if (previous.backupModels === undefined) delete agent.backupModels;
         if (previous.additionalFolders === undefined) delete agent.additionalFolders;
         if (previous.excludedFolders === undefined) delete agent.excludedFolders;
@@ -1972,6 +1986,7 @@ function isStoredAgent(value: unknown): value is PersistedStoredAgent {
     (record.busyMessageMode === undefined || isBusyMessageMode(record.busyMessageMode)) &&
     (record.taskLimit === undefined || isAgentTaskLimit(record.taskLimit)) &&
     (record.providerAccountId === undefined || isProviderAccountId(record.providerAccountId)) &&
+    (record.modelProfileId === undefined || isModelProfileId(record.modelProfileId)) &&
     (record.backupModels === undefined || isAgentBackupModels(record.backupModels)) &&
     (record.usageLimitReturn === undefined || isAgentUsageLimitReturn(record.usageLimitReturn)) &&
     (record.pendingRuntime === undefined || isAgentPendingRuntime(record.pendingRuntime)) &&
@@ -2069,6 +2084,10 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
     value.providerAccountId === undefined || isProviderAccountId(value.providerAccountId)
       ? value.providerAccountId
       : reset("providerAccountId", undefined);
+  const modelProfileId =
+    value.modelProfileId === undefined || isModelProfileId(value.modelProfileId)
+      ? value.modelProfileId
+      : reset("modelProfileId", undefined);
   const backupModels =
     value.backupModels === undefined || isAgentBackupModels(value.backupModels)
       ? value.backupModels
@@ -2159,6 +2178,7 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
     ...(busyMessageMode === undefined ? {} : { busyMessageMode }),
     ...(taskLimit === undefined ? {} : { taskLimit }),
     ...(providerAccountId === undefined ? {} : { providerAccountId }),
+    ...(modelProfileId === undefined ? {} : { modelProfileId }),
     ...(backupModels === undefined ? {} : { backupModels }),
     ...(usageLimitReturn === undefined ? {} : { usageLimitReturn }),
     ...(pendingRuntime === undefined ? {} : { pendingRuntime }),

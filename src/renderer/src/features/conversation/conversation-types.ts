@@ -141,6 +141,7 @@ export interface ConversationProps {
   onSignInProvider?: ((provider: AgentProviderId) => void | Promise<void>) | undefined;
   onSignInWithCodeProvider?: ((provider: AgentProviderId) => void) | undefined;
   onManageProviders?: ((trigger: HTMLElement) => void) | undefined;
+  onManageModelProfiles?: ((trigger: HTMLElement) => void) | undefined;
   onManageBrowserProfiles?: ((trigger: HTMLElement) => void) | undefined;
   onOpenNotificationSettings?: ((serverId: string, trigger: HTMLElement) => void) | undefined;
   agent: AgentProfile | undefined;

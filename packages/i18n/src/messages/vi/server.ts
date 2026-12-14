@@ -731,6 +731,9 @@ export const messages = {
   "server.desktop.stopFailed": "Không thể dừng điều khiển từ xa.",
   "server.settings.providersTitle": "Nhà cung cấp",
   "server.settings.providersDescription": "Quản lý các nhà cung cấp AI của máy tính đang chạy máy chủ này.",
+  "server.settings.modelProfilesTitle": "Hồ sơ mô hình",
+  "server.settings.modelProfilesDescription":
+    "Kết hợp mô hình từ nhiều nhà cung cấp và tự động chuyển đổi theo hạn mức còn lại.",
   "server.settings.providersSwitchNote": "Chuyển sang {name} để quản lý các nhà cung cấp AI của máy chủ này.",
   "server.settings.providersSwitch": "Chuyển sang máy chủ này",
   "server.settings.updatesTitle": "Cập nhật",

@@ -23,6 +23,7 @@ import type {
   AgentMemorySelectionState,
   AgentModelId,
   AgentModelOption,
+  AgentModelProfileState,
   AgentPendingRuntime,
   AgentReasoningEffort,
   AgentRuntimePrompt,
@@ -58,6 +59,9 @@ import type {
   ConversationReadState,
   ConversationSnapshot,
   ConversationWithReadState,
+  CreateModelProfileInput,
+  ModelProfile,
+  UpdateModelProfileInput,
   CreateAgentInput,
   CreateAgentMemoryInput,
   CreateChannelMemoryInput,
@@ -315,6 +319,12 @@ import {
   startingModel,
   workflowProvider,
 } from "./agent/model-choice";
+import {
+  buildAgentModelProfileState,
+  evaluateModelProfileRoute,
+  type ModelProfileRouteDecision,
+} from "./agent/model-profile-router";
+import type { ModelProfileStore } from "./agent/model-profile-store";
 import {
   type AgentFeedback,
   type AgentMessageSteer,
@@ -593,6 +603,7 @@ export interface AgentServiceOptions {
   credentials?: ProviderClientContext;
   offProviders?: readonly AgentProvider[];
   providerAccounts?: ProviderAccountStore;
+  modelProfiles?: ModelProfileStore;
   saveProviderUse?: (provider: AgentProvider, on: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
   installedCliProviders?: readonly AgentProvider[];
   saveInstalledCliChoice?: (provider: AgentProvider, installed: boolean) => Effect.Effect<void, AgentLifecycleFailed>;
@@ -722,6 +733,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #pendingTaskStarts = new Map<string, Deferred.Deferred<AgentTask, AgentLifecycleFailed>>();
   readonly #pendingAgentCreates = new Map<string, Deferred.Deferred<AgentSummary, AgentLifecycleFailed>>();
   readonly #store: AgentStore;
+  readonly #modelProfiles: ModelProfileStore | null;
   readonly #mailbox: MailboxStore;
   readonly #browser: AgentBrowserHost;
   readonly #reader: ConversationReader;
@@ -851,6 +863,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#routineFlowTools = routineFlowTools;
     this.#workflowTools = workflowTools;
     this.#store = store;
+    this.#modelProfiles = options.modelProfiles ?? null;
     this.#mcp = new McpGateway({
       servers: new McpServerStore(store.database),
       credentials,
@@ -2573,6 +2586,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         agentModels: (choice) => this.#agentModels(choice),
         poolModel: (provider, model) => this.poolModel(provider, model),
         providerAccounts: (provider) => this.getStatus().providers?.find((row) => row.id === provider)?.accounts,
+        getModelProfile: (id) => this.getModelProfile(id),
         providerStatuses: () => this.getStatus().providers ?? [],
         customEndpoints: () =>
           credentials.customProviders().map((endpoint) => {
@@ -5059,13 +5073,148 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } else if (isHeld && input.backupModels !== undefined) {
       this.#drain.scheduleDrain(agent.id);
       this.#emitRuntimeSnapshot();
+    } else if (input.modelProfileId !== undefined) {
+      this.#drain.scheduleDrain(agent.id);
+      this.#emitRuntimeSnapshot();
     }
     return agent;
   }, Effect.uninterruptible);
 
+  listModelProfiles(): ModelProfile[] {
+    return this.#modelProfiles?.list() ?? [];
+  }
+
+  getModelProfile(id: string): ModelProfile | null {
+    return this.#modelProfiles?.get(id) ?? null;
+  }
+
+  readonly createModelProfile = Effect.fn("AgentService.createModelProfile")(function* (
+    this: AgentService,
+    input: CreateModelProfileInput,
+  ) {
+    const store = this.#modelProfiles;
+    if (!store) throw new Error("Model profiles store is not configured.");
+    return yield* store.create(input);
+  }).bind(this);
+
+  readonly updateModelProfile = Effect.fn("AgentService.updateModelProfile")(function* (
+    this: AgentService,
+    input: UpdateModelProfileInput,
+  ) {
+    const store = this.#modelProfiles;
+    if (!store) throw new Error("Model profiles store is not configured.");
+    const updated = yield* store.update(input);
+    for (const agent of this.#store.list()) {
+      if (agent.modelProfileId === updated.id) {
+        this.#drain.scheduleDrain(agent.id);
+      }
+    }
+    return updated;
+  }).bind(this);
+
+  readonly deleteModelProfile = Effect.fn("AgentService.deleteModelProfile")(function* (
+    this: AgentService,
+    id: string,
+  ) {
+    const store = this.#modelProfiles;
+    if (!store) throw new Error("Model profiles store is not configured.");
+    const removed = yield* store.delete(id);
+    if (!removed) return;
+    for (const agent of this.#store.list()) {
+      if (agent.modelProfileId === id) {
+        yield* this.updateAgent({ agentId: agent.id, modelProfileId: null }).pipe(Effect.ignore);
+      }
+    }
+  }).bind(this);
+
+  agentModelProfileState(agentId: string): AgentModelProfileState | null {
+    const agent = this.#store.get(agentId);
+    if (!agent?.modelProfileId || !this.#modelProfiles) return null;
+    const profile = this.#modelProfiles.get(agent.modelProfileId);
+    if (!profile) return null;
+    const limited = !this.#usageLimits.mayDrain(agentId);
+    const failed = !limited && this.#usageLimits.passesOver(agentId);
+    const decision = this.#evaluateModelProfile(agent, profile, limited || failed);
+    return buildAgentModelProfileState(agentId, profile, decision);
+  }
+
+  #evaluateModelProfile(
+    agent: AgentSummary,
+    profile: ModelProfile,
+    currentHardBlocked = false,
+  ): ModelProfileRouteDecision {
+    const entries = profile.entries.map((entry, index) => {
+      const descriptor = agentProviderDescriptor(entry.provider);
+      const reportsUsage = descriptor.reportsUsage;
+      const reading = reportsUsage
+        ? this.#providers.usageReadingFor(entry.provider, entry.providerAccountId, entry.model)
+        : null;
+      const choice: AgentModelChoice = {
+        provider: entry.provider,
+        model: entry.model,
+        ...(entry.providerAccountId !== undefined ? { providerAccountId: entry.providerAccountId } : {}),
+      };
+      const limit = usageLimitOf(choice);
+      return {
+        entry,
+        index,
+        reportsUsage,
+        reading,
+        providerAvailable: this.#modelChoiceReady(choice),
+        workspaceBlocked: workspaceAccessEnforced(agent) && workspaceOnlyUnavailable(entry.provider),
+        usageLimited: this.#usageLimits.isLimited(limit),
+        providerFailed: this.#usageLimits.isFailed(limit),
+      };
+    });
+    return evaluateModelProfileRoute({
+      profile,
+      entries,
+      current: agentModelChoice(agent),
+      nowSeconds: Date.now() / 1_000,
+      currentHardBlocked,
+    });
+  }
+
+  #modelProfileForAgent(agent: AgentSummary | undefined): ModelProfile | null {
+    if (!agent?.modelProfileId || !this.#modelProfiles) return null;
+    return this.#modelProfiles.get(agent.modelProfileId);
+  }
+
+  #modelProfileMove(agent: AgentSummary, profile: ModelProfile): { input: UpdateAgentInput; move: ModelMove | null } | null {
+    for (const provider of new Set(profile.entries.map((entry) => entry.provider))) {
+      if (agentProviderDescriptor(provider).reportsUsage) {
+        this.#readPoolWhenStale(provider);
+      }
+    }
+    if (this.#runsTurn(agent.id) || this.#mailbox.hasStartedDelivery(agent.id)) return null;
+    const limited = !this.#usageLimits.mayDrain(agent.id);
+    const failed = !limited && this.#usageLimits.passesOver(agent.id);
+    const currentHardBlocked = limited || failed;
+    const decision = this.#evaluateModelProfile(agent, profile, currentHardBlocked);
+    if (!decision.shouldSwitch || !decision.selected) return null;
+    if (decision.moveKind !== "return" && !currentHardBlocked && !this.#hasWaitingWork(agent.id)) return null;
+    const effort = decision.selected.reasoningEffort ?? agent.reasoningEffort;
+    return {
+      input: {
+        ...this.#moveInput(agent.id, decision.selected, effort),
+        ...(decision.moveKind === "fallback" ? { leaveUsageLimit: true } : {}),
+      },
+      move: decision.moveKind === "return" ? "return" : failed ? "provider-error" : null,
+    };
+  }
+
+  #modelProfileHasFallback(agent: AgentSummary, profile: ModelProfile): boolean {
+    const decision = this.#evaluateModelProfile(agent, profile, true);
+    return decision.shouldSwitch && decision.selected !== null;
+  }
+
   #usageLimitMove(agentId: string): { input: UpdateAgentInput; move: ModelMove | null } | null {
     const agent = this.#store.get(agentId);
     if (!agent) return null;
+    const profile = this.#modelProfileForAgent(agent);
+    if (profile) {
+      return this.#modelProfileMove(agent, profile);
+    }
     const pooled =
       this.#runsTurn(agentId) ||
       this.#mailbox.hasStartedDelivery(agentId) ||
@@ -5200,6 +5349,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   #mayFailOver(agentId: string): boolean {
+    const agent = this.#store.get(agentId);
+    const profile = this.#modelProfileForAgent(agent);
+    if (agent && profile) return this.#modelProfileHasFallback(agent, profile);
     return this.#usageLimitBackup(agentId) !== undefined || this.#poolBackup(agentId);
   }
 
@@ -5240,6 +5392,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   #waitsAtLimit(agentId: string): boolean {
+    const agent = this.#store.get(agentId);
+    const profile = this.#modelProfileForAgent(agent);
+    if (agent && profile) return !this.#modelProfileHasFallback(agent, profile);
     return !this.#usageLimitBackup(agentId, this.#queuedContinuation(agentId)) && !this.#poolBackup(agentId);
   }
 
@@ -5351,9 +5506,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           Effect.sync(() => {
             this.#poolReading.delete(provider);
             this.#refreshPoolInUse(provider);
-            for (const agent of this.#store.list())
-              if (agentModelChoice(agent).provider === provider && this.#hasWaitingWork(agent.id))
+            for (const agent of this.#store.list()) {
+              const profile = this.#modelProfileForAgent(agent);
+              const usesProvider = profile
+                ? profile.entries.some((entry) => entry.provider === provider)
+                : agentModelChoice(agent).provider === provider;
+              if (usesProvider && (this.#hasWaitingWork(agent.id) || (profile?.autoReturn ?? false)))
                 this.#drain.scheduleDrain(agent.id);
+            }
           }),
         ),
         Effect.forkIn(this.#scope, { startImmediately: true }),
@@ -5398,7 +5558,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   #mayContinueStoppedWork(agentId: string): boolean {
-    const returnTo = this.#store.get(agentId)?.usageLimitReturn;
+    const agent = this.#store.get(agentId);
+    const profile = this.#modelProfileForAgent(agent);
+    if (agent && profile) return this.#modelProfileHasFallback(agent, profile);
+    const returnTo = agent?.usageLimitReturn;
     return (
       Boolean(returnTo && this.#usageLimitReady(this.#returnTarget(returnTo))) ||
       this.#usageLimitBackup(agentId, true) !== undefined ||

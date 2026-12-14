@@ -46,6 +46,7 @@ import { desktopProviderDetectionCalls } from "./features/custom-providers/custo
 import { useProviderDetection } from "./features/custom-providers/provider-detection-context";
 import { createProviderDetectionStore } from "./features/custom-providers/stores/provider-detection-store";
 import { desktopEmailHost } from "./features/email/email-port";
+import { desktopModelProfilesApi } from "./features/model-profiles/model-profiles-store";
 import type { ServerStorageOptions } from "./features/files/ServerStoragePanel";
 import { useSetup } from "./features/onboarding/onboarding-context";
 import { useRemoteDesktop } from "./features/remote-desktop/remote-desktop-context";
@@ -573,7 +574,8 @@ function ServerSettings() {
   const { selectAgent, selectGlobalSearchMessage } = useNavigation();
   const { selectServer } = useServerSelection();
   const { setPendingAgentSelection } = useServerSwitch();
-  const { agentList, agentStatus } = useAgents();
+  const { agentList, agentStatus, modelOptions } = useAgents();
+  const { accountUsage } = useAuth();
   const { setupState, saveSetup } = useSetup();
   const { setSkillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect } = useSettings();
   const {
@@ -1014,6 +1016,19 @@ function ServerSettings() {
           onRecheckScreenRecording={recheckScreenRecording}
           storage={storageOptions(server())}
           providers={providerSettings(server())}
+          modelProfiles={
+            server().kind === "local" && desktopModelProfilesApi()
+              ? {
+                  agentStatus,
+                  modelOptions,
+                  accountUsage,
+                  runtimeStatuses: providerRuntimeStatuses,
+                  customProviders: () => localEndpoints.customProviders(),
+                  customAgents: () => localAgents.customAgents(),
+                  listAgents: () => appPort().agent.listAgents(server().id),
+                }
+              : undefined
+          }
           onSwitchToManageProviders={
             !server().active && serverCanAdminister(server(), "providers-v1")
               ? () => switchToManageProviders(server())

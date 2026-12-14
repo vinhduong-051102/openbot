@@ -230,10 +230,16 @@ type TeamApiAgentMethods = Pick<
   | "respondToBrowserTakeover"
 >;
 
-export type TeamApiAgents = TeamApiAgentMethods & {
-  on: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
-  off: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
-};
+export type TeamApiAgents = TeamApiAgentMethods &
+  Partial<
+    Pick<
+      AgentService,
+      "listModelProfiles" | "createModelProfile" | "updateModelProfile" | "deleteModelProfile" | "agentModelProfileState"
+    >
+  > & {
+    on: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
+    off: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;
+  };
 
 export type TeamApiMcpServers = Pick<
   AgentService,

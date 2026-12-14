@@ -2009,6 +2009,37 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         return { providers: clone(customProviders), restart: "restarted" };
       },
     },
+    modelProfiles: {
+      list: async () => [],
+      create: async (input) => ({
+        id: "mp_mock_0000000000000001",
+        name: input.name,
+        ...(input.description ? { description: input.description } : {}),
+        autoReturn: input.autoReturn ?? true,
+        entries: input.entries.map((entry) => ({
+          ...entry,
+          minRemainingPercent: entry.minRemainingPercent ?? 15,
+          windowScope: entry.windowScope ?? "any",
+        })),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }),
+      update: async (input) => ({
+        id: input.id,
+        name: input.name ?? "Mock Profile",
+        ...(input.description ? { description: input.description } : {}),
+        autoReturn: input.autoReturn ?? true,
+        entries: (input.entries ?? []).map((entry) => ({
+          ...entry,
+          minRemainingPercent: entry.minRemainingPercent ?? 15,
+          windowScope: entry.windowScope ?? "any",
+        })),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }),
+      delete: async () => undefined,
+      getAgentState: async () => null,
+    },
     acpRegistry: {
       search: async (query) =>
         clone(!query || registryEntry.name.toLowerCase().includes(query.toLowerCase()) ? [registryEntry] : []),
@@ -2964,6 +2995,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
           busyMessageMode,
           taskLimit,
           providerAccountId,
+          modelProfileId,
           backupModels,
           leaveUsageLimit: _leaveUsageLimit,
           allowAutomation,
@@ -2985,6 +3017,8 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
           if (flag === null) delete updated[key];
           else if (flag !== undefined) updated[key] = flag;
         }
+        if (modelProfileId === null) delete updated.modelProfileId;
+        else if (modelProfileId) updated.modelProfileId = modelProfileId;
         if (backupModels === null) delete updated.backupModels;
         else if (backupModels) updated.backupModels = backupModels;
         if (providerAccountId === null || (updates.provider && !providerAccountId)) delete updated.providerAccountId;

@@ -382,6 +382,7 @@ export function agentAccountSetup(agent: AgentSummary) {
   });
   return {
     providerAccountId: agent.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID,
+    modelProfileId: agent.modelProfileId ?? null,
     backupModels: agent.backupModels
       ? { automatic: agent.backupModels.automatic, order: agent.backupModels.order.map(backup) }
       : null,

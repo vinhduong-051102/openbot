@@ -87,6 +87,7 @@ import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
+import { ModelProfileStore } from "../backend/agent/model-profile-store";
 import { ProviderAccountStore } from "../backend/agent/provider-account-store";
 import { toToolOperationFailed } from "../backend/agent/tool-operation";
 import { AgentApiKeys } from "../backend/agent-api-keys";
@@ -2031,7 +2032,12 @@ export async function createApplicationServices({
     join(app.getPath("userData"), "openbot-provider-accounts-v1.json"),
     join(app.getPath("userData"), "provider-accounts"),
   );
-  await Promise.all([runCauseEffect(providerUse.load()), runCauseEffect(providerAccounts.load())]);
+  const modelProfiles = new ModelProfileStore(join(app.getPath("userData"), "openbot-model-profiles-v1.json"));
+  await Promise.all([
+    runCauseEffect(providerUse.load()),
+    runCauseEffect(providerAccounts.load()),
+    runCauseEffect(modelProfiles.load()),
+  ]);
   const providerRuntimesRoot =
     localServerChild?.runtimeRoot ??
     providerRuntimeRoot({
@@ -2686,6 +2692,7 @@ export async function createApplicationServices({
     requestTimeoutMs: 30_000,
     offProviders: providerUse.off(),
     providerAccounts,
+    modelProfiles,
     saveProviderUse: (provider, on) =>
       providerUse.set(provider, on).pipe(
         Effect.tap(() => providerRuntimes.providerUseChanged()),

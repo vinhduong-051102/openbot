@@ -646,6 +646,7 @@ import { routeMediaApprovalCredits } from "./team-api/route-media-approval-credi
 import { routeMemoryReview } from "./team-api/route-memory-review";
 import { routeMessageDelete } from "./team-api/route-message-delete";
 import { routeMessagePins } from "./team-api/route-message-pins";
+import { routeModelProfiles } from "./team-api/route-model-profiles";
 import { routeModelVisibility } from "./team-api/route-model-visibility";
 import { routeNearWallet } from "./team-api/route-near-wallet";
 import { routeNotificationRules, visibleNotificationRules } from "./team-api/route-notification-rules";
@@ -1881,6 +1882,7 @@ export class TeamApiServer {
       if ((await routeGoogleAppsUsage(context, this.#options.admin)) === "handled") return;
       if ((await routeProviderEnvironment(context, this.#options.admin)) === "handled") return;
       if ((await routeProviderDetection(context, this.#options.admin)) === "handled") return;
+      if ((await routeModelProfiles(context, this.#options.agents)) === "handled") return;
       if ((await routeModelVisibility(context, this.#options.admin)) === "handled") return;
       if ((await routeProviderDefault(context, this.#options.admin)) === "handled") return;
       if (

@@ -28,6 +28,7 @@ import { isAgentTaskLimit } from "./ipc-agent-tasks";
 import { isBoundedString, isIdentifier } from "./ipc-bounded-values";
 import { isBrowserProfileId } from "./ipc-browser-profiles";
 import { isHiddenAt } from "./ipc-hidden-agents";
+import { isModelProfileId } from "./ipc-model-profiles";
 import { type BusyMessageMode, isBusyMessageMode } from "./ipc-queue";
 import type { SidebarLayoutSnapshot } from "./ipc-sidebar-layout";
 import { type CodexLiveVoice, isCodexLiveVoice, isSpeechVoice, type SpeechVoice } from "./ipc-voice";
@@ -256,6 +257,7 @@ export interface AgentSummary {
   busyMessageMode?: BusyMessageMode;
   taskLimit?: number;
   providerAccountId?: string;
+  modelProfileId?: string | null;
   backupModels?: AgentBackupModels;
   usageLimitReturn?: AgentUsageLimitReturn;
   pendingRuntime?: AgentPendingRuntime;
@@ -317,6 +319,7 @@ function hasAgentSummaryFields(value: DynamicRecord): boolean {
     (value.busyMessageMode === undefined || isBusyMessageMode(value.busyMessageMode)) &&
     (value.taskLimit === undefined || isAgentTaskLimit(value.taskLimit)) &&
     (value.providerAccountId === undefined || isProviderAccountId(value.providerAccountId)) &&
+    (value.modelProfileId === undefined || value.modelProfileId === null || isModelProfileId(value.modelProfileId)) &&
     (value.backupModels === undefined || isAgentBackupModels(value.backupModels)) &&
     (value.usageLimitReturn === undefined || isAgentUsageLimitReturn(value.usageLimitReturn)) &&
     (value.pendingRuntime === undefined || isAgentPendingRuntime(value.pendingRuntime)) &&
@@ -348,6 +351,7 @@ export interface CreateAgentInput {
   model?: AgentModelId;
   reasoningEffort?: AgentReasoningEffort;
   providerAccountId?: string;
+  modelProfileId?: string | null;
   operationId?: string;
 }
 
@@ -372,6 +376,7 @@ export interface UpdateAgentInput {
   busyMessageMode?: BusyMessageMode | null;
   taskLimit?: number | null;
   providerAccountId?: string | null;
+  modelProfileId?: string | null;
   backupModels?: AgentBackupModels | null;
   leaveUsageLimit?: boolean;
   avatarSeed?: string;

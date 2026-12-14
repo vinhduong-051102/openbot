@@ -35,6 +35,7 @@ import {
   History,
   ItemGroup,
   KeyRound,
+  Layers,
   Monitor,
   RefreshCw,
   Settings,
@@ -66,6 +67,10 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { type ServerBrowserProfilesOptions, ServerBrowserProfilesPanel } from "../browser/ServerBrowserProfilesPanel";
+import {
+  type ServerModelProfilesOptions,
+  ServerModelProfilesPanel,
+} from "../model-profiles/ServerModelProfilesPanel";
 import type { CrmHost } from "../crm/crm-port";
 import { serverHasEmailMultiAccount } from "../email/email-access";
 import type { EmailHost } from "../email/email-port";
@@ -158,6 +163,7 @@ export interface ServerSettingsModalProps {
   storage?: ServerStorageOptions | undefined;
   hostedSites?: ServerHostedSitesOptions | undefined;
   providers?: HostProviderSettings | undefined;
+  modelProfiles?: ServerModelProfilesOptions | undefined;
   onSwitchToManageProviders?: (() => void) | undefined;
   agentImport?: ServerImportOptions | undefined;
   instanceTransfer?: ServerTransferOptions | undefined;
@@ -222,6 +228,7 @@ export type ServerSettingsSection =
   | "google-apps"
   | "sites"
   | "providers"
+  | "model-profiles"
   | "updates"
   | "import"
   | "transfer"
@@ -244,6 +251,10 @@ const sections = {
   "google-apps": { title: "settings.googleApps.title", description: "settings.googleApps.description" },
   sites: { title: "server.settings.hostedSitesTitle", description: "server.settings.hostedSitesDescription" },
   providers: { title: "server.settings.providersTitle", description: "server.settings.providersDescription" },
+  "model-profiles": {
+    title: "server.settings.modelProfilesTitle",
+    description: "server.settings.modelProfilesDescription",
+  },
   updates: { title: "server.settings.updatesTitle", description: "server.settings.updatesDescription" },
   import: { title: "server.settings.importTitle", description: "server.settings.importDescription" },
   transfer: { title: "server.settings.transferTitle", description: "server.settings.transferDescription" },
@@ -299,6 +310,7 @@ const SECTION_ROWS: Partial<Record<Section, readonly AppTextKey[]>> = {
 const NAV_SECTIONS: ReadonlyArray<{ value: Section; icon: typeof Settings; group?: AppTextKey }> = [
   { value: "general", icon: Settings },
   { value: "providers", icon: Sparkles },
+  { value: "model-profiles", icon: Layers },
   { value: "personality", icon: Smile },
   { value: "agents", icon: Bot, group: "server.settings.group.agents" },
   { value: "memory", icon: Brain, group: "server.settings.group.agents" },
@@ -328,6 +340,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     },
   );
   const [providerDetail, setProviderDetail] = createSignal<ProviderSettingsDetail | null>(null);
+  const [modelProfileDetail, setModelProfileDetail] = createSignal<SettingsCrumb | null>(null);
   const [importDetail, setImportDetail] = createSignal<ServerImportDetail | null>(null);
   const [vaultDetail, setVaultDetail] = createSignal<SettingsCrumb | null>(null);
   const crumbDetail = () => {
@@ -335,6 +348,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     if (section() === "import") return importDetail();
     if (section() === "roles") return roles.crumb();
     if (section() === "agents") return agents.crumb();
+    if (section() === "model-profiles") return modelProfileDetail();
     return section() === "providers" ? providerDetail() : null;
   };
   const [busy, setBusy] = createSignal<string | null>(null);
@@ -514,6 +528,8 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
         return Boolean(props.hostedSites);
       case "providers":
         return Boolean(props.providers || props.onSwitchToManageProviders);
+      case "model-profiles":
+        return Boolean(props.modelProfiles);
       case "updates":
         return Boolean(props.hostUpdate);
       case "import":
@@ -725,6 +741,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
         value === "google-apps" ||
         value === "sites" ||
         value === "providers" ||
+        value === "model-profiles" ||
         value === "updates" ||
         value === "import" ||
         value === "transfer" ||
@@ -1053,6 +1070,21 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                 run={run}
                 menuMount={modalElement}
                 showCopyError={host.showCopyError}
+              />
+            </Tabs.Content>
+          )}
+        </Show>
+        <Show when={props.modelProfiles}>
+          {(modelProfiles) => (
+            <Tabs.Content
+              value="model-profiles"
+              class="settings-modal-tab-panel server-settings-panel"
+              data-tab="model-profiles"
+            >
+              <ServerModelProfilesPanel
+                {...modelProfiles()}
+                menuMount={modalElement()}
+                onDetailChange={setModelProfileDetail}
               />
             </Tabs.Content>
           )}

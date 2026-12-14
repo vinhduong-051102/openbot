@@ -282,6 +282,7 @@ export interface AgentProfile {
   model: AgentModelId;
   reasoningEffort: AgentReasoningEffort;
   providerAccountId?: string | undefined;
+  modelProfileId?: ClientAgentSummary["modelProfileId"];
   access?: AgentAccess | undefined;
   computerUse?: boolean | undefined;
   allowAutomation?: boolean | undefined;

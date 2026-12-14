@@ -533,6 +533,7 @@ export interface OpenBotToolRouterHooks {
   agentModels(choice: Pick<AgentModelChoice, "provider" | "providerAccountId">): AgentModelOption[];
   poolModel?(provider: AgentProvider, model: string): AgentModelOption | undefined;
   providerAccounts: ProviderAccountRows;
+  getModelProfile?: (id: string) => { id: string; name: string } | null;
   providerStatuses(): readonly ProviderStatusRow[];
   customEndpoints(): readonly ListedCustomEndpoint[];
   preferredProvider(): AgentProvider;
@@ -4389,6 +4390,7 @@ export class OpenBotToolRouter {
         reasoningEffort,
         providerAccountId,
         backupModels,
+        modelProfileId,
         access,
         computerUse,
         ...fields
@@ -4402,6 +4404,7 @@ export class OpenBotToolRouter {
         Object.values(runtimeRequest).every((value) => value === undefined) &&
         providerAccountId === undefined &&
         backupModels === undefined &&
+        modelProfileId === undefined &&
         access === undefined &&
         computerUse === undefined &&
         avatarHue === undefined &&
@@ -4456,6 +4459,9 @@ export class OpenBotToolRouter {
         avatarPath === undefined
           ? undefined
           : yield* loadAvatarFile(avatarPath, sender.workspacePath, this.#avatarDecoder).pipe(toToolOperationFailed);
+      if (modelProfileId != null && this.#hooks.getModelProfile && !this.#hooks.getModelProfile(modelProfileId)) {
+        throw new Error(`Model profile not found: ${modelProfileId}`);
+      }
       const input: UpdateAgentInput = {
         agentId,
         ...(fields.name === undefined ? {} : { name: fields.name }),
@@ -4465,6 +4471,7 @@ export class OpenBotToolRouter {
         ...(fields.notifications === undefined ? {} : { notifications: fields.notifications }),
         ...runtime,
         ...(providerAccountId === undefined ? {} : { providerAccountId }),
+        ...(modelProfileId === undefined ? {} : { modelProfileId }),
         ...(backups === undefined ? {} : { backupModels: backups }),
         ...restrictionInput(access, computerUse),
         ...(avatarHue === undefined ? {} : { avatarHue }),

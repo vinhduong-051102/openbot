@@ -279,4 +279,12 @@ export const messages = defineMessages("agentSettings", {
     "Site sign-ins stay in the old profile. The agent must sign in to these sites again.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "The whole {provider} process runs in a sandbox, so a write outside fails. Available on macOS only.",
+  "agentSettings.modelProfile.label": "Model profile",
+  "agentSettings.modelProfile.none": "None (manual)",
+  "agentSettings.modelProfile.missing": "Deleted profile",
+  "agentSettings.modelProfile.manage": "Manage",
+  "agentSettings.modelProfile.activeNote":
+    "This agent uses the shared profile {name} (switches proactively by remaining quota %), so per-agent Backup models are hidden while a profile is attached.",
+  "agentSettings.modelProfile.emptyNote":
+    "Use a Model profile to share rules across agents and switch proactively by remaining quota %. To configure only this agent or ask before switching at 100% limit, use Backup models below.",
 });

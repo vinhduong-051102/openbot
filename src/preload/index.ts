@@ -284,6 +284,11 @@ import {
 } from "./app-decoding";
 import { decodeBackgroundProcesses } from "./background-process-decoding";
 import {
+  decodeAgentModelProfileStatePayload,
+  decodeModelProfileList,
+  decodeModelProfilePayload,
+} from "./model-profile-decoding";
+import {
   decodeBrowserBounds,
   decodeBrowserControlState,
   decodeBrowserDisplayState,
@@ -1387,6 +1392,13 @@ const openbotApi: OpenBotDesktopApi = {
     save: decodeCustomProviderResult,
     delete: decodeCustomProviderResult,
     update: decodeCustomProviderResult,
+  }),
+  modelProfiles: bridgeGroup(IPC_ENDPOINTS.modelProfiles, {
+    list: decodeModelProfileList,
+    create: decodeModelProfilePayload,
+    update: decodeModelProfilePayload,
+    delete: decodeVoid,
+    getAgentState: decodeAgentModelProfileStatePayload,
   }),
   acpRegistry: bridgeGroup(IPC_ENDPOINTS.acpRegistry, {
     search: decodeRegistryEntries,

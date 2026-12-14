@@ -12,6 +12,7 @@ import {
   type AgentDefaults,
   type AgentModelChoice,
   type AgentModelId,
+  type AgentModelProfileState,
   type AgentPermissionLevel,
   type AgentProviderId,
   type AgentReasoningEffort,
@@ -36,6 +37,7 @@ import {
   DEFAULT_AGENT_ACCESS,
   DEFAULT_AGENT_DEFAULTS,
   DEFAULT_BUSY_MESSAGE_MODE,
+  type ModelProfile,
   type ProviderRuntimeStatus,
   type ServerNotificationLevel,
   type UpdateAgentAdminSettingsInput,
@@ -104,6 +106,8 @@ import {
   BrowserProfileSelect,
   type BrowserProfileSelectProfile,
 } from "@openbot/ui/features/browser/BrowserProfileSelect";
+import { ModelProfileFallbackStatus } from "@openbot/ui/features/model-profiles/ModelProfileFallbackStatus";
+import { ModelProfileSelect } from "@openbot/ui/features/model-profiles/ModelProfileSelect";
 import { errorReference } from "@openbot/user-errors";
 import type { JSX } from "@solidjs/web";
 import {
@@ -164,6 +168,7 @@ export interface AgentSettingsPanelProps {
   ultrafast?: boolean | undefined;
   onFastModeChange?: ((fastMode: boolean, ultrafast: boolean) => void) | undefined;
   browserProfiles?: AgentBrowserProfileOptions | undefined;
+  modelProfiles?: AgentModelProfileOptions | undefined;
   notificationLevel?: AgentNotificationLevelOptions | undefined;
   busyMessageModeEditable?: boolean;
   busyMessageDefaultIsHost?: boolean;
@@ -213,6 +218,13 @@ export interface AgentBrowserProfileOptions {
   onManage: (trigger: HTMLElement) => void;
 }
 
+export interface AgentModelProfileOptions {
+  profiles: readonly ModelProfile[] | undefined;
+  activeState?: AgentModelProfileState | null | undefined;
+  onChange?: ((agentId: string, profileId: string | null) => Promise<void>) | undefined;
+  onManage?: ((trigger: HTMLElement) => void) | undefined;
+}
+
 export interface AgentNotificationLevelOptions {
   current: ServerNotificationLevel | null;
   serverLevel: ServerNotificationLevel;
@@ -256,6 +268,7 @@ interface AgentSettingsDraft {
   browserProfile: BrowserProfileChoice;
   browserProfileMoved: boolean;
   busyMessage: BusyMessageChoice;
+  modelProfileId: string | null;
   backupModels: AgentBackupModels | null;
   confirmingPermission: AgentPermissionLevel | null;
   runtime: AgentRuntimeSettings;
@@ -295,6 +308,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     browserProfile: "shared",
     browserProfileMoved: false,
     busyMessage: "default",
+    modelProfileId: null,
     backupModels: null,
     confirmingPermission: null,
     runtime: untrack(() => ({ ...props.runtimeSettings })),
@@ -452,6 +466,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
           String(agentMemoryEnabled(agent)),
           browserProfile,
           agent.busyMessageMode ?? "default",
+          agent.modelProfileId ?? "",
           JSON.stringify(agent.backupModels ?? null),
           runtimeSettings.provider,
           runtimeSettings.model,
@@ -496,6 +511,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
           state.browserProfile = browserProfile;
           if (agentChanged) state.browserProfileMoved = false;
           state.busyMessage = agent.busyMessageMode ?? "default";
+          state.modelProfileId = agent.modelProfileId ?? null;
           state.backupModels = agent.backupModels ?? null;
           if (agentChanged) state.confirmingPermission = null;
           state.runtime.provider = runtimeSettings.provider;
@@ -845,6 +861,44 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
       });
     }
   }
+
+  let modelProfileSave = 0;
+  async function saveModelProfile(next: string | null): Promise<void> {
+    const agentId = props.agent.id;
+    const previous = draft.modelProfileId;
+    const save = ++modelProfileSave;
+    setDraft((state) => {
+      state.modelProfileId = next;
+    });
+    const customChange = props.modelProfiles?.onChange;
+    if (customChange) {
+      try {
+        await customChange(agentId, next);
+        return;
+      } catch (error) {
+        if (!disposed && props.agent.id === agentId && modelProfileSave === save) {
+          setDraft((state) => {
+            state.modelProfileId = previous;
+            state.saveError = errorMessage(error, t("modelProfiles.saveFailed"));
+            state.saveErrorReference = errorReference(error);
+          });
+        }
+        return;
+      }
+    }
+    if (await saveAgentPatch({ modelProfileId: next }, agentId)) return;
+    if (!disposed && props.agent.id === agentId && modelProfileSave === save) {
+      setDraft((state) => {
+        state.modelProfileId = previous;
+      });
+    }
+  }
+
+  const activeModelProfileName = () => {
+    const id = draft.modelProfileId;
+    if (!id) return null;
+    return props.modelProfiles?.profiles?.find((profile) => profile.id === id)?.name ?? null;
+  };
 
   let backupModelsSave = 0;
   async function saveBackupModels(next: AgentBackupModels | null): Promise<void> {
@@ -1358,7 +1412,36 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                   onFastModeChange={props.onFastModeChange}
                 />
               </SettingsLinkGroup>
-              <Show when={props.backupModelsEditable}>
+              <Show when={props.modelProfiles}>
+                {(modelProfiles) => (
+                  <>
+                    <SettingsLinkGroup inset class="agent-settings-runtime-rows">
+                      <ModelProfileSelect
+                        value={draft.modelProfileId}
+                        profiles={modelProfiles().profiles}
+                        onChange={(next) => void saveModelProfile(next)}
+                        onManage={modelProfiles().onManage}
+                      />
+                    </SettingsLinkGroup>
+                    <Show when={modelProfiles().activeState?.isFallback}>
+                      <ModelProfileFallbackStatus
+                        state={modelProfiles().activeState}
+                        modelOptions={props.modelOptions}
+                        providers={props.agentStatus.providers}
+                        variant="banner"
+                      />
+                    </Show>
+                    <Show when={draft.modelProfileId}>
+                      <Text as="p" class="agent-settings-runtime-note" variant="caption" tone="muted">
+                        {t("agentSettings.modelProfile.activeNote", {
+                          name: activeModelProfileName() ?? t("agentSettings.modelProfile.missing"),
+                        })}
+                      </Text>
+                    </Show>
+                  </>
+                )}
+              </Show>
+              <Show when={props.backupModelsEditable && !draft.modelProfileId}>
                 <SettingsLinkGroup inset>
                   <SettingsLinkRow
                     ref={pageRowRef("backup-models")}

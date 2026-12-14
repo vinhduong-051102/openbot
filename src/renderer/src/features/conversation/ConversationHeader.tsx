@@ -1,6 +1,7 @@
 import { foreignProvider, isKnownAgentProvider } from "@openbot/contracts/agent-providers";
 import {
   type AgentModelId,
+  type AgentModelProfileState,
   type AgentProviderRef,
   type AgentReasoningEffort,
   agentNextProviderAccountId,
@@ -13,8 +14,9 @@ import { findModelOption, providerAccountName } from "@openbot/ui/components/pro
 import { ConversationHeader as SharedConversationHeader } from "@openbot/ui/features/conversation/ConversationHeader";
 import { ThreadHeader } from "@openbot/ui/features/conversation/threads/ThreadHeader";
 import { DRAFT_THREAD_ID, MAIN_THREAD_ID } from "@openbot/ui/features/conversation/threads/thread-types";
-import { Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import { actionToast } from "../../action-toast";
+import { desktopModelProfilesApi, getAgentModelProfileState } from "../model-profiles/model-profiles-store";
 import { useConversationViewScope } from "./conversation-scope";
 
 const loadAgentSettingsPanel = () => import("./AgentSettingsPanel");
@@ -124,6 +126,28 @@ export function ConversationHeader() {
       return undefined;
     return { running: runtimeLabel(running, next), next: runtimeLabel(next, running) };
   };
+  const [modelProfileState, setModelProfileState] = createSignal<AgentModelProfileState | null>(null);
+  let profileStateRequest = 0;
+  createEffect(
+    () => ({
+      local: props.server?.kind === "local" && Boolean(desktopModelProfilesApi()),
+      agentId: props.agent?.id ?? null,
+      profileId: props.agent?.modelProfileId ?? null,
+      provider: props.agent?.provider ?? null,
+      model: props.agent?.model ?? null,
+      usage: props.accountUsage,
+    }),
+    ({ local, agentId, profileId }) => {
+      const request = ++profileStateRequest;
+      if (!local || !agentId || !profileId) {
+        setModelProfileState(null);
+        return;
+      }
+      void getAgentModelProfileState(agentId).then((state) => {
+        if (request === profileStateRequest) setModelProfileState(state);
+      });
+    },
+  );
   return (
     <SharedConversationHeader
       agent={props.agent}
@@ -132,6 +156,7 @@ export function ConversationHeader() {
       onOpenSettings={() => setActiveRightPanel("settings")}
       onOpenChat={openMainChat()}
       titleSelected={titleSelected()}
+      modelProfileState={modelProfileState()}
       pendingModel={pendingModel()}
       modelPicker={{
         provider: settingsProvider(),

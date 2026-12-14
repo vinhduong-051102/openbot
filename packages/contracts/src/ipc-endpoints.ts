@@ -249,6 +249,13 @@ import type {
 } from "./ipc-attachments";
 import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "./ipc-bitwarden-connector";
 import type {
+  AgentModelProfileState,
+  CreateModelProfileInput,
+  DeleteModelProfileInput,
+  ModelProfile,
+  UpdateModelProfileInput,
+} from "./ipc-model-profiles";
+import type {
   BrowserBounds,
   BrowserControlState,
   BrowserDisplayState,
@@ -1173,6 +1180,13 @@ export const IPC_ENDPOINTS = {
     save: request<SaveCustomProviderInput, CustomProviderResult>()("custom-providers:save"),
     delete: request<DeleteCustomProviderInput, CustomProviderResult>()("custom-providers:delete"),
     update: request<UpdateCustomProviderInput, CustomProviderResult>()("custom-providers:update"),
+  },
+  modelProfiles: {
+    list: request<undefined, ModelProfile[]>()("model-profiles:list"),
+    create: request<CreateModelProfileInput, ModelProfile>()("model-profiles:create"),
+    update: request<UpdateModelProfileInput, ModelProfile>()("model-profiles:update"),
+    delete: request<DeleteModelProfileInput, void>()("model-profiles:delete"),
+    getAgentState: request<string, AgentModelProfileState | null>()("model-profiles:get-agent-state"),
   },
   providerDetection: {
     scanModelServers: scopedQuery<DetectedModelServer[], "required">()("provider-detection:scan-model-servers"),
@@ -2424,6 +2438,7 @@ export const IPC_GROUP_PATHS = {
   terminal: "terminal",
   skills: "skills",
   customProviders: "customProviders",
+  modelProfiles: "modelProfiles",
   providerDetection: "providerDetection",
   customAgents: "customAgents",
   acpRegistry: "acpRegistry",

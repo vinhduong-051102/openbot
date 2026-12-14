@@ -6,6 +6,13 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.2] - 2026-12-15
+
+### Added
+
+- Tính năng **Hồ sơ mô hình (`Model Profiles`)**: quản lý tập trung cấu hình kết hợp nhiều nhà cung cấp/model (tối đa 8 bậc) và tự động chuyển chủ động theo ngưỡng `%` hạn mức còn lại, hỗ trợ hysteresis chống nhảy qua lại (`autoReturn`) và hiển thị trạng thái dự phòng trong cài đặt/tiêu đề hội thoại.
+- Hỗ trợ đầy đủ đa ngôn ngữ Việt/Anh và chú thích phân biệt vai trò giữa **Hồ sơ mô hình** và **Mô hình dự phòng (`Backup Models`)**.
+
 ## [0.89.1] - 2026-12-14
 
 ### Changed

@@ -41,6 +41,7 @@ import {
   isCodexLiveVoice,
   isFilePreviewPageUrl,
   isMessageReaction,
+  isModelProfileId,
   isProviderAccountId,
   isReasoningEffort,
   isRoutineSchedule,
@@ -842,6 +843,11 @@ export function parseUpdateAgent(value: unknown): UpdateAgentInput {
     if (value.providerAccountId !== null && !isProviderAccountId(value.providerAccountId))
       throw new Error("Invalid provider account.");
     result.providerAccountId = value.providerAccountId;
+  }
+  if (value.modelProfileId !== undefined) {
+    if (value.modelProfileId !== null && !isModelProfileId(value.modelProfileId))
+      throw new Error("Invalid model profile id.");
+    result.modelProfileId = value.modelProfileId;
   }
   if (value.busyMessageMode !== undefined) {
     if (value.busyMessageMode !== null && !isBusyMessageMode(value.busyMessageMode)) {

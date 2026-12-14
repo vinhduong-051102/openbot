@@ -11,6 +11,7 @@ import {
   type AvatarHue,
   agentComputerUseEnabled,
   isAvatarHue,
+  isModelProfileId,
   isProviderAccountId,
   type UpdateAgentInput,
   workspaceAccessEnforced,
@@ -159,6 +160,13 @@ export const updateProfileToolSchema = z
       .nullable()
       .describe("Replaces the backup models. null removes them: the agent asks in the chat.")
       .optional(),
+    modelProfileId: z
+      .string()
+      .trim()
+      .refine(isModelProfileId, "Must be a valid model profile id.")
+      .nullable()
+      .describe("Model profile id to assign for quota-based multi-provider switching, or null to unassign.")
+      .optional(),
     access: z
       .enum(AGENT_ACCESS_MODES)
       .describe("workspace limits the agent to writing in its workspace. Only the user can set full.")
@@ -186,6 +194,7 @@ export const updateAgentsToolSchema = z
     provider: updateProfileFields.provider,
     model: updateProfileFields.model,
     reasoningEffort: updateProfileFields.reasoningEffort,
+    modelProfileId: updateProfileFields.modelProfileId,
     access: updateProfileFields.access,
     computerUse: updateProfileFields.computerUse,
     notifications: updateProfileFields.notifications,

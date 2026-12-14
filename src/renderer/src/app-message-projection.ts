@@ -256,6 +256,7 @@ export function agentProfilesEqual(left: AgentProfile, right: AgentProfile): boo
     left.model === right.model &&
     left.reasoningEffort === right.reasoningEffort &&
     left.providerAccountId === right.providerAccountId &&
+    (left.modelProfileId ?? null) === (right.modelProfileId ?? null) &&
     JSON.stringify(left.backupModels) === JSON.stringify(right.backupModels) &&
     (left.additionalFolders ?? []).join("\n") === (right.additionalFolders ?? []).join("\n") &&
     (left.excludedFolders ?? []).join("\n") === (right.excludedFolders ?? []).join("\n") &&

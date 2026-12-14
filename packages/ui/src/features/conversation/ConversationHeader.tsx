@@ -1,3 +1,4 @@
+import type { AgentModelProfileState } from "@openbot/contracts/ipc";
 import { Badge, Button, Clock3, Lock } from "@openbot/ui";
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
 import type { AgentProfile } from "@openbot/ui/data";
@@ -6,6 +7,7 @@ import { agentAccessLockLabel } from "@openbot/ui/features/agents/agent-access";
 import { RemoteDesktopIcon } from "@openbot/ui/features/conversation/ConversationIcons";
 import { PinnedMessages, type PinnedMessagesProps } from "@openbot/ui/features/conversation/PinnedMessages";
 import { TabShape } from "@openbot/ui/features/conversation/TabShape";
+import { ModelProfileFallbackStatus } from "@openbot/ui/features/model-profiles/ModelProfileFallbackStatus";
 import { useText } from "@openbot/ui/text";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createEffect, onSettled, Show } from "solid-js";
@@ -15,6 +17,7 @@ export interface ConversationHeaderProps {
   agent: AgentProfile | null | undefined;
   title?: JSX.Element | undefined;
   modelPicker: ComponentProps<typeof ProviderModelPicker>;
+  modelProfileState?: AgentModelProfileState | null | undefined;
   pendingModel?: ConversationHeaderPendingModel | undefined;
   onSettingsIntent: () => void;
   onOpenSettings: () => void;
@@ -156,6 +159,14 @@ export function ConversationHeader(props: ConversationHeaderProps) {
         {props.threads}
       </div>
       <div class="conversation-header-actions no-drag">
+        <Show when={props.agent && props.modelProfileState?.isFallback}>
+          <ModelProfileFallbackStatus
+            state={props.modelProfileState}
+            modelOptions={props.modelPicker.modelOptions}
+            providers={props.modelPicker.agentStatus.providers}
+            variant="badge"
+          />
+        </Show>
         <Show when={props.agent && props.pendingModel}>
           {(change) => {
             const detail = () => t("conversation.header.modelNextTurnDetail", change());

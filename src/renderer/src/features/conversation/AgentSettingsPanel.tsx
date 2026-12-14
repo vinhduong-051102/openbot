@@ -1,5 +1,6 @@
 import {
   type AgentBrowserProfile,
+  type AgentModelProfileState,
   agentAutomationAllowed,
   agentNotificationLevelMap,
   type BrowserProfileSummary,
@@ -27,6 +28,7 @@ import {
 } from "@openbot/ui/features/conversation/AgentSessionSettings";
 import SharedAgentSettingsPanel, {
   type AgentBrowserProfileOptions,
+  type AgentModelProfileOptions,
   type AgentNotificationLevelOptions,
   type AgentSettingsPanelProps as SharedAgentSettingsPanelProps,
 } from "@openbot/ui/features/conversation/AgentSettingsPanel";
@@ -50,6 +52,7 @@ import { conversationPort, type SharedTableCalls } from "./conversation-port";
 import type { AgentNotificationLevelCalls, ConversationRuntime } from "./conversation-runtime";
 import { type AgentMemoriesApi, agentMemoriesPort, type MemoriesPort } from "./memories-port";
 import { desktopMemorySourceApi, memorySourcePort } from "./memory-source-port";
+import { desktopModelProfilesApi, useModelProfilesState } from "../model-profiles/model-profiles-store";
 import type { EventRoutinesApi } from "./routine-webhooks-api";
 import {
   type AgentRoutinesApi,
@@ -115,6 +118,7 @@ interface AgentSettingsPanelProps
   onAddFromMarketplace?: ((agentId: string) => void) | undefined;
   files?: AgentFilesOptions | undefined;
   browserProfileCalls?: BrowserProfileCalls | undefined;
+  onManageModelProfiles?: ((trigger: HTMLElement) => void) | undefined;
   onManageBrowserProfiles?: ((trigger: HTMLElement) => void) | undefined;
   notificationLevelCalls?: AgentNotificationLevelCalls | undefined;
   serverNotificationLevel?: ServerNotificationLevel | undefined;
@@ -171,6 +175,48 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     instructions: { open: false },
     skills: { count: 0, open: false, reopenAfterMarketplace: false },
   });
+  const modelProfilesStore = useModelProfilesState();
+  const [modelProfileState, setModelProfileState] = createSignal<AgentModelProfileState | null>(null);
+  let modelProfileStateRequest = 0;
+  createEffect(
+    () => ({
+      local: props.localHost === true && Boolean(desktopModelProfilesApi()),
+      covered: props.workspaceCovered === true,
+      agentId: props.agent.id,
+      profileId: props.agent.modelProfileId ?? null,
+      provider: props.agent.provider,
+      model: props.agent.model,
+    }),
+    ({ local, covered, agentId, profileId }) => {
+      const request = ++modelProfileStateRequest;
+      if (!local || covered) {
+        setModelProfileState(null);
+        return;
+      }
+      modelProfilesStore.refresh().catch(() => undefined);
+      if (!profileId) {
+        setModelProfileState(null);
+        return;
+      }
+      modelProfilesStore.getAgentState(agentId).then(
+        (state) => {
+          if (request === modelProfileStateRequest) setModelProfileState(state);
+        },
+        () => {
+          if (request === modelProfileStateRequest) setModelProfileState(null);
+        },
+      );
+    },
+  );
+  const modelProfileOptions = (): AgentModelProfileOptions | undefined => {
+    if (props.localHost !== true || !desktopModelProfilesApi()) return undefined;
+    return {
+      profiles: modelProfilesStore.profiles(),
+      activeState: modelProfileState(),
+      onManage: props.onManageModelProfiles,
+    };
+  };
+
   const browserProfiles = createMemo(() => {
     const calls = props.browserProfileCalls;
     return calls ? createBrowserProfilesStore(() => calls) : undefined;
@@ -492,6 +538,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
       {...props}
       reveal={panelReveal()}
       browserProfiles={browserProfileOptions()}
+      modelProfiles={modelProfileOptions()}
       notificationLevel={notificationLevelOptions()}
       width={panelWidth()}
       onResize={setPanelWidth}

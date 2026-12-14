@@ -19,6 +19,7 @@ import {
   isAgentProvider,
   isAvatarHue,
   isAvatarSeed,
+  isModelProfileId,
   isReasoningEffort,
   isReleasedRoutineSchedule,
   MARKETPLACE_SUGGESTION_ITEM_TYPE_PREFIX,
@@ -494,6 +495,12 @@ export function agentUpdate(value: DynamicRecord, agentId: string): UpdateAgentI
       throw new HttpError(400, "reasoningEffort is invalid.");
     }
     result.reasoningEffort = value.reasoningEffort;
+  }
+  if (value.modelProfileId !== undefined) {
+    if (value.modelProfileId !== null && !isModelProfileId(value.modelProfileId)) {
+      throw new HttpError(400, "modelProfileId is invalid.");
+    }
+    result.modelProfileId = value.modelProfileId;
   }
   if (value.avatarSeed !== undefined) {
     if (!isAvatarSeed(value.avatarSeed)) throw new HttpError(400, "avatarSeed is invalid.");

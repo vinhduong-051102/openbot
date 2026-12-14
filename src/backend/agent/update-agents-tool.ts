@@ -29,6 +29,7 @@ function agentSettings(agent: AgentSummary, models: AgentModelOption[]) {
     name: agent.name,
     provider: agent.provider,
     model: agent.model,
+    modelProfileId: agent.modelProfileId ?? null,
     ...agentReasoningEffort(agent, models),
     ...(agent.pendingRuntime ? { pendingRuntime: agent.pendingRuntime } : {}),
     access: workspaceAccessEnforced(agent) ? "workspace" : "full",
@@ -53,15 +54,23 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       | "poolModel"
       | "providerAccounts"
       | "providerStatuses"
+      | "getModelProfile"
       | "updateAgent"
       | "redactMcp"
     >,
   ): Effect.fn.Return<OpenBotToolResponse, ToolOperationFailed> {
-    const { agentIds, provider, model, reasoningEffort, access, computerUse, notifications } =
+    const { agentIds, provider, model, reasoningEffort, modelProfileId, access, computerUse, notifications } =
       updateAgentsToolSchema.parse(params.arguments, { reportInput: true });
     const runtimeRequest = { provider, model, reasoningEffort };
-    if ([provider, model, reasoningEffort, access, computerUse, notifications].every((value) => value === undefined)) {
+    if (
+      [provider, model, reasoningEffort, modelProfileId, access, computerUse, notifications].every(
+        (value) => value === undefined,
+      )
+    ) {
       throw new Error("At least one setting is required.");
+    }
+    if (modelProfileId != null && hooks.getModelProfile && !hooks.getModelProfile(modelProfileId)) {
+      throw new Error(`Model profile not found: ${modelProfileId}`);
     }
     if (!hooks.listAgents().some((agent) => agent.id === senderAgentId)) {
       throw new Error("The calling agent no longer exists.");
@@ -103,6 +112,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
           {
             agentId,
             ...(notifications === undefined ? {} : { notifications }),
+            ...(modelProfileId === undefined ? {} : { modelProfileId }),
             ...runtime,
             ...restrictionInput(access, computerUse),
           },

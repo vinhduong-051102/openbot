@@ -2207,6 +2207,23 @@ export class ProviderRuntime implements ProviderPort {
     return this.usage(undefined, provider).pipe(Effect.ignore);
   }
 
+  usageReadingFor(
+    provider: AgentProvider,
+    accountId: string | undefined,
+    model: string,
+  ): Pick<AccountUsage["limits"][number], "primary" | "secondary"> | null {
+    const limit =
+      !accountId || accountId === DEFAULT_PROVIDER_ACCOUNT_ID
+        ? this.#usageUnreported.has(provider)
+          ? null
+          : (this.#lastUsage.get(provider) ?? null)
+        : (this.#providerAccounts?.keptUsage(accountId) ?? null);
+    if (!limit || limit.readFailed) return null;
+    const windows = usageQuotaForModel(limit, model);
+    if (!windows) return null;
+    return { primary: windows.primary, secondary: windows.secondary };
+  }
+
   readonly removeProviderAccount = Effect.fn("ProviderRuntime.removeProviderAccount")(function* (
     this: ProviderRuntime,
     provider: AgentProvider,
