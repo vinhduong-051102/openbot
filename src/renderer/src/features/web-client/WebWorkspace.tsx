@@ -3875,6 +3875,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       tabIds={workspace.preferences.sidebarTabIds()}
                       onTabIdsChange={workspace.preferences.setSidebarTabIds}
                       collapsedSectionIds={workspace.preferences.collapsedSidebarSectionIds()}
+                      sectionStyles={workspace.preferences.sidebarSectionStyles()}
+                      onSetSectionStyle={workspace.preferences.setSidebarSectionStyle}
                       onMutateLayout={workspace.mutateSidebarLayout}
                       sectionDuplicateSupported={
                         workspace.state.status === "online" &&

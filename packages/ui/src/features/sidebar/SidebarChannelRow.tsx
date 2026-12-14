@@ -18,6 +18,7 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
     dragOffset,
     draggedChatId,
     endChatDragging,
+    groupTargetChatId,
     chatIsFolderPinned,
     chatsDraggable,
     props,
@@ -136,6 +137,7 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
         "sidebar-agent-item",
         {
           "sidebar-agent-item-dragging": draggedChatId() === rowProps.channel.id,
+          "sidebar-agent-item-group-target": groupTargetChatId() === rowProps.channel.id,
           "sidebar-drag-shifting": dragOffset(rowProps.channel.id).y !== 0,
         },
       ]}
@@ -168,6 +170,11 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             {row()}
           </SidebarWaitTooltip>
         )}
+      </Show>
+      <Show when={groupTargetChatId() === rowProps.channel.id}>
+        <span class="sidebar-group-drop-pill" aria-hidden="true">
+          + {t("sidebar.group.dropHint")}
+        </span>
       </Show>
     </div>
   );

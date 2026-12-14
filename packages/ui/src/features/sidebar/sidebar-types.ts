@@ -15,6 +15,7 @@ import type { AgentProfile } from "../../data";
 import type { ThreadItem } from "../conversation/threads/thread-types";
 import type { ServerMenuProps } from "../servers/ServerMenu";
 import type { SidebarPinnedItem } from "./sidebar-pins";
+import type { SidebarSectionStyle, SidebarSectionStylesMap } from "./sidebar-section-styles";
 
 export const SIDEBAR_HIDDEN_GROUP_OPEN_ID = "hidden-agents:open";
 
@@ -76,6 +77,8 @@ export interface SidebarProps {
   tabIds?: readonly string[] | undefined;
   onTabIdsChange?: ((tabIds: string[]) => void) | undefined;
   collapsedSectionIds: string[];
+  sectionStyles?: SidebarSectionStylesMap | undefined;
+  onSetSectionStyle?: ((sectionId: string, style: SidebarSectionStyle | null) => void) | undefined;
   onMutateLayout: (action: SidebarLayoutAction) => Promise<void>;
   foldersSupported?: boolean | undefined;
   sectionDuplicateSupported?: boolean | undefined;

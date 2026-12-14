@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { ChannelAvatar } from "../channels/ChannelAvatar";
+import { SidebarGroupDialog } from "./SidebarGroupDialog";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarDialogs() {
@@ -80,6 +81,8 @@ export function SidebarDialogs() {
           />
         )}
       </Show>
+
+      <SidebarGroupDialog />
     </>
   );
 }

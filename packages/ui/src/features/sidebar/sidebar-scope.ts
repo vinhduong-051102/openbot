@@ -75,15 +75,19 @@ export function createSidebarScope(props: SidebarProps) {
   const {
     cancelSectionEditor,
     closeDelete,
+    closeGroupDialog,
     confirmDelete,
     confirmSectionDelete,
     deleteError,
     deleteTarget,
     channelDeleteTarget,
     deleting,
+    openCreateGroup: openCreateGroupDialog,
     openDelete,
+    openEditGroup,
     pending,
     releaseSectionNameInput,
+    saveGroupDialog,
     saveSectionEditor,
     sectionDeleteTarget,
     setSectionNameInput,
@@ -95,6 +99,11 @@ export function createSidebarScope(props: SidebarProps) {
     setListFilter(SIDEBAR_NO_LIST_FILTER);
     startCreateSectionEditor(agentId, parentId);
   };
+  const openCreateGroup = (options?: { chatIds?: readonly string[]; parentId?: string }) => {
+    setListFilter(SIDEBAR_NO_LIST_FILTER);
+    openCreateGroupDialog(options);
+  };
+  const sectionStyle = (sectionId: string) => props.sectionStyles?.[sectionId] ?? null;
   let agentList: HTMLElement | undefined;
   const foldersSupported = () => props.foldersSupported === true && layoutMutable();
   const dragFolders = () =>
@@ -122,6 +131,7 @@ export function createSidebarScope(props: SidebarProps) {
     filteredChatsBySection,
     foldersSupported,
     layoutMutable,
+    onGroupChats: (chatIds) => openCreateGroup({ chatIds }),
     orderedPeople,
     personById,
     props,
@@ -145,6 +155,7 @@ export function createSidebarScope(props: SidebarProps) {
     updateSidebarNativeDrag,
   } = createSidebarDragEngine({
     assignedSectionId,
+    canGroupChats: layoutMutable,
     canPinDraggedItem: dragState.canPinDraggedSidebarItem,
     chatKind,
     chatPinnedItems,
@@ -211,6 +222,7 @@ export function createSidebarScope(props: SidebarProps) {
     assignChatSection,
     cancelSectionEditor,
     closeDelete,
+    closeGroupDialog,
     confirmDelete,
     confirmSectionDelete,
     customSectionById,
@@ -237,6 +249,7 @@ export function createSidebarScope(props: SidebarProps) {
     filteredChats,
     filteredChatsBySection,
     foldersSupported,
+    groupTargetChatId: dragState.groupTargetChatId,
     handleListDragLeave,
     layoutDraggable,
     layoutMutable,
@@ -247,7 +260,9 @@ export function createSidebarScope(props: SidebarProps) {
     movePinnedItem,
     moveFolderTo,
     moveSection,
+    openCreateGroup,
     openDelete,
+    openEditGroup,
     orderedPeople,
     pending,
     pinnedDropActive: dragState.pinnedDropActive,
@@ -255,6 +270,7 @@ export function createSidebarScope(props: SidebarProps) {
     releaseSectionNameInput,
     reorderAnnouncement,
     resolvedPinnedItems,
+    saveGroupDialog,
     saveSectionEditor,
     scrollFades,
     sectionDeleteTarget,
@@ -267,6 +283,7 @@ export function createSidebarScope(props: SidebarProps) {
     sectionParent,
     sectionPosition,
     sectionSiblingIndex,
+    sectionStyle,
     sectionUnreadCount,
     setAgentListElement,
     setListFilter,

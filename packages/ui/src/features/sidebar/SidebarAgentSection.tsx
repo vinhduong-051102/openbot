@@ -6,6 +6,7 @@ import { SidebarChannelRow } from "./SidebarChannelRow";
 import { SidebarSectionDraft } from "./SidebarSectionEditor";
 import { SidebarSectionHeader } from "./SidebarSectionHeader";
 import { useSidebarScope } from "./sidebar-scope";
+import { sidebarSectionColorToken } from "./sidebar-section-styles";
 
 export function SidebarAgentSection(sectionProps: { sectionId: string; depth: number; stickyLevel: number }) {
   const {
@@ -18,11 +19,13 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
     sectionDragClasses,
     sectionIsCollapsed,
     sectionLabel,
+    sectionStyle,
   } = useSidebarScope();
   const { t } = useText();
   const sectionId = () => sectionProps.sectionId;
   const chats = () => filteredChatsBySection().get(sectionId()) ?? [];
   const custom = () => customSectionById().get(sectionId());
+  const style = () => (custom() ? sectionStyle(sectionId()) : null);
   const children = () => (custom() ? sectionChildren(sectionId()) : []);
   const name = () =>
     sectionId() === SIDEBAR_UNASSIGNED_SECTION_ID ? t("sidebar.section.unassigned") : (custom()?.name ?? "");
@@ -34,7 +37,10 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
       <section
         class={[
           "sidebar-chat-group sidebar-section",
-          { "sidebar-folder": Boolean(custom()) },
+          {
+            "sidebar-folder": Boolean(custom()),
+            "sidebar-folder-colored": Boolean(style()?.color),
+          },
           sectionDragClasses(sectionId()),
         ]}
         style={`--sidebar-drag-y: ${dragOffset(sectionId()).y}px;`}
@@ -42,6 +48,7 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
         data-section-id={sectionId()}
         data-depth={custom() ? String(sectionProps.depth) : undefined}
         data-sticky-level={custom() && headed() ? String(sectionProps.stickyLevel) : undefined}
+        data-group-color={sidebarSectionColorToken(style()?.color)}
       >
         <Show when={headed()}>
           <SidebarSectionHeader sectionId={sectionId()} name={name()} depth={sectionProps.depth} />

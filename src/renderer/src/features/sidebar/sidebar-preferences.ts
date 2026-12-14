@@ -5,6 +5,11 @@ import {
   type SidebarPinnedItem,
   sidebarPinnedItemKey,
 } from "@openbot/ui/features/sidebar/sidebar-pins";
+import {
+  normalizeSidebarSectionStyle,
+  type SidebarSectionStyle,
+  type SidebarSectionStylesMap,
+} from "@openbot/ui/features/sidebar/sidebar-section-styles";
 import { createMemo, createSignal } from "solid-js";
 import {
   readPendingSidebarPinScopes,
@@ -15,6 +20,11 @@ import {
   writeSidebarFolderPins,
   writeSidebarPins,
 } from "./sidebar-pins-storage";
+import {
+  readSidebarSectionStyles,
+  type SidebarSectionStylesByServer,
+  writeSidebarSectionStyles,
+} from "./sidebar-section-styles-storage";
 import { readSidebarCollapsed, type SidebarCollapsedByServer, writeSidebarCollapsed } from "./sidebar-sections-storage";
 import { readSidebarTabs, type SidebarTabsByServer, writeSidebarTabs } from "./sidebar-tabs-storage";
 
@@ -32,6 +42,9 @@ export function createSidebarPreferences(options: {
     readSidebarCollapsed(),
   );
   const [sidebarTabsByServer, setSidebarTabsByServer] = createSignal<SidebarTabsByServer>(readSidebarTabs());
+  const [sidebarSectionStylesByServer, setSidebarSectionStylesByServer] = createSignal<SidebarSectionStylesByServer>(
+    readSidebarSectionStyles(),
+  );
   const pendingScopes = readPendingSidebarPinScopes();
   const localChanges = new Map<string, number>();
 
@@ -41,6 +54,24 @@ export function createSidebarPreferences(options: {
   );
   const collapsedSidebarSectionIds = createMemo(() => sidebarCollapsedByServer()[options.scope()] ?? []);
   const sidebarTabIds = createMemo((): readonly string[] | undefined => sidebarTabsByServer()[options.scope()]);
+  const sidebarSectionStyles = createMemo<SidebarSectionStylesMap>(
+    () => sidebarSectionStylesByServer()[options.scope()] ?? {},
+  );
+
+  function setSidebarSectionStyle(sectionId: string, style: SidebarSectionStyle | null): void {
+    const serverId = options.scope();
+    const clean = normalizeSidebarSectionStyle(style);
+    setSidebarSectionStylesByServer((current) => {
+      const serverStyles = { ...(current[serverId] ?? {}) };
+      if (clean) serverStyles[sectionId] = clean;
+      else delete serverStyles[sectionId];
+      const next = { ...current };
+      if (Object.keys(serverStyles).length > 0) next[serverId] = serverStyles;
+      else delete next[serverId];
+      writeSidebarSectionStyles(next);
+      return next;
+    });
+  }
 
   function setSidebarTabIds(tabIds: string[]): void {
     const serverId = options.scope();
@@ -207,6 +238,8 @@ export function createSidebarPreferences(options: {
     collapsedSidebarSectionIds,
     toggleSidebarSection,
     collapseSidebarSection,
+    sidebarSectionStyles,
+    setSidebarSectionStyle,
     sidebarTabIds,
     setSidebarTabIds,
     pinnedSidebarItems,

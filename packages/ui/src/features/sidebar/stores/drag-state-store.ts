@@ -69,6 +69,11 @@ export function createSidebarDragStateStore(deps: {
     return target?.kind === "section-into" ? target.sectionId : null;
   });
 
+  const groupTargetChatId = createMemo(() => {
+    const target = drag.target;
+    return target?.kind === "chat-group" ? target.targetChatId : null;
+  });
+
   function draggedSidebarItem(): SidebarPinnedItem | null {
     const chatId = draggedChatId();
     const kind = chatId ? chatKind(chatId) : null;
@@ -156,6 +161,7 @@ export function createSidebarDragStateStore(deps: {
     draggedSidebarItem,
     draggingKind,
     emptyPinnedDropVisible,
+    groupTargetChatId,
     pinnedDropActive,
     resetDrag,
     sectionDragClasses,

@@ -6,6 +6,7 @@ import {
   CircleDot,
   ContextMenu,
   Copy,
+  Group,
   MessageCirclePlus,
   Moon,
   Pin,
@@ -22,7 +23,7 @@ import type { SidebarPinnedItem } from "./sidebar-pins";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarAgentContextMenu(menuProps: { agent: AgentProfile; pinned: boolean; userHidden?: boolean }) {
-  const { customSectionById, openDelete, props } = useSidebarScope();
+  const { customSectionById, layoutMutable, openCreateGroup, openDelete, props } = useSidebarScope();
   const { t } = useText();
   const ref = (): SidebarPinnedItem => ({ kind: "agent", id: menuProps.agent.id });
   const unread = () => props.unreadAgentIds?.has(menuProps.agent.id) ?? false;
@@ -113,6 +114,12 @@ export function SidebarAgentContextMenu(menuProps: { agent: AgentProfile; pinned
           </ContextMenu.Item>
         </Show>
         <SidebarMoveToSubmenu chatId={menuProps.agent.id} />
+        <Show when={layoutMutable() && !menuProps.userHidden}>
+          <ContextMenu.Item onSelectAfterClose={() => openCreateGroup({ chatIds: [menuProps.agent.id] })}>
+            <Group class="agent-context-icon size-4" aria-hidden="true" />
+            <span>{t("sidebar.group.withOthers")}</span>
+          </ContextMenu.Item>
+        </Show>
         <Show when={!menuProps.userHidden && props.onHideAgent}>
           <ContextMenu.Item onSelectAfterClose={() => props.onHideAgent?.(menuProps.agent.id)}>
             <Moon class="agent-context-icon size-4" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { Bot, Button, CheckCheck, ContextMenu, FolderPlus, Hash } from "@openbot/ui";
+import { Bot, Button, CheckCheck, ContextMenu, FolderPlus, Group, Hash } from "@openbot/ui";
 import { For, Show } from "solid-js";
 import { useText } from "../../text";
 import { SidebarChannelRow } from "./SidebarChannelRow";
@@ -20,6 +20,7 @@ export function SidebarNav() {
     handleListDragLeave,
     layoutMutable,
     listFiltered,
+    openCreateGroup,
     pending,
     props,
     reorderAnnouncement,
@@ -116,6 +117,10 @@ export function SidebarNav() {
                 </ContextMenu.Item>
               </Show>
               <Show when={layoutMutable()}>
+                <ContextMenu.Item onSelectAfterClose={() => openCreateGroup()}>
+                  <Group class="agent-context-icon size-4" aria-hidden="true" />
+                  <span>{t("sidebar.new.group")}</span>
+                </ContextMenu.Item>
                 <ContextMenu.Item onSelectAfterClose={() => startCreateSection()}>
                   <FolderPlus class="agent-context-icon size-4" aria-hidden="true" />
                   <span>{t("sidebar.new.section")}</span>

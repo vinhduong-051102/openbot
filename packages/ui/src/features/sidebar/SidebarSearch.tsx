@@ -1,4 +1,4 @@
-import { Bot, Button, DropdownMenu, FolderPlus, Hash } from "@openbot/ui";
+import { Bot, Button, DropdownMenu, FolderPlus, Group, Hash } from "@openbot/ui";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 import { SidebarFilterMenu } from "./SidebarFilterMenu";
@@ -6,7 +6,7 @@ import { PlusIcon, SearchIcon } from "./SidebarIcons";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarSearch() {
-  const { layoutMutable, props, startCreateSection } = useSidebarScope();
+  const { layoutMutable, openCreateGroup, props, startCreateSection } = useSidebarScope();
   const { t } = useText();
   return (
     <div class="sidebar-search-wrap">
@@ -49,6 +49,10 @@ export function SidebarSearch() {
                 </DropdownMenu.Item>
               </Show>
               <Show when={layoutMutable()}>
+                <DropdownMenu.Item onSelectAfterClose={() => openCreateGroup()}>
+                  <Group aria-hidden="true" />
+                  {t("sidebar.new.group")}
+                </DropdownMenu.Item>
                 <DropdownMenu.Item onSelectAfterClose={() => startCreateSection()}>
                   <FolderPlus aria-hidden="true" />
                   {t("sidebar.new.section")}

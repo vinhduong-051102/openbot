@@ -4,6 +4,7 @@ import { useText } from "../../text";
 import { MenuMark } from "./SidebarFilterMenu";
 import { SIDEBAR_NO_LIST_FILTER, sidebarFolderTreeIds } from "./sidebar-list-filter";
 import { useSidebarScope } from "./sidebar-scope";
+import { sidebarSectionColorToken } from "./sidebar-section-styles";
 import { SIDEBAR_ALL_TAB_ID, SIDEBAR_UNREAD_TAB_ID, type SidebarTab, sidebarFolderTabId } from "./sidebar-tabs";
 
 const TAB_SCROLL_MARGIN = 16;
@@ -76,9 +77,10 @@ function SidebarEditTabsMenu() {
 }
 
 function SidebarTabTrigger(props: { tab: SidebarTab }) {
-  const { sidebarTabs, props: sidebar } = useSidebarScope();
+  const { sectionStyle, sidebarTabs, props: sidebar } = useSidebarScope();
   const { t } = useText();
   const unread = () => sidebarTabs.tabUnreadCount(props.tab);
+  const tabColor = () => (props.tab.folder ? sectionStyle(props.tab.folder.id)?.color : undefined);
   const name = () => {
     if (props.tab.id === SIDEBAR_ALL_TAB_ID) return t("sidebar.tabs.all");
     if (props.tab.id === SIDEBAR_UNREAD_TAB_ID) return t("sidebar.filter.unread");
@@ -86,6 +88,11 @@ function SidebarTabTrigger(props: { tab: SidebarTab }) {
   };
   return (
     <SlidingTabs.Trigger value={props.tab.id} class="sidebar-tab" tabindex={sidebar.compact ? -1 : undefined}>
+      <Show when={tabColor()}>
+        {(color) => (
+          <span class="sidebar-tab-color-dot" data-group-color={sidebarSectionColorToken(color())} aria-hidden="true" />
+        )}
+      </Show>
       <span class="sidebar-tab-name">{name()}</span>
       <Show when={unread() > 0}>
         <Badge variant="secondary" class="sidebar-tab-count" aria-hidden="true">

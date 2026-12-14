@@ -1,6 +1,7 @@
 import type { ChannelSummary, SidebarSection } from "@openbot/contracts/ipc";
 import { createMemo, createStore } from "solid-js";
 import { currentText } from "../../../text";
+import type { SidebarSectionColor, SidebarSectionIcon } from "../sidebar-section-styles";
 import type { SidebarProps } from "../sidebar-types";
 
 interface SidebarPendingDelete {
@@ -21,9 +22,32 @@ interface SidebarSectionEditor {
   target: SidebarSectionEditorTarget;
 }
 
+export type SidebarGroupDialogState =
+  | {
+      mode: "create";
+      initialChatIds: string[];
+      parentId?: string;
+      saving: boolean;
+      error: string | null;
+    }
+  | {
+      mode: "edit";
+      sectionId: string;
+      saving: boolean;
+      error: string | null;
+    };
+
+export interface SidebarGroupSaveInput {
+  name: string;
+  color: SidebarSectionColor | null;
+  icon: SidebarSectionIcon | null;
+  chatIds: string[];
+}
+
 interface SidebarPending {
   deletion: SidebarPendingDelete | null;
   sectionEditor: SidebarSectionEditor | null;
+  groupDialog: SidebarGroupDialogState | null;
 }
 
 export function createSidebarPendingStore(deps: {
@@ -32,7 +56,11 @@ export function createSidebarPendingStore(deps: {
 }) {
   const { customSectionById, props } = deps;
 
-  const [pending, setPending] = createStore<SidebarPending>({ deletion: null, sectionEditor: null });
+  const [pending, setPending] = createStore<SidebarPending>({
+    deletion: null,
+    sectionEditor: null,
+    groupDialog: null,
+  });
   const deleting = () => pending.deletion?.deleting === true;
   const deleteError = () => pending.deletion?.error ?? null;
   let sectionNameInput: HTMLInputElement | undefined;
@@ -210,24 +238,132 @@ export function createSidebarPendingStore(deps: {
     beginDelete();
     try {
       await props.onMutateLayout({ type: "delete", sectionId: deletion.id });
+      props.onSetSectionStyle?.(deletion.id, null);
       closeDelete();
     } catch (error) {
       failDelete(error);
     }
   }
 
+  function openCreateGroup(options?: { chatIds?: readonly string[]; parentId?: string }): void {
+    props.onExpand();
+    const initialChatIds = [...new Set(options?.chatIds ?? [])];
+    setPending((state) => {
+      state.sectionEditor = null;
+      state.groupDialog = {
+        mode: "create",
+        initialChatIds,
+        ...(options?.parentId ? { parentId: options.parentId } : {}),
+        saving: false,
+        error: null,
+      };
+    });
+  }
+
+  function openEditGroup(sectionId: string): void {
+    if (!customSectionById().has(sectionId)) return;
+    props.onExpand();
+    setPending((state) => {
+      state.sectionEditor = null;
+      state.groupDialog = {
+        mode: "edit",
+        sectionId,
+        saving: false,
+        error: null,
+      };
+    });
+  }
+
+  function closeGroupDialog(): void {
+    if (pending.groupDialog?.saving) return;
+    setPending((state) => {
+      state.groupDialog = null;
+    });
+  }
+
+  async function saveGroupDialog(input: SidebarGroupSaveInput): Promise<void> {
+    const current = pending.groupDialog;
+    if (!current || current.saving) return;
+    const trimmed = input.name.trim();
+    if (!trimmed) return;
+    setPending((state) => {
+      if (!state.groupDialog) return;
+      state.groupDialog.saving = true;
+      state.groupDialog.error = null;
+    });
+    const style = input.color || input.icon ? { color: input.color, icon: input.icon } : null;
+    const chatIds = [...new Set(input.chatIds)];
+    try {
+      if (current.mode === "create") {
+        const [firstChatId, ...restChatIds] = chatIds;
+        await props.onMutateLayout({
+          type: "create",
+          name: trimmed,
+          ...(firstChatId ? { agentId: firstChatId } : {}),
+          ...(current.parentId ? { parentId: current.parentId } : {}),
+        });
+        const created = props.layout.sections.find(
+          (section) => section.name.toLocaleLowerCase() === trimmed.toLocaleLowerCase(),
+        );
+        if (created) {
+          props.onSetSectionStyle?.(created.id, style);
+          for (const chatId of restChatIds) {
+            await props.onMutateLayout({ type: "assign", agentId: chatId, sectionId: created.id });
+          }
+        }
+      } else {
+        const sectionId = current.sectionId;
+        const existing = customSectionById().get(sectionId);
+        if (existing && existing.name !== trimmed) {
+          await props.onMutateLayout({ type: "rename", sectionId, name: trimmed });
+        }
+        props.onSetSectionStyle?.(sectionId, style);
+        const hiddenIds = new Set((props.userHiddenAgents ?? []).map((entry) => entry.agentId));
+        const visibleChatIds = new Set<string>([
+          ...props.agents.filter((agent) => !hiddenIds.has(agent.id)).map((agent) => agent.id),
+          ...(props.channels ?? []).filter((channel) => !channel.archived).map((channel) => channel.id),
+        ]);
+        const desiredSet = new Set(chatIds);
+        for (const chatId of chatIds) {
+          if (props.layout.agentAssignments[chatId] !== sectionId) {
+            await props.onMutateLayout({ type: "assign", agentId: chatId, sectionId });
+          }
+        }
+        for (const chatId of visibleChatIds) {
+          if (props.layout.agentAssignments[chatId] === sectionId && !desiredSet.has(chatId)) {
+            await props.onMutateLayout({ type: "assign", agentId: chatId, sectionId: null });
+          }
+        }
+      }
+      setPending((state) => {
+        state.groupDialog = null;
+      });
+    } catch (error) {
+      setPending((state) => {
+        if (!state.groupDialog) return;
+        const text = currentText();
+        state.groupDialog.error = text.errorMessage(error, text.t("sidebar.section.saveFailed"));
+        state.groupDialog.saving = false;
+      });
+    }
+  }
+
   return {
     cancelSectionEditor,
     closeDelete,
+    closeGroupDialog,
     confirmDelete,
     confirmSectionDelete,
     deleteError,
     deleteTarget,
     channelDeleteTarget,
     deleting,
+    openCreateGroup,
     openDelete,
+    openEditGroup,
     pending,
     releaseSectionNameInput,
+    saveGroupDialog,
     saveSectionEditor,
     sectionDeleteTarget,
     setSectionNameInput,

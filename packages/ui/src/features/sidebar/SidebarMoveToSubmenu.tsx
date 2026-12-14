@@ -1,7 +1,9 @@
 import { Check, ChevronRight, ContextMenu, Folder, FolderInput, FolderPlus } from "@openbot/ui";
+import { Dynamic } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { useText } from "../../text";
 import { useSidebarScope } from "./sidebar-scope";
+import { sidebarSectionColorToken, sidebarSectionIconComponent } from "./sidebar-section-styles";
 
 export function SidebarMoveToSubmenu(menuProps: { chatId: string }) {
   const {
@@ -10,6 +12,7 @@ export function SidebarMoveToSubmenu(menuProps: { chatId: string }) {
     layoutMutable,
     props,
     sectionLabel,
+    sectionStyle,
     startCreateSection,
     visibleSectionIds,
   } = useSidebarScope();
@@ -33,17 +36,32 @@ export function SidebarMoveToSubmenu(menuProps: { chatId: string }) {
             aria-label={t("sidebar.moveTo")}
           >
             <For each={folderIds()}>
-              {(sectionId) => (
-                <ContextMenu.Item onSelect={() => assignChatSection(menuProps.chatId, sectionId)}>
-                  <Show
-                    when={currentSectionId() === sectionId}
-                    fallback={<Folder class="agent-context-icon size-4" aria-hidden="true" />}
-                  >
-                    <Check class="agent-context-icon size-4" aria-hidden="true" />
-                  </Show>
-                  <span>{sectionLabel(sectionId)}</span>
-                </ContextMenu.Item>
-              )}
+              {(sectionId) => {
+                const style = () => sectionStyle(sectionId);
+                return (
+                  <ContextMenu.Item onSelect={() => assignChatSection(menuProps.chatId, sectionId)}>
+                    <Show
+                      when={currentSectionId() === sectionId}
+                      fallback={
+                        <span
+                          class="sidebar-menu-group-icon"
+                          data-group-color={sidebarSectionColorToken(style()?.color)}
+                          aria-hidden="true"
+                        >
+                          <Dynamic
+                            component={sidebarSectionIconComponent(style()?.icon)}
+                            class="agent-context-icon size-4"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      }
+                    >
+                      <Check class="agent-context-icon size-4" aria-hidden="true" />
+                    </Show>
+                    <span>{sectionLabel(sectionId)}</span>
+                  </ContextMenu.Item>
+                );
+              }}
             </For>
             <ContextMenu.Item onSelect={() => assignChatSection(menuProps.chatId, null)}>
               <Show

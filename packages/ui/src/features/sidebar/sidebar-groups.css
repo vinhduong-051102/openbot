@@ -1,0 +1,477 @@
+/* Visual grouping, accent colors, indentation guides, and quick-group dialog for sidebar folders. */
+
+[data-group-color="group-blue"] {
+  --sidebar-group-accent: var(--openbot-group-blue);
+}
+[data-group-color="group-indigo"] {
+  --sidebar-group-accent: var(--openbot-group-indigo);
+}
+[data-group-color="group-violet"] {
+  --sidebar-group-accent: var(--openbot-group-violet);
+}
+[data-group-color="group-pink"] {
+  --sidebar-group-accent: var(--openbot-group-pink);
+}
+[data-group-color="group-red"] {
+  --sidebar-group-accent: var(--openbot-group-red);
+}
+[data-group-color="group-orange"] {
+  --sidebar-group-accent: var(--openbot-group-orange);
+}
+[data-group-color="group-amber"] {
+  --sidebar-group-accent: var(--openbot-group-amber);
+}
+[data-group-color="group-green"] {
+  --sidebar-group-accent: var(--openbot-group-green);
+}
+[data-group-color="group-teal"] {
+  --sidebar-group-accent: var(--openbot-group-teal);
+}
+[data-group-color="group-cyan"] {
+  --sidebar-group-accent: var(--openbot-group-cyan);
+}
+
+/* Compact sidebar keeps clean icon-only appearance */
+.sidebar.sidebar-compact .sidebar-folder {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Group container card in expanded sidebar */
+.sidebar:not(.sidebar-compact) .sidebar-folder {
+  padding: 3px 3px 4px;
+  border: 1px solid
+    color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-text-primary)) 11%, var(--openbot-border-strong));
+  border-radius: var(--openbot-radius-lg);
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-bg-surface)) 5%, var(--openbot-bg-surface));
+}
+
+.sidebar:not(.sidebar-compact) .sidebar-folder.sidebar-folder-colored {
+  border-color: color-mix(in srgb, var(--sidebar-group-accent) 26%, var(--openbot-border-strong));
+  background: color-mix(in srgb, var(--sidebar-group-accent) 7%, var(--openbot-bg-surface));
+}
+
+.sidebar:not(.sidebar-compact) .sidebar-folder + .sidebar-folder,
+.sidebar:not(.sidebar-compact) .sidebar-folder + .sidebar-section,
+.sidebar:not(.sidebar-compact) .sidebar-section + .sidebar-folder {
+  margin-top: var(--openbot-space-2);
+}
+
+/* Sticky header seamlessly matches group card background */
+.sidebar:not(.sidebar-compact) .sidebar-folder > header {
+  border-radius: var(--openbot-radius-md);
+  background: transparent;
+}
+
+.sidebar:not(.sidebar-compact) .sidebar-folder > header.sidebar-folder-header {
+  position: sticky;
+  gap: var(--openbot-space-0-5);
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-bg-surface)) 5%, var(--openbot-bg-surface));
+}
+
+.sidebar:not(.sidebar-compact) .sidebar-folder.sidebar-folder-colored > header.sidebar-folder-header {
+  background: color-mix(in srgb, var(--sidebar-group-accent) 7%, var(--openbot-bg-surface));
+}
+
+/* Group icon badge */
+.sidebar-folder-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--openbot-radius-sm);
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-text-muted)) 16%, transparent);
+  color: var(--sidebar-group-accent, var(--openbot-text-secondary));
+}
+
+.sidebar-folder-badge .sidebar-folder-icon {
+  color: inherit;
+}
+
+.sidebar-folder > header .sidebar-section-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--openbot-space-1-5);
+}
+
+.sidebar-folder > header .sidebar-section-chevron {
+  opacity: 0.72;
+  color: var(--openbot-text-muted);
+}
+
+.sidebar-folder > header .sidebar-section-toggle:hover .sidebar-section-chevron,
+.sidebar-folder > header .sidebar-section-toggle:focus-visible .sidebar-section-chevron {
+  opacity: 1;
+  color: var(--openbot-text-primary);
+}
+
+/* Always-visible member count pill on folders */
+.sidebar-folder-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 0 auto;
+  padding: 0 5px;
+  border-radius: var(--openbot-radius-pill);
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-text-muted)) 14%, transparent);
+  color: var(--sidebar-group-accent, var(--openbot-text-muted));
+  font-size: var(--openbot-text-xs);
+  font-weight: var(--openbot-weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quick manage button on folder header hover */
+.sidebar-folder-manage-btn {
+  flex: 0 0 auto;
+  width: var(--openbot-control-xs);
+  height: var(--openbot-control-xs);
+  margin-inline-end: var(--openbot-space-0-5);
+  color: var(--openbot-text-muted);
+  opacity: 0;
+  transition:
+    opacity var(--openbot-duration-hover) ease-out,
+    color var(--openbot-duration-hover) ease-out,
+    background-color var(--openbot-duration-hover) ease-out;
+}
+
+.sidebar-folder > header:hover .sidebar-folder-manage-btn,
+.sidebar-folder > header:focus-within .sidebar-folder-manage-btn {
+  opacity: 1;
+}
+
+.sidebar-folder-manage-btn:hover,
+.sidebar-folder-manage-btn:focus-visible {
+  background: var(--openbot-hover);
+  color: var(--openbot-text-primary);
+}
+
+/* Indented body with subtle guide line inside each folder */
+.sidebar:not(.sidebar-compact) .sidebar-folder > .sidebar-section-collapse > .sidebar-section-body {
+  margin-top: var(--openbot-space-0-5);
+  margin-inline-start: 9px;
+  padding-inline-start: 7px;
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-text-muted)) 28%, transparent);
+}
+
+.sidebar:not(.sidebar-compact)
+  .sidebar-folder.sidebar-folder-colored
+  > .sidebar-section-collapse
+  > .sidebar-section-body {
+  border-inline-start-color: color-mix(in srgb, var(--sidebar-group-accent) 44%, transparent);
+}
+
+/* Nested subfolder styling */
+.sidebar:not(.sidebar-compact) .sidebar-folder > .sidebar-section-collapse > .sidebar-section-body > .sidebar-folder {
+  margin-top: var(--openbot-space-1-5);
+}
+
+/* Menu & Tab accents */
+.sidebar-menu-group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sidebar-group-accent, var(--openbot-text-secondary));
+}
+
+.sidebar-tab-color-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--openbot-radius-pill);
+  background: var(--sidebar-group-accent);
+}
+
+/* Drag-agent-onto-agent quick group target */
+.sidebar-agent-item-group-target {
+  position: relative;
+  border-radius: var(--openbot-radius-md);
+  background: var(--openbot-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--openbot-accent-strong);
+}
+
+.sidebar-group-drop-pill {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  inset-inline-end: var(--openbot-space-2);
+  transform: translateY(-50%);
+  padding: 3px var(--openbot-space-2);
+  border-radius: var(--openbot-radius-pill);
+  background: var(--openbot-accent);
+  color: var(--openbot-text-on-accent);
+  font-size: var(--openbot-text-xs);
+  font-weight: var(--openbot-weight-semibold);
+  line-height: 1.2;
+  pointer-events: none;
+  box-shadow: 0 2px 8px var(--openbot-shadow-menu);
+}
+
+/* Quick Group & Edit Group Dialog */
+.sidebar-group-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(82vh, 680px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar-group-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-group-dialog-preview {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--openbot-control-md);
+  height: var(--openbot-control-md);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--openbot-radius-md);
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-text-muted)) 18%, var(--openbot-bg-control));
+  color: var(--sidebar-group-accent, var(--openbot-text-primary));
+  border: 1px solid
+    color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-border-strong)) 32%, var(--openbot-border-strong));
+}
+
+.sidebar-group-dialog-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--openbot-space-3);
+  overflow-y: auto;
+}
+
+.sidebar-group-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-1-5);
+}
+
+.sidebar-group-field-label {
+  color: var(--openbot-text-secondary);
+  font-size: var(--openbot-text-xs);
+  font-weight: var(--openbot-weight-semibold);
+}
+
+.sidebar-group-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--openbot-space-1-5);
+}
+
+.sidebar-group-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--openbot-radius-pill);
+  background: var(--sidebar-group-accent);
+  color: var(--openbot-text-on-accent);
+  border: 2px solid transparent;
+  transition:
+    transform var(--openbot-duration-hover) ease,
+    box-shadow var(--openbot-duration-hover) ease;
+}
+
+.sidebar-group-swatch:hover {
+  transform: scale(1.08);
+  background: var(--sidebar-group-accent);
+}
+
+.sidebar-group-swatch.is-selected {
+  box-shadow:
+    0 0 0 2px var(--openbot-bg-surface),
+    0 0 0 4px var(--sidebar-group-accent, var(--openbot-text-primary));
+}
+
+.sidebar-group-swatch-default {
+  background: var(--openbot-bg-control);
+  border: 1.5px dashed var(--openbot-border-strong);
+  color: var(--openbot-text-secondary);
+}
+
+.sidebar-group-swatch-default:hover {
+  background: var(--openbot-bg-control-hover);
+}
+
+.sidebar-group-icons {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--openbot-space-1);
+}
+
+.sidebar-group-icon-option {
+  width: 100%;
+  height: var(--openbot-control-md);
+  padding: 0;
+  border-radius: var(--openbot-radius-md);
+  color: var(--openbot-text-secondary);
+  border: 1px solid transparent;
+}
+
+.sidebar-group-icon-option:hover {
+  background: var(--openbot-hover);
+  color: var(--openbot-text-primary);
+}
+
+.sidebar-group-icon-option.is-selected {
+  background: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-accent)) 18%, transparent);
+  border-color: color-mix(in srgb, var(--sidebar-group-accent, var(--openbot-accent)) 45%, transparent);
+  color: var(--sidebar-group-accent, var(--openbot-accent-text));
+}
+
+.sidebar-group-members-field {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sidebar-group-members-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--openbot-space-2);
+}
+
+.sidebar-group-members-count {
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-group-members-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-1-5);
+}
+
+.sidebar-group-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--openbot-space-1-5);
+}
+
+.sidebar-group-filter-pills,
+.sidebar-group-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--openbot-space-1);
+}
+
+.sidebar-group-filter-pill {
+  height: var(--openbot-control-xs);
+  padding: 0 var(--openbot-space-2);
+  border-radius: var(--openbot-radius-pill);
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-xs);
+}
+
+.sidebar-group-filter-pill.is-active {
+  background: var(--openbot-bg-control-active);
+  color: var(--openbot-text-primary);
+}
+
+.sidebar-group-bulk-btn {
+  height: var(--openbot-control-xs);
+  padding: 0 var(--openbot-space-2);
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-xs);
+}
+
+.sidebar-group-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-0-5);
+  max-height: 220px;
+  margin: 0;
+  padding: var(--openbot-space-1);
+  list-style: none;
+  overflow-y: auto;
+  border: 1px solid var(--openbot-border-strong);
+  border-radius: var(--openbot-radius-md);
+  background: var(--openbot-bg-canvas);
+}
+
+.sidebar-group-member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--openbot-space-2);
+  padding: var(--openbot-space-1-5) var(--openbot-space-2);
+  border-radius: var(--openbot-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--openbot-duration-hover) ease;
+}
+
+.sidebar-group-member-row:hover {
+  background: var(--openbot-hover);
+}
+
+.sidebar-group-member-row.is-checked {
+  background: color-mix(in srgb, var(--openbot-accent) 10%, transparent);
+}
+
+.sidebar-group-member-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--openbot-control-xs);
+  height: var(--openbot-control-xs);
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-group-member-avatar .agent-avatar,
+.sidebar-group-member-avatar .channel-avatar {
+  width: var(--openbot-control-xs);
+  height: var(--openbot-control-xs);
+}
+
+.sidebar-group-member-copy {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.sidebar-group-member-name {
+  overflow: hidden;
+  color: var(--openbot-text-primary);
+  font-size: var(--openbot-text-sm);
+  font-weight: var(--openbot-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-group-member-role {
+  overflow: hidden;
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-group-member-badge {
+  flex: 0 0 auto;
+  max-width: 120px;
+  overflow: hidden;
+  font-size: var(--openbot-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-group-member-empty {
+  padding: 20px var(--openbot-space-3);
+  color: var(--openbot-text-muted);
+  font-size: var(--openbot-text-sm);
+  text-align: center;
+}

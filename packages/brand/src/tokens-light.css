@@ -54,6 +54,17 @@
   --openbot-accent-soft: rgba(0, 124, 247, 0.12);
   --openbot-accent-strong: rgba(0, 124, 247, 0.26);
 
+  --openbot-group-blue: #1a6de8;
+  --openbot-group-indigo: #4b55d6;
+  --openbot-group-violet: #7c47db;
+  --openbot-group-pink: #cf3482;
+  --openbot-group-red: #cf372b;
+  --openbot-group-orange: #cc6414;
+  --openbot-group-amber: #a87b08;
+  --openbot-group-green: #1d8f4f;
+  --openbot-group-teal: #13877b;
+  --openbot-group-cyan: #147dad;
+
   --openbot-chart-series-codex: #8e4fc0;
   --openbot-chart-series-grok: #16849b;
   --openbot-chart-series-extra-1: #c4336b;

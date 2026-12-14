@@ -1,4 +1,4 @@
-import { SIDEBAR_PEOPLE_SECTION_ID } from "@openbot/contracts/ipc";
+import { SIDEBAR_PEOPLE_SECTION_ID, SIDEBAR_UNASSIGNED_SECTION_ID } from "@openbot/contracts/ipc";
 
 export interface DragSlot {
   bottom: number;
@@ -42,7 +42,7 @@ export interface ChatDragSlot {
   chatId: string;
   bottom: number;
   centerY: number;
-  element: HTMLElement;
+  element?: HTMLElement | undefined;
   height: number;
   sectionId: string;
   top: number;
@@ -83,6 +83,7 @@ export type SidebarDragSource =
 export type SidebarDropTarget =
   | { kind: "pinned"; key: string | null }
   | { kind: "chat"; target: ChatDropTarget }
+  | { kind: "chat-group"; targetChatId: string; sectionId: string }
   | { kind: "section"; sectionId: string }
   | { kind: "person"; target: PersonDropTarget }
   | { kind: "section-order"; target: SectionDropTarget }
@@ -120,6 +121,7 @@ export interface SidebarDrag {
 }
 
 export interface SidebarDragWorld {
+  canGroupChats?: boolean | undefined;
   chatScrollDelta: number;
   chatSlots: Map<string, ChatDragSlot>;
   canPinDraggedItem: () => boolean;
@@ -152,6 +154,9 @@ export function sidebarDropTargetsEqual(left: SidebarDropTarget | null, right: S
       left.target.placement === right.target.placement &&
       left.target.sectionId === right.target.sectionId
     );
+  }
+  if (left.kind === "chat-group" && right.kind === "chat-group") {
+    return left.targetChatId === right.targetChatId && left.sectionId === right.sectionId;
   }
   if (left.kind === "person" && right.kind === "person") {
     return left.target.memberId === right.target.memberId && left.target.placement === right.target.placement;
@@ -321,6 +326,19 @@ export function sidebarDropTargetAt(world: SidebarDragWorld, point: SidebarDragP
   const chat = chatAtPoint(world, point, section.sectionId);
   if (chat?.chatId === session.source.id) return null;
   if (chat) {
+    if (
+      world.canGroupChats &&
+      session.source.kind === "chat" &&
+      session.source.origin === "section" &&
+      section.sectionId === SIDEBAR_UNASSIGNED_SECTION_ID
+    ) {
+      const top = chat.top - world.chatScrollDelta;
+      const height = Math.max(1, chat.bottom - chat.top);
+      const ratio = (point.clientY - top) / height;
+      if (ratio >= 0.28 && ratio <= 0.72) {
+        return { kind: "chat-group", targetChatId: chat.chatId, sectionId: section.sectionId };
+      }
+    }
     const target = targetChatAt(world, session.source.id, chat.chatId, point.clientY);
     if (target) return { kind: "chat", target };
   }

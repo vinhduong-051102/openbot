@@ -140,6 +140,8 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const {
     sidebarLayout,
     collapsedSidebarSectionIds,
+    sidebarSectionStyles,
+    setSidebarSectionStyle,
     mutateSidebarLayout,
     toggleSidebarSection,
     sidebarTabIds,
@@ -336,6 +338,8 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         onTabIdsChange={setSidebarTabIds}
         foldersSupported={activeServerSupportsCapability("sidebar-folders-v1")}
         collapsedSectionIds={collapsedSidebarSectionIds()}
+        sectionStyles={sidebarSectionStyles()}
+        onSetSectionStyle={setSidebarSectionStyle}
         onMutateLayout={mutateSidebarLayout}
         sectionDuplicateSupported={
           activeServerSupportsCapability("agent-duplication") && activeServerSupportsCapability("sidebar-layout")

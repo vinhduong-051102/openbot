@@ -18,6 +18,7 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
     dragOffset,
     draggedChatId,
     endChatDragging,
+    groupTargetChatId,
     chatIsFolderPinned,
     chatsDraggable,
     props,
@@ -178,6 +179,7 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
         {
           "sidebar-agent-item-user-hidden": rowProps.userHidden === true,
           "sidebar-agent-item-dragging": draggedChatId() === rowProps.agent.id,
+          "sidebar-agent-item-group-target": groupTargetChatId() === rowProps.agent.id,
           "sidebar-drag-shifting": dragOffset(rowProps.agent.id).y !== 0,
         },
       ]}
@@ -231,6 +233,11 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
             onCardChange={setThreadCardOpen}
           />
         )}
+      </Show>
+      <Show when={groupTargetChatId() === rowProps.agent.id}>
+        <span class="sidebar-group-drop-pill" aria-hidden="true">
+          + {t("sidebar.group.dropHint")}
+        </span>
       </Show>
     </div>
   );

@@ -120,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l out
-          notes="Bản riêng: giao diện tiếng Việt, plugin OpenProject, cấu hình số việc song song cho từng phòng. Tự cập nhật từ repo này. Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway)."
+          notes="Bản riêng: giao diện tiếng Việt, plugin OpenProject, cấu hình số việc song song cho từng phòng, nâng cấp gom nhóm agent trên thanh bên (khung nhóm, màu sắc/biểu tượng, tạo nhóm nhanh). Tự cập nhật từ repo này. Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway)."
           # Chạy lại được: Release đã có (lần trước lỗi giữa chừng) thì chỉ tải file lên đè.
           for i in 1 2 3; do
             if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

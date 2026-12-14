@@ -252,6 +252,17 @@
   --openbot-file-pink-soft: rgba(217, 138, 201, 0.14);
   --openbot-file-default: #42a0ff;
   --openbot-file-default-soft: rgba(0, 124, 247, 0.14);
+
+  --openbot-group-blue: #4d94ff;
+  --openbot-group-indigo: #7a85ff;
+  --openbot-group-violet: #a778ff;
+  --openbot-group-pink: #f06cb3;
+  --openbot-group-red: #f06558;
+  --openbot-group-orange: #f59445;
+  --openbot-group-amber: #e5b842;
+  --openbot-group-green: #45c47c;
+  --openbot-group-teal: #38c2b4;
+  --openbot-group-cyan: #42b8e8;
   --openbot-data-table-border: #303030;
   --openbot-data-table-header-text: #a1a1a1;
   --openbot-data-table-text: #f5f5f5;

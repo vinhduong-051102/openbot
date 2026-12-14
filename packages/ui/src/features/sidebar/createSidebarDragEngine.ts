@@ -28,6 +28,7 @@ import type { SidebarChatItem, SidebarProps } from "./sidebar-types";
 import type { SidebarDragWriters } from "./stores/drag-state-store";
 
 export interface SidebarDragEngineDeps {
+  canGroupChats?: (() => boolean) | undefined;
   chatPinnedItems: () => SidebarPinnedItem[];
   assignedSectionId: (chatId: string) => string;
   commitSidebarDrop: (source: SidebarDragSource, target: SidebarDropTarget | null) => void;
@@ -241,6 +242,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
   function sidebarDragWorld(session: SidebarDragSession): SidebarDragWorld {
     const scrollTop = deps.getAgentList()?.scrollTop ?? 0;
     return {
+      canGroupChats: deps.canGroupChats?.() ?? false,
       chatScrollDelta: scrollTop - chatDragStartScrollTop,
       chatSlots: chatDragSlots,
       canPinDraggedItem,

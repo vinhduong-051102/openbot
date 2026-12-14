@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   Badge,
+  Button,
   buttonVariants,
   ChevronDown,
   ChevronRight,
@@ -12,13 +13,17 @@ import {
   FolderInput,
   FolderOpen,
   FolderPlus,
+  Palette,
   Pencil,
+  SlidersHorizontal,
   Trash2,
 } from "@openbot/ui";
+import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { useText } from "../../text";
 import { SidebarSectionEditor } from "./SidebarSectionEditor";
 import { useSidebarScope } from "./sidebar-scope";
+import { sidebarSectionColorToken, sidebarSectionIconComponent } from "./sidebar-section-styles";
 
 export function SidebarSectionHeader(headerProps: { sectionId: string; name: string; depth?: number }) {
   const {
@@ -30,6 +35,7 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
     moveFolderTo,
     moveSection,
     openDelete,
+    openEditGroup,
     pending,
     props,
     sectionCanNest,
@@ -39,6 +45,7 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
     sectionLabel,
     sectionParent,
     sectionSiblingIndex,
+    sectionStyle,
     sectionUnreadCount,
     sidebarClickIsSuppressed,
     startCreateSection,
@@ -55,15 +62,18 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
   };
   const collapsed = () => sectionIsCollapsed(headerProps.sectionId);
   const custom = () => customSectionById().has(headerProps.sectionId);
+  const style = () => (custom() ? sectionStyle(headerProps.sectionId) : null);
   const sibling = () => sectionSiblingIndex(headerProps.sectionId);
   const depth = () => headerProps.depth ?? 0;
   const parentId = () => sectionParent(headerProps.sectionId);
   const parentName = () => customSectionById().get(parentId() ?? "")?.name;
   const unread = () => (collapsed() ? sectionUnreadCount(headerProps.sectionId) : 0);
-  const hidden = createMemo(() => (collapsed() ? sectionChatCount(headerProps.sectionId) : 0));
+  const totalCount = createMemo(() => sectionChatCount(headerProps.sectionId));
+  const hidden = createMemo(() => (collapsed() ? totalCount() : 0));
   const empty = () =>
     (filteredChatsBySection().get(headerProps.sectionId)?.length ?? 0) === 0 &&
     sectionChildren(headerProps.sectionId).length === 0;
+  const groupIcon = () => sidebarSectionIconComponent(style()?.icon, { open: !collapsed() && !empty() });
   const canHoldFolder = () => depth() + 1 < SIDEBAR_FOLDER_LEVELS;
   const destinations = () =>
     visibleSectionIds().filter(
@@ -78,7 +88,7 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
   };
   return (
     <Show when={!editing()} fallback={<SidebarSectionEditor />}>
-      <header>
+      <header class={custom() ? "sidebar-folder-header" : undefined}>
         <ContextMenu.Root modal={false}>
           <ContextMenu.Trigger
             as="button"
@@ -102,6 +112,15 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
             }
             onDragEnd={stopSidebarDragging}
           >
+            <Show when={custom()}>
+              <span
+                class="sidebar-folder-badge"
+                data-group-color={sidebarSectionColorToken(style()?.color)}
+                aria-hidden="true"
+              >
+                <Dynamic component={groupIcon()} class="sidebar-folder-icon size-3.5" aria-hidden="true" />
+              </span>
+            </Show>
             <span
               class="sidebar-section-name"
               title={custom() ? sectionLabel(headerProps.sectionId) : headerProps.name}
@@ -111,7 +130,13 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
               </Show>
               {headerProps.name}
             </span>
-            <Show when={hidden() > 0}>
+            <Show when={custom() && totalCount() > 0}>
+              <span class="sidebar-folder-count" aria-hidden="true">
+                {totalCount()}
+              </span>
+              <span class="sr-only">{t("sidebar.section.chatCount", { count: totalCount() })}</span>
+            </Show>
+            <Show when={!custom() && hidden() > 0}>
               <span class="sidebar-section-count" aria-hidden="true">
                 {t("sidebar.section.count", { count: hidden() })}
               </span>
@@ -124,28 +149,20 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
                 </Badge>
                 <span class="sr-only">{t("sidebar.folder.unread", { count: unread() })}</span>
               </Show>
-              <Show
-                when={custom()}
-                fallback={
-                  <ChevronDown
-                    class={`sidebar-section-chevron size-4${collapsed() ? " sidebar-section-chevron-collapsed" : ""}`}
-                    aria-hidden="true"
-                  />
-                }
-              >
-                <Show
-                  when={collapsed() || empty()}
-                  fallback={<FolderOpen class="sidebar-folder-icon size-4" aria-hidden="true" />}
-                >
-                  <Folder class="sidebar-folder-icon size-4" aria-hidden="true" />
-                </Show>
-              </Show>
+              <ChevronDown
+                class={`sidebar-section-chevron size-4${collapsed() ? " sidebar-section-chevron-collapsed" : ""}`}
+                aria-hidden="true"
+              />
             </span>
           </ContextMenu.Trigger>
           <Show when={layoutMutable()}>
             <ContextMenu.Portal>
               <ContextMenu.Content class="agent-context-menu" aria-label={t("sidebar.section.actions")}>
                 <Show when={custom()}>
+                  <ContextMenu.Item onSelectAfterClose={() => openEditGroup(headerProps.sectionId)}>
+                    <Palette class="agent-context-icon size-4" aria-hidden="true" />
+                    <span>{t("sidebar.group.edit")}</span>
+                  </ContextMenu.Item>
                   <ContextMenu.Item onSelectAfterClose={() => startRenameSection(headerProps.sectionId)}>
                     <Pencil class="agent-context-icon size-4" aria-hidden="true" />
                     <span>{t("common.rename")}</span>
@@ -228,6 +245,22 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
             </ContextMenu.Portal>
           </Show>
         </ContextMenu.Root>
+        <Show when={custom() && layoutMutable() && !props.compact}>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            type="button"
+            class="sidebar-folder-manage-btn"
+            aria-label={t("sidebar.group.manageMembers")}
+            title={t("sidebar.group.edit")}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation();
+              openEditGroup(headerProps.sectionId);
+            }}
+          >
+            <SlidersHorizontal class="size-3.5" aria-hidden="true" />
+          </Button>
+        </Show>
       </header>
     </Show>
   );

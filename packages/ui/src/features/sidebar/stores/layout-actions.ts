@@ -26,6 +26,7 @@ export function createSidebarLayoutActions(deps: {
   filteredChatsBySection: () => Map<string, SidebarChatItem[]>;
   foldersSupported: () => boolean;
   layoutMutable: () => boolean;
+  onGroupChats?: ((chatIds: string[]) => void) | undefined;
   orderedPeople: () => TeamPresenceMember[];
   personById: () => Map<string, TeamPresenceMember>;
   props: SidebarProps;
@@ -47,6 +48,7 @@ export function createSidebarLayoutActions(deps: {
     filteredChatsBySection,
     foldersSupported,
     layoutMutable,
+    onGroupChats,
     orderedPeople,
     personById,
     props,
@@ -277,6 +279,7 @@ export function createSidebarLayoutActions(deps: {
 
     if (source.kind === "chat") {
       if (target?.kind === "pinned") pinDraggedSidebarItem();
+      else if (target?.kind === "chat-group") onGroupChats?.([target.targetChatId, source.id]);
       else if (target?.kind === "chat") moveDraggedChat(source.id, target.target);
       else if (target?.kind === "section") {
         void props

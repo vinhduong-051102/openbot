@@ -6,6 +6,15 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.87.2] - 2026-12-14
+
+### Added
+
+- Thanh bên (Sidebar): nâng cấp gom nhóm agent liên quan với khung/nền phân tách rõ ràng, đường kẻ thụt lề theo cây thư mục và bộ đếm số thành viên luôn hiển thị.
+- Cho phép tùy chỉnh màu sắc (10 tông màu cho cả giao diện sáng và tối) và biểu tượng riêng cho từng nhóm agent, hiển thị đồng bộ ở tiêu đề nhóm, thẻ chat và menu chuyển nhóm.
+- Hộp thoại **Gom nhóm agent** và **Tùy chỉnh nhóm** cho phép chọn nhiều agent/kênh cùng lúc (có tìm kiếm, lọc Chưa phân loại / Đã chọn, chọn tất cả) từ nút `+`, menu chuột phải hoặc nút quản lý nhanh trên tiêu đề nhóm.
+- Hỗ trợ kéo-thả trực tiếp một agent vào vùng giữa của agent chưa phân loại khác để mở nhanh hộp thoại tạo nhóm với cả hai agent đã được chọn sẵn.
+
 ## [0.87.1] - 2026-12-09
 
 ### Changed
