@@ -78,4 +78,8 @@ export const messages = {
     "WhatsApp không chấp nhận toàn bộ câu trả lời này nên người nhận chỉ nhận được một phần.",
   "status.messaging.whatsappOrchestratorName": "Điều phối viên WhatsApp",
   "status.messaging.whatsappOrchestratorTitle": "Trả lời trên WhatsApp và trao đổi với cả nhóm",
+  "status.messaging.requestRefused":
+    "Một tin nhắn từ {name} chưa đến được agent vì có quá nhiều yêu cầu đang chờ. Hãy gửi lại khi agent rảnh.",
+  "status.messaging.stalled":
+    "Agent không có tiến triển trong thời gian dài nên OpenBot đã kết thúc yêu cầu này. Hãy gửi lại tin nhắn.",
 } as const satisfies PartialTranslation<typeof source>;

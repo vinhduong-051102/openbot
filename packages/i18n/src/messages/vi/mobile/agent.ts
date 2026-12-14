@@ -328,6 +328,7 @@ export const messages = {
   "mobile.agent.runtime.effort.xhigh": "Rất cao",
   "mobile.agent.runtime.effort.max": "Tối đa",
   "mobile.agent.runtime.effort.ultra": "Ultra",
+  "mobile.agent.runtime.effort.persistent": "Bền bỉ",
   "mobile.agent.runtime.loadingModels": "Đang tải mô hình…",
   "mobile.agent.runtime.noModels": "Không có mô hình nào cho nhà cung cấp này.",
   "mobile.agent.runtime.searchModels": "Tìm mô hình",

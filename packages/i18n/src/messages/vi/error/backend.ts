@@ -613,4 +613,25 @@ export const messages = {
     "OpenBot không kết nối được https://{domain}. Hãy kiểm tra bản ghi DNS và chứng chỉ TLS, rồi thử lại.",
   "error.backend.webhookDomainNotForwarded":
     "{domain} không chuyển nguyên vẹn các yêu cầu webhook đến hooks.openbot.run. Hãy kiểm tra proxy, rồi thử lại.",
+  "error.backend.googleMcpDailyLimit":
+    "{service} đã đạt giới hạn OpenBot hôm nay cho tài khoản Google này. Dịch vụ sẽ hoạt động lại vào ngày mai.",
+  "error.backend.googleMcpLimited": "Google hiện đã giới hạn việc sử dụng {service}. Hãy thử lại sau.",
+  "error.backend.googleAppsLimitReached":
+    "{service} đã dừng: máy chủ này đã dùng hết hạn mức tín dụng hằng tháng cho các ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể thay đổi hạn mức trong Cài đặt máy chủ > Ứng dụng Google.",
+  "error.backend.googleAppsNoCredits":
+    "{service} đã dừng: máy chủ này không đủ tín dụng cho thêm lượt gọi ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể mua thêm tín dụng trong Cài đặt máy chủ > Ứng dụng Google.",
+  "error.backend.googleAppsCreditsUnavailable":
+    "OpenBot hiện không thể lấy tín dụng cho các lượt gọi {service}. Hãy thử lại sau.",
+  "error.backend.googleAppsMonthlyLimit":
+    "Máy chủ này không còn lượt gọi ứng dụng Google trả phí nào trong tháng này. Hãy nạp thêm tín dụng rồi thử lại.",
+  "error.backend.mcpServerToolCheckPending":
+    "Các agent {provider} không dùng máy chủ MCP {name} trong đoạn chat này vì {name} không gửi kịp danh sách công cụ. Một đoạn chat sau có thể dùng {name} khi OpenBot đã kiểm tra xong các công cụ của nó.",
+  "error.backend.dashboardPageLimit": "Bảng điều khiển chỉ có thể chứa tối đa {limit} trang.",
+  "error.backend.dashboardPageGone": "Trang không tồn tại hoặc đã bị xóa.",
+  "error.backend.dashboardPagePublishUnavailable": "Hãy đăng nhập vào OpenBot để xuất bản trang.",
+  "error.backend.dashboardPageContent":
+    "Tiêu đề hoặc nội dung trang bị trống hoặc quá dài, hoặc nguồn hay tác vụ định kỳ của trang không hợp lệ.",
+  "error.backend.mcpServerBlocksNetwork":
+    "{host} chặn kết nối từ mạng của máy tính đang chạy OpenBot. Đăng nhập lại sẽ không khắc phục được. Hãy thử lại sau hoặc dùng mạng khác.",
+  "error.backend.dashboardPageChanged": "Trang Bảng điều khiển đã thay đổi. Hãy xem lại rồi thử lại.",
 } as const satisfies PartialTranslation<typeof source>;

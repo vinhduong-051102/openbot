@@ -237,6 +237,8 @@ export const messages = {
   "mobile.chat.composer.cancelReply": "Huỷ trả lời",
   "mobile.chat.composer.messageAgent": "Nhắn cho {name}",
   "mobile.chat.composer.pasteFailed": "Không thể đính kèm văn bản đã dán",
+  "mobile.chat.composer.suggestionUse": "Phím cách để dùng",
+  "mobile.chat.composer.suggestionHint": "Tin nhắn gợi ý: {text}. Nhấn phím cách để dùng.",
   "mobile.chat.voice.listening": "Đang nghe…",
   "mobile.chat.liveVoice.start": "Bắt đầu cuộc trò chuyện bằng giọng nói",
   "mobile.chat.liveVoice.status": "{name} · {phase}",

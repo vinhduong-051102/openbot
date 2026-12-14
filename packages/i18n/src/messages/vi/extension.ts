@@ -151,4 +151,10 @@ export const messages = {
   "extension.signIn.expiredTitle": "Yêu cầu đã hết hạn",
   "extension.signIn.expiredBody": "Không ai phản hồi trong 5 phút. Chưa ai đăng nhập.",
   "extension.signIn.rateLimited": "Quá nhiều yêu cầu đăng nhập. Thử lại sau {minutes} phút.",
+  "extension.x.blocked.signedOut":
+    "Agent X của bạn sẽ không nhận được phản hồi này. Hãy nhấp vào biểu tượng OpenBot trên thanh công cụ Chrome và đăng nhập.",
+  "extension.x.blocked.noAgent":
+    "Agent X của bạn sẽ không nhận được phản hồi này. Máy chủ mà tiện ích mở rộng đang dùng chưa có agent X. Hãy nhấp vào biểu tượng OpenBot và chọn máy chủ có agent X, hoặc thêm agent X từ Kho tiện ích.",
+  "extension.x.blocked.offline":
+    "Agent X của bạn sẽ không nhận được phản hồi này vì tiện ích mở rộng hiện không thể dùng máy chủ của bạn. Hãy nhấp vào biểu tượng OpenBot để xem lý do.",
 } as const satisfies PartialTranslation<typeof source>;

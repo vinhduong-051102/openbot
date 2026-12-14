@@ -235,4 +235,19 @@ export const messages = {
     "Tôi đã hoàn tất thao tác trực tiếp trên trình duyệt ở tab {tabId}. Hãy chụp lại trạng thái mới và tiếp tục.",
   "status.agent.takeoverLateCancelled":
     "Tôi đã hủy thao tác trực tiếp trên trình duyệt ở tab {tabId}. Đừng thử lại cho tới khi tôi yêu cầu.",
+  "status.agent.feedbackError":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã thấy lỗi gì? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackFrequency":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra thường xuyên như thế nào? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackRecovery":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Điều gì đã xảy ra khi bạn thử tiếp tục? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackRegression":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Tính năng này hoạt động lần cuối ở phiên bản nào? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackSteps":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã làm gì ngay trước khi gặp vấn đề? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackSurface":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra trên ứng dụng máy tính, trên web hay trên điện thoại của bạn? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackPreparing": "Đang chuẩn bị phản hồi của bạn…",
+  "status.agent.restartStopped": "OpenBot đã khởi động lại trước khi agent hoàn tất. Hãy gửi tin nhắn để tiếp tục.",
+  "status.agent.restartContinues": "OpenBot đã khởi động lại trước khi agent hoàn tất. Agent đang tiếp tục.",
 } as const satisfies PartialTranslation<typeof source>;

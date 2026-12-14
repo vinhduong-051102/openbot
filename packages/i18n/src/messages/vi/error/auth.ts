@@ -42,4 +42,6 @@ export const messages = {
   "error.auth.companySignInProviderUnreachable": "Nhà cung cấp đăng nhập doanh nghiệp không phản hồi.",
   "error.auth.companySignInDomainTaken": "Một trong các tên miền này đã đăng nhập thông qua một máy chủ khác.",
   "error.auth.companySignInNoServer": "Hãy khởi động máy chủ này trước khi thiết lập đăng nhập doanh nghiệp.",
+  "error.auth.invalidAccountDeletion": "Dịch vụ tài khoản trả về trạng thái xóa tài khoản không hợp lệ.",
+  "error.auth.emailUndeliverable": "Email gửi tới địa chỉ này bị trả lại. Hãy kiểm tra địa chỉ hoặc dùng email khác.",
 } as const satisfies PartialTranslation<typeof source>;

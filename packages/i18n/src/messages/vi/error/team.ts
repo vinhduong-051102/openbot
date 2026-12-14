@@ -243,4 +243,11 @@ export const messages = {
   "error.team.remoteChatContentRequired": "Cài đặt nội dung từ xa phải ở trạng thái bật hoặc tắt.",
   "error.team.turnRetryUnsupported": "Máy chủ này không thể thử lại lượt phản hồi. Hãy cập nhật OpenBot trên máy chủ.",
   "error.team.retryModelInvalid": "Mô hình thử lại không hợp lệ.",
+  "error.team.dashboardPagesUnsupported": "Kết nối này không hỗ trợ các trang Bảng điều khiển.",
+  "error.team.geminiLiveVoiceUnsupported":
+    "Máy chủ này không hỗ trợ đàm thoại trực tiếp Gemini. Hãy cập nhật OpenBot trên máy tính đang chạy máy chủ đó.",
+  "error.team.promptSuggestionsUnsupported": "Kết nối này không hỗ trợ gợi ý tin nhắn tiếp theo.",
+  "error.team.googleAppsUsageUnsupported": "Kết nối này không hỗ trợ mức sử dụng ứng dụng Google.",
+  "error.team.googleAppsLimitInvalid": "Hãy nhập một số nguyên tín dụng từ 0 đến 100.000, hoặc tắt giới hạn.",
+  "error.team.hostSharedInstructionsUnsupported": "Kết nối này không hỗ trợ Giới thiệu về tôi và các quy tắc.",
 } as const satisfies PartialTranslation<typeof source>;

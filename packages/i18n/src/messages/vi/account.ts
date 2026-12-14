@@ -141,4 +141,10 @@ export const messages = {
   "account.extensionSignIn.expiredBody": "Tiện ích mở rộng đã ngừng chờ. Hãy bắt đầu lại trong tiện ích mở rộng.",
   "account.extensionSignIn.failed": "Không thể phản hồi yêu cầu đăng nhập.",
   "account.extensionSignIn.undo": "Hoàn tác",
+  "account.usage.poolOn": "Gộp nhóm đang bật",
+  "account.usage.poolOff": "Gộp nhóm đang tắt",
+  "account.usage.session": "Phiên",
+  "account.usage.windowLeft": "Còn {window}",
+  "account.usage.resetsIn": "Đặt lại sau",
+  "account.login.emailSuggestion": "Ý bạn là {email}?",
 } as const satisfies PartialTranslation<typeof source>;

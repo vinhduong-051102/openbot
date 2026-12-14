@@ -274,4 +274,11 @@ export const messages = {
   "browser.elementNotes.message.source": "Nguồn",
   "browser.elementNotes.message.hint":
     "Để thao tác trên một phần tử, hãy gọi openbot_browser trên thẻ này với mục tiêu css: và bộ chọn của ghi chú.",
+  "browser.dock.held.question": "Hãy trả lời câu hỏi trước, sau đó gửi các ghi chú.",
+  "browser.dock.held.uploading": "Hãy đợi tệp tải lên xong, sau đó gửi lại.",
+  "browser.dock.held.uploadFailed": "Có tệp tải lên thất bại. Hãy quay lại đoạn chat để thử lại hoặc gỡ bỏ tệp đó.",
+  "browser.dock.held.voice": "Hãy dừng nhập bằng giọng nói, sau đó gửi lại.",
+  "browser.dock.held.agent": "{name} hiện không thể nhận tin nhắn. Hãy quay lại đoạn chat để xem lý do.",
+  "browser.dock.held.key": "Hãy quay lại đoạn chat và chọn cách xử lý khóa. Sau đó các ghi chú sẽ được gửi.",
+  "browser.dock.held.sending": "Hãy đợi tin nhắn trước được gửi xong, sau đó gửi lại.",
 } as const satisfies PartialTranslation<typeof source>;

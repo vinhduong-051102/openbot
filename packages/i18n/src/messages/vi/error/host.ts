@@ -35,4 +35,5 @@ export const messages = {
   "error.host.tenantHealthMissing":
     "Báo cáo tình trạng phiên thuê bị thiếu hoặc không ổn định sau khi khởi động lại. Hãy kiểm tra các phiên thuê trước lần cập nhật tiếp theo.",
   "error.host.personalityInvalid": "Không nhận diện được phong cách phản hồi này.",
+  "error.host.sharedInstructionsInvalid": "Nội dung này không hợp lệ hoặc quá dài.",
 } as const satisfies PartialTranslation<typeof source>;

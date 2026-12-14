@@ -699,4 +699,23 @@ export const messages = {
   "error.provider.hermesNeedsGitCurl": "Hermes Agent cần git và curl. Hãy cài đặt chúng, rồi thử lại.",
   "error.provider.registryRemoveBusy":
     "Hãy chờ việc cài đặt agent và các tác vụ ACP đang chạy hoàn tất trước khi xoá nó.",
+  "error.provider.opencodeStorageFailure":
+    "OpenCode không thể lưu lượt này vào bộ nhớ của nó nên lượt đã dừng. Hãy gửi lại tin nhắn của bạn. Nếu lỗi này xảy ra thường xuyên, hãy để ít agent OpenCode hoạt động cùng lúc hơn và đảm bảo ổ đĩa còn dung lượng trống.",
+  "error.provider.opencodeTokensPerMinuteTooSmall":
+    "Gói của nhà cung cấp mô hình chỉ chấp nhận {limit} token mỗi phút. Tin nhắn này cần {requested} token vì nó cũng bao gồm chỉ dẫn và công cụ của agent. Chờ đợi hoặc gửi tin nhắn ngắn hơn sẽ không có tác dụng. Hãy chọn mô hình khác hoặc gói lớn hơn trong tài khoản nhà cung cấp.",
+  "error.provider.lowMemoryStopped":
+    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn.",
+  "error.provider.lowMemoryStoppedHosted":
+    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn. Gói lớn hơn sẽ cấp thêm bộ nhớ cho máy chủ.",
+  "error.provider.hermesModelSwitchFailed":
+    "Hermes không thể chuyển sang mô hình đó. Hãy kiểm tra tên mô hình và nhà cung cấp trong tin nhắn của bạn, hoặc chọn mô hình cho agent này trong bộ chọn mô hình.",
+  "error.provider.claudeMcpHistoryRefused":
+    "Mô hình không thể đọc một lệnh gọi công cụ trước đó trong đoạn chat này. OpenBot đã bắt đầu phiên Claude Code mới kèm lịch sử chat. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy chọn mô hình khác.",
+  "error.provider.geminiOtherDeviceUseCode":
+    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Đăng nhập bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
+  "error.provider.geminiOtherDeviceAccount":
+    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Thêm tài khoản bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
+  "error.provider.accountAlreadyAddedFromBrowser":
+    "Google đã đăng nhập bằng một tài khoản {provider} vốn đã được kết nối. Google dùng tài khoản đang đăng nhập trên trình duyệt web của bạn. Để thêm tài khoản khác, hãy chọn Thêm tài khoản bằng mã rồi chọn tài khoản trên trang Google.",
+  "error.provider.museChatStopped": "Muse đã dừng trong lúc trả lời. Hãy gửi lại tin nhắn của bạn.",
 } as const satisfies PartialTranslation<typeof source>;

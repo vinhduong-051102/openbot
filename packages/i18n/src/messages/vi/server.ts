@@ -912,4 +912,27 @@ export const messages = {
   "server.settings.remoteChatContent": "Tải nội dung từ xa trong đoạn chat",
   "server.settings.remoteChatContentDescription":
     "Hiển thị hình ảnh, biểu tượng trang web, sơ đồ và các trang tải nội dung từ trang web khác trong đoạn chat. Khi tắt, nội dung này chỉ tải sau khi nhấp chuột để các trang web khác không biết khi nào đoạn chat được mở. Cài đặt này áp dụng cho mọi người trên máy chủ này.",
+  "server.local.deleteDefaultDescription":
+    "OpenBot sẽ khởi động lại, giữ cơ sở dữ liệu, các đoạn chat và thư mục agent trong 30 ngày rồi chuyển vào Thùng rác hệ thống. Các tệp dùng chung, tệp tải xuống và máy chủ khác vẫn giữ nguyên.",
+  "server.local.pairingHost": "Mobile Connect đang dùng {name}.",
+  "server.local.pairingUnavailable":
+    "Chọn một máy chủ bạn sở hữu để ghép nối điện thoại, hoặc đăng nhập trực tiếp trên điện thoại.",
+  "server.local.deletedDefault": "Máy chủ cục bộ đã xóa",
+  "server.local.retention": "Bạn có thể khôi phục máy chủ này trong vòng 30 ngày sau khi xóa.",
+  "server.local.restore": "Khôi phục máy chủ",
+  "server.local.restoreDescription":
+    "OpenBot sẽ khôi phục các tệp cục bộ và khởi động lại. Bạn có thể cần mời lại các thành viên.",
+  "server.local.discard": "Chuyển vào Thùng rác",
+  "server.local.discardDescription":
+    "OpenBot sẽ chuyển ngay các tệp vào Thùng rác hệ thống. Bạn sẽ không thể khôi phục máy chủ này trong OpenBot nữa.",
+  "server.settings.customBehavior": "Hành vi tùy chỉnh",
+  "server.settings.customBehaviorDescription":
+    "Giới thiệu về bạn và cách hành xử cho mọi agent. Các agent sẽ dùng nội dung này trong đoạn chat của mọi thành viên trên máy chủ này.",
+  "server.settings.aboutUser": "Về tôi",
+  "server.settings.aboutUserResize": "Thay đổi kích thước ô Về tôi",
+  "server.settings.aboutUserPlaceholder": "Tên, công việc và những điều các agent cần biết về bạn.",
+  "server.settings.sharedRules": "Quy tắc cho mọi agent",
+  "server.settings.sharedRulesResize": "Thay đổi kích thước ô quy tắc",
+  "server.settings.sharedRulesPlaceholder": "Ví dụ: Viết bằng tiếng Việt trang trọng. Hỏi trước khi gửi email.",
+  "server.settings.sharedInstructionsLoadFailed": "Không thể tải mục Về tôi và các quy tắc.",
 } as const satisfies PartialTranslation<typeof source>;

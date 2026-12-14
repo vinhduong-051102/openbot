@@ -535,4 +535,10 @@ export const messages = {
   "sitePage.site.footer.available": "Có mặt trên macOS, Windows, Linux, iOS và Android",
   "sitePage.site.footer.made": "Làm với {love} tại Ba Lan",
   "sitePage.site.footer.love": "tình yêu",
+  "sitePage.artifact.unavailablePageTitle": "Artifact không khả dụng — OpenBot",
+  "sitePage.artifact.unavailableTitle": "Artifact này không khả dụng",
+  "sitePage.artifact.goneBody": "Chủ sở hữu đã xóa, liên kết đã hết hạn hoặc OpenBot đã chặn nội dung này.",
+  "sitePage.artifact.missingBody": "Liên kết không chính xác. Hãy xin chủ sở hữu liên kết mới.",
+  "sitePage.artifact.home": "Về trang chủ",
+  "sitePage.site.github": "OpenBot trên GitHub",
 } as const satisfies PartialTranslation<typeof source>;

@@ -131,4 +131,8 @@ export const messages = {
   "error.import.transferPartInvalid": "Một phần của tệp chuyển dữ liệu chưa được truyền đúng cách. Hãy thử lại.",
   "error.import.transferStepFailed": "Máy chủ này chưa lưu được mục đó.",
   "error.import.transferNoSpace": "Máy chủ không đủ dung lượng ổ đĩa trống cho tệp chuyển dữ liệu này.",
+  "error.import.transferOverLimit":
+    "Tệp chuyển dữ liệu phải dưới 64 GB và 500.000 tệp. Hãy tắt tệp không gian làm việc hoặc xuất ít agent hơn.",
+  "error.import.transferHostUpdate":
+    "Máy chủ này chỉ nhận tệp chuyển dữ liệu dưới 2 GB và 50.000 tệp. Hãy cập nhật máy chủ để gửi tệp lớn hơn.",
 } as const satisfies PartialTranslation<typeof source>;

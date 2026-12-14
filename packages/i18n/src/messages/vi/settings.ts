@@ -1074,4 +1074,98 @@ export const messages = {
   "settings.profile.extensionSignIn.snoozedOff": "Đã ẩn cho đến khi bạn bật lại.",
   "settings.profile.extensionSignIn.turnOn": "Bật lại",
   "settings.profile.extensionSignIn.failed": "Không bật lại được yêu cầu đăng nhập.",
+  "settings.profile.deletion.title": "Xóa tài khoản",
+  "settings.profile.deletion.description":
+    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
+  "settings.profile.deletion.paidPlans": {
+    other: "Bạn đang trả phí cho {count} gói. Hãy hủy trong mục Thanh toán và chờ đến khi hết thời hạn đã thanh toán.",
+  },
+  "settings.profile.deletion.sharedServers": {
+    other:
+      "Bạn đang sở hữu {count} máy chủ có người khác sử dụng. Hãy gỡ những người đó hoặc chuyển quyền sở hữu cho chủ sở hữu mới.",
+  },
+  "settings.profile.deletion.openBilling": "Mở mục Thanh toán",
+  "settings.profile.deletion.action": "Xóa tài khoản",
+  "settings.profile.deletion.scheduledTitle": "Đã lên lịch xóa",
+  "settings.profile.deletion.daysLeft": { other: "Sau {count} ngày" },
+  "settings.profile.deletion.scheduledDescription": "OpenBot sẽ xóa tài khoản của bạn vào ngày {date}.",
+  "settings.profile.deletion.scheduledBlocked":
+    "Nếu vào ngày đó bạn vẫn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng, OpenBot sẽ hủy việc xóa tài khoản.",
+  "settings.profile.deletion.cancel": "Hủy xóa",
+  "settings.profile.deletion.cancelled": "Đã hủy xóa tài khoản. Tài khoản của bạn vẫn được giữ nguyên.",
+  "settings.profile.deletion.loadFailed": "Không tải được trạng thái xóa tài khoản.",
+  "settings.profile.deletion.scheduleFailed": "Không lên lịch xóa tài khoản được. Hãy thử lại.",
+  "settings.profile.deletion.scheduleBlocked":
+    "Bạn chưa thể xóa tài khoản lúc này. Bạn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng.",
+  "settings.profile.deletion.cancelFailed": "Không hủy được việc xóa tài khoản. Hãy thử lại.",
+  "settings.profile.deletion.dialog.title": "Xóa tài khoản của bạn?",
+  "settings.profile.deletion.dialog.description":
+    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
+  "settings.profile.deletion.dialog.timeline": "Điều gì sẽ xảy ra",
+  "settings.profile.deletion.dialog.today": "Hôm nay",
+  "settings.profile.deletion.dialog.todayDetail":
+    "Việc xóa được lên lịch. Bạn vẫn đăng nhập và có thể hủy trong Cài đặt.",
+  "settings.profile.deletion.dialog.endDetail": "OpenBot sẽ xóa tài khoản. Bạn không thể khôi phục sau ngày này.",
+  "settings.profile.deletion.dialog.deleted": "Sẽ bị xóa",
+  "settings.profile.deletion.dialog.deletedProfile": "Hồ sơ, tên và ảnh đại diện của bạn",
+  "settings.profile.deletion.dialog.deletedSessions": "Phiên đăng nhập của bạn trên mọi máy tính và điện thoại",
+  "settings.profile.deletion.dialog.deletedServers":
+    "Kết nối của các máy chủ với OpenBot, tư cách thành viên và các lời mời đang mở của bạn",
+  "settings.profile.deletion.dialog.kept": "Được giữ lại",
+  "settings.profile.deletion.dialog.keptLocal":
+    "Agent, đoạn chat và tệp trên máy tính và máy chủ của bạn. Chúng chưa từng rời khỏi đó.",
+  "settings.profile.deletion.dialog.keptInvoices": "Hóa đơn, theo quy định của pháp luật.",
+  "settings.profile.deletion.dialog.hold": "Nhấn giữ để xóa tài khoản",
+  "settings.profile.deletion.dialog.holdHint": "Giữ nút trong 2 giây.",
+  "settings.voice.pause.custom": "Tùy chỉnh",
+  "settings.voice.pause.range": "Nhập từ {min} đến {max} giây.",
+  "settings.voice.geminiLive.title": "Đàm thoại trực tiếp Gemini",
+  "settings.voice.geminiLive.description":
+    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của bạn. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
+  "settings.voice.geminiLive.serverDescription":
+    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của máy chủ. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
+  "settings.voice.speech.voice.description":
+    "Áp dụng cho cuộc trò chuyện thoại tiếp theo của bạn. Agent có giọng đọc riêng sẽ giữ nguyên giọng đó.",
+  "settings.googleApps.title": "Ứng dụng Google",
+  "settings.googleApps.description": "Các lượt gọi mà agent thực hiện tới Gmail, Google Calendar và Google Drive.",
+  "settings.googleApps.loadFailed": "Không tải được mức sử dụng ứng dụng Google.",
+  "settings.googleApps.month.title": "Tháng này",
+  "settings.googleApps.month.description":
+    "Tất cả ứng dụng Google trên máy chủ này dùng chung {free} lượt gọi miễn phí mỗi tháng. Sau đó, 1 tín dụng = {perCredit} lượt gọi. Một lượt tìm kiếm tính bằng {search} lượt gọi.",
+  "settings.googleApps.month.calls": "Lượt gọi trong {month}",
+  "settings.googleApps.calls": { other: "{amount} lượt gọi" },
+  "settings.googleApps.credits": { other: "{amount} tín dụng" },
+  "settings.googleApps.bar.pace": "đến hiện tại · khoảng {amount} vào ngày {date}",
+  "settings.googleApps.bar.summary": "{used} đến hiện tại, khoảng {paced} vào ngày {date}",
+  "settings.googleApps.bar.need": "Khoảng {credits} cho {month}",
+  "settings.googleApps.bar.freeEnough": "Lượt gọi miễn phí đủ cho {month}",
+  "settings.googleApps.bar.free": "Miễn phí",
+  "settings.googleApps.bar.credits": "Tín dụng",
+  "settings.googleApps.bar.expected": "Dự kiến",
+  "settings.googleApps.bar.overLimit": "Vượt giới hạn",
+  "settings.googleApps.bar.noCredits": "Hết tín dụng",
+  "settings.googleApps.bar.limit": "Giới hạn",
+  "settings.googleApps.bar.of": "{used} trên {total}",
+  "settings.googleApps.bar.setLimit": "Đặt giới hạn thành {amount}",
+  "settings.googleApps.balance.title": "Tín dụng máy chủ",
+  "settings.googleApps.balance.empty": "Không còn tín dụng. Các lượt gọi ứng dụng Google đã dừng.",
+  "settings.googleApps.balance.enough": "Đủ cho {month} với tốc độ này.",
+  "settings.googleApps.balance.runsOut": "Sẽ hết vào khoảng {date} với tốc độ này.",
+  "settings.googleApps.limit.title": "Giới hạn tín dụng hằng tháng",
+  "settings.googleApps.limit.description":
+    "Khi máy chủ đạt đến giới hạn, các lượt gọi ứng dụng Google sẽ dừng cho đến ngày {date}.",
+  "settings.googleApps.limit.value": "Giới hạn",
+  "settings.googleApps.limit.valueDescription":
+    "1 tín dụng = {perCredit} lượt gọi, nên {credits} = {calls} sau các lượt gọi miễn phí.",
+  "settings.googleApps.limit.unit": "tín dụng mỗi tháng",
+  "settings.googleApps.stopped.limitTitle": "Ứng dụng Google đã dừng trong tháng này",
+  "settings.googleApps.stopped.limit": "Máy chủ đã đạt giới hạn {credits}. Hãy tăng giới hạn hoặc chờ đến ngày {date}.",
+  "settings.googleApps.stopped.creditsTitle": "Ứng dụng Google đã dừng",
+  "settings.googleApps.stopped.credits":
+    "Máy chủ đã hết tín dụng. Hãy mua thêm tín dụng hoặc chờ đến ngày {date} để có lượt gọi miễn phí mới.",
+  "settings.googleApps.apps.title": "Theo ứng dụng",
+  "settings.googleApps.apps.description": "Tất cả tài khoản Google và thành viên trên máy chủ này.",
+  "settings.googleApps.apps.bar": "{app}: {calls} trong {month}",
+  "settings.googleApps.tierNotice":
+    "Google sẽ thay đổi chính sách cho các ứng dụng này vào ngày {date}. Vào ngày đó, số lượt gọi miễn phí và mức giá có thể thay đổi.",
 } as const satisfies PartialTranslation<typeof source>;

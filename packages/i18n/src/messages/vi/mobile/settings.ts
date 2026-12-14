@@ -170,6 +170,8 @@ export const messages = {
   "mobile.settings.sessions.disconnectFailed": "Không ngắt kết nối được thiết bị.",
   "mobile.settings.dictation.footer":
     "Ngôn ngữ bạn nói với bộ nhận dạng giọng nói trên điện thoại, trong cuộc trò chuyện bằng giọng nói và khi đọc chính tả. Tự động dùng ngôn ngữ của bàn phím bạn đang gõ, sau đó là ngôn ngữ đầu tiên trong cài đặt điện thoại mà nó hỗ trợ.",
+  "mobile.settings.dictation.serviceFooter":
+    "Ngôn ngữ bạn nói trong cuộc trò chuyện bằng giọng nói và khi đọc chính tả. Tự động cho phép dịch vụ giọng nói tự nhận diện ngôn ngữ.",
   "mobile.settings.dictation.automatic": "Tự động",
   "mobile.settings.appearance.title": "Giao diện",
   "mobile.settings.appearance.footer": "Hệ thống theo giao diện của thiết bị bạn.",
@@ -598,6 +600,8 @@ export const messages = {
   "mobile.settings.voice.languages.title": "Ngôn ngữ ưu tiên",
   "mobile.settings.voice.languages.rowFooter":
     "Các mô hình hiểu rõ những ngôn ngữ này sẽ hiện trước trên trang mô hình, dưới dạng gợi ý.",
+  "mobile.settings.voice.languages.rowFooterDictation":
+    "Các mô hình hiểu rõ những ngôn ngữ này sẽ hiện trước trên trang mô hình, dưới dạng gợi ý. Để đặt ngôn ngữ bạn nói, hãy dùng Ngôn ngữ đọc chính tả.",
   "mobile.settings.voice.languages.search": "Tìm ngôn ngữ",
   "mobile.settings.voice.languages.chosen": "Ngôn ngữ của bạn",
   "mobile.settings.voice.languages.all": "Tất cả ngôn ngữ",

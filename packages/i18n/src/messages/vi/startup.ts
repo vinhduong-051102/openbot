@@ -45,4 +45,8 @@ export const messages = {
   "startup.databaseCheckTitle": "Đang kiểm tra cơ sở dữ liệu",
   "startup.databaseCheckBody":
     "OpenBot kiểm tra dữ liệu của bạn trước khi mở. Với cơ sở dữ liệu lớn, việc này có thể mất vài phút.",
+  "startup.damagedDataBody":
+    "Dữ liệu OpenBot trên máy tính này bị hỏng và OpenBot không thể mở được. Dữ liệu cục bộ của bạn không bị đặt lại hay ghi đè.\n\nĐừng xóa thư mục dữ liệu OpenBot. Hãy sao chép một bản trước khi thử lại. Nếu OpenBot vẫn không mở được sau vài lần thử, cửa sổ khôi phục sẽ hiện ra. Tại đó bạn có thể xuất dữ liệu chẩn đoán và gửi tệp kèm theo báo cáo của bạn.",
+  "startup.recoveryHintDamagedData":
+    "Dữ liệu OpenBot trên máy tính này bị hỏng. Phiên bản OpenBot khác cũng không thể mở được. Đừng xóa thư mục dữ liệu: hãy mở thư mục và sao chép một bản. Sau đó xuất dữ liệu chẩn đoán và gửi tệp kèm theo báo cáo của bạn.",
 } as const satisfies PartialTranslation<typeof source>;

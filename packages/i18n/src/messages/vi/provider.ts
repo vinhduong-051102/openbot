@@ -434,4 +434,18 @@ export const messages = {
   "provider.settings.disconnectLocalOnly":
     "OpenBot sẽ đăng xuất {provider} trên máy tính này. {provider} CLI trong terminal của bạn vẫn giữ phiên đăng nhập riêng.",
   "provider.settings.updateAll": "Cập nhật tất cả",
+  "provider.endpointWait.title": "Thay đổi endpoint đang chờ",
+  "provider.endpointWait.agents":
+    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của {agents} dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
+  "provider.endpointWait.background":
+    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của các agent dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
+  "provider.endpointWait.restart": "Khởi động lại sẽ đọc ngay các thay đổi này và dừng tác vụ đó.",
+  "provider.picker.customPendingBackground":
+    "Chưa tải mô hình của các endpoint. Nhà cung cấp sẽ đọc danh sách khi tác vụ nền của các agent dừng lại. Xem các agent đang chạy tại Cài đặt máy chủ > Nhà cung cấp.",
+  "provider.effort.persistent": "Bền bỉ",
+  "provider.settings.suggestions": "Gợi ý",
+  "provider.settings.promptSuggestions": "Gợi ý tin nhắn tiếp theo",
+  "provider.settings.promptSuggestionsDescription":
+    "Sau phản hồi từ Claude hoặc Codex, khung tin nhắn sẽ hiển thị một tin nhắn gợi ý tiếp theo. Nhấn Tab để dùng. Mỗi gợi ý sử dụng thêm một yêu cầu mô hình ngắn.",
+  "provider.settings.promptSuggestionsLoadFailed": "Không thể tải cài đặt gợi ý của máy chủ này.",
 } as const satisfies PartialTranslation<typeof source>;

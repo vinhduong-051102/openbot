@@ -37,4 +37,5 @@ export const messages = {
   "menu.pasteAndMatchStyle": "Dán và khớp định dạng",
   "menu.delete": "Xóa",
   "menu.selectAll": "Chọn tất cả",
+  "menu.trayToggle": "Bật/tắt OpenBot",
 } as const satisfies PartialTranslation<typeof source>;

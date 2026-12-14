@@ -111,4 +111,6 @@ export const messages = {
   "prompt.creditsHold.mutedServer": "Các agent trên máy chủ này sẽ không hỏi xin tín dụng",
   "prompt.creditsHold.mutedServerUndo": "Để nhận lại các yêu cầu này, hãy bật “{setting}” trong cài đặt máy chủ.",
   "prompt.creditsHold.mutedMember": "Các agent sẽ không hỏi xin tín dụng từ bạn",
+  "prompt.creditsHold.ownUse": "Thanh toán {cost} từ tín dụng của riêng bạn ({balance})?",
+  "prompt.creditsHold.useOwn": "Xác nhận",
 } as const satisfies PartialTranslation<typeof source>;

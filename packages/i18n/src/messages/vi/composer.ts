@@ -208,4 +208,7 @@ export const messages = {
   "composer.token.thread": "Luồng {name}",
   "composer.token.unavailableTab": "Thẻ trình duyệt đã đóng {name}",
   "composer.token.unavailableThread": "Luồng không khả dụng {name}",
+  "composer.suggestion.key": "Tab",
+  "composer.suggestion.use": "Dùng tin nhắn gợi ý",
+  "composer.suggestion.description": "Tin nhắn gợi ý: {text}. Nhấn Tab để dùng hoặc Esc để bỏ.",
 } as const satisfies PartialTranslation<typeof source>;

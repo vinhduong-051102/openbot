@@ -58,7 +58,10 @@ export const messages = {
   "mobile.auth.email.companyContinue": "Tiếp tục với đăng nhập công ty",
   "mobile.auth.email.companyWaiting": "Đang chờ đăng nhập công ty của bạn…",
   "mobile.auth.email.developmentCode": "Mã phát triển: {code}",
+  "mobile.auth.email.suggestion": "Ý bạn là {email}?",
   "mobile.auth.email.error.invalidEmail": "Hãy nhập địa chỉ email hợp lệ.",
+  "mobile.auth.email.error.undeliverable":
+    "Email gửi đến địa chỉ này đã bị trả lại. Hãy kiểm tra lại địa chỉ hoặc dùng email khác.",
   "mobile.auth.email.error.inviteCode": "Hãy nhập liên kết mời hoặc mã mời gồm 8 ký tự.",
   "mobile.auth.email.error.wait": "Hãy chờ trước khi yêu cầu mã khác.",
   "mobile.auth.email.error.deliveryUnconfirmed":

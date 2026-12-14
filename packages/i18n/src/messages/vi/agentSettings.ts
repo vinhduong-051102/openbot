@@ -269,4 +269,5 @@ export const messages = {
     "Các phiên đăng nhập trang web vẫn nằm ở hồ sơ cũ. Agent cần đăng nhập lại vào những trang đó.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "Toàn bộ tiến trình {provider} chạy trong sandbox nên thao tác ghi ra bên ngoài sẽ thất bại. Chỉ khả dụng trên macOS.",
+  "agentSettings.voice.liveNote": "Các thay đổi về trò chuyện thoại sẽ áp dụng cho cuộc trò chuyện thoại tiếp theo.",
 } as const satisfies PartialTranslation<typeof source>;

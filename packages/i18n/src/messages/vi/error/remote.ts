@@ -242,4 +242,12 @@ export const messages = {
     "Bạn chỉ có thể có tối đa {limit} máy chủ trên máy tính này. Hãy xóa một máy chủ để tạo máy chủ mới.",
   "error.remote.localServersReadOnly":
     "Phiên bản OpenBot này không thể đọc danh sách máy chủ trên máy tính này. Hãy cập nhật OpenBot.",
+  "error.remote.restoreConflict":
+    "Một số tệp máy chủ bị thiếu hoặc đã thay đổi. OpenBot không thể khôi phục máy chủ một cách an toàn.",
+  "error.remote.localServerShared":
+    "Một tài khoản khác đang sử dụng không gian làm việc cục bộ này. OpenBot không thể xóa nó từ tài khoản này.",
+  "error.remote.localServerCleanupPending":
+    "OpenBot không thể di chuyển tất cả tệp máy chủ. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo.",
+  "error.remote.localServerBusy":
+    "Hãy đợi các agent, quy trình và lượt truyền tệp trên máy tính này hoàn tất. Sau đó thử lại.",
 } as const satisfies PartialTranslation<typeof source>;

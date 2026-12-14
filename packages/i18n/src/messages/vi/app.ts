@@ -130,4 +130,7 @@ export const messages = {
     "{name} chuyển sang Toàn quyền. Agent sẽ chạy lệnh và công cụ, thay đổi tệp, xuất bản trang web và tự mở rộng quyền truy cập hệ thống tệp cũng như mạng trên máy tính chạy nó mà không hỏi lại. Bạn có thể thay đổi điều này trong cài đặt Quyền hạn của agent.",
   "app.standingApproval.descriptionUnnamed":
     "Agent này chuyển sang Toàn quyền. Agent sẽ chạy lệnh và công cụ, thay đổi tệp, xuất bản trang web và tự mở rộng quyền truy cập hệ thống tệp cũng như mạng trên máy tính chạy nó mà không hỏi lại. Bạn có thể thay đổi điều này trong cài đặt Quyền hạn của agent.",
+  "app.rail.serverResourcesAlways": "Luôn hiện mức dùng máy chủ",
+  "app.rail.serverResourcesWhenHigh": "Chỉ hiện mức dùng máy chủ khi ở mức cao",
+  "app.rail.serverResourcesPin": "Luôn hiện trên thanh điều hướng",
 } as const satisfies PartialTranslation<typeof source>;
