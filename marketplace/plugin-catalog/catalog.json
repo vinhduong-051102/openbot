@@ -35,6 +35,7 @@
     "vercel",
     "cloudflare",
     "supabase",
+    "outer",
     "neon",
     "prisma",
     "netlify",

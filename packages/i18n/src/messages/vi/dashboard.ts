@@ -13,7 +13,6 @@ export const messages = {
   "dashboard.card.chartUnavailable": "Không thể hiển thị biểu đồ.",
   "dashboard.card.autoUpdate": "Tự động cập nhật",
   "dashboard.card.autoUpdateFailed": "Lần cập nhật tự động gần nhất đã thất bại",
-  "dashboard.card.source": "{agent} · “{request}”",
   "dashboard.size.small": "Nhỏ",
   "dashboard.size.wide": "Rộng",
   "dashboard.size.tall": "Cao",

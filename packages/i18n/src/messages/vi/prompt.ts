@@ -26,12 +26,6 @@ export const messages = {
   "prompt.approval.allow": "Cho phép",
   "prompt.approval.alwaysAllow": "Luôn cho phép",
   "prompt.approval.deny": "Từ chối",
-  "prompt.inbox.label": "Yêu cầu",
-  "prompt.inbox.title": "{agent} cần bạn hỗ trợ",
-  "prompt.inbox.needsYou": "Cần bạn xử lý",
-  "prompt.inbox.hint.enter": "Nhấn ↑ khi ô tin nhắn trống để trả lời bằng bàn phím",
-  "prompt.inbox.hint.keys": "1–9 chọn · Space đánh dấu · Enter gửi · Esc quay lại",
-  "prompt.inbox.count": { other: "{count} yêu cầu" },
   "prompt.approval.cut":
     "Thẻ này chỉ hiển thị phần đầu của yêu cầu nên chỉ có nút Từ chối. Nếu nút Cho phép không sớm xuất hiện, hãy cập nhật OpenBot trên máy chủ.",
   "prompt.approval.report.bugHeadline": "Phát hiện lỗi? Hãy cùng khắc phục.",

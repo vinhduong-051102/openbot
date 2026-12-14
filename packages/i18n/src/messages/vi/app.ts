@@ -32,7 +32,6 @@ export const messages = {
   "app.provider.restartFailed": "Không thể khởi động lại {name}",
   "app.provider.included": "{name} đi kèm sẵn với OpenBot.",
   "app.clipboard.copyFailed": "Không thể sao chép văn bản.",
-  "app.voice.tooLong": "Bản ghi âm giới hạn tối đa 10 phút.",
   "app.avatar.type": "Chọn ảnh PNG, JPEG, GIF hoặc WebP.",
   "app.avatar.size": "Chọn ảnh nhỏ hơn 10 MB.",
   "app.avatar.processingUnavailable": "Tính năng xử lý ảnh không khả dụng.",
