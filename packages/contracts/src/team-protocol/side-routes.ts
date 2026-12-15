@@ -19,6 +19,7 @@ import { CHANNEL_ROUTES, channelRequest, channelResponse, isChannelRoute } from 
 import { isChannelHistoryExtentRoute, withChannelHistoryExtent } from "./history-extent-v1";
 import { isMcpSignInListRoute, mcpManyServersResponse, mcpManySignInsResponse } from "./mcp-many-servers-v1";
 import { isMcpRoute, mcpRequest, mcpResponse } from "./mcp-v1";
+import { isModelProfilesRoute, MODEL_PROFILES_CODEC } from "./model-profiles-v1";
 import { optionalRouteCodec } from "./optional-routes";
 import { withAgentTaskPromptMultiSelect, withChannelPromptMultiSelect } from "./prompt-multi-select-v1";
 import { providerManyAccountsRequest, providerManyAccountsResponse } from "./provider-many-accounts-v1";
@@ -123,6 +124,10 @@ const AGENT_TURN_RETRY_SIDE_CODEC: TeamSideRouteCodec = {
   request: (_path, value) => AGENT_TURN_RETRY_CODEC.request(value),
   response: (_path, status, value) => AGENT_TURN_RETRY_CODEC.response(status, value),
 };
+const MODEL_PROFILES_SIDE_CODEC: TeamSideRouteCodec = {
+  request: (_path, value) => MODEL_PROFILES_CODEC.request(value),
+  response: (_path, status, value) => MODEL_PROFILES_CODEC.response(status, value),
+};
 
 export function teamSideRouteCodec(path: string): TeamSideRouteCodec | null {
   if (isChannelRoute(path)) return CHANNEL_CODEC;
@@ -131,6 +136,7 @@ export function teamSideRouteCodec(path: string): TeamSideRouteCodec | null {
   if (isStorageRoute(path)) return STORAGE_CODEC;
   if (isAttachmentPreviewRoute(path)) return ATTACHMENT_PREVIEW_SIDE_CODEC;
   if (isAgentTurnRetryRoute(path)) return AGENT_TURN_RETRY_SIDE_CODEC;
+  if (isModelProfilesRoute(path)) return MODEL_PROFILES_SIDE_CODEC;
   const admin = optionalRouteCodec(path);
   return admin
     ? {

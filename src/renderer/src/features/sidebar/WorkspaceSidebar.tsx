@@ -38,6 +38,8 @@ import { useAgents } from "../agents/agents-context";
 import { useChannels } from "../channels/channels-context";
 import { useConversation } from "../conversation/conversation-context";
 import { useDirectMessages } from "../conversation/direct-messages-context";
+import { desktopModelProfilesApi } from "../model-profiles/model-profiles-store";
+import { SectionModelProfileDialog } from "../model-profiles/SectionModelProfileDialog";
 import { useServerActions } from "../servers/server-actions";
 import { serverRoleCanAdminister } from "../servers/server-capabilities";
 import { useServerScope } from "../servers/server-scope";
@@ -157,6 +159,9 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
     reorderSidebarPeople,
   } = useSidebar();
   const folderPinsSupported = () => activeServerSupportsCapability(SIDEBAR_FOLDER_PINS_CAPABILITY);
+  const [modelProfileSectionId, setModelProfileSectionId] = createSignal<string | null>(null);
+  const sectionModelProfilesAvailable = () =>
+    activeServer()?.kind === "local" && !platform.landingPreview && Boolean(desktopModelProfilesApi());
   const [mobileAppDismissed, setMobileAppDismissed] = createSignal(
     window.localStorage.getItem(MOBILE_APP_DISMISSED_STORAGE_KEY) === "true",
   );
@@ -346,6 +351,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         }
         duplicatingSectionIds={duplicatingSectionIds()}
         onDuplicateSection={duplicateSection}
+        onOpenSectionModelProfile={sectionModelProfilesAvailable() ? setModelProfileSectionId : undefined}
         onToggleSection={toggleSidebarSection}
         pinnedItems={pinnedSidebarItems()}
         peopleOrder={sidebarPeopleOrder()}
@@ -450,6 +456,14 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
             : undefined
         }
       />
+      <Show when={sectionModelProfilesAvailable()}>
+        <SectionModelProfileDialog
+          open={modelProfileSectionId() !== null}
+          onClose={() => setModelProfileSectionId(null)}
+          sections={sidebarLayout().sections}
+          sectionId={modelProfileSectionId()}
+        />
+      </Show>
       <ServerUpgradeOffer
         billing={appPort().billing}
         card={alertCards.storageCard.card()}

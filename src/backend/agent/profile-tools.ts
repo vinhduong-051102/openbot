@@ -13,6 +13,12 @@ import {
   isAvatarHue,
   isModelProfileId,
   isProviderAccountId,
+  MODEL_PROFILE_APPLY_AGENT_LIMIT,
+  MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT,
+  MODEL_PROFILE_DESCRIPTION_MAX,
+  MODEL_PROFILE_ENTRY_LIMIT,
+  MODEL_PROFILE_NAME_MAX,
+  MODEL_PROFILE_WINDOW_SCOPES,
   type UpdateAgentInput,
   workspaceAccessEnforced,
 } from "@openbot/contracts/ipc";
@@ -213,7 +219,131 @@ export const readAgentToolSchema = z
   })
   .strict();
 
+const modelProfileIdArgument = z.string().trim().refine(isModelProfileId, "Use a profile id from list_model_profiles.");
+
+const modelProfileEntryToolSchema = z
+  .object({
+    provider: z.enum(AGENT_PROVIDERS),
+    model: z.string().trim().min(1).max(INPUT_LIMITS.modelName).describe("Model id from list_models."),
+    providerAccountId: providerAccountId
+      .describe("Account id from list_models. Omit it for the provider's own sign-in.")
+      .optional(),
+    reasoningEffort: z
+      .enum(AGENT_REASONING_EFFORTS)
+      .describe("Effort from list_models for this model. Omit for the model default.")
+      .optional(),
+    minRemainingPercent: z
+      .number()
+      .int()
+      .min(0)
+      .max(99)
+      .describe(
+        `Move to the next model when less than this percent of the usage limit is left. Default ${MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT}.`,
+      )
+      .optional(),
+    windowScope: z
+      .enum(MODEL_PROFILE_WINDOW_SCOPES)
+      .describe("Which usage window counts: primary (short), secondary (weekly), or any. Default any.")
+      .optional(),
+  })
+  .strict();
+
+const modelProfileEntriesArgument = z
+  .array(modelProfileEntryToolSchema)
+  .min(1)
+  .max(MODEL_PROFILE_ENTRY_LIMIT)
+  .describe("Models in order: the first is preferred, the next ones take over when it runs low.");
+
+export const listModelProfilesToolSchema = z.object({}).strict();
+
+export const createModelProfileToolSchema = z
+  .object({
+    name: z.string().trim().min(1).max(MODEL_PROFILE_NAME_MAX),
+    description: z.string().trim().max(MODEL_PROFILE_DESCRIPTION_MAX).optional(),
+    autoReturn: z
+      .boolean()
+      .describe("true (default): go back to the first model when its usage limit resets.")
+      .optional(),
+    entries: modelProfileEntriesArgument,
+  })
+  .strict();
+
+export const updateModelProfileToolSchema = z
+  .object({
+    profileId: modelProfileIdArgument,
+    name: createModelProfileToolSchema.shape.name.optional(),
+    description: z
+      .string()
+      .trim()
+      .max(MODEL_PROFILE_DESCRIPTION_MAX)
+      .nullable()
+      .describe("New description, or null to remove it.")
+      .optional(),
+    autoReturn: createModelProfileToolSchema.shape.autoReturn,
+    entries: modelProfileEntriesArgument.describe("Replaces all models of the profile, in order.").optional(),
+  })
+  .strict();
+
+export const applyModelProfileToolSchema = z
+  .object({
+    profileId: modelProfileIdArgument
+      .nullable()
+      .describe("Profile id from list_model_profiles, or null to remove the profile from the agents."),
+    agentIds: z
+      .array(z.string().trim().min(1).max(INPUT_LIMITS.identifier))
+      .min(1)
+      .max(MODEL_PROFILE_APPLY_AGENT_LIMIT)
+      .refine((ids) => new Set(ids).size === ids.length, "Pass each agent id once.")
+      .describe("Agent ids from list_agents.")
+      .optional(),
+    sectionId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(INPUT_LIMITS.identifier)
+      .describe("Sidebar folder id from list_sections: all agents in that folder.")
+      .optional(),
+    channelId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(INPUT_LIMITS.identifier)
+      .describe("Channel id from list_channels: all agent members of that channel.")
+      .optional(),
+    includeSubsections: z.boolean().describe("With sectionId: also the agents in its subfolders.").optional(),
+    overwrite: z
+      .boolean()
+      .describe("true also replaces (or with null removes) a different profile an agent already has. Default false.")
+      .optional(),
+    autoApplyNew: z
+      .boolean()
+      .describe("With sectionId: also give the profile to agents added to the folder later, when they have none.")
+      .optional(),
+    dryRun: z.boolean().describe("true only shows what would change, and changes nothing.").optional(),
+  })
+  .strict()
+  .refine(
+    (args) => [args.agentIds, args.sectionId, args.channelId].filter((value) => value !== undefined).length === 1,
+    "Pass exactly one of agentIds, sectionId or channelId.",
+  )
+  .refine(
+    (args) =>
+      args.sectionId !== undefined || (args.includeSubsections === undefined && args.autoApplyNew === undefined),
+    "includeSubsections and autoApplyNew work only with sectionId.",
+  );
+
+export const deleteModelProfileToolSchema = z.object({ profileId: modelProfileIdArgument }).strict();
+
+export const MODEL_PROFILE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "list_model_profiles",
+  "create_model_profile",
+  "update_model_profile",
+  "apply_model_profile",
+  "delete_model_profile",
+]);
+
 export const PROFILE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  ...MODEL_PROFILE_TOOL_NAMES,
   "list_models",
   "read_agent",
   "create_agent",
@@ -264,6 +394,11 @@ const PROFILE_TOOL_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   ["create_agent", Object.keys(createAgentToolSchema.shape)],
   ["update_profile", Object.keys(updateProfileToolSchema.shape)],
   ["update_agents", Object.keys(updateAgentsToolSchema.shape)],
+  ["list_model_profiles", Object.keys(listModelProfilesToolSchema.shape)],
+  ["create_model_profile", Object.keys(createModelProfileToolSchema.shape)],
+  ["update_model_profile", Object.keys(updateModelProfileToolSchema.shape)],
+  ["apply_model_profile", Object.keys(applyModelProfileToolSchema.shape)],
+  ["delete_model_profile", Object.keys(deleteModelProfileToolSchema.shape)],
 ]);
 const BACKUP_MODELS_FIELDS = Object.keys(backupModelsToolSchema.shape).join(", ");
 const BACKUP_MODEL_FIELDS = Object.keys(backupModelToolSchema.shape).join(", ");

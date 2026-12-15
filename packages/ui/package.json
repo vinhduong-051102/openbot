@@ -119,6 +119,7 @@
     "./features/credits/RedeemCreditsDialog": "./src/features/credits/RedeemCreditsDialog.tsx",
     "./features/credits/credits-store": "./src/features/credits/credits-store.ts",
     "./features/credits/credits.css": "./src/features/credits/credits.css",
+    "./features/model-profiles/ApplyModelProfileDialog": "./src/features/model-profiles/ApplyModelProfileDialog.tsx",
     "./features/model-profiles/ModelProfilesPanel": "./src/features/model-profiles/ModelProfilesPanel.tsx",
     "./features/model-profiles/ModelProfileSelect": "./src/features/model-profiles/ModelProfileSelect.tsx",
     "./features/model-profiles/ModelProfileFallbackStatus": "./src/features/model-profiles/ModelProfileFallbackStatus.tsx",

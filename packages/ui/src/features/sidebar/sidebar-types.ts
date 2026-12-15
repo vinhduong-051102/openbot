@@ -84,6 +84,8 @@ export interface SidebarProps {
   sectionDuplicateSupported?: boolean | undefined;
   duplicatingSectionIds?: ReadonlySet<string> | undefined;
   onDuplicateSection?: ((sectionId: string) => Promise<void>) | undefined;
+  /** Opens the "apply model profile to folder" dialog. Absent when model profiles are unavailable. */
+  onOpenSectionModelProfile?: ((sectionId: string) => void) | undefined;
   onToggleSection: (sectionId: string) => void;
   pinnedItems: SidebarPinnedItem[];
   peopleOrder: string[];

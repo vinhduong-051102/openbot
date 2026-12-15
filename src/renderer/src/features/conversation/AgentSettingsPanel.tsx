@@ -45,6 +45,9 @@ import { createBrowserProfilesStore } from "../browser/stores/browser-profiles-s
 import { type AgentFilesOptions, AgentFilesSettings } from "../files/AgentFilesSettings";
 import { filesPort } from "../files/files-port";
 import { createStorageUsage } from "../files/storage-usage";
+import { desktopModelProfilesApi, useModelProfilesState } from "../model-profiles/model-profiles-store";
+import { modelProfileDialogSections } from "../model-profiles/SectionModelProfileDialog";
+import { useSidebar } from "../sidebar/sidebar-context";
 import { AgentMemoriesSettings } from "./AgentMemoriesSettings";
 import { AgentRoutinesSettings, type DetailLeaveGuard, type RoutineSelectionRequest } from "./AgentRoutinesSettings";
 import { AgentSkillsModal, type AgentSkillsMode, type SkillDetail } from "./AgentSkillsModal";
@@ -52,7 +55,6 @@ import { conversationPort, type SharedTableCalls } from "./conversation-port";
 import type { AgentNotificationLevelCalls, ConversationRuntime } from "./conversation-runtime";
 import { type AgentMemoriesApi, agentMemoriesPort, type MemoriesPort } from "./memories-port";
 import { desktopMemorySourceApi, memorySourcePort } from "./memory-source-port";
-import { desktopModelProfilesApi, useModelProfilesState } from "../model-profiles/model-profiles-store";
 import type { EventRoutinesApi } from "./routine-webhooks-api";
 import {
   type AgentRoutinesApi,
@@ -176,6 +178,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     skills: { count: 0, open: false, reopenAfterMarketplace: false },
   });
   const modelProfilesStore = useModelProfilesState();
+  const { sidebarLayout } = useSidebar();
   const [modelProfileState, setModelProfileState] = createSignal<AgentModelProfileState | null>(null);
   let modelProfileStateRequest = 0;
   createEffect(
@@ -210,9 +213,15 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
   );
   const modelProfileOptions = (): AgentModelProfileOptions | undefined => {
     if (props.localHost !== true || !desktopModelProfilesApi()) return undefined;
+    const state = modelProfileState();
+    const sourceSectionId = state?.source?.kind === "section" ? state.source.sectionId : undefined;
+    const sourceGroupName = sourceSectionId
+      ? modelProfileDialogSections(sidebarLayout().sections).find((section) => section.id === sourceSectionId)?.label
+      : undefined;
     return {
       profiles: modelProfilesStore.profiles(),
-      activeState: modelProfileState(),
+      activeState: state,
+      sourceGroupName,
       onManage: props.onManageModelProfiles,
     };
   };

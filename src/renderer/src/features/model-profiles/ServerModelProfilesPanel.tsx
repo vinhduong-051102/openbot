@@ -7,15 +7,14 @@ import type {
   CustomAgentSummary,
   CustomProviderSummary,
   ProviderRuntimeStatus,
+  SidebarSection,
 } from "@openbot/contracts/ipc";
-import {
-  type ModelProfilesDetail,
-  ModelProfilesPanel,
-} from "@openbot/ui/features/model-profiles/ModelProfilesPanel";
+import { type ModelProfilesDetail, ModelProfilesPanel } from "@openbot/ui/features/model-profiles/ModelProfilesPanel";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createSignal } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { useModelProfilesState } from "./model-profiles-store";
+import { modelProfileDialogSections } from "./SectionModelProfileDialog";
 
 export interface ServerModelProfilesOptions {
   agentStatus: () => AgentStatus;
@@ -25,6 +24,8 @@ export interface ServerModelProfilesOptions {
   customProviders?: () => readonly CustomProviderSummary[] | undefined;
   customAgents?: () => readonly CustomAgentSummary[] | undefined;
   listAgents: () => Promise<readonly Pick<AgentSummary, "id" | "modelProfileId">[]>;
+  /** Sidebar folders of this server; absent when the folders belong to another server. */
+  sections?: () => readonly SidebarSection[];
 }
 
 export function ServerModelProfilesPanel(
@@ -39,12 +40,13 @@ export function ServerModelProfilesPanel(
 
   let request = 0;
   createEffect(
-    () => props.listAgents,
-    (listAgents) => {
+    () => ({ listAgents: props.listAgents, applied: store.appliedRevision() }),
+    ({ listAgents }) => {
       const current = ++request;
       store.refresh().catch((error: unknown) => {
         actionToast.error(errorMessage(error, t("modelProfiles.loadFailed")));
       });
+      store.refreshSectionDefaults().catch(() => undefined);
       listAgents().then(
         (agents) => {
           if (current !== request) return;
@@ -72,6 +74,15 @@ export function ServerModelProfilesPanel(
       customProviders={props.customProviders?.()}
       customAgents={props.customAgents?.()}
       agentCount={(profileId) => agentCounts().get(profileId) ?? 0}
+      groups={
+        props.sections
+          ? {
+              sections: modelProfileDialogSections(props.sections()),
+              sectionDefaults: store.sectionDefaults(),
+              onApply: store.apply,
+            }
+          : undefined
+      }
       onCreate={store.create}
       onUpdate={store.update}
       onDelete={store.remove}

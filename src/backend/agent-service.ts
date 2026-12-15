@@ -39,6 +39,9 @@ import type {
   AgentTaskWindow,
   AgentUsageLimitReturn,
   AgentWaitsSnapshot,
+  ApplyModelProfileAgentResult,
+  ApplyModelProfileInput,
+  ApplyModelProfileResult,
   ArchivedAgentTasksPage,
   AskSideQuestionInput,
   AttachmentDataInput,
@@ -59,13 +62,11 @@ import type {
   ConversationReadState,
   ConversationSnapshot,
   ConversationWithReadState,
-  CreateModelProfileInput,
-  ModelProfile,
-  UpdateModelProfileInput,
   CreateAgentInput,
   CreateAgentMemoryInput,
   CreateChannelMemoryInput,
   CreateChannelRoutineInput,
+  CreateModelProfileInput,
   CreateRoutineInput,
   CustomProviderHarness,
   CustomProviderRestart,
@@ -95,6 +96,8 @@ import type {
   McpSignInState,
   McpTestResult,
   MessagePinner,
+  ModelProfile,
+  ModelProfileSectionDefaults,
   OpenWorkflowBuilderInput,
   PasswordManagerId,
   PinnedMessagesSnapshot,
@@ -145,6 +148,7 @@ import type {
   UpdateAgentMemoryInput,
   UpdateChannelMemoryInput,
   UpdateChannelRoutineInput,
+  UpdateModelProfileInput,
   UpdateQueuedMessageInput,
   UpdateRoutineInput,
   VoiceLiveEvent,
@@ -319,6 +323,14 @@ import {
   startingModel,
   workflowProvider,
 } from "./agent/model-choice";
+import {
+  agentsPlacedInSections,
+  applyFailureText,
+  planModelProfileApply,
+  sectionAgentIds,
+  sectionDefaultForAgent,
+  sidebarSectionExists,
+} from "./agent/model-profile-groups";
 import {
   buildAgentModelProfileState,
   evaluateModelProfileRoute,
@@ -734,6 +746,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #pendingAgentCreates = new Map<string, Deferred.Deferred<AgentSummary, AgentLifecycleFailed>>();
   readonly #store: AgentStore;
   readonly #modelProfiles: ModelProfileStore | null;
+  #modelProfileSidebar: SidebarLayoutSnapshot | null = null;
   readonly #mailbox: MailboxStore;
   readonly #browser: AgentBrowserHost;
   readonly #reader: ConversationReader;
@@ -889,6 +902,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         })
       : null;
     this.#sidebarLayout = sidebarLayout;
+    this.#modelProfileSidebar = sidebarLayout?.getSnapshot() ?? null;
     this.#libraryFolders = libraryFolders;
     this.#dashboard = dashboard;
     this.#dashboardPages = dashboardPages;
@@ -2587,6 +2601,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         poolModel: (provider, model) => this.poolModel(provider, model),
         providerAccounts: (provider) => this.getStatus().providers?.find((row) => row.id === provider)?.accounts,
         getModelProfile: (id) => this.getModelProfile(id),
+        modelProfiles: {
+          list: () => this.listModelProfiles(),
+          sectionDefaults: () => this.listModelProfileSectionDefaults(),
+          sectionName: (sectionId) =>
+            this.#sidebarLayout?.getSnapshot().sections.find((section) => section.id === sectionId)?.name ?? null,
+          create: (input) => this.createModelProfile(input).pipe(toToolOperationFailed),
+          update: (input) => this.updateModelProfile(input).pipe(toToolOperationFailed),
+          apply: (input) => this.applyModelProfile(input).pipe(toToolOperationFailed),
+          delete: (profileId) => this.deleteModelProfile(profileId).pipe(toToolOperationFailed),
+        },
+        agentModelProfileState: (agentId) => this.agentModelProfileState(agentId),
         providerStatuses: () => this.getStatus().providers ?? [],
         customEndpoints: () =>
           credentials.customProviders().map((endpoint) => {
@@ -5118,6 +5143,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   ) {
     const store = this.#modelProfiles;
     if (!store) throw new Error("Model profiles store is not configured.");
+    // The store also drops every folder default that pointed to this profile.
     const removed = yield* store.delete(id);
     if (!removed) return;
     for (const agent of this.#store.list()) {
@@ -5127,6 +5153,151 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
   }).bind(this);
 
+  listModelProfileSectionDefaults(): ModelProfileSectionDefaults {
+    return this.#modelProfiles?.sectionDefaults() ?? {};
+  }
+
+  /**
+   * Assigns (or removes, with `profileId: null`) a model profile for a list of agents, a sidebar folder or the
+   * members of a channel. Never touches the Workflow builder. Busy agents switch from their next turn.
+   */
+  readonly applyModelProfile = Effect.fn("AgentService.applyModelProfile")(function* (
+    this: AgentService,
+    input: ApplyModelProfileInput,
+  ): Effect.fn.Return<ApplyModelProfileResult, AgentLifecycleFailed> {
+    const failed = (cause: unknown) => new AgentLifecycleFailed({ operation: "applyModelProfile", cause });
+    const store = this.#modelProfiles;
+    if (!store) return yield* failed(new Error("Model profiles store is not configured."));
+    if (input.profileId !== null && !store.get(input.profileId)) {
+      return yield* failed(new Error(`Model profile not found: ${input.profileId}`));
+    }
+    const overwrite = input.overwrite === true;
+    const dryRun = input.dryRun === true;
+    const target = input.target;
+    let agentIds: string[];
+    let removableProfileId: string | null | undefined;
+    let sectionId: string | null = null;
+    let includeSubsections = false;
+    if ("agentIds" in target) {
+      agentIds = target.agentIds;
+    } else if ("sectionId" in target) {
+      const layout = this.#sidebarLayout?.getSnapshot();
+      if (!layout || !sidebarSectionExists(layout, target.sectionId)) {
+        return yield* failed(new Error(`Sidebar folder not found: ${target.sectionId}`));
+      }
+      sectionId = target.sectionId;
+      includeSubsections = target.includeSubsections === true;
+      agentIds = sectionAgentIds(layout, sectionId, includeSubsections);
+      removableProfileId = store.sectionDefault(sectionId)?.profileId ?? null;
+    } else {
+      const channelId = target.channelId;
+      const channel = yield* Effect.try({
+        try: () => this.channels.store.get(channelId),
+        catch: () => failed(new Error(`Channel not found: ${channelId}`)),
+      });
+      agentIds = channel.members.map((member) => member.agentId);
+    }
+    const plan = planModelProfileApply({
+      profileId: input.profileId,
+      overwrite,
+      removableProfileId,
+      agents: agentIds.map((agentId) => {
+        const agent = this.#store.get(agentId);
+        if (!agent) return { id: agentId, missing: true as const };
+        return {
+          id: agent.id,
+          name: agent.name,
+          modelProfileId: agent.modelProfileId ?? null,
+          workflowBuilder: agent.id === WORKFLOW_BUILDER_AGENT_ID,
+        };
+      }),
+    });
+    const updated: ApplyModelProfileAgentResult[] = [];
+    const failures: ApplyModelProfileAgentResult[] = [];
+    if (dryRun) updated.push(...plan.updates);
+    else {
+      for (const entry of plan.updates) {
+        const outcome = yield* Effect.result(
+          this.updateAgent({ agentId: entry.agentId, modelProfileId: input.profileId }),
+        );
+        if (Result.isSuccess(outcome)) updated.push(entry);
+        else failures.push({ ...entry, error: applyFailureText(outcome.failure.cause) });
+      }
+    }
+    let sectionDefault: ApplyModelProfileResult["sectionDefault"];
+    if (sectionId !== null) {
+      const previous = store.sectionDefault(sectionId);
+      const next =
+        input.profileId === null
+          ? null
+          : {
+              profileId: input.profileId,
+              autoApplyNew:
+                input.autoApplyNew ?? (previous?.profileId === input.profileId ? previous.autoApplyNew : false),
+              ...(includeSubsections ? { includeSubsections: true } : {}),
+            };
+      if (!dryRun) {
+        yield* store.setSectionDefault(sectionId, next).pipe(Effect.mapError((failure) => failed(failure.cause)));
+      }
+      sectionDefault = next === null ? null : { sectionId, ...next };
+    }
+    return {
+      profileId: input.profileId,
+      dryRun,
+      updated,
+      skipped: plan.skipped,
+      failed: failures,
+      ...(sectionDefault !== undefined ? { sectionDefault } : {}),
+    };
+  }).bind(this);
+
+  /**
+   * Called on every sidebar change: drops folder defaults of deleted folders and gives agents that were just
+   * created in or moved into a folder with auto-apply the folder's profile when they have none.
+   */
+  resetModelProfileSidebarBaseline(layout: SidebarLayoutSnapshot): void {
+    this.#modelProfileSidebar = layout;
+  }
+
+  modelProfileSidebarChanged(layout: SidebarLayoutSnapshot): void {
+    const previous = this.#modelProfileSidebar;
+    this.#modelProfileSidebar = layout;
+    const store = this.#modelProfiles;
+    if (!store) return;
+    const work = Effect.gen({ self: this }, function* () {
+      const sectionIds = new Set(layout.sections.map((section) => section.id));
+      yield* store.pruneSectionDefaults(sectionIds);
+      const defaults = store.sectionDefaults();
+      if (Object.keys(defaults).length === 0) return;
+      for (const agentId of agentsPlacedInSections(previous, layout)) {
+        if (agentId === WORKFLOW_BUILDER_AGENT_ID) continue;
+        const agent = this.#store.get(agentId);
+        if (!agent || agent.modelProfileId) continue;
+        const covering = sectionDefaultForAgent(layout, defaults, agentId);
+        if (!covering?.value.autoApplyNew || !store.get(covering.value.profileId)) continue;
+        yield* this.updateAgent({ agentId, modelProfileId: covering.value.profileId }).pipe(
+          Effect.catch((failure) =>
+            Effect.sync(() => this.#emitError("model_profile_auto_apply_failed", failure.cause, agentId)),
+          ),
+        );
+      }
+    }).pipe(
+      Effect.catch((failure) => Effect.sync(() => this.#emitError("model_profile_sidebar_sync_failed", failure.cause))),
+    );
+    Effect.runFork(work.pipe(Effect.forkIn(this.#scope)));
+  }
+
+  /** Where the agent's profile comes from: a covering folder default with the same profile, else the agent itself. */
+  agentModelProfileSource(agentId: string): { kind: "agent" | "section"; sectionId?: string } | null {
+    const agent = this.#store.get(agentId);
+    if (!agent?.modelProfileId || !this.#modelProfiles) return null;
+    const layout = this.#sidebarLayout?.getSnapshot();
+    const covering = layout ? sectionDefaultForAgent(layout, this.#modelProfiles.sectionDefaults(), agentId) : null;
+    return covering && covering.value.profileId === agent.modelProfileId
+      ? { kind: "section", sectionId: covering.sectionId }
+      : { kind: "agent" };
+  }
+
   agentModelProfileState(agentId: string): AgentModelProfileState | null {
     const agent = this.#store.get(agentId);
     if (!agent?.modelProfileId || !this.#modelProfiles) return null;
@@ -5135,7 +5306,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const limited = !this.#usageLimits.mayDrain(agentId);
     const failed = !limited && this.#usageLimits.passesOver(agentId);
     const decision = this.#evaluateModelProfile(agent, profile, limited || failed);
-    return buildAgentModelProfileState(agentId, profile, decision);
+    const source = this.agentModelProfileSource(agentId);
+    return { ...buildAgentModelProfileState(agentId, profile, decision), ...(source ? { source } : {}) };
   }
 
   #evaluateModelProfile(
@@ -5180,7 +5352,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return this.#modelProfiles.get(agent.modelProfileId);
   }
 
-  #modelProfileMove(agent: AgentSummary, profile: ModelProfile): { input: UpdateAgentInput; move: ModelMove | null } | null {
+  #modelProfileMove(
+    agent: AgentSummary,
+    profile: ModelProfile,
+  ): { input: UpdateAgentInput; move: ModelMove | null } | null {
     for (const provider of new Set(profile.entries.map((entry) => entry.provider))) {
       if (agentProviderDescriptor(provider).reportsUsage) {
         this.#readPoolWhenStale(provider);

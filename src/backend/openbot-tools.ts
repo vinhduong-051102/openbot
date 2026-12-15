@@ -48,10 +48,15 @@ import {
 import { MCP_SERVER_TOOL_DEFINITIONS } from "./agent/mcp-tools";
 import { MEMORY_RECALL_TOOL_DEFINITIONS } from "./agent/memory-tool-inputs";
 import {
+  applyModelProfileToolSchema,
   createAgentToolSchema,
+  createModelProfileToolSchema,
+  deleteModelProfileToolSchema,
+  listModelProfilesToolSchema,
   listModelsToolSchema,
   readAgentToolSchema,
   updateAgentsToolSchema,
+  updateModelProfileToolSchema,
   updateProfileToolSchema,
 } from "./agent/profile-tools";
 import { ROUTINE_NO_UPDATE_TOOL, ROUTINE_REPORT_FAILURE_TOOL } from "./agent/routine-quiet-runs";
@@ -533,7 +538,7 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "read_agent",
     description:
-      "Read the setup of one local OpenBot agent, or your own when you omit agentId: profile, provider, model, reasoning effort, account, backup models, the model it returns to after a usage limit or a provider error, access, permissions, Computer Use, notifications, browser profile, installed skills, routines, and the MCP servers it gets. Read-only. Call it before you change another agent.",
+      "Read the setup of one local OpenBot agent, or your own when you omit agentId: profile, provider, model, reasoning effort, account, backup models, the model it returns to after a usage limit or a provider error, its model profile (name, whether it is its own or from a folder, and the active tier), access, permissions, Computer Use, notifications, browser profile, installed skills, routines, and the MCP servers it gets. Read-only. Call it before you change another agent.",
     shape: readAgentToolSchema.shape,
   },
   {
@@ -577,6 +582,36 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     description:
       "Delete other local agents with their chats and files when the user asks. The owner approves each call on a card; it cannot be undone. A busy agent cannot be deleted. The result gives ok or the error for each agent.",
     shape: deleteAgentToolSchema.shape,
+  },
+  {
+    name: "list_model_profiles",
+    description:
+      "List model profiles: ordered lists of models that an agent moves through when the usage limit of one runs low. Each profile shows its models, the agents that use it and the sidebar folders that have it as their default. Read-only.",
+    shape: listModelProfilesToolSchema.shape,
+  },
+  {
+    name: "create_model_profile",
+    description:
+      "Create a model profile from the user's request. Call list_models first: each entry needs a provider, a model id and, if set, an effort and account that list_models lists. The first entry is preferred; the next ones take over when it runs below minRemainingPercent of its usage limit. A profile only changes which model agents use, never access or Computer Use. It applies to no agent until apply_model_profile.",
+    shape: createModelProfileToolSchema.shape,
+  },
+  {
+    name: "update_model_profile",
+    description:
+      "Change the name, description, autoReturn or models of a model profile from list_model_profiles. Call list_models before you change entries; entries replaces the whole list. Agents that use the profile follow the change from their next turn.",
+    shape: updateModelProfileToolSchema.shape,
+  },
+  {
+    name: "apply_model_profile",
+    description:
+      "Give a model profile to agents, to all agents of a sidebar folder (sectionId, with includeSubsections for its subfolders), or to the agent members of a channel; profileId null removes it. Agents that already have another profile keep it unless overwrite is true. With sectionId the folder keeps the profile as its default; autoApplyNew also gives it to agents added to the folder later. Busy agents switch at their next turn. The Workflow Builder is never changed. Use dryRun to preview. It changes only model routing.",
+    shape: applyModelProfileToolSchema.shape,
+  },
+  {
+    name: "delete_model_profile",
+    description:
+      "Delete a model profile when the user asks. The owner approves a card that lists the agents and folders that use it. Its agents go back to their own model, and folders lose it as their default. It cannot be undone.",
+    shape: deleteModelProfileToolSchema.shape,
   },
   {
     name: "start_new_chat",

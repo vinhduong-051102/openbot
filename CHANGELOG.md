@@ -6,6 +6,22 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.5] - 2026-12-15
+
+### Added
+
+- **Hồ sơ mô hình (`Model Profiles`) theo nhóm:** áp dụng một hồ sơ cho cả thư mục (nhóm) ở thanh bên qua mục "Hồ sơ mô hình…" trên menu thư mục. Có tùy chọn bao gồm thư mục con (`includeSubsections`), ghi đè hồ sơ riêng của từng agent (`overwrite`), xem trước (`dryRun`) và tự áp dụng cho agent mới tạo trong thư mục (`autoApplyNew`). Cài đặt hồ sơ hiện số agent đang dùng và nút "Áp dụng cho nhóm…"; cài đặt agent hiện ghi chú "Theo nhóm X".
+- **5 công cụ chat:** `list_model_profiles`, `create_model_profile`, `update_model_profile`, `apply_model_profile`, `delete_model_profile`. Xoá hồ sơ cần thẻ xác nhận. Các công cụ chỉ đổi định tuyến mô hình, không mở rộng quyền truy cập hay Computer Use.
+- **Team API:** `POST /v1/model-profiles/:id/apply` và `GET /v1/model-profiles/section-defaults`.
+
+### Fixed
+
+- Team API: sửa lỗi 400 "A valid JSON object is required." khi tạo/sửa/áp dụng hồ sơ mô hình qua HTTP (thiếu codec cho `/v1/model-profiles`); trả 404 khi hồ sơ không tồn tại (apply/PATCH/DELETE).
+
+### Notes
+
+- Chưa kiểm trên Electron/Ubuntu thật, chỉ kiểm bằng Vitest/jsdom, tsc và biome.
+
 ## [0.89.4] - 2026-12-15
 
 ### Fixed

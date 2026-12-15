@@ -287,4 +287,5 @@ export const messages = defineMessages("agentSettings", {
     "This agent uses the shared profile {name} (switches proactively by remaining quota %), so per-agent Backup models are hidden while a profile is attached.",
   "agentSettings.modelProfile.emptyNote":
     "Use a Model profile to share rules across agents and switch proactively by remaining quota %. To configure only this agent or ask before switching at 100% limit, use Backup models below.",
+  "agentSettings.modelProfile.fromGroup": "From folder {group}",
 });

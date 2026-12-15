@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT } from "@openbot/contracts/ipc";
@@ -101,6 +101,80 @@ describe("ModelProfileStore", () => {
     const reloaded = new ModelProfileStore(storePath);
     await Effect.runPromise(reloaded.load());
     expect(reloaded.list().map((p) => p.name)).toEqual(["Profile A", "Profile B", "Profile C"]);
+  });
+
+  it("loads an older file without sectionDefaults and keeps its profiles", async () => {
+    mkdirSync(join(tempDir, "nested"), { recursive: true });
+    const profile = {
+      id: "mp_old",
+      name: "Old",
+      autoReturn: true,
+      entries: [{ provider: "claude", model: "claude-sonnet-4-6", minRemainingPercent: 15, windowScope: "any" }],
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    writeFileSync(storePath, JSON.stringify({ version: 1, profiles: [profile] }), "utf8");
+
+    const store = new ModelProfileStore(storePath);
+    await Effect.runPromise(store.load());
+    expect(store.list().map((item) => item.id)).toEqual(["mp_old"]);
+    expect(store.sectionDefaults()).toEqual({});
+
+    await Effect.runPromise(store.setSectionDefault("sec-a", { profileId: "mp_old", autoApplyNew: true }));
+    expect(JSON.parse(readFileSync(storePath, "utf8"))).toMatchObject({
+      version: 1,
+      profiles: [{ id: "mp_old" }],
+      sectionDefaults: { "sec-a": { profileId: "mp_old", autoApplyNew: true } },
+    });
+  });
+
+  it("stores, prunes and cascades folder defaults", async () => {
+    const store = new ModelProfileStore(storePath);
+    await Effect.runPromise(store.load());
+    const first = await Effect.runPromise(
+      store.create({ name: "First", entries: [{ provider: "claude", model: "claude-sonnet-4-6" }] }),
+    );
+    const second = await Effect.runPromise(
+      store.create({ name: "Second", entries: [{ provider: "codex", model: "gpt-5.4" }] }),
+    );
+
+    await Effect.runPromise(
+      store.setSectionDefault("sec-a", { profileId: first.id, autoApplyNew: true, includeSubsections: true }),
+    );
+    await Effect.runPromise(
+      store.setSectionDefault("sec-b", { profileId: first.id, autoApplyNew: false, includeSubsections: false }),
+    );
+    await Effect.runPromise(store.setSectionDefault("sec-c", { profileId: second.id, autoApplyNew: true }));
+    expect(store.sectionDefault("sec-a")).toEqual({
+      profileId: first.id,
+      autoApplyNew: true,
+      includeSubsections: true,
+    });
+    // includeSubsections is stored only when true.
+    expect(store.sectionDefault("sec-b")).toEqual({ profileId: first.id, autoApplyNew: false });
+
+    await expect(
+      Effect.runPromise(store.setSectionDefault("sec-d", { profileId: "mp_missing", autoApplyNew: true })),
+    ).rejects.toThrow();
+
+    // Updating a profile keeps the defaults.
+    await Effect.runPromise(store.update({ id: second.id, name: "Second renamed" }));
+    expect(Object.keys(store.sectionDefaults()).sort()).toEqual(["sec-a", "sec-b", "sec-c"]);
+
+    const removed = await Effect.runPromise(store.pruneSectionDefaults(new Set(["sec-a", "sec-c"])));
+    expect(removed).toEqual(["sec-b"]);
+
+    await Effect.runPromise(store.setSectionDefault("sec-c", null));
+    expect(store.sectionDefault("sec-c")).toBeNull();
+
+    // Deleting a profile removes every default that points to it.
+    await Effect.runPromise(store.setSectionDefault("sec-c", { profileId: second.id, autoApplyNew: false }));
+    expect(await Effect.runPromise(store.delete(first.id))).toBe(true);
+    expect(store.sectionDefaults()).toEqual({ "sec-c": { profileId: second.id, autoApplyNew: false } });
+
+    const reloaded = new ModelProfileStore(storePath);
+    await Effect.runPromise(reloaded.load());
+    expect(reloaded.sectionDefaults()).toEqual({ "sec-c": { profileId: second.id, autoApplyNew: false } });
   });
 
   it("enters read-only mode when existing file is corrupted and refuses overwriting it", async () => {

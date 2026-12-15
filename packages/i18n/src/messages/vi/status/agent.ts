@@ -93,6 +93,9 @@ export const messages = {
   "status.agent.workflowDelete":
     "Xóa quy trình {title} cùng lịch sử chạy và các phiên bản. Các bước đang mở sẽ dừng lại.",
   "status.agent.deleteAgents": "Xóa {agents} cùng toàn bộ đoạn chat và tệp của chúng. Không thể hoàn tác thao tác này.",
+  "status.agent.deleteModelProfile":
+    "Xóa hồ sơ mô hình {profile}. Các agent đang dùng sẽ quay về mô hình riêng: {agents}. Các thư mục mất hồ sơ mặc định này: {folders}. Không thể hoàn tác thao tác này.",
+  "status.agent.modelProfileNone": "không có",
   "status.agent.vaultCardFillFrames": "Các trường thẻ nằm trong khung nhúng từ {origins}.",
   "status.agent.linkCardFill":
     "Điền thẻ Link dùng một lần {card} trên {site}. Bạn đã phê duyệt khoản thanh toán này trong Link cho {merchant}.",

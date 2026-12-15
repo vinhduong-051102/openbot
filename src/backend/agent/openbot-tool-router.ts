@@ -67,6 +67,7 @@ import type {
   AgentApproval,
   AgentModelChoice,
   AgentModelOption,
+  AgentModelProfileState,
   AgentSummary,
   AvatarColor,
   AvatarImageInput,
@@ -271,6 +272,7 @@ import {
   searchSignIns,
 } from "./mcp-tools";
 import type { AgentPinRefusal, MessagePins } from "./message-pins";
+import { handleModelProfileTool, type ModelProfileToolHooks } from "./model-profile-tools";
 import {
   agentAccountSetup,
   agentReasoningEffort,
@@ -291,6 +293,7 @@ import {
 import {
   createAgentToolSchema,
   listModelsToolSchema,
+  MODEL_PROFILE_TOOL_NAMES,
   PROFILE_TOOL_NAMES,
   profileAgentToolErrorMessage,
   profileToolErrorMessage,
@@ -534,6 +537,8 @@ export interface OpenBotToolRouterHooks {
   poolModel?(provider: AgentProvider, model: string): AgentModelOption | undefined;
   providerAccounts: ProviderAccountRows;
   getModelProfile?: (id: string) => { id: string; name: string } | null;
+  modelProfiles?: ModelProfileToolHooks;
+  agentModelProfileState?(agentId: string): AgentModelProfileState | null;
   providerStatuses(): readonly ProviderStatusRow[];
   customEndpoints(): readonly ListedCustomEndpoint[];
   preferredProvider(): AgentProvider;
@@ -2305,6 +2310,33 @@ export class OpenBotToolRouter {
       .filter((agent) => agent.id === senderAgentId || !isWorkflowBuilderAgentId(agent.id));
   }
 
+  #agentModelProfile(agent: AgentSummary) {
+    if (!agent.modelProfileId) return {};
+    const state = this.#hooks.agentModelProfileState?.(agent.id) ?? null;
+    if (!state) return { modelProfile: { id: agent.modelProfileId } };
+    const sectionId = state.source?.kind === "section" ? state.source.sectionId : undefined;
+    const active = state.entries[state.activeEntryIndex];
+    return {
+      modelProfile: {
+        id: state.profileId,
+        name: state.profileName,
+        source:
+          sectionId === undefined
+            ? { kind: "agent" }
+            : {
+                kind: "folder",
+                sectionId,
+                name: this.#hooks.modelProfiles?.sectionName(sectionId) ?? sectionId,
+              },
+        activeTier: state.activeEntryIndex + 1,
+        tiers: state.entries.length,
+        ...(active ? { activeModel: { provider: active.provider, model: active.model } } : {}),
+        isFallback: state.isFallback,
+        ...(state.fallbackReason ? { fallbackReason: state.fallbackReason } : {}),
+      },
+    };
+  }
+
   readonly #readAgent = Effect.fn("OpenBotToolRouter.readAgent")(function* (
     this: OpenBotToolRouter,
     agentId: string,
@@ -2357,6 +2389,7 @@ export class OpenBotToolRouter {
         this.#hooks.agentModels({ provider: agent.provider, providerAccountId: agent.providerAccountId }),
       ),
       ...(agent.pendingRuntime ? { pendingRuntime: agent.pendingRuntime } : {}),
+      ...this.#agentModelProfile(agent),
       ...agentAccountSetup(agent),
       access,
       permissions,
@@ -2805,6 +2838,19 @@ export class OpenBotToolRouter {
     if (params.tool === "update_profile") return yield* this.#updateProfile(params, senderAgentId);
 
     if (params.tool === "update_agents") return yield* handleUpdateAgentsTool(params, senderAgentId, this.#hooks);
+
+    if (MODEL_PROFILE_TOOL_NAMES.has(params.tool)) {
+      const profiles = this.#hooks.modelProfiles;
+      if (!profiles) return openBotToolFailure("Model profiles are not available in this OpenBot.");
+      return yield* handleModelProfileTool(params, {
+        profiles,
+        listAgents: () => this.#hooks.listAgents(),
+        listModels: () => this.#hooks.listModels(),
+        providerAccounts: this.#hooks.providerAccounts,
+        providerStatuses: () => this.#hooks.providerStatuses(),
+        approve: (reason) => this.#ownerApproval(client, request, params, senderAgentId, reason),
+      });
+    }
 
     if (params.tool === "start_new_chat") {
       const agent = this.#store.list().find((candidate) => candidate.id === senderAgentId);

@@ -13,6 +13,7 @@ import {
   FolderInput,
   FolderOpen,
   FolderPlus,
+  Layers,
   Palette,
   Pencil,
   SlidersHorizontal,
@@ -172,6 +173,14 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
                       <FolderPlus class="agent-context-icon size-4" aria-hidden="true" />
                       <span>{t("sidebar.folder.newInside")}</span>
                     </ContextMenu.Item>
+                  </Show>
+                  <Show when={props.onOpenSectionModelProfile}>
+                    {(openModelProfile) => (
+                      <ContextMenu.Item onSelectAfterClose={() => openModelProfile()(headerProps.sectionId)}>
+                        <Layers class="agent-context-icon size-4" aria-hidden="true" />
+                        <span>{t("modelProfiles.group.menu")}</span>
+                      </ContextMenu.Item>
+                    )}
                   </Show>
                   <Show when={props.sectionDuplicateSupported && props.onDuplicateSection}>
                     <ContextMenu.Item

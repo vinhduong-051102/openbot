@@ -284,11 +284,6 @@ import {
 } from "./app-decoding";
 import { decodeBackgroundProcesses } from "./background-process-decoding";
 import {
-  decodeAgentModelProfileStatePayload,
-  decodeModelProfileList,
-  decodeModelProfilePayload,
-} from "./model-profile-decoding";
-import {
   decodeBrowserBounds,
   decodeBrowserControlState,
   decodeBrowserDisplayState,
@@ -395,6 +390,13 @@ import {
   decodeWhatsAppLinkStateReply,
   decodeWhatsAppOverviewReply,
 } from "./messaging-decoding";
+import {
+  decodeAgentModelProfileStatePayload,
+  decodeApplyModelProfileResultPayload,
+  decodeModelProfileList,
+  decodeModelProfilePayload,
+  decodeModelProfileSectionDefaultsPayload,
+} from "./model-profile-decoding";
 import {
   decodePasswordManagerChange,
   decodePasswordManagerResponse,
@@ -1399,6 +1401,8 @@ const openbotApi: OpenBotDesktopApi = {
     update: decodeModelProfilePayload,
     delete: decodeVoid,
     getAgentState: decodeAgentModelProfileStatePayload,
+    apply: decodeApplyModelProfileResultPayload,
+    listSectionDefaults: decodeModelProfileSectionDefaultsPayload,
   }),
   acpRegistry: bridgeGroup(IPC_ENDPOINTS.acpRegistry, {
     search: decodeRegistryEntries,

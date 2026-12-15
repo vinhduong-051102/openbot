@@ -46,8 +46,8 @@ import { desktopProviderDetectionCalls } from "./features/custom-providers/custo
 import { useProviderDetection } from "./features/custom-providers/provider-detection-context";
 import { createProviderDetectionStore } from "./features/custom-providers/stores/provider-detection-store";
 import { desktopEmailHost } from "./features/email/email-port";
-import { desktopModelProfilesApi } from "./features/model-profiles/model-profiles-store";
 import type { ServerStorageOptions } from "./features/files/ServerStoragePanel";
+import { desktopModelProfilesApi } from "./features/model-profiles/model-profiles-store";
 import { useSetup } from "./features/onboarding/onboarding-context";
 import { useRemoteDesktop } from "./features/remote-desktop/remote-desktop-context";
 import { desktopScheduleSource } from "./features/schedule/schedule-port";
@@ -575,6 +575,7 @@ function ServerSettings() {
   const { selectServer } = useServerSelection();
   const { setPendingAgentSelection } = useServerSwitch();
   const { agentList, agentStatus, modelOptions } = useAgents();
+  const { sidebarLayout } = useSidebar();
   const { accountUsage } = useAuth();
   const { setupState, saveSetup } = useSetup();
   const { setSkillsMarketplaceOpen, setPendingPluginSlug, setPendingPluginConnect } = useSettings();
@@ -1026,6 +1027,7 @@ function ServerSettings() {
                   customProviders: () => localEndpoints.customProviders(),
                   customAgents: () => localAgents.customAgents(),
                   listAgents: () => appPort().agent.listAgents(server().id),
+                  ...(server().active ? { sections: () => sidebarLayout().sections } : {}),
                 }
               : undefined
           }

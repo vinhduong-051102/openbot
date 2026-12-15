@@ -234,7 +234,13 @@ export type TeamApiAgents = TeamApiAgentMethods &
   Partial<
     Pick<
       AgentService,
-      "listModelProfiles" | "createModelProfile" | "updateModelProfile" | "deleteModelProfile" | "agentModelProfileState"
+      | "listModelProfiles"
+      | "createModelProfile"
+      | "updateModelProfile"
+      | "deleteModelProfile"
+      | "agentModelProfileState"
+      | "applyModelProfile"
+      | "listModelProfileSectionDefaults"
     >
   > & {
     on: (event: "event", listener: (event: AgentEvent, memberId?: string) => void) => void;

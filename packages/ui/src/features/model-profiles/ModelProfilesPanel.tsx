@@ -5,6 +5,8 @@ import {
   type AgentProviderId,
   type AgentReasoningEffort,
   type AgentStatus,
+  type ApplyModelProfileInput,
+  type ApplyModelProfileResult,
   agentProviderName,
   type ClientAgentModelOption,
   type CreateModelProfileInput,
@@ -22,6 +24,7 @@ import {
   type ModelProfile,
   type ModelProfileEntry,
   type ModelProfileEntryInput,
+  type ModelProfileSectionDefaults,
   type ModelProfileWindowScope,
   type ProviderRuntimeStatus,
   type UpdateModelProfileInput,
@@ -39,6 +42,7 @@ import {
   DropdownMenu,
   Ellipsis,
   ErrorReference,
+  Folder,
   IconButton,
   Input,
   Item,
@@ -67,11 +71,20 @@ import { ProviderModelPicker } from "../../components/ProviderModelPicker";
 import { findModelOption } from "../../components/provider-accounts";
 import { useText } from "../../text";
 import { toast } from "../../toast";
+import { ApplyModelProfileDialog, type ApplyModelProfileDialogSection } from "./ApplyModelProfileDialog";
 import { type ModelProfileEntryQuota, resolveModelProfileEntryQuota } from "./model-profile-quota";
 
 export interface ModelProfilesDetail {
   title: string;
   back: () => void;
+}
+
+/** Folder ("group") support: apply a profile to a sidebar folder. */
+export interface ModelProfilesGroupOptions {
+  sections: readonly ApplyModelProfileDialogSection[];
+  sectionDefaults?: ModelProfileSectionDefaults | undefined;
+  onApply: (input: ApplyModelProfileInput) => Promise<ApplyModelProfileResult>;
+  onApplied?: ((result: ApplyModelProfileResult) => void) | undefined;
 }
 
 export interface ModelProfilesPanelProps {
@@ -84,6 +97,7 @@ export interface ModelProfilesPanelProps {
   customProviders?: readonly CustomProviderSummary[] | undefined;
   customAgents?: readonly CustomAgentSummary[] | undefined;
   agentCount?: ((profileId: string) => number) | undefined;
+  groups?: ModelProfilesGroupOptions | undefined;
   onCreate: (input: CreateModelProfileInput) => Promise<ModelProfile>;
   onUpdate: (input: UpdateModelProfileInput) => Promise<ModelProfile>;
   onDelete: (id: string) => Promise<void>;
@@ -254,6 +268,16 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
   const { t, errorMessage } = useText();
   const [editor, setEditor] = createSignal<EditorDraft | null>(null);
   const [deleting, setDeleting] = createSignal<ModelProfile | null>(null);
+  const [applyingToGroup, setApplyingToGroup] = createSignal<ModelProfile | null>(null);
+  const groupNames = (profileId: string): string[] => {
+    const groups = props.groups;
+    if (!groups?.sectionDefaults) return [];
+    const labels = new Map(groups.sections.map((section) => [section.id, section.label]));
+    return Object.entries(groups.sectionDefaults).flatMap(([sectionId, value]) => {
+      const label = labels.get(sectionId);
+      return value.profileId === profileId && label !== undefined ? [label] : [];
+    });
+  };
   const [status, setStatus] = createStore<{ busy: boolean; failure: UserErrorDetails | null }>({
     busy: false,
     failure: null,
@@ -551,6 +575,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                     <For each={props.profiles ?? []}>
                       {(profile) => {
                         const usedBy = () => props.agentCount?.(profile.id) ?? 0;
+                        const groupsUsing = () => groupNames(profile.id);
                         return (
                           <Item class="model-profile-item">
                             <ItemContent class="model-profile-item-content">
@@ -568,6 +593,11 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                   <Show when={usedBy() > 0}>
                                     <Badge variant="secondary">
                                       {t("modelProfiles.agentCount", { count: usedBy() })}
+                                    </Badge>
+                                  </Show>
+                                  <Show when={groupsUsing().length > 0}>
+                                    <Badge variant="secondary" class="model-profile-group-badge">
+                                      {t("modelProfiles.usedByGroups", { groups: groupsUsing().join(", ") })}
                                     </Badge>
                                   </Show>
                                 </div>
@@ -615,6 +645,18 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                 <Pencil aria-hidden="true" />
                                 {t("modelProfiles.edit")}
                               </Button>
+                              <Show when={props.groups}>
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant="ghost"
+                                  disabled={status.busy}
+                                  onClick={() => setApplyingToGroup(profile)}
+                                >
+                                  <Folder aria-hidden="true" />
+                                  {t("modelProfiles.applyToGroup")}
+                                </Button>
+                              </Show>
                               <DropdownMenu.Root>
                                 <DropdownMenu.Trigger
                                   type="button"
@@ -902,6 +944,21 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
               </Button>
             </div>
           </form>
+        )}
+      </Show>
+
+      <Show when={props.groups}>
+        {(groups) => (
+          <ApplyModelProfileDialog
+            open={applyingToGroup() !== null}
+            onClose={() => setApplyingToGroup(null)}
+            profiles={props.profiles ?? []}
+            sections={groups().sections}
+            sectionDefaults={groups().sectionDefaults}
+            profileId={applyingToGroup()?.id ?? null}
+            onApply={groups().onApply}
+            onApplied={groups().onApplied}
+          />
         )}
       </Show>
 

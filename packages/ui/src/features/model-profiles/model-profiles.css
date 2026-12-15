@@ -469,3 +469,45 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Apply a profile to a sidebar folder ("group"). */
+.ui-dialog-content.ui-confirm-dialog.model-profile-group-dialog {
+  width: min(480px, 100%);
+  max-height: min(84vh, 700px);
+  overflow-y: auto;
+}
+
+.model-profile-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-3);
+  margin-top: var(--openbot-space-3);
+}
+
+.model-profile-group-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-2);
+}
+
+.model-profile-group-option {
+  display: flex;
+  align-items: center;
+  gap: var(--openbot-space-2);
+  cursor: pointer;
+  font-size: var(--openbot-text-sm);
+}
+
+.model-profile-group-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--openbot-space-1);
+  min-height: 2.5em;
+  padding: var(--openbot-space-2) var(--openbot-space-3);
+  border-radius: var(--openbot-radius-md, 8px);
+  background: var(--openbot-surface-muted, rgba(127, 127, 127, 0.08));
+}
+
+.model-profile-group-actions .model-profile-group-remove {
+  margin-inline-end: auto;
+}

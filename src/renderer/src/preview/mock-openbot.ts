@@ -2039,6 +2039,27 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       }),
       delete: async () => undefined,
       getAgentState: async () => null,
+      apply: async (input) => ({
+        profileId: input.profileId,
+        dryRun: input.dryRun === true,
+        updated: "agentIds" in input.target ? input.target.agentIds.map((agentId) => ({ agentId })) : [],
+        skipped: [],
+        failed: [],
+        ...("sectionId" in input.target
+          ? {
+              sectionDefault:
+                input.profileId === null
+                  ? null
+                  : {
+                      sectionId: input.target.sectionId,
+                      profileId: input.profileId,
+                      autoApplyNew: input.autoApplyNew ?? false,
+                      ...(input.target.includeSubsections ? { includeSubsections: true } : {}),
+                    },
+            }
+          : {}),
+      }),
+      listSectionDefaults: async () => ({}),
     },
     acpRegistry: {
       search: async (query) =>

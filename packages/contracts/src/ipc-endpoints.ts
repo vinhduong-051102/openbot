@@ -249,13 +249,6 @@ import type {
 } from "./ipc-attachments";
 import type { BitwardenConnectorStatus, BitwardenHostConnectInput } from "./ipc-bitwarden-connector";
 import type {
-  AgentModelProfileState,
-  CreateModelProfileInput,
-  DeleteModelProfileInput,
-  ModelProfile,
-  UpdateModelProfileInput,
-} from "./ipc-model-profiles";
-import type {
   BrowserBounds,
   BrowserControlState,
   BrowserDisplayState,
@@ -576,6 +569,16 @@ import type {
   WhatsAppOverview,
   WhatsAppSenderInput,
 } from "./ipc-messaging";
+import type {
+  AgentModelProfileState,
+  ApplyModelProfileInput,
+  ApplyModelProfileResult,
+  CreateModelProfileInput,
+  DeleteModelProfileInput,
+  ModelProfile,
+  ModelProfileSectionDefaults,
+  UpdateModelProfileInput,
+} from "./ipc-model-profiles";
 import type { ProviderModelVisibility, ProviderModelVisibilityChange } from "./ipc-model-visibility";
 import type {
   NearAgentsInput,
@@ -1187,6 +1190,8 @@ export const IPC_ENDPOINTS = {
     update: request<UpdateModelProfileInput, ModelProfile>()("model-profiles:update"),
     delete: request<DeleteModelProfileInput, void>()("model-profiles:delete"),
     getAgentState: request<string, AgentModelProfileState | null>()("model-profiles:get-agent-state"),
+    apply: request<ApplyModelProfileInput, ApplyModelProfileResult>()("model-profiles:apply"),
+    listSectionDefaults: request<undefined, ModelProfileSectionDefaults>()("model-profiles:list-section-defaults"),
   },
   providerDetection: {
     scanModelServers: scopedQuery<DetectedModelServer[], "required">()("provider-detection:scan-model-servers"),

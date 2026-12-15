@@ -221,6 +221,8 @@ export interface AgentBrowserProfileOptions {
 export interface AgentModelProfileOptions {
   profiles: readonly ModelProfile[] | undefined;
   activeState?: AgentModelProfileState | null | undefined;
+  /** Name of the folder the profile comes from, when `activeState.source.kind` is "section". */
+  sourceGroupName?: string | undefined;
   onChange?: ((agentId: string, profileId: string | null) => Promise<void>) | undefined;
   onManage?: ((trigger: HTMLElement) => void) | undefined;
 }
@@ -1430,6 +1432,24 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                         providers={props.agentStatus.providers}
                         variant="banner"
                       />
+                    </Show>
+                    <Show
+                      when={
+                        draft.modelProfileId &&
+                        modelProfiles().activeState?.profileId === draft.modelProfileId &&
+                        modelProfiles().activeState?.source?.kind === "section"
+                      }
+                    >
+                      <Text
+                        as="p"
+                        class="agent-settings-runtime-note agent-settings-model-profile-source"
+                        variant="caption"
+                        tone="muted"
+                      >
+                        {t("agentSettings.modelProfile.fromGroup", {
+                          group: modelProfiles().sourceGroupName ?? t("sidebar.section.fallback"),
+                        })}
+                      </Text>
                     </Show>
                     <Show when={draft.modelProfileId}>
                       <Text as="p" class="agent-settings-runtime-note" variant="caption" tone="muted">

@@ -74,4 +74,47 @@ export const messages = defineMessages("modelProfiles", {
   "modelProfiles.fallback.limitOrErrorNamed": "{from} hit limit or error, using {to} via {profile}",
   "modelProfiles.fallback.generic": "Running on fallback {to} (tier {tier}) via {profile}",
   "modelProfiles.fallback.cause": "{cause} · using {to}",
+  "modelProfiles.group.menu": "Model profile…",
+  "modelProfiles.group.title": "Apply model profile to folder",
+  "modelProfiles.group.description":
+    "Agents in this folder use the profile for routing. Agents with their own profile keep it unless you overwrite.",
+  "modelProfiles.group.folderLabel": "Folder",
+  "modelProfiles.group.profileLabel": "Profile",
+  "modelProfiles.group.noProfiles": "Create a model profile first in Settings > Model profiles.",
+  "modelProfiles.group.noFolders": "Create a folder in the sidebar first.",
+  "modelProfiles.group.currentDefault": "This folder currently uses {name}.",
+  "modelProfiles.group.includeSubsections": "Include subfolders",
+  "modelProfiles.group.overwrite": "Overwrite agents' own profiles",
+  "modelProfiles.group.autoApplyNew": "Apply automatically to new agents",
+  "modelProfiles.group.previewLoading": "Checking affected agents…",
+  "modelProfiles.group.previewFailed": "Could not check affected agents.",
+  "modelProfiles.group.previewUpdated": {
+    one: "{count} agent will use this profile",
+    other: "{count} agents will use this profile",
+  },
+  "modelProfiles.group.previewSkipped": {
+    one: "{count} agent skipped",
+    other: "{count} agents skipped",
+  },
+  "modelProfiles.group.previewOtherProfile": {
+    one: "{count} agent keeps its own profile (tick Overwrite to replace it)",
+    other: "{count} agents keep their own profile (tick Overwrite to replace it)",
+  },
+  "modelProfiles.group.apply": "Apply",
+  "modelProfiles.group.remove": "Remove from folder",
+  "modelProfiles.group.applied": {
+    one: "Applied {name} to {group} ({count} agent)",
+    other: "Applied {name} to {group} ({count} agents)",
+  },
+  "modelProfiles.group.removed": {
+    one: "Removed the profile from {group} ({count} agent)",
+    other: "Removed the profile from {group} ({count} agents)",
+  },
+  "modelProfiles.group.someFailed": {
+    one: "{count} agent could not be updated",
+    other: "{count} agents could not be updated",
+  },
+  "modelProfiles.group.applyFailed": "Could not apply the model profile.",
+  "modelProfiles.applyToGroup": "Apply to folder…",
+  "modelProfiles.usedByGroups": "Folder: {groups}",
 });
