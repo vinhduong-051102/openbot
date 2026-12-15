@@ -477,6 +477,19 @@
   overflow-y: auto;
 }
 
+.model-profile-group-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--openbot-space-6);
+}
+
+@media (max-width: 560px) {
+  .model-profile-group-main {
+    padding: var(--openbot-space-4);
+  }
+}
+
 .model-profile-group-body {
   display: flex;
   flex-direction: column;

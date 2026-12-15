@@ -68,7 +68,12 @@ describe("ApplyModelProfileDialog (sidebar folder)", () => {
       </TextProvider>
     ));
 
-    expect(await screen.findByText("Apply model profile to folder")).toBeInTheDocument();
+    const title = await screen.findByText("Apply model profile to folder");
+    expect(title).toBeInTheDocument();
+    const main = title.closest(".model-profile-group-main");
+    expect(main).not.toBeNull();
+    expect(main?.querySelector(".model-profile-group-body")).not.toBeNull();
+    expect(main?.querySelector(".model-profile-group-actions")).toBeNull();
     expect(screen.getByText("Team")).toBeInTheDocument();
     expect(await screen.findByText("2 agents will use this profile")).toBeInTheDocument();
     expect(screen.getByText("1 agent keeps its own profile (tick Overwrite to replace it)")).toBeInTheDocument();

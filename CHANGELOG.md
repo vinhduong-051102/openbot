@@ -6,6 +6,16 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.6] - 2026-12-15
+
+### Fixed
+
+- **Hồ sơ mô hình theo nhóm:** sửa hộp thoại "Áp dụng hồ sơ mô hình cho nhóm" bị dính sát mép (không có khoảng đệm). Thêm lớp `model-profile-group-main` có padding như các hộp thoại xác nhận khác (`--openbot-space-6`, `--openbot-space-4` trên màn hình hẹp); không đổi logic hay hành vi.
+
+### Notes
+
+- Chưa kiểm khoảng đệm trên Electron/Ubuntu thật, chỉ kiểm bằng Vitest/jsdom, tsc và biome.
+
 ## [0.89.5] - 2026-12-15
 
 ### Added

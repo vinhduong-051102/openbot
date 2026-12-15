@@ -218,191 +218,193 @@ export function ApplyModelProfileDialog(props: ApplyModelProfileDialogProps) {
               class="ui-dialog-content ui-confirm-dialog model-profile-group-dialog"
               aria-describedby={`${id}-description`}
             >
-              <Dialog.Title as="h2" class="ui-confirm-dialog-title">
-                {t("modelProfiles.group.title")}
-              </Dialog.Title>
-              <Text as="p" id={`${id}-description`} variant="body-sm" tone="secondary">
-                {t("modelProfiles.group.description")}
-              </Text>
+              <div class="model-profile-group-main">
+                <Dialog.Title as="h2" class="ui-confirm-dialog-title">
+                  {t("modelProfiles.group.title")}
+                </Dialog.Title>
+                <Text as="p" id={`${id}-description`} variant="body-sm" tone="secondary">
+                  {t("modelProfiles.group.description")}
+                </Text>
 
-              <div class="model-profile-group-body" ref={(element: HTMLDivElement) => setContent(element)}>
-                <Show
-                  when={props.profiles.length > 0}
-                  fallback={
-                    <Text as="p" variant="body-sm" tone="muted" class="model-profile-group-empty">
-                      {t("modelProfiles.group.noProfiles")}
-                    </Text>
-                  }
-                >
-                  <div class="model-profile-field">
-                    <span class="model-profile-field-label">{t("modelProfiles.group.folderLabel")}</span>
-                    <Show
-                      when={!fixedSection()}
-                      fallback={
-                        <Text as="p" variant="body" class="model-profile-group-folder">
-                          {sectionLabel(sectionId())}
-                        </Text>
-                      }
-                    >
+                <div class="model-profile-group-body" ref={(element: HTMLDivElement) => setContent(element)}>
+                  <Show
+                    when={props.profiles.length > 0}
+                    fallback={
+                      <Text as="p" variant="body-sm" tone="muted" class="model-profile-group-empty">
+                        {t("modelProfiles.group.noProfiles")}
+                      </Text>
+                    }
+                  >
+                    <div class="model-profile-field">
+                      <span class="model-profile-field-label">{t("modelProfiles.group.folderLabel")}</span>
                       <Show
-                        when={props.sections.length > 0}
+                        when={!fixedSection()}
                         fallback={
-                          <Text as="p" variant="body-sm" tone="muted">
-                            {t("modelProfiles.group.noFolders")}
+                          <Text as="p" variant="body" class="model-profile-group-folder">
+                            {sectionLabel(sectionId())}
                           </Text>
                         }
                       >
-                        <Select<string>
-                          options={props.sections.map((section) => section.id)}
-                          value={sectionId() ?? undefined}
-                          disabled={busy() !== null}
-                          onChange={(value) => {
-                            if (!value) return;
-                            touch();
-                            setSectionId(value);
-                            const stored = props.sectionDefaults?.[value];
-                            setIncludeSubsections(stored?.includeSubsections === true);
-                            setAutoApplyNew(stored ? stored.autoApplyNew : true);
-                          }}
-                          itemComponent={(item) => (
-                            <SelectItem item={item.item}>{sectionLabel(item.item.rawValue)}</SelectItem>
-                          )}
+                        <Show
+                          when={props.sections.length > 0}
+                          fallback={
+                            <Text as="p" variant="body-sm" tone="muted">
+                              {t("modelProfiles.group.noFolders")}
+                            </Text>
+                          }
                         >
-                          <SelectTrigger aria-label={t("modelProfiles.group.folderLabel")}>
-                            <SelectValue<string>>
-                              {(state) => sectionLabel(state.selectedOption() ?? sectionId())}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent mount={content()} />
-                        </Select>
+                          <Select<string>
+                            options={props.sections.map((section) => section.id)}
+                            value={sectionId() ?? undefined}
+                            disabled={busy() !== null}
+                            onChange={(value) => {
+                              if (!value) return;
+                              touch();
+                              setSectionId(value);
+                              const stored = props.sectionDefaults?.[value];
+                              setIncludeSubsections(stored?.includeSubsections === true);
+                              setAutoApplyNew(stored ? stored.autoApplyNew : true);
+                            }}
+                            itemComponent={(item) => (
+                              <SelectItem item={item.item}>{sectionLabel(item.item.rawValue)}</SelectItem>
+                            )}
+                          >
+                            <SelectTrigger aria-label={t("modelProfiles.group.folderLabel")}>
+                              <SelectValue<string>>
+                                {(state) => sectionLabel(state.selectedOption() ?? sectionId())}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent mount={content()} />
+                          </Select>
+                        </Show>
                       </Show>
-                    </Show>
-                  </div>
+                    </div>
 
-                  <div class="model-profile-field">
-                    <span class="model-profile-field-label">{t("modelProfiles.group.profileLabel")}</span>
-                    <Select<string>
-                      options={props.profiles.map((profile) => profile.id)}
-                      value={profileId() ?? undefined}
-                      disabled={busy() !== null}
-                      onChange={(value) => {
-                        if (!value) return;
-                        touch();
-                        setProfileId(value);
-                      }}
-                      itemComponent={(item) => (
-                        <SelectItem item={item.item}>{profileName(item.item.rawValue)}</SelectItem>
+                    <div class="model-profile-field">
+                      <span class="model-profile-field-label">{t("modelProfiles.group.profileLabel")}</span>
+                      <Select<string>
+                        options={props.profiles.map((profile) => profile.id)}
+                        value={profileId() ?? undefined}
+                        disabled={busy() !== null}
+                        onChange={(value) => {
+                          if (!value) return;
+                          touch();
+                          setProfileId(value);
+                        }}
+                        itemComponent={(item) => (
+                          <SelectItem item={item.item}>{profileName(item.item.rawValue)}</SelectItem>
+                        )}
+                      >
+                        <SelectTrigger aria-label={t("modelProfiles.group.profileLabel")}>
+                          <SelectValue<string>>
+                            {(state) => profileName(state.selectedOption() ?? profileId())}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent mount={content()} />
+                      </Select>
+                    </div>
+
+                    <Show when={currentDefault()}>
+                      {(stored) => (
+                        <Text as="p" variant="caption" tone="muted" class="model-profile-group-current">
+                          {t("modelProfiles.group.currentDefault", {
+                            name: profileName(stored().profileId) || t("agentSettings.modelProfile.missing"),
+                          })}
+                        </Text>
                       )}
-                    >
-                      <SelectTrigger aria-label={t("modelProfiles.group.profileLabel")}>
-                        <SelectValue<string>>
-                          {(state) => profileName(state.selectedOption() ?? profileId())}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent mount={content()} />
-                    </Select>
-                  </div>
+                    </Show>
 
-                  <Show when={currentDefault()}>
-                    {(stored) => (
-                      <Text as="p" variant="caption" tone="muted" class="model-profile-group-current">
-                        {t("modelProfiles.group.currentDefault", {
-                          name: profileName(stored().profileId) || t("agentSettings.modelProfile.missing"),
-                        })}
-                      </Text>
-                    )}
+                    <div class="model-profile-group-options">
+                      <label class="model-profile-group-option" for={`${id}-subsections`}>
+                        <Checkbox
+                          id={`${id}-subsections`}
+                          checked={includeSubsections()}
+                          disabled={busy() !== null}
+                          onChange={(event) => {
+                            touch();
+                            setIncludeSubsections(event.currentTarget.checked);
+                          }}
+                        />
+                        <span>{t("modelProfiles.group.includeSubsections")}</span>
+                      </label>
+                      <label class="model-profile-group-option" for={`${id}-overwrite`}>
+                        <Checkbox
+                          id={`${id}-overwrite`}
+                          checked={overwrite()}
+                          disabled={busy() !== null}
+                          onChange={(event) => {
+                            touch();
+                            setOverwrite(event.currentTarget.checked);
+                          }}
+                        />
+                        <span>{t("modelProfiles.group.overwrite")}</span>
+                      </label>
+                      <label class="model-profile-group-option" for={`${id}-auto`}>
+                        <Checkbox
+                          id={`${id}-auto`}
+                          checked={autoApplyNew()}
+                          disabled={busy() !== null}
+                          onChange={(event) => {
+                            touch();
+                            setAutoApplyNew(event.currentTarget.checked);
+                          }}
+                        />
+                        <span>{t("modelProfiles.group.autoApplyNew")}</span>
+                      </label>
+                    </div>
+
+                    <div class="model-profile-group-preview" aria-live="polite">
+                      <Show
+                        when={!preview().loading}
+                        fallback={
+                          <Text as="p" variant="body-sm" tone="muted">
+                            {t("modelProfiles.group.previewLoading")}
+                          </Text>
+                        }
+                      >
+                        <Show when={preview().error}>
+                          {(message) => (
+                            <Text as="p" variant="body-sm" tone="muted">
+                              {message()}
+                            </Text>
+                          )}
+                        </Show>
+                        <Show when={preview().result}>
+                          {(result) => (
+                            <>
+                              <Text as="p" variant="body-sm" data-testid="model-profile-group-preview">
+                                {t("modelProfiles.group.previewUpdated", { count: result().updated.length })}
+                              </Text>
+                              <Show when={result().skipped.length > 0}>
+                                <Text as="p" variant="caption" tone="muted">
+                                  {t("modelProfiles.group.previewSkipped", { count: result().skipped.length })}
+                                </Text>
+                              </Show>
+                              <Show when={!overwrite() && otherProfileCount() > 0}>
+                                <Text as="p" variant="caption" tone="muted">
+                                  {t("modelProfiles.group.previewOtherProfile", { count: otherProfileCount() })}
+                                </Text>
+                              </Show>
+                            </>
+                          )}
+                        </Show>
+                      </Show>
+                    </div>
                   </Show>
 
-                  <div class="model-profile-group-options">
-                    <label class="model-profile-group-option" for={`${id}-subsections`}>
-                      <Checkbox
-                        id={`${id}-subsections`}
-                        checked={includeSubsections()}
-                        disabled={busy() !== null}
-                        onChange={(event) => {
-                          touch();
-                          setIncludeSubsections(event.currentTarget.checked);
-                        }}
-                      />
-                      <span>{t("modelProfiles.group.includeSubsections")}</span>
-                    </label>
-                    <label class="model-profile-group-option" for={`${id}-overwrite`}>
-                      <Checkbox
-                        id={`${id}-overwrite`}
-                        checked={overwrite()}
-                        disabled={busy() !== null}
-                        onChange={(event) => {
-                          touch();
-                          setOverwrite(event.currentTarget.checked);
-                        }}
-                      />
-                      <span>{t("modelProfiles.group.overwrite")}</span>
-                    </label>
-                    <label class="model-profile-group-option" for={`${id}-auto`}>
-                      <Checkbox
-                        id={`${id}-auto`}
-                        checked={autoApplyNew()}
-                        disabled={busy() !== null}
-                        onChange={(event) => {
-                          touch();
-                          setAutoApplyNew(event.currentTarget.checked);
-                        }}
-                      />
-                      <span>{t("modelProfiles.group.autoApplyNew")}</span>
-                    </label>
-                  </div>
-
-                  <div class="model-profile-group-preview" aria-live="polite">
-                    <Show
-                      when={!preview().loading}
-                      fallback={
-                        <Text as="p" variant="body-sm" tone="muted">
-                          {t("modelProfiles.group.previewLoading")}
-                        </Text>
-                      }
-                    >
-                      <Show when={preview().error}>
-                        {(message) => (
-                          <Text as="p" variant="body-sm" tone="muted">
-                            {message()}
-                          </Text>
-                        )}
-                      </Show>
-                      <Show when={preview().result}>
-                        {(result) => (
-                          <>
-                            <Text as="p" variant="body-sm" data-testid="model-profile-group-preview">
-                              {t("modelProfiles.group.previewUpdated", { count: result().updated.length })}
-                            </Text>
-                            <Show when={result().skipped.length > 0}>
-                              <Text as="p" variant="caption" tone="muted">
-                                {t("modelProfiles.group.previewSkipped", { count: result().skipped.length })}
-                              </Text>
-                            </Show>
-                            <Show when={!overwrite() && otherProfileCount() > 0}>
-                              <Text as="p" variant="caption" tone="muted">
-                                {t("modelProfiles.group.previewOtherProfile", { count: otherProfileCount() })}
-                              </Text>
-                            </Show>
-                          </>
-                        )}
-                      </Show>
-                    </Show>
-                  </div>
-                </Show>
-
-                <Show when={failure()}>
-                  {(message) => (
-                    <Alert tone="danger" report={false} role="alert">
-                      <AlertIcon>
-                        <TriangleAlert />
-                      </AlertIcon>
-                      <AlertContent>
-                        <AlertDescription>{message()}</AlertDescription>
-                      </AlertContent>
-                    </Alert>
-                  )}
-                </Show>
+                  <Show when={failure()}>
+                    {(message) => (
+                      <Alert tone="danger" report={false} role="alert">
+                        <AlertIcon>
+                          <TriangleAlert />
+                        </AlertIcon>
+                        <AlertContent>
+                          <AlertDescription>{message()}</AlertDescription>
+                        </AlertContent>
+                      </Alert>
+                    )}
+                  </Show>
+                </div>
               </div>
 
               <footer class="ui-confirm-dialog-actions model-profile-group-actions">
