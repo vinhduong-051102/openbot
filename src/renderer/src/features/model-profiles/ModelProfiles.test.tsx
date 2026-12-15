@@ -8,11 +8,13 @@ import type {
   UpdateModelProfileInput,
 } from "@openbot/contracts/ipc";
 import { en, loadLocale, type Message, translateFor } from "@openbot/i18n";
+import { Dialog } from "@openbot/ui";
 import { ModelProfileFallbackStatus } from "@openbot/ui/features/model-profiles/ModelProfileFallbackStatus";
 import { ModelProfileSelect } from "@openbot/ui/features/model-profiles/ModelProfileSelect";
 import { ModelProfilesPanel } from "@openbot/ui/features/model-profiles/ModelProfilesPanel";
 import { TextProvider } from "@openbot/ui/text";
 import { fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { messages as viAgentSettings } from "../../../../../packages/i18n/src/messages/vi/agentSettings";
 import { messages as viModelProfiles } from "../../../../../packages/i18n/src/messages/vi/modelProfiles";
@@ -326,6 +328,135 @@ describe("ModelProfilesPanel UI CRUD", () => {
     expect(saved?.entries?.[0]).toMatchObject({
       provider: "antigravity",
       model: "gemini-4-neon",
+      reasoningEffort: "high",
+    });
+  });
+
+  it("shows selected checkmark and changes reasoningEffort with multi-account provider inside modal Dialog", async () => {
+    const multiAccountStatus: AgentStatus = {
+      ...AGENT_STATUS,
+      providers: [
+        {
+          id: "claude",
+          state: "available",
+          version: null,
+          message: null,
+          off: false,
+          accounts: [
+            { id: "default", label: "Main", state: "connected", email: "main@example.com", message: null },
+            { id: "work", label: "Work", state: "connected", email: "work@example.com", message: null },
+          ],
+        },
+        { id: "antigravity", state: "available", version: null, message: null, off: false },
+        { id: "codex", state: "available", version: null, message: null, off: false },
+      ],
+    };
+    const multiModels: ClientAgentModelOption[] = [
+      ...MODEL_OPTIONS,
+      {
+        id: "claude-opus-4-6",
+        name: "Claude Opus 4.6",
+        description: "Claude Opus 4.6",
+        provider: "claude",
+        defaultReasoningEffort: "medium",
+        supportedReasoningEfforts: ["low", "medium", "high"],
+      },
+    ];
+    const existing = sampleProfile({
+      entries: [
+        {
+          provider: "claude",
+          model: "claude-sonnet-4-6",
+          reasoningEffort: "medium",
+          minRemainingPercent: 15,
+          windowScope: "any",
+        },
+      ],
+    });
+    const onUpdate = vi.fn(async (input: UpdateModelProfileInput) =>
+      sampleProfile({
+        ...existing,
+        ...(input.entries !== undefined ? { entries: normalizeInputEntries(input.entries) } : {}),
+      }),
+    );
+
+    render(() => {
+      const [dialogMount, setDialogMount] = createSignal<HTMLElement | undefined>();
+      return (
+        <TextProvider locale="en">
+          <Dialog.Root open modal>
+            <Dialog.Portal>
+              <Dialog.Content ref={setDialogMount}>
+                <Dialog.Title>Server Settings</Dialog.Title>
+                <ModelProfilesPanel
+                  profiles={[existing]}
+                  agentStatus={multiAccountStatus}
+                  modelOptions={multiModels}
+                  menuMount={dialogMount()}
+                  onCreate={vi.fn()}
+                  onUpdate={onUpdate}
+                  onDelete={vi.fn()}
+                />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </TextProvider>
+      );
+    });
+
+    const dialogHost = await screen.findByRole("dialog", { name: "Server Settings" });
+
+    // Open editor and open model picker inside modal Dialog
+    within(dialogHost).getByRole("button", { name: "Edit" }).click();
+    const pickerTrigger = await within(dialogHost).findByRole("button", { name: /Tier 1:/i });
+    fireEvent.pointerDown(pickerTrigger, { button: 0 });
+    fireEvent.pointerUp(pickerTrigger, { button: 0 });
+    fireEvent.click(pickerTrigger);
+
+    // Popover must mount inside dialogHost (menuMount) and mark initially selected model as selected
+    await within(dialogHost).findByRole("tablist");
+    const sonnetOption = await within(dialogHost).findByRole("option", { name: /Claude Sonnet 4\.6/i });
+    expect(sonnetOption).toHaveAttribute("aria-selected", "true");
+
+    // Select another Claude model and verify selected state moves to the newly selected option
+    const opusOption = within(dialogHost).getByRole("option", { name: /Claude Opus 4\.6/i });
+    expect(opusOption).toHaveAttribute("aria-selected", "false");
+    fireEvent.pointerDown(opusOption, { button: 0 });
+    fireEvent.pointerUp(opusOption, { button: 0 });
+    fireEvent.click(opusOption);
+
+    await waitFor(() => {
+      expect(opusOption).toHaveAttribute("aria-selected", "true");
+      expect(sonnetOption).toHaveAttribute("aria-selected", "false");
+    });
+
+    // Open reasoning effort select and choose High with pointer events inside modal Dialog
+    const activePanel = asHtmlElement(
+      dialogHost.querySelector('[role="tabpanel"]:not([hidden])'),
+      "active tabpanel in popover",
+    );
+    const effortTrigger = within(activePanel).getByRole("button", { name: /effort/i });
+    fireEvent.pointerDown(effortTrigger, { button: 0 });
+    fireEvent.pointerUp(effortTrigger, { button: 0 });
+    fireEvent.click(effortTrigger);
+
+    const highOption = await within(dialogHost).findByRole("option", { name: /^High$/i });
+    fireEvent.pointerDown(highOption, { button: 0 });
+    fireEvent.pointerUp(highOption, { button: 0 });
+    fireEvent.click(highOption);
+
+    await waitFor(() => {
+      expect(effortTrigger.textContent).toMatch(/High/i);
+    });
+    expect(within(dialogHost).getByRole("tablist")).toBeInTheDocument();
+
+    // Save and verify updated model and reasoningEffort
+    within(dialogHost).getByRole("button", { name: "Save" }).click();
+
+    await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
+    expect(onUpdate.mock.calls[0]?.[0].entries?.[0]).toMatchObject({
+      provider: "claude",
+      model: "claude-opus-4-6",
       reasoningEffort: "high",
     });
   });

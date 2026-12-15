@@ -105,6 +105,7 @@ interface ProviderModelPickerProps {
   workspaceOnly?: boolean | undefined;
   foreignProvider?: ForeignProviderId | undefined;
   portal?: boolean | undefined;
+  portalMount?: HTMLElement | undefined;
   onChange: (
     model: AgentModelId,
     provider: AgentProviderId,
@@ -225,7 +226,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   };
   const currentAccount = (): string | null => {
     const id = props.providerAccountId;
-    return id && railAccounts(props.provider).some((account) => account.id === id) ? id : null;
+    if (!id || id === DEFAULT_PROVIDER_ACCOUNT_ID) return null;
+    return railAccounts(props.provider).some((account) => account.id === id) ? id : null;
   };
   const customIds = createMemo(() => customProviderIds(props.customProviders ?? []));
   const modelOption = (provider: string, id: string) =>
@@ -499,13 +501,18 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
     },
   );
 
+  const isEffortMenuTarget = (target: EventTarget | null): boolean => {
+    const element = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+    return Boolean(element?.closest(".provider-model-effort-content"));
+  };
+
   onSettled(() => {
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
       if (
         !open() ||
         (target instanceof Node && (root?.contains(target) || popover?.contains(target))) ||
-        (target instanceof Element && target.closest(".provider-model-effort-content"))
+        isEffortMenuTarget(target)
       ) {
         return;
       }
@@ -649,14 +656,17 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
       class="provider-model-popover"
       aria-hidden={open() ? undefined : "true"}
       onPointerDownOutside={(event) => {
-        const target = event.detail.originalEvent.target;
-        if (target instanceof Element && target.closest(".provider-model-effort-content")) {
+        if (isEffortMenuTarget(event.detail.originalEvent.target)) {
+          event.preventDefault();
+        }
+      }}
+      onFocusOutside={(event) => {
+        if (isEffortMenuTarget(event.detail.originalEvent.target)) {
           event.preventDefault();
         }
       }}
       onInteractOutside={(event) => {
-        const target = event.detail.originalEvent.target;
-        if (target instanceof Element && target.closest(".provider-model-effort-content")) {
+        if (isEffortMenuTarget(event.detail.originalEvent.target)) {
           event.preventDefault();
         }
       }}
@@ -1247,6 +1257,7 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent
+                        mount={props.portalMount}
                         class={cx("provider-model-effort-content", effortLimit() && "provider-model-effort-limited")}
                         footer={
                           effortLimit() ? (
@@ -1310,7 +1321,10 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                           }}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent class="provider-model-effort-content provider-model-speed-content" />
+                      <SelectContent
+                        mount={props.portalMount}
+                        class="provider-model-effort-content provider-model-speed-content"
+                      />
                     </Select>
                   </div>
                 </Show>
@@ -1401,8 +1415,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           <ChevronDownIcon />
         </Popover.Trigger>
 
-        <Show when={props.portal} fallback={popoverContent()}>
-          <Popover.Portal>{popoverContent()}</Popover.Portal>
+        <Show when={props.portal || props.portalMount} fallback={popoverContent()}>
+          <Popover.Portal mount={props.portalMount ?? document.body}>{popoverContent()}</Popover.Portal>
         </Show>
       </Popover.Root>
     </div>

@@ -743,6 +743,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                             <ProviderModelPicker
                               variant="field"
                               portal
+                              portalMount={props.menuMount}
                               ariaLabel={t("modelProfiles.tierLabel", { position: index + 1 })}
                               provider={entry().provider}
                               value={entry().model}
@@ -753,7 +754,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                               customAgents={props.customAgents}
                               accountUsage={props.accountUsage}
                               accountChoice
-                              providerAccountId={entry().providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID}
+                              providerAccountId={entry().providerAccountId ?? null}
                               reasoningEffort={
                                 entry().reasoningEffort ??
                                 findModelOption(
@@ -847,7 +848,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                   {(state) => t(WINDOW_SCOPE_LABEL[state.selectedOption() ?? entry().windowScope])}
                                 </SelectValue>
                               </SelectTrigger>
-                              <SelectContent />
+                              <SelectContent mount={props.menuMount} />
                             </Select>
                           </div>
 

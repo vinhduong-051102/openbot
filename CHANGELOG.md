@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.4] - 2026-12-15
+
+### Fixed
+
+- Sửa lỗi không đổi được mức suy luận (`reasoningEffort`) và không hiển thị dấu tích chọn mô hình trong **Hồ sơ mô hình (`Model Profiles`)** khi nhà cung cấp có nhiều tài khoản hoặc khi mở trong hộp thoại cài đặt (`ServerSettingsModal`): chuẩn hóa `DEFAULT_PROVIDER_ACCOUNT_ID` về `null` trong `currentAccount()` của `ProviderModelPicker`, gắn portal của bộ chọn mô hình và menu mức suy luận vào `menuMount` của hộp thoại, và xử lý tương tác con trỏ/focus khi thao tác menu mức suy luận.
+
 ## [0.89.3] - 2026-12-15
 
 ### Fixed
