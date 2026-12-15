@@ -559,9 +559,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                 <div class="model-profile-item-badges">
                                   <Badge variant={profile.autoReturn ? "info-light" : "secondary"}>
                                     {t(
-                                      profile.autoReturn
-                                        ? "modelProfiles.autoReturnOn"
-                                        : "modelProfiles.autoReturnOff",
+                                      profile.autoReturn ? "modelProfiles.autoReturnOn" : "modelProfiles.autoReturnOff",
                                     )}
                                   </Badge>
                                   <Badge variant="secondary">
@@ -734,19 +732,20 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
             >
               <div class="settings-modal-card model-profile-entries-card">
                 <ol class="model-profile-entries-list" aria-label={t("modelProfiles.entriesListLabel")}>
-                  <For each={draft().entries}>
+                  <For each={draft().entries} keyed={false}>
                     {(entry, index) => (
                       <li class="model-profile-entry-row">
                         <div class="model-profile-entry-top">
                           <span class="model-profile-entry-rank" aria-hidden="true">
-                            {index() + 1}
+                            {index + 1}
                           </span>
                           <div class="model-profile-entry-picker">
                             <ProviderModelPicker
                               variant="field"
-                              ariaLabel={t("modelProfiles.tierLabel", { position: index() + 1 })}
-                              provider={entry.provider}
-                              value={entry.model}
+                              portal
+                              ariaLabel={t("modelProfiles.tierLabel", { position: index + 1 })}
+                              provider={entry().provider}
+                              value={entry().model}
                               agentStatus={props.agentStatus}
                               modelOptions={props.modelOptions}
                               runtimeStatuses={props.runtimeStatuses}
@@ -754,48 +753,51 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                               customAgents={props.customAgents}
                               accountUsage={props.accountUsage}
                               accountChoice
-                              providerAccountId={entry.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID}
+                              providerAccountId={entry().providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID}
                               reasoningEffort={
-                                entry.reasoningEffort ??
+                                entry().reasoningEffort ??
                                 findModelOption(
                                   props.modelOptions,
                                   props.agentStatus.providers,
-                                  entry.provider,
-                                  entry.model,
+                                  entry().provider,
+                                  entry().model,
                                 )?.defaultReasoningEffort ??
                                 "medium"
                               }
-                              onReasoningEffortChange={(effort) => updateEntry(index(), { reasoningEffort: effort })}
+                              onReasoningEffortChange={(effort) => updateEntry(index, { reasoningEffort: effort })}
                               onChange={(model, provider, accountId, effort) =>
-                                entryPicked(index(), entry, model, provider, accountId, effort)
+                                entryPicked(index, entry(), model, provider, accountId, effort)
                               }
                             />
                           </div>
                           <div class="model-profile-entry-actions">
                             <IconButton
+                              type="button"
                               variant="ghost"
                               size="icon-xs"
-                              label={t("modelProfiles.moveUp", { position: index() + 1 })}
-                              disabled={status.busy || index() === 0}
-                              onClick={() => reorderEntry(index(), -1)}
+                              label={t("modelProfiles.moveUp", { position: index + 1 })}
+                              disabled={status.busy || index === 0}
+                              onClick={() => reorderEntry(index, -1)}
                             >
                               <ChevronUp />
                             </IconButton>
                             <IconButton
+                              type="button"
                               variant="ghost"
                               size="icon-xs"
-                              label={t("modelProfiles.moveDown", { position: index() + 1 })}
-                              disabled={status.busy || index() === draft().entries.length - 1}
-                              onClick={() => reorderEntry(index(), 1)}
+                              label={t("modelProfiles.moveDown", { position: index + 1 })}
+                              disabled={status.busy || index === draft().entries.length - 1}
+                              onClick={() => reorderEntry(index, 1)}
                             >
                               <ChevronDown />
                             </IconButton>
                             <IconButton
+                              type="button"
                               variant="ghost"
                               size="icon-xs"
-                              label={t("modelProfiles.removeEntry", { position: index() + 1 })}
+                              label={t("modelProfiles.removeEntry", { position: index + 1 })}
                               disabled={status.busy || draft().entries.length <= 1}
-                              onClick={() => removeEntry(index())}
+                              onClick={() => removeEntry(index)}
                             >
                               <Trash2 />
                             </IconButton>
@@ -811,11 +813,11 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                 min={0}
                                 max={99}
                                 step={1}
-                                value={String(entry.minRemainingPercent)}
+                                value={String(entry().minRemainingPercent)}
                                 disabled={status.busy}
                                 aria-label={t("modelProfiles.thresholdLabel")}
                                 onInput={(event) =>
-                                  updateEntry(index(), {
+                                  updateEntry(index, {
                                     minRemainingPercent: clampPercent(event.currentTarget.value),
                                   })
                                 }
@@ -831,10 +833,10 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                             <Select<ModelProfileWindowScope>
                               class="model-profile-scope-select"
                               options={[...MODEL_PROFILE_WINDOW_SCOPES]}
-                              value={entry.windowScope}
+                              value={entry().windowScope}
                               disabled={status.busy}
                               onChange={(scope) => {
-                                if (scope) updateEntry(index(), { windowScope: scope });
+                                if (scope) updateEntry(index, { windowScope: scope });
                               }}
                               itemComponent={(item) => (
                                 <SelectItem item={item.item}>{t(WINDOW_SCOPE_LABEL[item.item.rawValue])}</SelectItem>
@@ -842,7 +844,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                             >
                               <SelectTrigger aria-label={t("modelProfiles.windowScopeLabel")}>
                                 <SelectValue<ModelProfileWindowScope>>
-                                  {(state) => t(WINDOW_SCOPE_LABEL[state.selectedOption() ?? entry.windowScope])}
+                                  {(state) => t(WINDOW_SCOPE_LABEL[state.selectedOption() ?? entry().windowScope])}
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent />
@@ -850,7 +852,7 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                           </div>
 
                           <EntryQuotaIndicator
-                            entry={entry}
+                            entry={entry()}
                             agentStatus={props.agentStatus}
                             accountUsage={props.accountUsage}
                           />

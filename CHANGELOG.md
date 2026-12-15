@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.3] - 2026-12-15
+
+### Fixed
+
+- Sửa lỗi không đổi được mô hình và mức suy luận (`reasoningEffort`) trong trình chỉnh sửa **Hồ sơ mô hình (`Model Profiles`)** (bật `keyed={false}` cho danh sách bậc, portal `ProviderModelPicker` ra khỏi vùng cắt của cửa sổ Cài đặt, giữ popover không tự đóng khi thao tác menu mức suy luận, và gắn `type="button"` cho các nút bậc).
+
 ## [0.89.2] - 2026-12-15
 
 ### Added

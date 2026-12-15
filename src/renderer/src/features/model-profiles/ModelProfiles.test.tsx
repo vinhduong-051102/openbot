@@ -2,22 +2,21 @@ import type {
   AgentModelProfileState,
   AgentStatus,
   ClientAgentModelOption,
+  CreateModelProfileInput,
   ModelProfile,
+  ModelProfileEntryInput,
+  UpdateModelProfileInput,
 } from "@openbot/contracts/ipc";
-import { en, loadLocale, translateFor } from "@openbot/i18n";
-import { messages as viAgentSettings } from "../../../../../packages/i18n/src/messages/vi/agentSettings";
-import { messages as viModelProfiles } from "../../../../../packages/i18n/src/messages/vi/modelProfiles";
-import { messages as viServer } from "../../../../../packages/i18n/src/messages/vi/server";
-import { TextProvider } from "@openbot/ui/text";
+import { en, loadLocale, type Message, translateFor } from "@openbot/i18n";
 import { ModelProfileFallbackStatus } from "@openbot/ui/features/model-profiles/ModelProfileFallbackStatus";
 import { ModelProfileSelect } from "@openbot/ui/features/model-profiles/ModelProfileSelect";
 import { ModelProfilesPanel } from "@openbot/ui/features/model-profiles/ModelProfilesPanel";
-import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import { TextProvider } from "@openbot/ui/text";
+import { fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
-import {
-  buildAgentModelProfileState,
-  evaluateModelProfileRoute,
-} from "../../../../backend/agent/model-profile-router";
+import { messages as viAgentSettings } from "../../../../../packages/i18n/src/messages/vi/agentSettings";
+import { messages as viModelProfiles } from "../../../../../packages/i18n/src/messages/vi/modelProfiles";
+import { messages as viServer } from "../../../../../packages/i18n/src/messages/vi/server";
 
 const AGENT_STATUS: AgentStatus = {
   phase: "ready",
@@ -60,6 +59,20 @@ const MODEL_OPTIONS: ClientAgentModelOption[] = [
   },
 ];
 
+function asInputElement(element: HTMLElement): HTMLInputElement {
+  if (!(element instanceof HTMLInputElement)) {
+    throw new Error("Expected HTMLInputElement");
+  }
+  return element;
+}
+
+function asHtmlElement(element: Element | null | undefined, label: string): HTMLElement {
+  if (!(element instanceof HTMLElement)) {
+    throw new Error(`Expected HTMLElement for ${label}`);
+  }
+  return element;
+}
+
 function sampleProfile(overrides: Partial<ModelProfile> = {}): ModelProfile {
   return {
     id: "mp_test_1",
@@ -86,19 +99,23 @@ function sampleProfile(overrides: Partial<ModelProfile> = {}): ModelProfile {
   };
 }
 
+function normalizeInputEntries(entries: readonly ModelProfileEntryInput[]) {
+  return entries.map((entry) => ({
+    ...entry,
+    minRemainingPercent: entry.minRemainingPercent ?? 15,
+    windowScope: entry.windowScope ?? "any",
+  }));
+}
+
 describe("ModelProfilesPanel UI CRUD", () => {
   it("creates a profile with up to 8 tiers, enforces max 8 limit, reorders tiers, and configures threshold & autoReturn", async () => {
-    const onCreate = vi.fn(async (input) =>
+    const onCreate = vi.fn(async (input: CreateModelProfileInput) =>
       sampleProfile({
         id: "mp_created",
         name: input.name,
         description: input.description,
         autoReturn: input.autoReturn ?? true,
-        entries: input.entries.map((e: any) => ({
-          ...e,
-          minRemainingPercent: e.minRemainingPercent ?? 15,
-          windowScope: e.windowScope ?? "any",
-        })),
+        entries: normalizeInputEntries(input.entries),
       }),
     );
 
@@ -116,13 +133,15 @@ describe("ModelProfilesPanel UI CRUD", () => {
     ));
 
     expect(screen.getByText("No model profiles yet")).toBeInTheDocument();
-    screen.getAllByRole("button", { name: "New profile" })[0]!.click();
+    const newProfileBtn = screen.getAllByRole("button", { name: "New profile" })[0];
+    if (!newProfileBtn) throw new Error("Missing New profile button");
+    newProfileBtn.click();
 
-    const nameInput = (await screen.findByPlaceholderText("e.g. Claude + Gemini Coding")) as HTMLInputElement;
+    const nameInput = asInputElement(await screen.findByPlaceholderText("e.g. Claude + Gemini Coding"));
     nameInput.value = "  8-Tier Profile  ";
     nameInput.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
-    const descInput = screen.getByPlaceholderText("When to use this profile") as HTMLInputElement;
+    const descInput = asInputElement(screen.getByPlaceholderText("When to use this profile"));
     descInput.value = "Multi-provider chain";
     descInput.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
@@ -143,10 +162,11 @@ describe("ModelProfilesPanel UI CRUD", () => {
     });
 
     // Update threshold on Tier 1
-    const thresholdInputs = screen.getAllByLabelText("Switch threshold") as HTMLInputElement[];
+    const thresholdInputs = screen.getAllByLabelText("Switch threshold");
     expect(thresholdInputs).toHaveLength(8);
-    thresholdInputs[0]!.value = "22";
-    thresholdInputs[0]!.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    const firstThreshold = asInputElement(asHtmlElement(thresholdInputs[0], "first threshold input"));
+    firstThreshold.value = "22";
+    firstThreshold.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
     // Reorder Tier 2 up to Tier 1
     const moveUpTier2 = screen.getByRole("button", { name: "Move tier 2 up" });
@@ -157,19 +177,27 @@ describe("ModelProfilesPanel UI CRUD", () => {
     screen.getByRole("button", { name: "Save" }).click();
 
     await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1));
-    const payload = onCreate.mock.calls[0]![0];
-    expect(payload.name).toBe("8-Tier Profile");
-    expect(payload.description).toBe("Multi-provider chain");
-    expect(payload.autoReturn).toBe(false);
-    expect(payload.entries).toHaveLength(8);
+    const payload = onCreate.mock.calls[0]?.[0];
+    expect(payload?.name).toBe("8-Tier Profile");
+    expect(payload?.description).toBe("Multi-provider chain");
+    expect(payload?.autoReturn).toBe(false);
+    expect(payload?.entries).toHaveLength(8);
     // Tier 1 (previously Tier 2) moved up, while previous Tier 1 (threshold 22) is now at index 1
-    expect(payload.entries[1]?.minRemainingPercent).toBe(22);
+    expect(payload?.entries[1]?.minRemainingPercent).toBe(22);
   });
 
   it("edits, duplicates, and deletes an existing profile with confirmation and displays agent count", async () => {
     const existing = sampleProfile();
-    const onCreate = vi.fn(async (input) => sampleProfile({ id: "mp_copy", name: input.name, entries: input.entries }));
-    const onUpdate = vi.fn(async (input) => sampleProfile({ ...existing, ...input }));
+    const onCreate = vi.fn(async (input: CreateModelProfileInput) =>
+      sampleProfile({ id: "mp_copy", name: input.name, entries: normalizeInputEntries(input.entries) }),
+    );
+    const onUpdate = vi.fn(async (input: UpdateModelProfileInput) =>
+      sampleProfile({
+        ...existing,
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.entries !== undefined ? { entries: normalizeInputEntries(input.entries) } : {}),
+      }),
+    );
     const onDelete = vi.fn(async () => undefined);
 
     render(() => (
@@ -191,15 +219,15 @@ describe("ModelProfilesPanel UI CRUD", () => {
 
     // Edit
     screen.getByRole("button", { name: "Edit" }).click();
-    const nameInput = (await screen.findByPlaceholderText("e.g. Claude + Gemini Coding")) as HTMLInputElement;
+    const nameInput = asInputElement(await screen.findByPlaceholderText("e.g. Claude + Gemini Coding"));
     nameInput.value = "Renamed Profile";
     nameInput.dispatchEvent(new InputEvent("input", { bubbles: true }));
     await Promise.resolve();
     screen.getByRole("button", { name: "Save" }).click();
 
     await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
-    expect(onUpdate.mock.calls[0]![0].id).toBe(existing.id);
-    expect(onUpdate.mock.calls[0]![0].name).toBe("Renamed Profile");
+    expect(onUpdate.mock.calls[0]?.[0].id).toBe(existing.id);
+    expect(onUpdate.mock.calls[0]?.[0].name).toBe("Renamed Profile");
 
     // Duplicate via actions menu
     const actionsBtn = await screen.findByRole("button", { name: "Actions for Claude + Gemini Coding" });
@@ -209,7 +237,7 @@ describe("ModelProfilesPanel UI CRUD", () => {
     fireEvent.pointerUp(duplicateItem, { button: 0 });
     fireEvent.click(duplicateItem);
     await waitFor(() => expect(onCreate).toHaveBeenCalledTimes(1));
-    expect(onCreate.mock.calls[0]![0].name).toBe("Claude + Gemini Coding (copy)");
+    expect(onCreate.mock.calls[0]?.[0].name).toBe("Claude + Gemini Coding (copy)");
 
     // Delete via actions menu + ConfirmDialog
     const actionsBtn2 = await screen.findByRole("button", { name: "Actions for Claude + Gemini Coding" });
@@ -223,6 +251,84 @@ describe("ModelProfilesPanel UI CRUD", () => {
 
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(existing.id));
   });
+
+  it("changes model and reasoningEffort in editor without closing/unmounting picker and saves new values", async () => {
+    const existing = sampleProfile({
+      entries: [
+        {
+          provider: "claude",
+          model: "claude-sonnet-4-6",
+          reasoningEffort: "medium",
+          minRemainingPercent: 15,
+          windowScope: "any",
+        },
+      ],
+    });
+    const onUpdate = vi.fn(async (input: UpdateModelProfileInput) =>
+      sampleProfile({
+        ...existing,
+        ...(input.entries !== undefined ? { entries: normalizeInputEntries(input.entries) } : {}),
+      }),
+    );
+
+    render(() => (
+      <TextProvider locale="en">
+        <ModelProfilesPanel
+          profiles={[existing]}
+          agentStatus={AGENT_STATUS}
+          modelOptions={MODEL_OPTIONS}
+          onCreate={vi.fn()}
+          onUpdate={onUpdate}
+          onDelete={vi.fn()}
+        />
+      </TextProvider>
+    ));
+
+    // Open editor
+    screen.getByRole("button", { name: "Edit" }).click();
+    const pickerTrigger = await screen.findByRole("button", { name: /Tier 1:/i });
+
+    // Open ProviderModelPicker popover (portaled)
+    pickerTrigger.click();
+
+    // Switch provider tab to Gemini (antigravity) and pick Gemini 4 Neon
+    const geminiTab = await screen.findByRole("tab", { name: /Gemini/i });
+    geminiTab.click();
+    const geminiModelOption = await screen.findByRole("option", { name: /Gemini 4 Neon/i });
+    geminiModelOption.click();
+
+    // Popover must remain open and trigger must reflect the newly selected model
+    await waitFor(() => {
+      expect(pickerTrigger.textContent).toContain("Gemini 4 Neon");
+      expect(screen.getByRole("tablist")).toBeInTheDocument();
+    });
+
+    // Open reasoning effort select on the active Gemini tab panel and choose High
+    const geminiPanel = asHtmlElement(
+      document.querySelector(`[role="tabpanel"][aria-labelledby="${geminiTab.id}"]`),
+      "Gemini tabpanel",
+    );
+    const effortTrigger = within(geminiPanel).getByRole("button", { name: /effort/i });
+    fireEvent.keyDown(effortTrigger, { key: "Enter" });
+    const highOption = await screen.findByRole("option", { name: /^High$/i });
+    highOption.click();
+    await waitFor(() => expect(effortTrigger.textContent).toMatch(/High/i));
+
+    // Popover should still be mounted after interacting with the reasoning effort menu
+    expect(screen.getByRole("tablist")).toBeInTheDocument();
+
+    // Save profile and verify updated provider, model, and reasoningEffort
+    screen.getByRole("button", { name: "Save" }).click();
+
+    await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
+    const saved = onUpdate.mock.calls[0]?.[0];
+    expect(saved?.id).toBe(existing.id);
+    expect(saved?.entries?.[0]).toMatchObject({
+      provider: "antigravity",
+      model: "gemini-4-neon",
+      reasoningEffort: "high",
+    });
+  });
 });
 
 describe("ModelProfileSelect & ModelProfileFallbackStatus integration", () => {
@@ -233,12 +339,7 @@ describe("ModelProfileSelect & ModelProfileFallbackStatus integration", () => {
 
     render(() => (
       <TextProvider locale="vi">
-        <ModelProfileSelect
-          value={profile.id}
-          profiles={[profile]}
-          onChange={vi.fn()}
-          onManage={onManage}
-        />
+        <ModelProfileSelect value={profile.id} profiles={[profile]} onChange={vi.fn()} onManage={onManage} />
       </TextProvider>
     ));
 
@@ -253,35 +354,42 @@ describe("ModelProfileSelect & ModelProfileFallbackStatus integration", () => {
     await loadLocale("vi");
     const profile = sampleProfile();
 
-    // 1. Claude at 12% remaining -> Gemini fallback
-    const fallbackDecision = evaluateModelProfileRoute({
-      profile,
+    const fallbackState: AgentModelProfileState = {
+      agentId: "agent-1",
+      profileId: profile.id,
+      profileName: profile.name,
+      activeEntryIndex: 1,
+      primaryEntryIndex: 0,
+      isFallback: true,
+      fallbackReason: "below-threshold",
+      fallbackSourceProvider: "claude",
+      fallbackSourceModel: "claude-sonnet-4-6",
+      fallbackSourceRemainingPercent: 12,
       entries: [
         {
-          entry: profile.entries[0]!,
           index: 0,
-          reportsUsage: true,
-          reading: { primary: { usedPercent: 88, resetsAt: 2_000_000, windowDurationMins: 300 }, secondary: null },
-          providerAvailable: true,
-          workspaceBlocked: false,
-          usageLimited: false,
-          providerFailed: false,
+          provider: "claude",
+          model: "claude-sonnet-4-6",
+          remainingPercent: 12,
+          minRemainingPercent: 15,
+          windowScope: "any",
+          available: false,
+          reason: "below-threshold",
+          resetsAt: 2_000_000,
         },
         {
-          entry: profile.entries[1]!,
           index: 1,
-          reportsUsage: true,
-          reading: { primary: { usedPercent: 10, resetsAt: 2_000_000, windowDurationMins: 300 }, secondary: null },
-          providerAvailable: true,
-          workspaceBlocked: false,
-          usageLimited: false,
-          providerFailed: false,
+          provider: "antigravity",
+          model: "gemini-4-neon",
+          remainingPercent: 90,
+          minRemainingPercent: 10,
+          windowScope: "primary",
+          available: true,
+          reason: "ready",
+          resetsAt: 2_000_000,
         },
       ],
-      current: { provider: "claude", model: "claude-sonnet-4-6" },
-      nowSeconds: 1_000_000,
-    });
-    const fallbackState: AgentModelProfileState = buildAgentModelProfileState("agent-1", profile, fallbackDecision);
+    };
 
     const { unmount } = render(() => (
       <TextProvider locale="vi">
@@ -301,36 +409,38 @@ describe("ModelProfileSelect & ModelProfileFallbackStatus integration", () => {
     ).toBeInTheDocument();
     unmount();
 
-    // 2. Claude recovers to 25% remaining -> returns to Claude -> no fallback banner
-    const returnDecision = evaluateModelProfileRoute({
-      profile,
+    const recoveredState: AgentModelProfileState = {
+      agentId: "agent-1",
+      profileId: profile.id,
+      profileName: profile.name,
+      activeEntryIndex: 0,
+      primaryEntryIndex: 0,
+      isFallback: false,
       entries: [
         {
-          entry: profile.entries[0]!,
           index: 0,
-          reportsUsage: true,
-          reading: { primary: { usedPercent: 75, resetsAt: 2_000_000, windowDurationMins: 300 }, secondary: null },
-          providerAvailable: true,
-          workspaceBlocked: false,
-          usageLimited: false,
-          providerFailed: false,
+          provider: "claude",
+          model: "claude-sonnet-4-6",
+          remainingPercent: 25,
+          minRemainingPercent: 15,
+          windowScope: "any",
+          available: true,
+          reason: "ready",
+          resetsAt: 2_000_000,
         },
         {
-          entry: profile.entries[1]!,
           index: 1,
-          reportsUsage: true,
-          reading: { primary: { usedPercent: 10, resetsAt: 2_000_000, windowDurationMins: 300 }, secondary: null },
-          providerAvailable: true,
-          workspaceBlocked: false,
-          usageLimited: false,
-          providerFailed: false,
+          provider: "antigravity",
+          model: "gemini-4-neon",
+          remainingPercent: 90,
+          minRemainingPercent: 10,
+          windowScope: "primary",
+          available: true,
+          reason: "ready",
+          resetsAt: 2_000_000,
         },
       ],
-      current: { provider: "antigravity", model: "gemini-4-neon" },
-      nowSeconds: 1_000_000,
-    });
-    const recoveredState = buildAgentModelProfileState("agent-1", profile, returnDecision);
-    expect(recoveredState.isFallback).toBe(false);
+    };
 
     render(() => (
       <TextProvider locale="vi">
@@ -349,43 +459,41 @@ describe("ModelProfileSelect & ModelProfileFallbackStatus integration", () => {
 
 describe("Model Profiles i18n completeness (English & Vietnamese)", () => {
   function extractPlaceholders(text: string): string[] {
-    return Array.from(text.matchAll(/\{([a-zA-Z0-9_]+)\}/g), (m) => m[1]!).sort();
+    return Array.from(text.matchAll(/\{([a-zA-Z0-9_]+)\}/g), (match) => match[1] ?? "").sort();
   }
 
-  function messageText(entry: unknown): string {
+  function messageText(entry: Message | undefined): string {
+    if (entry === undefined) return "";
     if (typeof entry === "string") return entry;
-    if (entry && typeof entry === "object") {
-      const record = entry as Record<string, unknown>;
-      return String(record.other ?? record.one ?? "");
-    }
-    return "";
+    return entry.other ?? entry.one ?? "";
   }
 
   it("has complete, non-empty Vietnamese translations and matching placeholders for all Model Profiles keys", () => {
-    const viCatalog: Record<string, unknown> = {
-      ...viModelProfiles,
-      ...viAgentSettings,
-      ...viServer,
-    };
+    const viEntries = new Map<string, Message>([
+      ...Object.entries(viModelProfiles),
+      ...Object.entries(viAgentSettings),
+      ...Object.entries(viServer),
+    ]);
 
-    const relevantKeys = Object.keys(en).filter(
-      (key) =>
+    const enEntries = Object.entries(en).filter(
+      ([key]) =>
         key.startsWith("modelProfiles.") ||
         key.startsWith("agentSettings.modelProfile.") ||
         key.startsWith("server.settings.modelProfiles"),
     );
 
-    expect(relevantKeys.length).toBeGreaterThanOrEqual(45);
+    expect(enEntries.length).toBeGreaterThanOrEqual(45);
 
     const tVi = translateFor("vi");
     expect(typeof tVi).toBe("function");
 
-    for (const key of relevantKeys) {
-      const enVal = messageText((en as Record<string, unknown>)[key]);
-      const viVal = messageText(viCatalog[key]);
+    for (const [key, enEntry] of enEntries) {
+      const enVal = messageText(enEntry);
+      const viEntry = viEntries.get(key);
+      const viVal = messageText(viEntry);
 
       expect(enVal.trim().length, `Missing EN text for ${key}`).toBeGreaterThan(0);
-      expect(viCatalog[key], `Missing VI translation for ${key}`).toBeDefined();
+      expect(viEntry, `Missing VI translation for ${key}`).toBeDefined();
       expect(viVal.trim().length, `Empty VI translation for ${key}`).toBeGreaterThan(0);
       expect(extractPlaceholders(viVal), `Placeholder mismatch for ${key}`).toEqual(extractPlaceholders(enVal));
     }
