@@ -2,10 +2,9 @@ interface BoundedDragPreviewStart {
   bounds: HTMLElement;
   className: string;
   createPreview?: ((source: HTMLElement) => HTMLElement) | undefined;
-  event: {
+  point: {
     clientX: number;
     clientY: number;
-    dataTransfer: Pick<DataTransfer, "setDragImage"> | null;
   };
   horizontal?: boolean | undefined;
   previewSize?: { height: number; width: number } | undefined;
@@ -49,17 +48,39 @@ export function createBoundedDragPreview() {
     boundsRect = undefined;
   }
 
+  /**
+   * Replaces the native drag image with an invisible one. Call it synchronously in `dragstart`,
+   * the only time the browser accepts `setDragImage`. Returns false when the browser cannot hide
+   * the native image, in which case the bounded preview should not be shown either.
+   */
+  function hideNativeDragImage(dataTransfer: Pick<DataTransfer, "setDragImage"> | null | undefined): boolean {
+    if (!dataTransfer?.setDragImage) return false;
+    const hiddenDragImage = document.createElement("span");
+    hiddenDragImage.style.position = "fixed";
+    hiddenDragImage.style.left = "-1px";
+    hiddenDragImage.style.top = "-1px";
+    hiddenDragImage.style.width = "1px";
+    hiddenDragImage.style.height = "1px";
+    hiddenDragImage.style.opacity = "0";
+    document.body.append(hiddenDragImage);
+    dataTransfer.setDragImage(hiddenDragImage, 0, 0);
+    requestAnimationFrame(() => hiddenDragImage.remove());
+    return true;
+  }
+
+  /**
+   * Inserts the in-page preview. It may run after `dragstart` (for example in the next animation
+   * frame): changing the DOM inside `dragstart` can make Chromium on Linux cancel the drag.
+   */
   function start({
     bounds,
     className,
     createPreview,
-    event,
+    point,
     horizontal: allowHorizontal = true,
     previewSize,
     source,
   }: BoundedDragPreviewStart): void {
-    if (!event.dataTransfer?.setDragImage) return;
-
     const sourceBounds = source.getBoundingClientRect();
     const nextBoundsRect = bounds.getBoundingClientRect();
     const clone = createPreview ? createPreview(source) : source.cloneNode(true);
@@ -81,9 +102,9 @@ export function createBoundedDragPreview() {
     preview = clone;
     boundsRect = nextBoundsRect;
     horizontal = allowHorizontal;
-    pointerOffsetX = Math.min(Math.max(event.clientX - sourceBounds.left, 0), previewSize?.width ?? sourceBounds.width);
+    pointerOffsetX = Math.min(Math.max(point.clientX - sourceBounds.left, 0), previewSize?.width ?? sourceBounds.width);
     pointerOffsetY = Math.min(
-      Math.max(event.clientY - sourceBounds.top, 0),
+      Math.max(point.clientY - sourceBounds.top, 0),
       previewSize?.height ?? sourceBounds.height,
     );
     previewWidth = previewSize?.width ?? sourceBounds.width;
@@ -92,20 +113,9 @@ export function createBoundedDragPreview() {
       Math.max(sourceBounds.left, nextBoundsRect.left),
       Math.max(nextBoundsRect.left, nextBoundsRect.right - previewWidth),
     );
-    move(event.clientX, event.clientY);
+    move(point.clientX, point.clientY);
     window.addEventListener("dragover", track);
-
-    const hiddenDragImage = document.createElement("span");
-    hiddenDragImage.style.position = "fixed";
-    hiddenDragImage.style.left = "-1px";
-    hiddenDragImage.style.top = "-1px";
-    hiddenDragImage.style.width = "1px";
-    hiddenDragImage.style.height = "1px";
-    hiddenDragImage.style.opacity = "0";
-    document.body.append(hiddenDragImage);
-    event.dataTransfer.setDragImage(hiddenDragImage, 0, 0);
-    requestAnimationFrame(() => hiddenDragImage.remove());
   }
 
-  return { move, start, stop };
+  return { hideNativeDragImage, move, start, stop };
 }

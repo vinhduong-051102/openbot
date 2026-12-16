@@ -6,6 +6,16 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.7] - 2026-12-16
+
+### Fixed
+
+- **Thanh bên (Linux/Wayland):** sửa lỗi không kéo thả được agent vào thư mục. Không huỷ phiên kéo ngay khi cửa sổ mất focus (chờ 300 ms, mọi sự kiện kéo trong lúc đó huỷ hẹn giờ), dời các thay đổi giao diện lúc bắt đầu kéo sang khung hình sau, và bỏ qua toạ độ 0,0 khi cập nhật đích thả. Hành vi trên Windows/macOS không đổi.
+
+### Notes
+
+- Chưa kiểm trên Ubuntu thật, chỉ kiểm bằng tsc, biome và build. Để đối chứng, có thể chạy app với `--ozone-platform=x11`.
+
 ## [0.89.6] - 2026-12-15
 
 ### Fixed

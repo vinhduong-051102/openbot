@@ -51,6 +51,19 @@ const SPRING_OPEN_MS = 700;
 
 const DRAG_AIM_DISTANCE_PX = 6;
 
+/**
+ * On Linux (Wayland, and X11 when the window manager grabs the keyboard) the window loses focus as
+ * soon as a native drag starts. A blur only ends the drag when no drag event follows it in this time.
+ */
+const BLUR_STOP_DELAY_MS = 300;
+
+const DRAG_ACTIVITY_EVENTS = ["dragover", "drop", "dragend"] as const;
+
+/** Wayland can report drag events at 0,0 instead of the pointer position. */
+function isUnknownDragPoint(point: SidebarDragPoint): boolean {
+  return point.clientX === 0 && point.clientY === 0;
+}
+
 export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
   const {
     assignedSectionId,
@@ -99,12 +112,54 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
 
   let springOpen: { sectionId: string; timer: number } | null = null;
 
+  let blurStopTimer: number | null = null;
+
+  let pendingDragSetup: { frame: number; run: () => void } | null = null;
+
   const dragPreview = createBoundedDragPreview();
+
+  function cancelBlurStop(): void {
+    if (blurStopTimer !== null) clearTimeout(blurStopTimer);
+    blurStopTimer = null;
+  }
+
+  function scheduleBlurStop(): void {
+    if (!dragSession) return;
+    cancelBlurStop();
+    blurStopTimer = window.setTimeout(() => {
+      blurStopTimer = null;
+      stopSidebarDragging();
+    }, BLUR_STOP_DELAY_MS);
+  }
+
+  function addDragWindowListeners(): void {
+    window.addEventListener("blur", scheduleBlurStop);
+    for (const type of DRAG_ACTIVITY_EVENTS) window.addEventListener(type, cancelBlurStop, true);
+  }
+
+  function removeDragWindowListeners(): void {
+    window.removeEventListener("blur", scheduleBlurStop);
+    for (const type of DRAG_ACTIVITY_EVENTS) window.removeEventListener(type, cancelBlurStop, true);
+  }
+
+  function cancelDragSetup(): void {
+    if (pendingDragSetup) cancelAnimationFrame(pendingDragSetup.frame);
+    pendingDragSetup = null;
+  }
+
+  function flushDragSetup(): void {
+    const pending = pendingDragSetup;
+    if (!pending) return;
+    cancelDragSetup();
+    pending.run();
+  }
 
   function stopSidebarDragging(): void {
     if (dragTargetFrame !== null) cancelAnimationFrame(dragTargetFrame);
     if (dragScrollFrame !== null) cancelAnimationFrame(dragScrollFrame);
-    window.removeEventListener("blur", stopSidebarDragging);
+    cancelBlurStop();
+    cancelDragSetup();
+    removeDragWindowListeners();
     deps.getAgentList()?.removeEventListener("transitionend", remeasureAfterTransition);
     stopSpringOpen();
     dragSession = null;
@@ -178,34 +233,67 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
     dragGeometry = measurement.geometry;
   }
 
+  /**
+   * `dragstart` only does what the browser requires synchronously: drag data, effect, drag image
+   * and the session. Changing the DOM here can make Chromium on Linux cancel the drag at once, so
+   * the drag state, measurement and preview start in the next animation frame.
+   */
   function startNativeItemDragging(
     event: DragEvent & { currentTarget: HTMLElement },
     options: SidebarNativeDragStart,
+    afterSetup?: () => void,
   ): void {
     if (deps.props.compact) {
       event.preventDefault();
       return;
     }
-    event.dataTransfer?.setData("text/plain", options.data);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
-    dragSession = { source: options.source, startScrollTop: deps.getAgentList()?.scrollTop ?? 0 };
-    dragPoint = { clientX: event.clientX, clientY: event.clientY };
+    const dataTransfer = event.dataTransfer;
+    dataTransfer?.setData("text/plain", options.data);
+    if (dataTransfer) dataTransfer.effectAllowed = "move";
+    const showPreview = dragPreview.hideNativeDragImage(dataTransfer);
+    const session: SidebarDragSession = {
+      source: options.source,
+      startScrollTop: deps.getAgentList()?.scrollTop ?? 0,
+    };
+    const startPoint = { clientX: event.clientX, clientY: event.clientY };
+    const source = event.currentTarget;
+    cancelBlurStop();
+    cancelDragSetup();
+    dragSession = session;
+    dragPoint = startPoint;
     dragTarget = null;
-    dragState.beginDrag(options.source);
-    measureSidebarDragTargets();
-    const list = deps.getAgentList();
-    if (!list) return;
-    dragPreview.start({
-      bounds: list,
-      className: options.className,
-      createPreview: options.createPreview,
-      event,
-      horizontal: options.horizontal,
-      previewSize: options.previewSize,
-      source: event.currentTarget,
-    });
-    list.addEventListener("transitionend", remeasureAfterTransition);
-    window.addEventListener("blur", stopSidebarDragging, { once: true });
+    dragGeometry = { list: null, pinned: null };
+    removeDragWindowListeners();
+    addDragWindowListeners();
+
+    const run = () => {
+      if (dragSession !== session) return;
+      dragState.beginDrag(options.source);
+      measureSidebarDragTargets();
+      afterSetup?.();
+      const list = deps.getAgentList();
+      if (!list) return;
+      if (showPreview) {
+        dragPreview.start({
+          bounds: list,
+          className: options.className,
+          createPreview: options.createPreview,
+          horizontal: options.horizontal,
+          point: startPoint,
+          previewSize: options.previewSize,
+          source,
+        });
+        if (dragPoint && dragPoint !== startPoint) dragPreview.move(dragPoint.clientX, dragPoint.clientY);
+      }
+      list.addEventListener("transitionend", remeasureAfterTransition);
+    };
+    pendingDragSetup = {
+      frame: requestAnimationFrame(() => {
+        pendingDragSetup = null;
+        run();
+      }),
+      run,
+    };
   }
 
   function startChatDragging(event: DragEvent & { currentTarget: HTMLElement }, chatId: string): void {
@@ -220,14 +308,17 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
   }
 
   function startPersonDragging(event: DragEvent & { currentTarget: HTMLElement }, member: TeamPresenceMember): void {
-    startNativeItemDragging(event, {
-      className: "sidebar-person-drag-preview",
-      createPreview: createSidebarChatDragCard,
-      data: `openbot-person:${member.id}`,
-      previewSize: { height: 102, width: 72 },
-      source: { kind: "person", id: member.id, origin: "people" },
-    });
-    personDragSlots.get(member.id)?.element.classList.add("sidebar-person-item-dragging");
+    startNativeItemDragging(
+      event,
+      {
+        className: "sidebar-person-drag-preview",
+        createPreview: createSidebarChatDragCard,
+        data: `openbot-person:${member.id}`,
+        previewSize: { height: 102, width: 72 },
+        source: { kind: "person", id: member.id, origin: "people" },
+      },
+      () => personDragSlots.get(member.id)?.element.classList.add("sidebar-person-item-dragging"),
+    );
   }
 
   function startSectionDragging(event: DragEvent & { currentTarget: HTMLElement }, sectionId: string): void {
@@ -390,7 +481,9 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
 
   function updateSidebarNativeDrag(event: DragEvent): void {
     if (!dragSession) return;
+    cancelBlurStop();
     if (
+      !pendingDragSetup &&
       !dragState.emptyPinnedDropVisible() &&
       chatPinnedItems().length === 0 &&
       dragSession.source.kind === "chat" &&
@@ -406,24 +499,33 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
       });
     }
     const point = { clientX: event.clientX, clientY: event.clientY };
-    if (!pointerIsAtDragOrigin(point)) dragOrigin = null;
-    if (pointInRect(point, dragGeometry.list)) {
+    const unknownPoint = isUnknownDragPoint(point);
+    // Before the first measurement there is no list geometry yet: treat the pointer as inside.
+    if (unknownPoint || !dragGeometry.list || pointInRect(point, dragGeometry.list)) {
       event.preventDefault();
       if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
     }
+    if (unknownPoint) return;
+    if (!pointerIsAtDragOrigin(point)) dragOrigin = null;
     dragPreview.move(event.clientX, event.clientY);
     scheduleSidebarDragTarget(point);
   }
 
   function dropSidebarNativeDrag(event: DragEvent): void {
     if (!dragSession) return;
+    cancelBlurStop();
     event.preventDefault();
     event.stopPropagation();
+    flushDragSetup();
+    const session = dragSession;
+    if (!session) return;
+    const eventPoint = { clientX: event.clientX, clientY: event.clientY };
+    const point = isUnknownDragPoint(eventPoint) ? (dragPoint ?? eventPoint) : eventPoint;
     const animatedPinnedTarget =
       dragState.emptyPinnedDropVisible() && dragTarget?.kind === "pinned" ? dragTarget : null;
     if (dragState.emptyPinnedDropVisible() && !animatedPinnedTarget) measureSidebarDragTargets();
-    const target = animatedPinnedTarget ?? flushSidebarDragTarget({ clientX: event.clientX, clientY: event.clientY });
-    commitSidebarDrop(dragSession.source, target);
+    const target = animatedPinnedTarget ?? flushSidebarDragTarget(point);
+    commitSidebarDrop(session.source, target);
     suppressSidebarClickUntil = Date.now() + 250;
     stopSidebarDragging();
   }
@@ -445,7 +547,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
 
   function handleListDragLeave(event: DragEvent): void {
     const point = { clientX: event.clientX, clientY: event.clientY };
-    if (pointInRect(point, dragGeometry.list)) return;
+    if (isUnknownDragPoint(point) || pointInRect(point, dragGeometry.list)) return;
     scheduleSidebarDragTarget(point);
   }
 
