@@ -772,8 +772,6 @@ export const messages = {
   "mobile.agent.instructionsFile.readFailed": "Không thể đọc tệp hướng dẫn.",
   "mobile.agent.instructionsFile.loading": "Đang tải tệp hướng dẫn…",
   "mobile.agent.instructionsFile.unsupported": "Máy host này không thể chỉnh sửa tệp hướng dẫn từ thiết bị từ xa.",
-  "mobile.agent.edit.offlineBody":
-    "Bạn có thể thay đổi khi máy chủ kết nối. Nội dung đã sửa được giữ cho đến khi bạn đóng trang này.",
   "mobile.agent.runtime.modelsFailed": "Không tải được danh sách mô hình.",
   "mobile.agent.record.changeFailedTitle": "Không thay đổi được tác vụ định kỳ",
   "mobile.agent.record.resultDestination.saveFailedTitle": "Không thay đổi được nơi nhận câu trả lời",

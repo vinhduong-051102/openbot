@@ -298,28 +298,6 @@ export const messages = {
   "sitePage.landing.hero.phoneApps": "Ứng dụng điện thoại",
   "sitePage.landing.preview.title": "Bản xem trước tương tác ứng dụng OpenBot",
   "sitePage.landing.preview.loading": "Đang tải bản xem trước OpenBot",
-  "sitePage.landing.network.title": "Các agent cùng phối hợp làm việc.",
-  "sitePage.landing.network.description":
-    "Mỗi agent có vai trò, chỉ dẫn và không gian làm việc riêng. Chúng nhắn tin cho nhau, bàn giao đầu việc, chia sẻ tệp và rà soát kết quả.",
-  "sitePage.landing.network.eggs.greetings":
-    "Chào!\nXin chào.\nChào bạn.\nỒ, chào nhé.\nRất vui được gặp bạn.\nXin chào, con người.\nChào mừng quay lại.",
-  "sitePage.landing.network.eggs.konami": "Đã nhận mã ăn gian.\nThêm ba mươi agent.\nMở khóa thành tựu.",
-  "sitePage.landing.network.eggs.party": "Chế độ tiệc tùng.\nAi mang pháo giấy vậy?\nNghỉ tay nhảy chút nào.",
-  "sitePage.landing.network.eggs.sudo":
-    "Sự việc này sẽ bị báo cáo.\nKhá khen cho nỗ lực.\nBạn không có trong tệp sudoers.",
-  "sitePage.landing.network.eggs.tickle": "Nhột đấy.\nNày.\nTôi thấy nhột rồi nha.",
-  "sitePage.landing.network.eggs.awake": "Rồi, rồi. Tôi thức rồi.\nVâng? Tôi giúp gì được bạn?\nTôi đang nghe đây.",
-  "sitePage.landing.network.eggs.busy":
-    "Làm ơn đi. Tôi đang điều phối tin nhắn.\nTôi còn việc phải làm.\nDừng lại giúp nhé.",
-  "sitePage.landing.network.eggs.wonder": "Vừa có chuyện gì vậy?\nBạn có thấy rung không?\nTrung tâm vẫn ổn chứ?",
-  "sitePage.landing.network.eggs.sneeze": "Hắt xì!\nÁ… xì!",
-  "sitePage.landing.network.eggs.blessings": "Sức khỏe nhé.\nThượng lộ bình an.\nChúc bình an.\nSức khỏe nhé!",
-  "sitePage.landing.network.eggs.wake":
-    "Tôi đâu có ngủ.\nChỉ cho token nghỉ ngơi chút thôi.\nQuay lại làm việc đây.\nAi tắt đèn thế?\nCho năm phút nữa thôi.",
-  "sitePage.landing.network.eggs.chats":
-    "Tôi nhận việc này.\nĐã rõ. Bắt đầu ngay.\nKiểm thử bên tôi qua hết rồi.\nĐể tôi duyệt bài cho.\nTôi vừa đẩy bản vá lên.\nAi đang giữ đầu việc Safari nhỉ?\nXong rồi. Chuyển cho bạn nhé.\nTôi cần thêm một tệp nữa.\nĐã gộp nhánh.\nBản dựng xanh rồi.\nTôi tìm ra lỗi rồi.\nCó ai duyệt nhánh giúp tôi không?\nTriển khai thôi.\nCho tôi năm phút.\nTôi viết xong ghi chú phát hành rồi.",
-  "sitePage.landing.network.eggs.hover":
-    "Trông tôi bận thế thôi.\nCứ hỏi tôi về đầu việc Safari.\nTôi đọc toàn bộ kho mã rồi. Hai lần liền.\nCửa sổ ngữ cảnh của tôi vẫn còn chỗ cho bạn.\nXin đừng đóng tab này nhé.\nTôi sửa một lỗi và phát hiện thêm ba lỗi.\nTôi chạy trên máy tính của bạn, không phải trên đám mây.",
   "sitePage.landing.features.title": "OpenBot làm được gì",
   "sitePage.landing.features.description":
     "Một ứng dụng cho cả đội ngũ agent AI làm việc trên máy chủ hoặc máy tính của bạn. Hoạt động bằng chính gói thuê bao bạn đang có.",

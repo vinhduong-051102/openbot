@@ -72,8 +72,6 @@ export const messages = {
   "mobile.auth.email.error.tooManyAttempts": "Quá nhiều mã không đúng. Hãy gửi mã mới.",
   "mobile.auth.email.error.verifyFailed": "OpenBot không thể xác minh mã. Hãy thử lại.",
   "mobile.auth.error.sessionEnded": "Phiên của bạn đã kết thúc. Hãy đăng nhập lại.",
-  "mobile.auth.sessionEnded.title": "Bạn đã bị đăng xuất",
-  "mobile.auth.sessionEnded.signIn": "Đăng nhập",
   "mobile.auth.error.connectionInProgress": "Một kết nối khác đang được thực hiện. Hãy chờ nó hoàn tất.",
   "mobile.auth.error.invalidCode": "Đây không phải là mã OpenBot Mobile Connect hợp lệ.",
   "mobile.auth.error.codeOutdated": "Hãy tạo mã Mobile Connect mới trong ứng dụng máy tính đã cập nhật.",

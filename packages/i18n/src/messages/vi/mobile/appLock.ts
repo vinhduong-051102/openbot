@@ -47,7 +47,6 @@ export const messages = {
   "mobile.appLock.lock.signOutTitle": "Đăng xuất khỏi OpenBot?",
   "mobile.appLock.lock.signOutBody":
     "Thao tác này sẽ gỡ khoá ứng dụng và đăng xuất bạn khỏi điện thoại này. Hãy kết nối lại bằng cách quét mã mới từ OpenBot trên máy tính.",
-  "mobile.appLock.lock.signedOut": "Nhập sai mã PIN quá nhiều lần. OpenBot đã đăng xuất bạn khỏi điện thoại này.",
   "mobile.appLock.lock.delete": "Xoá chữ số",
   "mobile.appLock.lock.progress": { other: "Đã nhập {count} trên 4 chữ số" },
 } as const satisfies PartialTranslation<typeof source>;

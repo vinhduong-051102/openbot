@@ -49,7 +49,6 @@ export const messages = {
   "provider.action.signIn": "Đăng nhập",
   "provider.action.apiKey": "Khóa API",
   "provider.action.signInWithCode": "Đăng nhập bằng mã",
-  "provider.action.signInMainlandChina": "Đăng nhập bằng {site} (Trung Quốc)",
   "provider.action.pasteAddress": "Dán địa chỉ",
   "provider.aria.download": "Tải xuống {name}",
   "provider.aria.cancel": "Hủy {name}",

@@ -18,7 +18,6 @@ import {
   Workflow,
   Zap,
 } from "@openbot/ui";
-import type { Component } from "solid-js";
 
 export const SIDEBAR_SECTION_COLORS = [
   "blue",
@@ -119,7 +118,8 @@ export function normalizeSidebarSectionStyle(
   };
 }
 
-export type SidebarSectionIconComponent = Component<{ class?: string; "aria-hidden"?: "true" | boolean }>;
+/** Same shape as the icons from @openbot/ui (props type follows upstream). */
+export type SidebarSectionIconComponent = typeof Folder;
 
 export const SIDEBAR_SECTION_ICON_COMPONENTS: Readonly<Record<SidebarSectionIcon, SidebarSectionIconComponent>> = {
   folder: Folder,

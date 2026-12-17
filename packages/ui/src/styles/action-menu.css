@@ -4,7 +4,7 @@
   --ui-menu-item-radius: calc(var(--ui-menu-radius) - var(--ui-menu-padding) + var(--openbot-space-0-5));
   --ui-menu-inset: calc(var(--openbot-space-2) + var(--openbot-space-0-5));
   --ui-menu-bg: var(--openbot-bg-sheet);
-  --ui-popover-frost: 65%;
+  --ui-popover-frost: 92%;
   --ui-popover-frost-filter: blur(calc(var(--openbot-space-1) * 8));
   --ui-popover-frost-bg: color-mix(in srgb, var(--ui-menu-bg) var(--ui-popover-frost), transparent);
   --ui-popover-frost-sunken: color-mix(in srgb, var(--openbot-bg-sheet-inset) 25%, transparent);
@@ -153,7 +153,7 @@
 
 .ui-action-menu:not([data-menu-layout="grid"])
   :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
-  > svg:not(.lucide, .ui-glyph-20, .ui-glyph-16) {
+  > svg:not(.openbot-icon, .ui-glyph-20, .ui-glyph-16) {
   stroke-width: 2;
 }
 

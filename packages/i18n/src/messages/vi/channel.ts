@@ -7,7 +7,6 @@ export const messages = {
   "channel.activity.status": "{sentence}: {label}",
   "channel.stoppedTask.label": "Tác vụ đã dừng của {name}",
   "channel.stoppedTask.reassignLabel": "Giao lại tác vụ đã dừng của {name}",
-  "channel.stoppedTask.reassign": "Giao lại",
   "channel.stoppedTask.cancel": "Hủy tác vụ",
   "channel.stoppedTask.assignmentLoop":
     "{names} đã chuyển qua lại tác vụ này quá nhiều lần. Hệ thống đã dừng để tránh lặp vô hạn.",

@@ -133,7 +133,6 @@ export const messages = {
   "conversation.threads.deleteUndo.action": "Hoàn tác",
   "conversation.sidePanel.pane.settings": "Cài đặt agent",
   "conversation.sidePanel.pane.question": "Câu hỏi phụ",
-  "conversation.sidePanel.pane.voice": "Giọng nói",
   "conversation.sidePanel.pane.subagent": "Agent phụ",
   "conversation.sideQuestion.emptyTitle": "Hỏi thêm về đoạn chat này",
   "conversation.sideQuestion.emptyBody":
