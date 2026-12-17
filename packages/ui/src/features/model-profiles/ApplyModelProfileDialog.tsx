@@ -372,7 +372,7 @@ export function ApplyModelProfileDialog(props: ApplyModelProfileDialogProps) {
                         <Show when={preview().result}>
                           {(result) => (
                             <>
-                              <Text as="p" variant="body-sm" data-testid="model-profile-group-preview">
+                              <Text as="p" variant="body-sm">
                                 {t("modelProfiles.group.previewUpdated", { count: result().updated.length })}
                               </Text>
                               <Show when={result().skipped.length > 0}>

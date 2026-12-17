@@ -518,7 +518,7 @@
   min-height: 2.5em;
   padding: var(--openbot-space-2) var(--openbot-space-3);
   border-radius: var(--openbot-radius-md, 8px);
-  background: var(--openbot-surface-muted, rgba(127, 127, 127, 0.08));
+  background: color-mix(in srgb, var(--openbot-text-muted) 8%, transparent);
 }
 
 .model-profile-group-actions .model-profile-group-remove {
