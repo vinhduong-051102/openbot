@@ -238,8 +238,22 @@ const modelProfileEntryToolSchema = z
       .min(0)
       .max(99)
       .describe(
-        `Move to the next model when less than this percent of the usage limit is left. Default ${MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT}.`,
+        `Shared threshold: move to the next model when this percent or less of a usage limit is left. Default ${MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT}. It is the default for both windows below.`,
       )
+      .optional(),
+    primaryMinRemainingPercent: z
+      .number()
+      .int()
+      .min(0)
+      .max(99)
+      .describe("Threshold for the short (5-hour) window only. Omit to use minRemainingPercent.")
+      .optional(),
+    secondaryMinRemainingPercent: z
+      .number()
+      .int()
+      .min(0)
+      .max(99)
+      .describe("Threshold for the long (weekly) window only. Omit to use minRemainingPercent.")
       .optional(),
     windowScope: z
       .enum(MODEL_PROFILE_WINDOW_SCOPES)

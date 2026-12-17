@@ -95,6 +95,12 @@ export function validatedModelProfileEntries(
       ...(entry.providerAccountId !== undefined ? { providerAccountId: entry.providerAccountId } : {}),
       ...(entry.reasoningEffort !== undefined ? { reasoningEffort: entry.reasoningEffort } : {}),
       ...(entry.minRemainingPercent !== undefined ? { minRemainingPercent: entry.minRemainingPercent } : {}),
+      ...(entry.primaryMinRemainingPercent !== undefined
+        ? { primaryMinRemainingPercent: entry.primaryMinRemainingPercent }
+        : {}),
+      ...(entry.secondaryMinRemainingPercent !== undefined
+        ? { secondaryMinRemainingPercent: entry.secondaryMinRemainingPercent }
+        : {}),
       ...(entry.windowScope !== undefined ? { windowScope: entry.windowScope } : {}),
     };
   });
@@ -214,7 +220,9 @@ export const handleModelProfileTool = Effect.fn("ModelProfileTools.handle")(
       return openBotToolResult({
         ...result,
         ...(result.dryRun ? { next: "Nothing changed. Call again without dryRun to apply." } : {}),
-        ...(result.updated.length > 0 && !result.dryRun ? { note: "Busy agents switch at their next turn." } : {}),
+        ...(result.updated.length > 0 && !result.dryRun
+          ? { note: "Idle agents switch model now; busy agents after their current turn." }
+          : {}),
         ...(result.skipped.some((skip) => skip.reason === "has-other-profile") && !args.overwrite
           ? { overwriteHint: "Agents with another profile kept it. Pass overwrite true only if the user asks." }
           : {}),

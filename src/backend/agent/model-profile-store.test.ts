@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT } from "@openbot/contracts/ipc";
+import { MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT, modelProfileWindowThresholds } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ModelProfileStore } from "./model-profile-store";
@@ -126,6 +126,53 @@ describe("ModelProfileStore", () => {
       profiles: [{ id: "mp_old" }],
       sectionDefaults: { "sec-a": { profileId: "mp_old", autoApplyNew: true } },
     });
+  });
+
+  it("keeps separate 5-hour and weekly thresholds; a one-threshold profile uses it for both", async () => {
+    const store = new ModelProfileStore(storePath);
+    await Effect.runPromise(store.load());
+    const created = await Effect.runPromise(
+      store.create({
+        name: "Split",
+        entries: [
+          {
+            provider: "claude",
+            model: "claude-sonnet-4-6",
+            primaryMinRemainingPercent: 30,
+            secondaryMinRemainingPercent: 5,
+          },
+          { provider: "codex", model: "gpt-5.4", minRemainingPercent: 12 },
+        ],
+      }),
+    );
+    expect(created.entries[0]).toMatchObject({
+      minRemainingPercent: 5,
+      primaryMinRemainingPercent: 30,
+      secondaryMinRemainingPercent: 5,
+    });
+    const legacyEntry = created.entries[1];
+    if (!legacyEntry) throw new Error("expected a second entry");
+    expect(modelProfileWindowThresholds(legacyEntry)).toEqual({
+      primary: 12,
+      secondary: 12,
+    });
+    expect(created.entries[1]).not.toHaveProperty("primaryMinRemainingPercent");
+
+    const reloaded = new ModelProfileStore(storePath);
+    await Effect.runPromise(reloaded.load());
+    expect(reloaded.get(created.id)?.entries[0]).toMatchObject({
+      primaryMinRemainingPercent: 30,
+      secondaryMinRemainingPercent: 5,
+    });
+
+    await expect(
+      Effect.runPromise(
+        store.create({
+          name: "Bad",
+          entries: [{ provider: "claude", model: "claude-sonnet-4-6", secondaryMinRemainingPercent: 100 }],
+        }),
+      ),
+    ).rejects.toThrow();
   });
 
   it("stores, prunes and cascades folder defaults", async () => {

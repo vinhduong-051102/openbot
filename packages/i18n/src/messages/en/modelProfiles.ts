@@ -51,12 +51,20 @@ export const messages = defineMessages("modelProfiles", {
   "modelProfiles.thresholdLabel": "Switch threshold",
   "modelProfiles.thresholdHint":
     "Switch to next tier when remaining quota is at or below this %. Set 0% for limit/error only.",
+  "modelProfiles.thresholdPrimaryLabel": "5-hour threshold",
+  "modelProfiles.thresholdPrimaryHint":
+    "Switch to the next tier when the 5-hour window has this % or less left. It switches back after the window resets or is 10 points above this. Set 0% for limit/error only.",
+  "modelProfiles.thresholdSecondaryLabel": "Weekly threshold",
+  "modelProfiles.thresholdSecondaryHint":
+    "Switch to the next tier when the weekly window has this % or less left. It switches back after the window resets or is 10 points above this. Set 0% for limit/error only.",
+  "modelProfiles.windowShort.primary": "5h",
+  "modelProfiles.windowShort.secondary": "Week",
   "modelProfiles.thresholdZero": "0% (limit/error only)",
   "modelProfiles.thresholdValue": "≤ {percent}%",
   "modelProfiles.windowScopeLabel": "Quota window",
   "modelProfiles.windowScope.any": "Any window",
-  "modelProfiles.windowScope.primary": "Short-term",
-  "modelProfiles.windowScope.secondary": "Long-term",
+  "modelProfiles.windowScope.primary": "5-hour only",
+  "modelProfiles.windowScope.secondary": "Weekly only",
   "modelProfiles.windowScopeHint": "Which usage window triggers failover for this tier.",
   "modelProfiles.quotaRemaining": "{percent}% left",
   "modelProfiles.quotaBelowThreshold": "{percent}% left · below {threshold}%",

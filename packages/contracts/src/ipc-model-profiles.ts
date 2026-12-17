@@ -13,6 +13,8 @@ export const MODEL_PROFILE_HYSTERESIS_BUFFER_PERCENT = 10;
 
 export const MODEL_PROFILE_WINDOW_SCOPES = ["primary", "secondary", "any"] as const;
 export type ModelProfileWindowScope = (typeof MODEL_PROFILE_WINDOW_SCOPES)[number];
+/** A single usage window: `primary` is the short one (5 hours), `secondary` the long one (weekly). */
+export type ModelProfileWindow = Exclude<ModelProfileWindowScope, "any">;
 export const MODEL_PROFILE_DEFAULT_WINDOW_SCOPE: ModelProfileWindowScope = "any";
 
 export const MODEL_PROFILE_ENTRY_STATUS_REASONS = [
@@ -35,7 +37,12 @@ export interface ModelProfileEntry {
   model: AgentModelId;
   providerAccountId?: string | undefined;
   reasoningEffort?: AgentReasoningEffort | undefined;
+  /** Shared threshold. Older profiles only have this one; it is the default for both windows. */
   minRemainingPercent: number;
+  /** Threshold for the short (5-hour) window. Absent: `minRemainingPercent`. */
+  primaryMinRemainingPercent?: number | undefined;
+  /** Threshold for the long (weekly) window. Absent: `minRemainingPercent`. */
+  secondaryMinRemainingPercent?: number | undefined;
   windowScope: ModelProfileWindowScope;
 }
 
@@ -45,7 +52,24 @@ export interface ModelProfileEntryInput {
   providerAccountId?: string | undefined;
   reasoningEffort?: AgentReasoningEffort | undefined;
   minRemainingPercent?: number | undefined;
+  primaryMinRemainingPercent?: number | undefined;
+  secondaryMinRemainingPercent?: number | undefined;
   windowScope?: ModelProfileWindowScope | undefined;
+}
+
+export interface ModelProfileWindowThresholds {
+  primary: number;
+  secondary: number;
+}
+
+/** The switch threshold of each window: its own value, else the shared `minRemainingPercent`. */
+export function modelProfileWindowThresholds(
+  entry: Pick<ModelProfileEntry, "minRemainingPercent" | "primaryMinRemainingPercent" | "secondaryMinRemainingPercent">,
+): ModelProfileWindowThresholds {
+  return {
+    primary: entry.primaryMinRemainingPercent ?? entry.minRemainingPercent,
+    secondary: entry.secondaryMinRemainingPercent ?? entry.minRemainingPercent,
+  };
 }
 
 export interface ModelProfile {
@@ -83,8 +107,15 @@ export interface ModelProfileEntryStatus {
   model: AgentModelId;
   providerAccountId?: string | undefined;
   remainingPercent: number | null;
+  /** Threshold of the window that decides (`limitingWindow`), else the shared threshold. */
   minRemainingPercent: number;
   windowScope: ModelProfileWindowScope;
+  primaryRemainingPercent?: number | null | undefined;
+  secondaryRemainingPercent?: number | null | undefined;
+  primaryMinRemainingPercent?: number | undefined;
+  secondaryMinRemainingPercent?: number | undefined;
+  /** The window at or below its threshold (or the one that blocks the return). */
+  limitingWindow?: ModelProfileWindow | undefined;
   available: boolean;
   reason: ModelProfileEntryStatusReason;
   resetsAt: number | null;
@@ -144,8 +175,20 @@ export function isModelProfileEntry(value: unknown): value is ModelProfileEntry 
     (value.providerAccountId === undefined || isProviderAccountId(value.providerAccountId)) &&
     (value.reasoningEffort === undefined || isReasoningEffort(value.reasoningEffort)) &&
     isModelProfileMinRemainingPercent(value.minRemainingPercent) &&
+    (value.primaryMinRemainingPercent === undefined ||
+      isModelProfileMinRemainingPercent(value.primaryMinRemainingPercent)) &&
+    (value.secondaryMinRemainingPercent === undefined ||
+      isModelProfileMinRemainingPercent(value.secondaryMinRemainingPercent)) &&
     isModelProfileWindowScope(value.windowScope)
   );
+}
+
+function optionalWindowThreshold(value: unknown, name: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (!isModelProfileMinRemainingPercent(value)) {
+    throw new Error(`Invalid model profile ${name} (expected integer 0-99).`);
+  }
+  return value;
 }
 
 export function normalizeModelProfileEntry(value: unknown): ModelProfileEntry {
@@ -158,8 +201,18 @@ export function normalizeModelProfileEntry(value: unknown): ModelProfileEntry {
   if (value.reasoningEffort !== undefined && !isReasoningEffort(value.reasoningEffort)) {
     throw new Error("Invalid model profile reasoning effort.");
   }
+  const primaryMinRemainingPercent = optionalWindowThreshold(value.primaryMinRemainingPercent, "5-hour threshold");
+  const secondaryMinRemainingPercent = optionalWindowThreshold(value.secondaryMinRemainingPercent, "weekly threshold");
+  const ownThresholds = [primaryMinRemainingPercent, secondaryMinRemainingPercent].filter(
+    (threshold): threshold is number => threshold !== undefined,
+  );
+  // Without a shared value, keep the lowest window threshold so older app versions still read a sensible one.
   const minRemainingPercent =
-    value.minRemainingPercent === undefined ? MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT : value.minRemainingPercent;
+    value.minRemainingPercent !== undefined
+      ? value.minRemainingPercent
+      : ownThresholds.length > 0
+        ? Math.min(...ownThresholds)
+        : MODEL_PROFILE_DEFAULT_MIN_REMAINING_PERCENT;
   if (!isModelProfileMinRemainingPercent(minRemainingPercent)) {
     throw new Error("Invalid model profile minimum remaining percent (expected integer 0-99).");
   }
@@ -173,6 +226,8 @@ export function normalizeModelProfileEntry(value: unknown): ModelProfileEntry {
     ...(value.providerAccountId !== undefined ? { providerAccountId: value.providerAccountId } : {}),
     ...(value.reasoningEffort !== undefined ? { reasoningEffort: value.reasoningEffort } : {}),
     minRemainingPercent,
+    ...(primaryMinRemainingPercent !== undefined ? { primaryMinRemainingPercent } : {}),
+    ...(secondaryMinRemainingPercent !== undefined ? { secondaryMinRemainingPercent } : {}),
     windowScope,
   };
 }
@@ -215,6 +270,12 @@ export function decodeModelProfile(value: unknown): ModelProfile {
       ...(entry.providerAccountId !== undefined ? { providerAccountId: entry.providerAccountId } : {}),
       ...(entry.reasoningEffort !== undefined ? { reasoningEffort: entry.reasoningEffort } : {}),
       minRemainingPercent: entry.minRemainingPercent,
+      ...(entry.primaryMinRemainingPercent !== undefined
+        ? { primaryMinRemainingPercent: entry.primaryMinRemainingPercent }
+        : {}),
+      ...(entry.secondaryMinRemainingPercent !== undefined
+        ? { secondaryMinRemainingPercent: entry.secondaryMinRemainingPercent }
+        : {}),
       windowScope: entry.windowScope,
     })),
     createdAt: value.createdAt,
@@ -463,6 +524,10 @@ export interface AgentModelProfileSource {
   sectionId?: string | undefined;
 }
 
+function optionalStatusPercent(value: unknown): value is number | null | undefined {
+  return value === undefined || value === null || (isNumber(value) && Number.isFinite(value));
+}
+
 export function decodeModelProfileEntryStatus(value: unknown): ModelProfileEntryStatus {
   if (
     !isDynamicRecord(value) ||
@@ -474,6 +539,13 @@ export function decodeModelProfileEntryStatus(value: unknown): ModelProfileEntry
       (!isNumber(value.remainingPercent) || !Number.isFinite(value.remainingPercent))) ||
     !isModelProfileMinRemainingPercent(value.minRemainingPercent) ||
     !isModelProfileWindowScope(value.windowScope) ||
+    !optionalStatusPercent(value.primaryRemainingPercent) ||
+    !optionalStatusPercent(value.secondaryRemainingPercent) ||
+    (value.primaryMinRemainingPercent !== undefined &&
+      !isModelProfileMinRemainingPercent(value.primaryMinRemainingPercent)) ||
+    (value.secondaryMinRemainingPercent !== undefined &&
+      !isModelProfileMinRemainingPercent(value.secondaryMinRemainingPercent)) ||
+    (value.limitingWindow !== undefined && !isOneOf(["primary", "secondary"] as const, value.limitingWindow)) ||
     !isBoolean(value.available) ||
     !isModelProfileEntryStatusReason(value.reason) ||
     (value.resetsAt !== null && (!isNumber(value.resetsAt) || !Number.isFinite(value.resetsAt)))
@@ -488,6 +560,17 @@ export function decodeModelProfileEntryStatus(value: unknown): ModelProfileEntry
     remainingPercent: value.remainingPercent,
     minRemainingPercent: value.minRemainingPercent,
     windowScope: value.windowScope,
+    ...(value.primaryRemainingPercent !== undefined ? { primaryRemainingPercent: value.primaryRemainingPercent } : {}),
+    ...(value.secondaryRemainingPercent !== undefined
+      ? { secondaryRemainingPercent: value.secondaryRemainingPercent }
+      : {}),
+    ...(value.primaryMinRemainingPercent !== undefined
+      ? { primaryMinRemainingPercent: value.primaryMinRemainingPercent }
+      : {}),
+    ...(value.secondaryMinRemainingPercent !== undefined
+      ? { secondaryMinRemainingPercent: value.secondaryMinRemainingPercent }
+      : {}),
+    ...(value.limitingWindow !== undefined ? { limitingWindow: value.limitingWindow } : {}),
     available: value.available,
     reason: value.reason,
     resetsAt: value.resetsAt,

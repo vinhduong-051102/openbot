@@ -52,12 +52,20 @@ export const messages = {
   "modelProfiles.thresholdLabel": "Ngưỡng chuyển",
   "modelProfiles.thresholdHint":
     "Chuyển sang bậc kế tiếp khi hạn mức còn lại bằng hoặc thấp hơn mức % này. Đặt 0% nếu chỉ chuyển khi chạm trần hoặc gặp lỗi.",
+  "modelProfiles.thresholdPrimaryLabel": "Ngưỡng 5 giờ",
+  "modelProfiles.thresholdPrimaryHint":
+    "Chuyển sang bậc kế tiếp khi cửa sổ 5 giờ còn bằng hoặc dưới mức % này. Chỉ quay lại khi cửa sổ đã đặt lại hoặc còn cao hơn ngưỡng 10 điểm. Đặt 0% nếu chỉ chuyển khi chạm trần hoặc gặp lỗi.",
+  "modelProfiles.thresholdSecondaryLabel": "Ngưỡng tuần",
+  "modelProfiles.thresholdSecondaryHint":
+    "Chuyển sang bậc kế tiếp khi cửa sổ tuần còn bằng hoặc dưới mức % này. Chỉ quay lại khi cửa sổ đã đặt lại hoặc còn cao hơn ngưỡng 10 điểm. Đặt 0% nếu chỉ chuyển khi chạm trần hoặc gặp lỗi.",
+  "modelProfiles.windowShort.primary": "5 giờ",
+  "modelProfiles.windowShort.secondary": "Tuần",
   "modelProfiles.thresholdZero": "0% (chỉ khi chạm trần/lỗi)",
   "modelProfiles.thresholdValue": "≤ {percent}%",
   "modelProfiles.windowScopeLabel": "Phạm vi cửa sổ",
   "modelProfiles.windowScope.any": "Bất kỳ cửa sổ nào",
-  "modelProfiles.windowScope.primary": "Ngắn hạn",
-  "modelProfiles.windowScope.secondary": "Dài hạn",
+  "modelProfiles.windowScope.primary": "Chỉ 5 giờ",
+  "modelProfiles.windowScope.secondary": "Chỉ tuần",
   "modelProfiles.windowScopeHint": "Cửa sổ hạn mức dùng để kích hoạt chuyển đổi cho bậc này.",
   "modelProfiles.quotaRemaining": "Còn {percent}%",
   "modelProfiles.quotaBelowThreshold": "Còn {percent}% · dưới ngưỡng {threshold}%",

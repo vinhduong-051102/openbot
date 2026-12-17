@@ -747,6 +747,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #store: AgentStore;
   readonly #modelProfiles: ModelProfileStore | null;
   #modelProfileSidebar: SidebarLayoutSnapshot | null = null;
+  /** Agents whose model profile was just given or changed: they pick a model from the top at the next chance. */
+  readonly #modelProfileRestarts = new Set<string>();
   readonly #mailbox: MailboxStore;
   readonly #browser: AgentBrowserHost;
   readonly #reader: ConversationReader;
@@ -5047,6 +5049,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         !leaving ? null : spentBalance ? "spent" : unlicensed ? "unlicensed" : null,
         leaving && failingOver,
       );
+    if (input.modelProfileId !== undefined && (previous?.modelProfileId ?? null) !== (agent.modelProfileId ?? null)) {
+      if (agent.modelProfileId) this.#modelProfileRestarts.add(agent.id);
+      else this.#modelProfileRestarts.delete(agent.id);
+    }
     const profileChanged = standingProfileChanged(previous, agent, this.#store.agentDefaults());
     const activeSession = this.#store.activeProviderSession(agent.id);
     const providerChanged = handoverNeeded;
@@ -5131,9 +5137,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const updated = yield* store.update(input);
     for (const agent of this.#store.list()) {
       if (agent.modelProfileId === updated.id) {
+        // New entries or order: choose again from the top now, not only when the next message arrives.
+        if (input.entries !== undefined) this.#modelProfileRestarts.add(agent.id);
         this.#drain.scheduleDrain(agent.id);
       }
     }
+    this.#emitRuntimeSnapshot();
     return updated;
   }).bind(this);
 
@@ -5314,6 +5323,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     agent: AgentSummary,
     profile: ModelProfile,
     currentHardBlocked = false,
+    restart = false,
   ): ModelProfileRouteDecision {
     const entries = profile.entries.map((entry, index) => {
       const descriptor = agentProviderDescriptor(entry.provider);
@@ -5344,6 +5354,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       current: agentModelChoice(agent),
       nowSeconds: Date.now() / 1_000,
       currentHardBlocked,
+      restart,
     });
   }
 
@@ -5361,13 +5372,20 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         this.#readPoolWhenStale(provider);
       }
     }
+    // A busy agent keeps its model for the running turn; a pending restart waits for the drain after it.
     if (this.#runsTurn(agent.id) || this.#mailbox.hasStartedDelivery(agent.id)) return null;
+    const restart = this.#modelProfileRestarts.has(agent.id);
     const limited = !this.#usageLimits.mayDrain(agent.id);
     const failed = !limited && this.#usageLimits.passesOver(agent.id);
     const currentHardBlocked = limited || failed;
-    const decision = this.#evaluateModelProfile(agent, profile, currentHardBlocked);
-    if (!decision.shouldSwitch || !decision.selected) return null;
-    if (decision.moveKind !== "return" && !currentHardBlocked && !this.#hasWaitingWork(agent.id)) return null;
+    const decision = this.#evaluateModelProfile(agent, profile, currentHardBlocked, restart);
+    if (!decision.shouldSwitch || !decision.selected) {
+      if (restart) this.#modelProfileRestarts.delete(agent.id);
+      return null;
+    }
+    // A profile the user just chose takes effect now, even when the agent has no waiting work.
+    if (!restart && decision.moveKind !== "return" && !currentHardBlocked && !this.#hasWaitingWork(agent.id))
+      return null;
     const effort = decision.selected.reasoningEffort ?? agent.reasoningEffort;
     return {
       input: {
@@ -5869,6 +5887,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         Effect.gen({ self: this }, function* () {
           const move = this.#removal.deleting().has(agentId) ? null : this.#usageLimitMove(agentId);
           if (!move) return false;
+          // One try per profile change: a failed move falls back to the normal routing rules.
+          this.#modelProfileRestarts.delete(agentId);
           if (move.move === "pool" && (yield* this.#poolMoveWaits(agentId))) {
             logger.info("A pool move waits: the agent's Claude session still runs background work.", { agentId });
             return false;

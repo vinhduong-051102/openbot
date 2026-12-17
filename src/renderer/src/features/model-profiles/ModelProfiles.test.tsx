@@ -163,12 +163,18 @@ describe("ModelProfilesPanel UI CRUD", () => {
       expect(screen.getByText("Maximum of 8 tiers reached.")).toBeInTheDocument();
     });
 
-    // Update threshold on Tier 1
-    const thresholdInputs = screen.getAllByLabelText("Switch threshold");
+    // Update the 5-hour and weekly thresholds on Tier 1 (scope "any" shows both)
+    const thresholdInputs = screen.getAllByLabelText("5-hour threshold");
     expect(thresholdInputs).toHaveLength(8);
+    expect(screen.getAllByLabelText("Weekly threshold")).toHaveLength(8);
     const firstThreshold = asInputElement(asHtmlElement(thresholdInputs[0], "first threshold input"));
     firstThreshold.value = "22";
     firstThreshold.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    const firstWeekly = asInputElement(
+      asHtmlElement(screen.getAllByLabelText("Weekly threshold")[0], "first weekly threshold input"),
+    );
+    firstWeekly.value = "7";
+    firstWeekly.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
     // Reorder Tier 2 up to Tier 1
     const moveUpTier2 = screen.getByRole("button", { name: "Move tier 2 up" });
@@ -184,8 +190,12 @@ describe("ModelProfilesPanel UI CRUD", () => {
     expect(payload?.description).toBe("Multi-provider chain");
     expect(payload?.autoReturn).toBe(false);
     expect(payload?.entries).toHaveLength(8);
-    // Tier 1 (previously Tier 2) moved up, while previous Tier 1 (threshold 22) is now at index 1
-    expect(payload?.entries[1]?.minRemainingPercent).toBe(22);
+    // Tier 1 (previously Tier 2) moved up, while previous Tier 1 (5h 22%, week 7%) is now at index 1
+    expect(payload?.entries[1]).toMatchObject({
+      primaryMinRemainingPercent: 22,
+      secondaryMinRemainingPercent: 7,
+      minRemainingPercent: 7,
+    });
   });
 
   it("edits, duplicates, and deletes an existing profile with confirmation and displays agent count", async () => {

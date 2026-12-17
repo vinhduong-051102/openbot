@@ -10,7 +10,9 @@ import {
   type ClientAgentModelOption,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   type ModelProfileEntry,
+  type ModelProfileWindow,
   type ModelProfileWindowScope,
+  modelProfileWindowThresholds,
 } from "@openbot/contracts/ipc";
 import type { AppTranslate } from "@openbot/i18n";
 import { type PlanLimitTone, usageRemainingPercent, usageTone } from "@openbot/team-client/plan-limits";
@@ -30,6 +32,9 @@ export interface ModelProfileEntryQuota {
   primaryPercent: number | null;
   secondaryPercent: number | null;
   tone: PlanLimitTone;
+  /** Below threshold: the window at or below its own threshold, and that threshold. */
+  limitingWindow?: ModelProfileWindow | undefined;
+  threshold?: number | undefined;
 }
 
 function windowRemainingPercent(window: AccountUsageWindow | null | undefined, nowMs: number): number | null {
@@ -68,7 +73,15 @@ function scopedRemainingPercent(
 }
 
 export function resolveModelProfileEntryQuota(
-  entry: Pick<ModelProfileEntry, "provider" | "providerAccountId" | "minRemainingPercent" | "windowScope">,
+  entry: Pick<
+    ModelProfileEntry,
+    | "provider"
+    | "providerAccountId"
+    | "minRemainingPercent"
+    | "primaryMinRemainingPercent"
+    | "secondaryMinRemainingPercent"
+    | "windowScope"
+  >,
   agentStatus: AgentStatus | undefined,
   usage: AccountUsage | null | undefined,
   nowMs = Date.now(),
@@ -141,13 +154,28 @@ export function resolveModelProfileEntryQuota(
     };
   }
 
-  if (entry.minRemainingPercent > 0 && rounded <= entry.minRemainingPercent) {
+  const thresholds = modelProfileWindowThresholds(entry);
+  const below = (["primary", "secondary"] as const)
+    .filter((window) => entry.windowScope === "any" || entry.windowScope === window)
+    .map((window) => ({
+      window,
+      percent: window === "primary" ? primaryPercent : secondaryPercent,
+      threshold: thresholds[window],
+    }))
+    .filter(
+      (item): item is { window: ModelProfileWindow; percent: number; threshold: number } =>
+        item.percent !== null && item.threshold > 0 && Math.round(item.percent) <= item.threshold,
+    )
+    .sort((left, right) => left.percent - right.percent)[0];
+  if (below) {
     return {
       state: "below-threshold",
-      remainingPercent: rounded,
+      remainingPercent: Math.round(below.percent),
       primaryPercent: primaryPercent === null ? null : Math.round(primaryPercent),
       secondaryPercent: secondaryPercent === null ? null : Math.round(secondaryPercent),
       tone: tone === "neutral" ? "warning" : tone,
+      limitingWindow: below.window,
+      threshold: below.threshold,
     };
   }
 

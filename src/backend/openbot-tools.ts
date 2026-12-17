@@ -592,19 +592,19 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
   {
     name: "create_model_profile",
     description:
-      "Create a model profile from the user's request. Call list_models first: each entry needs a provider, a model id and, if set, an effort and account that list_models lists. The first entry is preferred; the next ones take over when it runs below minRemainingPercent of its usage limit. A profile only changes which model agents use, never access or Computer Use. It applies to no agent until apply_model_profile.",
+      "Create a model profile from the user's request. Call list_models first: each entry needs a provider, a model id and, if set, an effort and account that list_models lists. The first entry is preferred; the next ones take over when its 5-hour window is at or below primaryMinRemainingPercent or its weekly window at or below secondaryMinRemainingPercent (each defaults to minRemainingPercent); it moves back only when every window is reset or 10 points above its threshold. A profile only changes which model agents use, never access or Computer Use. It applies to no agent until apply_model_profile.",
     shape: createModelProfileToolSchema.shape,
   },
   {
     name: "update_model_profile",
     description:
-      "Change the name, description, autoReturn or models of a model profile from list_model_profiles. Call list_models before you change entries; entries replaces the whole list. Agents that use the profile follow the change from their next turn.",
+      "Change the name, description, autoReturn or models of a model profile from list_model_profiles. Call list_models before you change entries; entries replaces the whole list. Agents that use the profile choose their model again at once (busy agents after their current turn).",
     shape: updateModelProfileToolSchema.shape,
   },
   {
     name: "apply_model_profile",
     description:
-      "Give a model profile to agents, to all agents of a sidebar folder (sectionId, with includeSubsections for its subfolders), or to the agent members of a channel; profileId null removes it. Agents that already have another profile keep it unless overwrite is true. With sectionId the folder keeps the profile as its default; autoApplyNew also gives it to agents added to the folder later. Busy agents switch at their next turn. The Workflow Builder is never changed. Use dryRun to preview. It changes only model routing.",
+      "Give a model profile to agents, to all agents of a sidebar folder (sectionId, with includeSubsections for its subfolders), or to the agent members of a channel; profileId null removes it. Agents that already have another profile keep it unless overwrite is true. With sectionId the folder keeps the profile as its default; autoApplyNew also gives it to agents added to the folder later. Agents that change profile switch model at once (busy agents after their current turn); with sectionId, agents still on the folder's previous profile follow the new one. The Workflow Builder is never changed. Use dryRun to preview. It changes only model routing.",
     shape: applyModelProfileToolSchema.shape,
   },
   {

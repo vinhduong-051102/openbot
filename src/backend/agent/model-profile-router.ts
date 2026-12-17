@@ -9,7 +9,10 @@ import {
   type ModelProfileEntry,
   type ModelProfileEntryStatus,
   type ModelProfileEntryStatusReason,
+  type ModelProfileWindow,
   type ModelProfileWindowScope,
+  type ModelProfileWindowThresholds,
+  modelProfileWindowThresholds,
   sameAgentModelChoice,
 } from "@openbot/contracts/ipc";
 
@@ -35,6 +38,11 @@ export interface ModelProfileRouteInput {
   current: AgentModelChoice;
   nowSeconds: number;
   currentHardBlocked?: boolean | undefined;
+  /**
+   * The profile was just given to the agent (or its entries changed): choose again from the top, as if the agent
+   * were on no entry, instead of staying on the entry it happens to use.
+   */
+  restart?: boolean | undefined;
 }
 
 export type ModelProfileMoveKind = "stay" | "fallback" | "return" | "initial" | "none";
@@ -113,11 +121,102 @@ export function computeQuotaRemaining(
   };
 }
 
+export interface ModelProfileWindowQuota {
+  window: ModelProfileWindow;
+  remainingPercent: number;
+  hasReset: boolean;
+  resetsAt: number | null;
+  threshold: number;
+  belowThreshold: boolean;
+  passesReturn: boolean;
+}
+
+export interface ModelProfileQuotaEvaluation {
+  windows: ModelProfileWindowQuota[];
+  /** Remaining percent that matters: the window below its threshold, else the one that blocks a return, else the lowest. */
+  remainingPercent: number | null;
+  belowThreshold: boolean;
+  passesReturn: boolean;
+  limitingWindow: ModelProfileWindow | null;
+  resetsAt: number | null;
+}
+
+function windowsInScope(
+  reading: ModelProfileQuotaReading | null,
+  scope: ModelProfileWindowScope,
+): Array<{ window: ModelProfileWindow; usage: AccountUsageWindow }> {
+  if (!reading) return [];
+  const result: Array<{ window: ModelProfileWindow; usage: AccountUsageWindow }> = [];
+  if (scope !== "secondary" && reading.primary) result.push({ window: "primary", usage: reading.primary });
+  if (scope !== "primary" && reading.secondary) result.push({ window: "secondary", usage: reading.secondary });
+  return result;
+}
+
+/**
+ * Checks each usage window in scope against its own threshold.
+ * - Below threshold: any window has `remaining <= its threshold` (a window whose reset time passed counts as full).
+ * - Return (hysteresis): every window has reset or has `remaining >= its threshold + buffer`, so a fallback does
+ *   not bounce back while one window still sits just above its threshold.
+ */
+export function evaluateModelProfileQuota(
+  reading: ModelProfileQuotaReading | null,
+  scope: ModelProfileWindowScope,
+  thresholds: ModelProfileWindowThresholds,
+  nowSeconds: number,
+): ModelProfileQuotaEvaluation {
+  const windows = windowsInScope(reading, scope).map(({ window, usage }): ModelProfileWindowQuota => {
+    const hasReset = usage.resetsAt !== null && usage.resetsAt <= nowSeconds;
+    const remainingPercent = hasReset ? 100 : 100 - clampPercent(usage.usedPercent);
+    const threshold = thresholds[window];
+    const returnThreshold = Math.min(100, threshold + MODEL_PROFILE_HYSTERESIS_BUFFER_PERCENT);
+    return {
+      window,
+      remainingPercent,
+      hasReset,
+      resetsAt: hasReset ? null : usage.resetsAt,
+      threshold,
+      belowThreshold: remainingPercent <= threshold,
+      passesReturn: hasReset || remainingPercent >= returnThreshold,
+    };
+  });
+  if (windows.length === 0) {
+    return {
+      windows,
+      remainingPercent: null,
+      belowThreshold: false,
+      passesReturn: true,
+      limitingWindow: null,
+      resetsAt: null,
+    };
+  }
+  const lowest = (items: ModelProfileWindowQuota[]) =>
+    items.reduce<ModelProfileWindowQuota | null>(
+      (best, item) => (best === null || item.remainingPercent < best.remainingPercent ? item : best),
+      null,
+    );
+  const below = windows.filter((item) => item.belowThreshold);
+  const blocking = windows.filter((item) => !item.passesReturn);
+  const limiting = lowest(below) ?? lowest(blocking);
+  const deciding = limiting ?? lowest(windows);
+  const resetTimes = (limiting ? [limiting] : windows)
+    .map((item) => item.resetsAt)
+    .filter((value): value is number => value !== null);
+  return {
+    windows,
+    remainingPercent: deciding?.remainingPercent ?? null,
+    belowThreshold: below.length > 0,
+    passesReturn: blocking.length === 0,
+    limitingWindow: limiting?.window ?? null,
+    resetsAt: resetTimes.length > 0 ? Math.min(...resetTimes) : null,
+  };
+}
+
 interface EvaluatedEntry {
   input: ModelProfileEntryEvaluationInput;
   remainingPercent: number | null;
-  allReset: boolean;
   resetsAt: number | null;
+  windows: ModelProfileWindowQuota[];
+  limitingWindow: ModelProfileWindow | null;
   hardUnavailable: boolean;
   belowThreshold: boolean;
   passesReturn: boolean;
@@ -132,9 +231,15 @@ function evaluateEntry(
 ): EvaluatedEntry {
   const { entry, index, reportsUsage, reading, providerAvailable, workspaceBlocked, usageLimited, providerFailed } =
     input;
-  const quota = reportsUsage
-    ? computeQuotaRemaining(reading, entry.windowScope, nowSeconds)
-    : { remainingPercent: null, allReset: false, resetsAt: null };
+  const evaluation = reportsUsage
+    ? evaluateModelProfileQuota(reading, entry.windowScope, modelProfileWindowThresholds(entry), nowSeconds)
+    : null;
+  const quota = {
+    remainingPercent: evaluation?.remainingPercent ?? null,
+    resetsAt: evaluation?.resetsAt ?? null,
+    windows: evaluation?.windows ?? [],
+    limitingWindow: evaluation?.limitingWindow ?? null,
+  };
 
   if (workspaceBlocked) {
     return {
@@ -177,7 +282,7 @@ function evaluateEntry(
     };
   }
 
-  if (quota.remainingPercent === null) {
+  if (evaluation === null || evaluation.remainingPercent === null) {
     return {
       input,
       ...quota,
@@ -188,9 +293,7 @@ function evaluateEntry(
     };
   }
 
-  const belowThreshold = quota.remainingPercent <= entry.minRemainingPercent;
-  const returnThreshold = Math.min(100, entry.minRemainingPercent + MODEL_PROFILE_HYSTERESIS_BUFFER_PERCENT);
-  const passesReturn = quota.allReset || quota.remainingPercent >= returnThreshold;
+  const { belowThreshold, passesReturn } = evaluation;
 
   let reason: ModelProfileEntryStatusReason;
   if (belowThreshold) {
@@ -211,6 +314,35 @@ function evaluateEntry(
   };
 }
 
+function entryWindowStatus(
+  item: EvaluatedEntry,
+): Pick<
+  ModelProfileEntryStatus,
+  | "remainingPercent"
+  | "minRemainingPercent"
+  | "primaryRemainingPercent"
+  | "secondaryRemainingPercent"
+  | "primaryMinRemainingPercent"
+  | "secondaryMinRemainingPercent"
+  | "limitingWindow"
+> {
+  const thresholds = modelProfileWindowThresholds(item.input.entry);
+  const scope = item.input.entry.windowScope;
+  const remaining = (window: ModelProfileWindow) =>
+    item.windows.find((quota) => quota.window === window)?.remainingPercent ?? null;
+  return {
+    remainingPercent: item.remainingPercent,
+    minRemainingPercent: item.limitingWindow ? thresholds[item.limitingWindow] : item.input.entry.minRemainingPercent,
+    ...(scope !== "secondary"
+      ? { primaryRemainingPercent: remaining("primary"), primaryMinRemainingPercent: thresholds.primary }
+      : {}),
+    ...(scope !== "primary"
+      ? { secondaryRemainingPercent: remaining("secondary"), secondaryMinRemainingPercent: thresholds.secondary }
+      : {}),
+    ...(item.limitingWindow ? { limitingWindow: item.limitingWindow } : {}),
+  };
+}
+
 function pickBestSoftFallback(evaluated: readonly EvaluatedEntry[], excludeIndex: number): EvaluatedEntry | undefined {
   let best: EvaluatedEntry | undefined;
   let bestScore = -1;
@@ -227,7 +359,7 @@ function pickBestSoftFallback(evaluated: readonly EvaluatedEntry[], excludeIndex
 
 export function evaluateModelProfileRoute(input: ModelProfileRouteInput): ModelProfileRouteDecision {
   const { profile, entries, current, nowSeconds, currentHardBlocked = false } = input;
-  const currentIndex = entries.findIndex((item) => sameAgentModelChoice(item.entry, current));
+  const currentIndex = input.restart ? -1 : entries.findIndex((item) => sameAgentModelChoice(item.entry, current));
   const evaluated = entries.map((item) => evaluateEntry(item, currentIndex, profile.autoReturn, nowSeconds));
 
   const entryStatuses: ModelProfileEntryStatus[] = evaluated.map((item) => ({
@@ -237,8 +369,7 @@ export function evaluateModelProfileRoute(input: ModelProfileRouteInput): ModelP
     ...(item.input.entry.providerAccountId !== undefined
       ? { providerAccountId: item.input.entry.providerAccountId }
       : {}),
-    remainingPercent: item.remainingPercent,
-    minRemainingPercent: item.input.entry.minRemainingPercent,
+    ...entryWindowStatus(item),
     windowScope: item.input.entry.windowScope,
     available: !item.hardUnavailable && !item.belowThreshold && item.reason !== "hysteresis-wait",
     reason: item.reason,

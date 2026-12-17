@@ -2,7 +2,7 @@
   "name": "openbot",
   "productName": "OpenBot",
   "desktopName": "openbot.desktop",
-  "version": "0.89.7",
+  "version": "0.89.8",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Norbert Bodziony",
@@ -451,6 +451,7 @@
     "test:codex-usage-metering": "bun scripts/codex-usage-metering-e2e.ts",
     "test:codex-capacity-retry": "bun scripts/codex-capacity-retry-e2e.ts",
     "test:codex-usage-reset": "bun scripts/codex-usage-reset-e2e.ts",
+    "test:model-profile-switch": "bun scripts/model-profile-switch-e2e.ts",
     "test:usage-read-pacing": "bun scripts/usage-read-pacing-e2e.ts",
     "test:usage-limit-idle-recheck": "bun scripts/usage-limit-idle-recheck-e2e.ts",
     "test:routine-fresh-session": "bun scripts/routine-fresh-session-e2e.ts",

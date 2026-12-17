@@ -25,7 +25,9 @@ import {
   type ModelProfileEntry,
   type ModelProfileEntryInput,
   type ModelProfileSectionDefaults,
+  type ModelProfileWindow,
   type ModelProfileWindowScope,
+  modelProfileWindowThresholds,
   type ProviderRuntimeStatus,
   type UpdateModelProfileInput,
 } from "@openbot/contracts/ipc";
@@ -120,6 +122,26 @@ const WINDOW_SCOPE_LABEL: Record<ModelProfileWindowScope, AppTextKey> = {
   secondary: "modelProfiles.windowScope.secondary",
 };
 
+const WINDOW_THRESHOLD_LABEL: Record<ModelProfileWindow, AppTextKey> = {
+  primary: "modelProfiles.thresholdPrimaryLabel",
+  secondary: "modelProfiles.thresholdSecondaryLabel",
+};
+
+const WINDOW_THRESHOLD_HINT: Record<ModelProfileWindow, AppTextKey> = {
+  primary: "modelProfiles.thresholdPrimaryHint",
+  secondary: "modelProfiles.thresholdSecondaryHint",
+};
+
+const WINDOW_SHORT_LABEL: Record<ModelProfileWindow, AppTextKey> = {
+  primary: "modelProfiles.windowShort.primary",
+  secondary: "modelProfiles.windowShort.secondary",
+};
+
+/** Windows whose threshold matters for the entry's window scope. */
+function scopedWindows(scope: ModelProfileWindowScope): ModelProfileWindow[] {
+  return scope === "any" ? ["primary", "secondary"] : [scope];
+}
+
 function moveItem<T>(list: readonly T[], index: number, delta: -1 | 1): T[] {
   const target = index + delta;
   if (index < 0 || index >= list.length || target < 0 || target >= list.length) return [...list];
@@ -211,7 +233,7 @@ function EntryQuotaIndicator(props: {
       case "below-threshold":
         return t("modelProfiles.quotaBelowThreshold", {
           percent: info.remainingPercent ?? 0,
-          threshold: props.entry.minRemainingPercent,
+          threshold: info.threshold ?? props.entry.minRemainingPercent,
         });
       case "ready":
         return t("modelProfiles.quotaRemaining", { percent: info.remainingPercent ?? 0 });
@@ -471,14 +493,20 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
     }
 
     const description = current.description.trim();
-    const entries: ModelProfileEntryInput[] = current.entries.map((entry) => ({
-      provider: entry.provider,
-      model: entry.model,
-      ...(entry.providerAccountId ? { providerAccountId: entry.providerAccountId } : {}),
-      ...(entry.reasoningEffort ? { reasoningEffort: entry.reasoningEffort } : {}),
-      minRemainingPercent: entry.minRemainingPercent,
-      windowScope: entry.windowScope,
-    }));
+    const entries: ModelProfileEntryInput[] = current.entries.map((entry) => {
+      const thresholds = modelProfileWindowThresholds(entry);
+      return {
+        provider: entry.provider,
+        model: entry.model,
+        ...(entry.providerAccountId ? { providerAccountId: entry.providerAccountId } : {}),
+        ...(entry.reasoningEffort ? { reasoningEffort: entry.reasoningEffort } : {}),
+        // The shared value stays for older app versions; each window keeps its own threshold.
+        minRemainingPercent: Math.min(thresholds.primary, thresholds.secondary),
+        primaryMinRemainingPercent: thresholds.primary,
+        secondaryMinRemainingPercent: thresholds.secondary,
+        windowScope: entry.windowScope,
+      };
+    });
 
     setStatus((state) => {
       state.busy = true;
@@ -619,9 +647,16 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                         {agentProviderName(entry.provider)} · {modelDisplayName(entry)}
                                       </span>
                                       <span class="model-profile-chain-threshold">
-                                        {entry.minRemainingPercent === 0
-                                          ? t("modelProfiles.thresholdZero")
-                                          : t("modelProfiles.thresholdValue", { percent: entry.minRemainingPercent })}
+                                        {scopedWindows(entry.windowScope)
+                                          .map((window) => {
+                                            const percent = modelProfileWindowThresholds(entry)[window];
+                                            return `${t(WINDOW_SHORT_LABEL[window])} ${
+                                              percent === 0
+                                                ? t("modelProfiles.thresholdZero")
+                                                : t("modelProfiles.thresholdValue", { percent })
+                                            }`;
+                                          })
+                                          .join(" · ")}
                                       </span>
                                       <EntryQuotaIndicator
                                         entry={entry}
@@ -848,28 +883,35 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                         </div>
 
                         <div class="model-profile-entry-controls">
-                          <label class="model-profile-control" title={t("modelProfiles.thresholdHint")}>
-                            <span class="model-profile-control-label">{t("modelProfiles.thresholdLabel")}</span>
-                            <div class="model-profile-threshold-input">
-                              <Input
-                                type="number"
-                                min={0}
-                                max={99}
-                                step={1}
-                                value={String(entry().minRemainingPercent)}
-                                disabled={status.busy}
-                                aria-label={t("modelProfiles.thresholdLabel")}
-                                onInput={(event) =>
-                                  updateEntry(index, {
-                                    minRemainingPercent: clampPercent(event.currentTarget.value),
-                                  })
-                                }
-                              />
-                              <span class="model-profile-threshold-suffix" aria-hidden="true">
-                                %
-                              </span>
-                            </div>
-                          </label>
+                          <For each={scopedWindows(entry().windowScope)}>
+                            {(window) => (
+                              <label class="model-profile-control" title={t(WINDOW_THRESHOLD_HINT[window])}>
+                                <span class="model-profile-control-label">{t(WINDOW_THRESHOLD_LABEL[window])}</span>
+                                <div class="model-profile-threshold-input">
+                                  <Input
+                                    type="number"
+                                    min={0}
+                                    max={99}
+                                    step={1}
+                                    value={String(modelProfileWindowThresholds(entry())[window])}
+                                    disabled={status.busy}
+                                    aria-label={t(WINDOW_THRESHOLD_LABEL[window])}
+                                    onInput={(event) =>
+                                      updateEntry(
+                                        index,
+                                        window === "primary"
+                                          ? { primaryMinRemainingPercent: clampPercent(event.currentTarget.value) }
+                                          : { secondaryMinRemainingPercent: clampPercent(event.currentTarget.value) },
+                                      )
+                                    }
+                                  />
+                                  <span class="model-profile-threshold-suffix" aria-hidden="true">
+                                    %
+                                  </span>
+                                </div>
+                              </label>
+                            )}
+                          </For>
 
                           <div class="model-profile-control" title={t("modelProfiles.windowScopeHint")}>
                             <span class="model-profile-control-label">{t("modelProfiles.windowScopeLabel")}</span>

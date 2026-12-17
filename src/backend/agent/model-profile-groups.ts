@@ -76,7 +76,9 @@ export interface ApplyPlan {
 
 /**
  * Decides which agents change.
- * - Assign: skip agents already on the profile; keep a different profile unless `overwrite`.
+ * - Assign: skip agents already on the profile; keep a different profile unless `overwrite`. With
+ *   `removableProfileId` set (folder target), agents on the folder's previous default follow the folder's new
+ *   profile without `overwrite`: they got it from the folder, so changing the folder changes them too.
  * - Remove (`profileId === null`): with `removableProfileId` set (folder target), only agents on that profile
  *   lose it unless `overwrite`; without it (explicit agent list or channel), any profile is removed.
  */
@@ -100,8 +102,12 @@ export function planModelProfileApply(input: {
     }
     const current = agent.modelProfileId ?? null;
     if (input.profileId !== null) {
+      const followsFolder =
+        input.removableProfileId !== undefined &&
+        input.removableProfileId !== null &&
+        current === input.removableProfileId;
       if (current === input.profileId) skip(agent, "already-applied");
-      else if (current !== null && !input.overwrite) skip(agent, "has-other-profile");
+      else if (current !== null && !input.overwrite && !followsFolder) skip(agent, "has-other-profile");
       else updates.push(result(agent));
       continue;
     }

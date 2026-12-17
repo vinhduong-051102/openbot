@@ -161,6 +161,28 @@ describe("AgentService.applyModelProfile", () => {
     expect(h.profiles.sectionDefault(parent)?.includeSubsections).toBe(true);
   });
 
+  it("switching a folder's profile moves agents still on the folder's previous profile, keeps own choices", async () => {
+    const h = await harness();
+    const folder = await h.section("Team");
+    const inherited = await h.newAgent("inherited");
+    const own = await h.newAgent("own");
+    await h.mutate({ type: "assign", agentId: inherited, sectionId: folder });
+    await h.mutate({ type: "assign", agentId: own, sectionId: folder });
+    await h.apply({ profileId: h.profileA.id, target: { sectionId: folder } });
+    expect(h.profileOf(inherited)).toBe(h.profileA.id);
+    const profileC = await run(
+      h.profiles.create({ name: "C", entries: [{ provider: "claude", model: "claude-sonnet-4-6" }] }),
+    );
+    await h.apply({ profileId: profileC.id, overwrite: true, target: { agentIds: [own] } });
+
+    const switched = await h.apply({ profileId: h.profileB.id, target: { sectionId: folder } });
+    expect(switched.updated.map((e) => e.agentId)).toEqual([inherited]);
+    expect(switched.skipped.map((e) => [e.agentId, e.reason])).toEqual([[own, "has-other-profile"]]);
+    expect(h.profileOf(inherited)).toBe(h.profileB.id);
+    expect(h.profileOf(own)).toBe(profileC.id);
+    expect(h.profiles.sectionDefault(folder)?.profileId).toBe(h.profileB.id);
+  });
+
   it("skips the Workflow Builder", async () => {
     const h = await harness();
     const folder = await h.section("F");

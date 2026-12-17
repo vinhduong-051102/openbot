@@ -97,6 +97,29 @@ describe("model profile groups", () => {
     expect(explicit.updates.map((row) => row.agentId)).toEqual(["folder", "own"]);
   });
 
+  it("plans a folder switch: agents on the folder's previous profile follow the new one without overwrite", () => {
+    const agents = [
+      { id: "none", modelProfileId: null, workflowBuilder: false },
+      { id: "folder", modelProfileId: "mp_folder", workflowBuilder: false },
+      { id: "own", modelProfileId: "mp_own", workflowBuilder: false },
+    ];
+    const plan = planModelProfileApply({
+      profileId: "mp_next",
+      agents,
+      overwrite: false,
+      removableProfileId: "mp_folder",
+    });
+    expect(plan.updates.map((row) => row.agentId)).toEqual(["none", "folder"]);
+    expect(plan.skipped.map((row) => [row.agentId, row.reason])).toEqual([["own", "has-other-profile"]]);
+    const noDefault = planModelProfileApply({
+      profileId: "mp_next",
+      agents,
+      overwrite: false,
+      removableProfileId: null,
+    });
+    expect(noDefault.updates.map((row) => row.agentId)).toEqual(["none"]);
+  });
+
   it("lists agents that were placed or moved", () => {
     const next = { ...layout, agentAssignments: { ...layout.agentAssignments, a4: "team", a5: "team" } };
     expect(agentsPlacedInSections(layout, next).sort()).toEqual(["a4", "a5"]);

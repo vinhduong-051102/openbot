@@ -416,3 +416,95 @@ describe("evaluateModelProfileRoute", () => {
     expect(state.entries).toHaveLength(2);
   });
 });
+
+describe("separate 5-hour and weekly thresholds", () => {
+  const claude = { provider: "claude" as const, model: "claude-sonnet-4-6" };
+  const gemini = { provider: "antigravity" as const, model: "gemini-2.5-pro" };
+  const route = (
+    tier0: ModelProfileEntry,
+    reading: ModelProfileQuotaReading,
+    current: { provider: "claude" | "antigravity"; model: string } = claude,
+    extra: { restart?: boolean; autoReturn?: boolean } = {},
+  ) => {
+    const tier1 = makeEntry({ ...gemini });
+    return evaluateModelProfileRoute({
+      profile: makeProfile([tier0, tier1], { autoReturn: extra.autoReturn ?? true }),
+      current,
+      nowSeconds: NOW,
+      restart: extra.restart,
+      entries: [makeEvalInput(tier0, 0, { reading }), makeEvalInput(tier1, 1, { reading: makeReading(10, 10) })],
+    });
+  };
+
+  it("uses each window's own threshold", () => {
+    const tier0 = makeEntry({ ...claude, primaryMinRemainingPercent: 30, secondaryMinRemainingPercent: 5 });
+    // 5h: 25% left <= 30 -> switch, although the week (90% left) is fine.
+    const shortLow = route(tier0, makeReading(75, 10));
+    expect(shortLow.selectedIndex).toBe(1);
+    expect(shortLow.entryStatuses[0]).toMatchObject({
+      reason: "below-threshold",
+      limitingWindow: "primary",
+      remainingPercent: 25,
+      minRemainingPercent: 30,
+      primaryRemainingPercent: 25,
+      secondaryRemainingPercent: 90,
+      primaryMinRemainingPercent: 30,
+      secondaryMinRemainingPercent: 5,
+    });
+    // Week: 8% left is above its 5% threshold, 5h: 60% left -> stay.
+    const weekLowButAbove = route(tier0, makeReading(40, 92));
+    expect(weekLowButAbove.selectedIndex).toBe(0);
+    expect(weekLowButAbove.moveKind).toBe("stay");
+    // Week: 4% left <= 5 -> switch.
+    const weekLow = route(tier0, makeReading(40, 96));
+    expect(weekLow.selectedIndex).toBe(1);
+    expect(weekLow.entryStatuses[0]?.limitingWindow).toBe("secondary");
+    expect(weekLow.entryStatuses[0]?.minRemainingPercent).toBe(5);
+  });
+
+  it("keeps old profiles working: the shared threshold applies to both windows", () => {
+    const legacy = makeEntry({ ...claude, minRemainingPercent: 20 });
+    expect(route(legacy, makeReading(81, 10)).selectedIndex).toBe(1); // 5h 19% left
+    expect(route(legacy, makeReading(10, 81)).selectedIndex).toBe(1); // week 19% left
+    expect(route(legacy, makeReading(70, 70)).selectedIndex).toBe(0);
+    // One own value overrides only its window.
+    const weekOnly = makeEntry({ ...claude, minRemainingPercent: 20, secondaryMinRemainingPercent: 5 });
+    expect(route(weekOnly, makeReading(10, 90)).selectedIndex).toBe(0); // week 10% > 5
+    expect(route(weekOnly, makeReading(85, 10)).selectedIndex).toBe(1); // 5h 15% <= 20
+  });
+
+  it("returns only when every window has reset or is a buffer above its own threshold", () => {
+    const tier0 = makeEntry({ ...claude, primaryMinRemainingPercent: 30, secondaryMinRemainingPercent: 5 });
+    const buffer = MODEL_PROFILE_HYSTERESIS_BUFFER_PERCENT;
+    // 5h is fine, week sits 1 point above its threshold, under the buffer: keep waiting on the fallback.
+    const weekWaits = route(tier0, makeReading(10, 100 - (5 + buffer - 1)), gemini);
+    expect(weekWaits.selectedIndex).toBe(1);
+    expect(weekWaits.entryStatuses[0]).toMatchObject({ reason: "hysteresis-wait", limitingWindow: "secondary" });
+    // Week reaches its threshold + buffer, 5h has 30 + buffer left: return.
+    const back = route(tier0, makeReading(100 - (30 + buffer), 100 - (5 + buffer)), gemini);
+    expect(back.selectedIndex).toBe(0);
+    expect(back.moveKind).toBe("return");
+    // 5h under 30 + buffer: wait, even though the week is high.
+    const shortWaits = route(tier0, makeReading(100 - (30 + buffer - 1), 10), gemini);
+    expect(shortWaits.selectedIndex).toBe(1);
+    expect(shortWaits.entryStatuses[0]?.limitingWindow).toBe("primary");
+    // The 5h window reset: it counts as full, the week decides on its own.
+    const shortReset = route(tier0, makeReading(95, 10, NOW - 1), gemini);
+    expect(shortReset.selectedIndex).toBe(0);
+  });
+
+  it("restart chooses from the top instead of staying on the entry the agent happens to use", () => {
+    const tier0 = makeEntry({ ...claude });
+    const stays = route(tier0, makeReading(10, 10), gemini, { autoReturn: false });
+    expect(stays.selectedIndex).toBe(1);
+    expect(stays.shouldSwitch).toBe(false);
+    const restarted = route(tier0, makeReading(10, 10), gemini, { autoReturn: false, restart: true });
+    expect(restarted.selectedIndex).toBe(0);
+    expect(restarted.shouldSwitch).toBe(true);
+    expect(restarted.moveKind).toBe("initial");
+    // Already on the right entry: nothing to do.
+    const same = route(tier0, makeReading(10, 10), claude, { restart: true });
+    expect(same.selectedIndex).toBe(0);
+    expect(same.shouldSwitch).toBe(false);
+  });
+});
