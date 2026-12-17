@@ -18,9 +18,6 @@ export const messages = {
   "webClient.login.wait": "Hãy chờ trước khi yêu cầu mã khác.",
   "webClient.login.accountInvalid": "Phản hồi tài khoản không hợp lệ.",
   "webClient.login.responseInvalid": "Phản hồi đăng nhập không hợp lệ.",
-  "webClient.pane.navigation": "Điều hướng không gian làm việc",
-  "webClient.pane.chat": "Chat",
-  "webClient.pane.workspace": "Không gian làm việc",
   "webClient.phoneApp.title": "Dùng ứng dụng OpenBot",
   "webClient.phoneApp.description":
     "Trên điện thoại, OpenBot hoạt động tốt nhất trong ứng dụng. Hãy đăng nhập bằng cùng một email.",

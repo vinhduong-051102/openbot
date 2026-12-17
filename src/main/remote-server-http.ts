@@ -17,6 +17,7 @@ import { addSkillSuggestionNames, SKILL_LEARNING_CAPABILITY } from "@openbot/con
 import { TEAM_APP_VERSION_HEADER, TEAM_PROTOCOL_VERSION_HEADER } from "@openbot/contracts/team-protocol/v1";
 import { decodeTeamProtocolV1CurrentHttpResponse } from "@openbot/contracts/team-protocol/v1-adapter";
 import { decodeTeamProtocolV2Json, type TeamProtocolV2Json } from "@openbot/contracts/team-protocol/v2";
+import { addVoiceRecordings } from "@openbot/contracts/team-protocol/voice-message-audio-v1";
 import { sourceText } from "@openbot/i18n/source";
 import {
   type ConditionalReadCache,
@@ -67,6 +68,7 @@ export const requestJson = Effect.fn("RemoteHttp.requestJson")(function* <T>(
               channelPicture: true,
               channelBrowser: true,
               channelParallelLimit: true,
+              channelTaskRetry: true,
               providerManyAccounts: true,
               providerManyAccountsV2: true,
             }),
@@ -177,6 +179,7 @@ const SIDE_ROUTE_RESPONSE_OPTIONS: TeamSideRouteOptions = {
   channelPicture: true,
   channelBrowser: true,
   channelParallelLimit: true,
+  channelTaskRetry: true,
   channelSeenSubtasks: true,
   channelTaskWaits: true,
   channelTaskWaitsV2: true,
@@ -204,6 +207,7 @@ export function decodeRemoteBody<T>(
     : teamHttpCodec(protocol).decodeResponse(method, path, status, input, queueWelcome);
   if (capabilities?.includes(SKILL_LEARNING_CAPABILITY)) addSkillSuggestionNames(decoded, input);
   if (capabilities?.includes(TEAM_PROMPT_DETAIL_CAPABILITY)) addPromptQuestionDetails(decoded, input);
+  addVoiceRecordings(decoded, input);
   addAttachmentDimensions(decoded, input);
   return decoder(decoded);
 }

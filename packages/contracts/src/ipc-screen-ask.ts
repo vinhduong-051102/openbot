@@ -10,10 +10,10 @@ import {
 } from "./ipc-agent-dock";
 import type { ChatWindowTarget } from "./ipc-app-auth";
 import { integerInRange, isBoundedString, isIdentifier } from "./ipc-bounded-values";
-import { isBoolean, isDynamicRecord, isOneOf } from "./runtime-values";
+import { isBoolean, isDynamicRecord, isOneOf, isValueArray } from "./runtime-values";
 
 export const SCREEN_ASK_FILE = "screen-selection.png";
-export const SCREEN_ASK_MAX_BYTES = 20 * 1024 * 1024;
+export const SCREEN_ASK_MAX_PIXELS = 4096 * 2160;
 export const SCREEN_ASK_STATUS = ["on", "off", "taken", "unavailable"] as const;
 export type ScreenAskStatus = (typeof SCREEN_ASK_STATUS)[number];
 
@@ -92,10 +92,16 @@ export function isScreenAskDraft(value: unknown): value is ScreenAskDraft {
   );
 }
 
+export interface ScreenAskImage {
+  bgra: Uint8Array;
+  width: number;
+  height: number;
+}
+
 export interface ScreenAskSnapshot {
   draft?: string;
   workspace: ScreenAskWorkspace;
-  png: Uint8Array;
+  image: ScreenAskImage;
   workArea: ScreenAskRect;
   cursor: { x: number; y: number };
 }
@@ -123,10 +129,10 @@ export function isScreenAskWorkspace(value: unknown): value is ScreenAskWorkspac
     isBoundedString(value.serverName, AGENT_DOCK_LIMITS.displayLabel) &&
     isIdentifier(value.agentId) &&
     (value.shortcut === null || isScreenAskShortcut(value.shortcut)) &&
-    Array.isArray(value.agents) &&
+    isValueArray(value.agents) &&
     value.agents.length <= INPUT_LIMITS.hostAgents &&
     value.agents.every(
-      (agent) =>
+      (agent): agent is ScreenAskWorkspace["agents"][number] =>
         isDynamicRecord(agent) &&
         (agent.mainChat === undefined || isBoolean(agent.mainChat)) &&
         isAgentDockAgent(agent),
@@ -146,14 +152,23 @@ function isScreenAskRect(value: unknown): value is ScreenAskRect {
   );
 }
 
+function isScreenAskImage(value: unknown): value is ScreenAskImage {
+  return (
+    isDynamicRecord(value) &&
+    integerInRange(value.width, 1, AGENT_DOCK_LIMITS.inputExtent) &&
+    integerInRange(value.height, 1, AGENT_DOCK_LIMITS.inputExtent) &&
+    value.width * value.height <= SCREEN_ASK_MAX_PIXELS &&
+    value.bgra instanceof Uint8Array &&
+    value.bgra.length === value.width * value.height * 4
+  );
+}
+
 export function isScreenAskSnapshot(value: unknown): value is ScreenAskSnapshot {
   return (
     isDynamicRecord(value) &&
     isScreenAskWorkspace(value.workspace) &&
     (value.draft === undefined || isBoundedString(value.draft, INPUT_LIMITS.messageText)) &&
-    value.png instanceof Uint8Array &&
-    value.png.length > 0 &&
-    value.png.length <= SCREEN_ASK_MAX_BYTES &&
+    isScreenAskImage(value.image) &&
     isScreenAskRect(value.workArea) &&
     isDynamicRecord(value.cursor) &&
     integerInRange(value.cursor.x, 0, AGENT_DOCK_LIMITS.inputExtent) &&

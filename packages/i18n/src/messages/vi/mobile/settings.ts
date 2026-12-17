@@ -721,14 +721,9 @@ export const messages = {
   "mobile.settings.voice.server.removeFailed": "Không thể gỡ máy chủ giọng nói.",
   "mobile.settings.voice.elevenLabs.recognitionFooter":
     "OpenBot truyền trực tiếp giọng nói của bạn tới ElevenLabs bằng mã dùng một lần, và ElevenLabs tính phí vào tài khoản của bạn. Khoá được lưu trên điện thoại này.",
-  "mobile.settings.agents.title": "Agent",
-  "mobile.settings.agents.serversFooter":
-    "Chọn một máy chủ. Chỉ các máy chủ mà bạn là chủ sở hữu hoặc quản trị viên mới hiện ở đây.",
   "mobile.settings.agents.offline": "Hãy kết nối tới máy chủ này để đổi cài đặt agent của nó.",
   "mobile.settings.agents.loadFailed": "Không thể đọc danh sách agent.",
   "mobile.settings.agents.defaults": "Mặc định",
-  "mobile.settings.agents.defaultsFooter": "Các agent theo những mặc định này, trừ khi bạn đổi riêng cho một agent.",
-  "mobile.settings.agents.value": "Mặc định: {value}",
   "mobile.settings.agents.on": "Bật",
   "mobile.settings.agents.off": "Tắt",
   "mobile.settings.agents.count": "Bật {on}/{total}",
