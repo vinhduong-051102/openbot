@@ -6,6 +6,16 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.91.2] - 2026-12-18
+
+### Changed
+
+- Tiếng Việt: hơn 600 dòng chữ còn là tiếng Anh nay đã được dịch, gồm màn hình Workflow, Widget trên điện thoại, Email, Thanh toán, Máy chủ và thông báo lỗi. Trước đây các chỗ này vẫn hiện tiếng Anh dù giao diện đang ở tiếng Việt.
+
+### Fixed
+
+- Long chats: a reply now streams with less lag on the desktop app and the web client. Before, each new word made the app check the text of every earlier message again.
+
 ## [0.89.7] - 2026-12-16
 
 ### Fixed
