@@ -5,7 +5,11 @@ export const messages = {
   "status.messaging.working": "Đang xử lý…",
   "status.messaging.queued": "Đang chờ yêu cầu trước hoàn tất. Câu trả lời sẽ gửi tại đây.",
   "status.messaging.busy": "Đang có quá nhiều yêu cầu chờ xử lý. Hãy thử lại sau.",
+  "status.messaging.requestRefused":
+    "Một tin nhắn từ {name} chưa đến được agent vì có quá nhiều yêu cầu đang chờ. Hãy gửi lại khi agent rảnh.",
   "status.messaging.failed": "OpenBot không thể hoàn tất yêu cầu này. Xem chi tiết trên máy host OpenBot.",
+  "status.messaging.stalled":
+    "Agent không có tiến triển trong thời gian dài nên OpenBot đã kết thúc yêu cầu này. Hãy gửi lại tin nhắn.",
   "status.messaging.noAnswer": "OpenBot đã hoàn tất mà không có câu trả lời dạng văn bản.",
   "status.messaging.noAgent": "Chưa có agent nào trả lời tại đây. Hãy thêm Điều phối viên Slack trong OpenBot.",
   "status.messaging.delegated": "Một đồng đội đang xử lý việc này. Câu trả lời sẽ gửi tại đây.",
@@ -78,8 +82,4 @@ export const messages = {
     "WhatsApp không chấp nhận toàn bộ câu trả lời này nên người nhận chỉ nhận được một phần.",
   "status.messaging.whatsappOrchestratorName": "Điều phối viên WhatsApp",
   "status.messaging.whatsappOrchestratorTitle": "Trả lời trên WhatsApp và trao đổi với cả nhóm",
-  "status.messaging.requestRefused":
-    "Một tin nhắn từ {name} chưa đến được agent vì có quá nhiều yêu cầu đang chờ. Hãy gửi lại khi agent rảnh.",
-  "status.messaging.stalled":
-    "Agent không có tiến triển trong thời gian dài nên OpenBot đã kết thúc yêu cầu này. Hãy gửi lại tin nhắn.",
 } as const satisfies PartialTranslation<typeof source>;

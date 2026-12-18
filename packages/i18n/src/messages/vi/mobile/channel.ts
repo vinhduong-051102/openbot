@@ -2,6 +2,16 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/channel";
 
 export const messages = {
+  "mobile.channel.retry.when": "Agent không phản hồi",
+  "mobile.channel.retry.wait": "Chờ tôi",
+  "mobile.channel.retry.backup": "Thử lại tối đa 3 lần, sau đó dùng mô hình dự phòng",
+  "mobile.channel.retry.lead": "Thử lại tối đa 3 lần, sau đó giao cho trưởng kênh",
+  "mobile.channel.retry.now": "Thử lại ngay",
+  "mobile.channel.retry.pause": "Tạm dừng",
+  "mobile.channel.retry.all": "Tiếp tục tất cả",
+  "mobile.channel.retry.pauseAll": "Tạm dừng mọi lần thử lại",
+  "mobile.channel.retry.settings": "Cài đặt thử lại",
+  "mobile.channel.retry.cost": "Sau một lượt tốn hơn $0.25, chỉ thử lại một lần.",
   "mobile.channel.route.info": "Thông tin",
   "mobile.channel.route.memories": "Ghi nhớ",
   "mobile.channel.route.memory": "Ghi nhớ",
@@ -23,6 +33,10 @@ export const messages = {
   "mobile.channel.task.resume": "Tiếp tục",
   "mobile.channel.task.reassign": "Giao lại",
   "mobile.channel.task.cancel": "Huỷ tác vụ",
+  "mobile.channel.task.assignmentLoop":
+    "{names} đã chuyển tác vụ này qua lại quá nhiều lần. Đã dừng để tránh lặp vô hạn.",
+  "mobile.channel.task.assignmentLoopMembers":
+    "Các thành viên đã chuyển tác vụ này qua lại quá nhiều lần. Đã dừng để tránh lặp vô hạn.",
   "mobile.channel.actions.historyStale": "Tác vụ đã được thay đổi, nhưng lịch sử trò chuyện không thể làm mới.",
   "mobile.channel.actions.refreshFailed": "Không thể làm mới lịch sử tác vụ. Hãy thử lại.",
   "mobile.channel.actions.changeFailed": "Không thể thay đổi tác vụ này. Hãy thử lại.",

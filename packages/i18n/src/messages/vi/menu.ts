@@ -22,6 +22,7 @@ export const messages = {
     "Nếu bạn thoát OpenBot, các agent sẽ dừng. Giữ ứng dụng chạy để agent hoàn tất. Để hiện lại cửa sổ, hãy mở OpenBot.",
   "menu.closeKeepRunning": "Tiếp tục chạy",
   "menu.trayOpen": "Mở OpenBot",
+  "menu.trayToggle": "Bật/tắt OpenBot",
   "menu.trayQuit": "Thoát OpenBot",
   "menu.trayTooltip": "OpenBot",
   "menu.trayComputerUse": "Điều khiển máy tính",
@@ -37,5 +38,4 @@ export const messages = {
   "menu.pasteAndMatchStyle": "Dán và khớp định dạng",
   "menu.delete": "Xóa",
   "menu.selectAll": "Chọn tất cả",
-  "menu.trayToggle": "Bật/tắt OpenBot",
 } as const satisfies PartialTranslation<typeof source>;

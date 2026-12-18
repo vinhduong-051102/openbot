@@ -45,10 +45,19 @@ export const messages = {
   "provider.action.copyDiagnostics": "Sao chép chẩn đoán",
   "provider.action.cancelRestart": "Hủy khởi động lại",
   "provider.restartPending": "Khởi động lại sau khi các tác vụ hiện tại dừng",
+  "provider.endpointWait.title": "Thay đổi endpoint đang chờ",
+  "provider.endpointWait.agents":
+    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của {agents} dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
+  "provider.endpointWait.background":
+    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của các agent dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
+  "provider.endpointWait.restart": "Khởi động lại sẽ đọc ngay các thay đổi này và dừng tác vụ đó.",
+  "provider.picker.customPendingBackground":
+    "Chưa tải mô hình của các endpoint. Nhà cung cấp sẽ đọc danh sách khi tác vụ nền của các agent dừng lại. Xem các agent đang chạy tại Cài đặt máy chủ > Nhà cung cấp.",
   "provider.action.install": "Cài đặt",
   "provider.action.signIn": "Đăng nhập",
   "provider.action.apiKey": "Khóa API",
   "provider.action.signInWithCode": "Đăng nhập bằng mã",
+  "provider.action.signInWithCodeAt": "Đăng nhập bằng mã ({site})",
   "provider.action.pasteAddress": "Dán địa chỉ",
   "provider.aria.download": "Tải xuống {name}",
   "provider.aria.cancel": "Hủy {name}",
@@ -105,6 +114,10 @@ export const messages = {
   "provider.useApp.description":
     "Kết quả đăng nhập {name} trả về máy tính đã bắt đầu phiên đó và thẻ trình duyệt không thể nhận được. Hãy kết nối {name} trong ứng dụng OpenBot để ứng dụng tự hoàn tất đăng nhập.",
   "provider.useApp.download": "Tải ứng dụng",
+  "provider.region.title": "Tài khoản {name} của bạn ở đâu?",
+  "provider.region.description": "Chọn trang web nơi bạn đã tạo tài khoản {name}.",
+  "provider.region.mainlandChina": "{site} (Trung Quốc)",
+  "provider.region.global": "{site} (toàn cầu)",
 
   "provider.picker.noEndpoints": "Chưa có endpoint nào",
   "provider.picker.customCounts": "{endpoints} · {agents}",
@@ -173,6 +186,7 @@ export const messages = {
   "provider.effort.xhigh": "Rất cao",
   "provider.effort.max": "Tối đa",
   "provider.effort.ultra": "Cực cao",
+  "provider.effort.persistent": "Bền bỉ",
 
   "provider.museKey.title": "Khóa API Meta cho Muse",
   "provider.museKey.description": "Lưu khóa API Meta trên máy host, hoặc dùng Muse CLI để đăng nhập.",
@@ -365,6 +379,16 @@ export const messages = {
   "provider.settings.cacheExpiryCompactionDescription":
     "Khi đoạn chat có từ 100K token ngữ cảnh trở lên đang rảnh với bộ nhớ đệm 1 giờ, agent sẽ nén gọn ngữ cảnh trước khi bộ nhớ đệm hết hạn để tin nhắn tiếp theo không phải đọc lại toàn bộ ngữ cảnh khi hết đệm.",
   "provider.settings.cacheExpiryCompactionLoadFailed": "Không thể tải cài đặt nén gọn của máy chủ này.",
+  "provider.settings.suggestions": "Gợi ý",
+  "provider.settings.promptSuggestions": "Gợi ý tin nhắn tiếp theo",
+  "provider.settings.promptSuggestionsDescription":
+    "Sau phản hồi từ Claude hoặc Codex, khung tin nhắn sẽ hiển thị một tin nhắn gợi ý tiếp theo. Nhấn Tab để dùng. Mỗi gợi ý sử dụng thêm một yêu cầu mô hình ngắn.",
+  "provider.settings.promptSuggestionsLoadFailed": "Không thể tải cài đặt gợi ý của máy chủ này.",
+  "provider.settings.voice": "Giọng nói",
+  "provider.settings.voiceAudio": "Gửi giọng nói dưới dạng âm thanh",
+  "provider.settings.voiceAudioDescription":
+    "Trong cuộc trò chuyện bằng giọng nói, mô hình nghe bản ghi âm của bạn, không chỉ bản chép lời. Bản ghi được gửi cùng bản chép lời, để mô hình có thể sửa lỗi chép lời.",
+  "provider.settings.voiceAudioLoadFailed": "Không tải được cài đặt giọng nói của máy chủ này.",
   "provider.settings.claudeSetup": "Claude Code",
   "provider.settings.claudeUserSetup": "Dùng thiết lập Claude Code của tôi",
   "provider.settings.claudeUserSetupDescription":
@@ -433,18 +457,4 @@ export const messages = {
   "provider.settings.disconnectLocalOnly":
     "OpenBot sẽ đăng xuất {provider} trên máy tính này. {provider} CLI trong terminal của bạn vẫn giữ phiên đăng nhập riêng.",
   "provider.settings.updateAll": "Cập nhật tất cả",
-  "provider.endpointWait.title": "Thay đổi endpoint đang chờ",
-  "provider.endpointWait.agents":
-    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của {agents} dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
-  "provider.endpointWait.background":
-    "{name} sẽ đọc các thay đổi endpoint của bạn khi tác vụ nền của các agent dừng lại, tối đa 30 phút sau khi tác vụ đó ngừng hoạt động.",
-  "provider.endpointWait.restart": "Khởi động lại sẽ đọc ngay các thay đổi này và dừng tác vụ đó.",
-  "provider.picker.customPendingBackground":
-    "Chưa tải mô hình của các endpoint. Nhà cung cấp sẽ đọc danh sách khi tác vụ nền của các agent dừng lại. Xem các agent đang chạy tại Cài đặt máy chủ > Nhà cung cấp.",
-  "provider.effort.persistent": "Bền bỉ",
-  "provider.settings.suggestions": "Gợi ý",
-  "provider.settings.promptSuggestions": "Gợi ý tin nhắn tiếp theo",
-  "provider.settings.promptSuggestionsDescription":
-    "Sau phản hồi từ Claude hoặc Codex, khung tin nhắn sẽ hiển thị một tin nhắn gợi ý tiếp theo. Nhấn Tab để dùng. Mỗi gợi ý sử dụng thêm một yêu cầu mô hình ngắn.",
-  "provider.settings.promptSuggestionsLoadFailed": "Không thể tải cài đặt gợi ý của máy chủ này.",
 } as const satisfies PartialTranslation<typeof source>;

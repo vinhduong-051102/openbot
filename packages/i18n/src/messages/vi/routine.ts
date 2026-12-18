@@ -200,6 +200,9 @@ export const messages = {
   "routine.calendar.loadFailed": "Không thể tải tác vụ định kỳ.",
   "routine.calendar.tomorrowAt": "Ngày mai lúc {time}",
   "routine.calendar.entryMeta": "{when} · {schedule} · {status}",
+  "routine.calendar.workflowRunLabel": "Quy trình {name}, {time}, {status}",
+  "routine.calendar.openWorkflow": "Mở quy trình {name}",
+  "routine.calendar.workflowEntryMeta": "Quy trình · {when} · {schedule} · {status}",
   "routine.calendar.openAgent": "Mở {name}",
   "routine.calendar.completed": "Hoàn tất",
   "routine.calendar.new": "Tác vụ lặp mới",
@@ -282,6 +285,10 @@ export const messages = {
   "routine.webhook.secretWarning": "Sao chép khóa bí mật này ngay. Khóa sẽ không hiển thị lại.",
   "routine.webhook.secretHidden": "Đã ẩn",
   "routine.webhook.copySecret": "Sao chép khóa",
+  "routine.webhook.secretUrl": "URL có khóa bí mật",
+  "routine.webhook.copySecretUrl": "Sao chép URL có khóa bí mật",
+  "routine.webhook.secretUrlHint":
+    "Đưa URL này cho bên gửi không tạo được chữ ký OpenBot, như Tally hoặc Gumroad. URL nhận mọi nội dung JSON hoặc dữ liệu biểu mẫu.",
   "routine.webhook.regenerateSecret": "Tạo lại khóa ký bí mật",
   "routine.webhook.regenerateTitle": "Tạo lại khóa ký bí mật?",
   "routine.webhook.regenerateDescription":

@@ -34,6 +34,6 @@ export const messages = {
   "error.host.tenantShutdownTimeout": "Quá thời gian tắt phiên thuê. Chưa bắt đầu thay thế ứng dụng.",
   "error.host.tenantHealthMissing":
     "Báo cáo tình trạng phiên thuê bị thiếu hoặc không ổn định sau khi khởi động lại. Hãy kiểm tra các phiên thuê trước lần cập nhật tiếp theo.",
-  "error.host.personalityInvalid": "Không nhận diện được phong cách phản hồi này.",
   "error.host.sharedInstructionsInvalid": "Nội dung này không hợp lệ hoặc quá dài.",
+  "error.host.personalityInvalid": "Không nhận diện được phong cách phản hồi này.",
 } as const satisfies PartialTranslation<typeof source>;

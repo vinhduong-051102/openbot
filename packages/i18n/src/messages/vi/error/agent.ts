@@ -50,6 +50,8 @@ export const messages = {
   "error.agent.instructionsReadFailed": "Không thể đọc tệp chỉ dẫn.",
   "error.agent.instructionsSaveFailed": "Không thể lưu tệp chỉ dẫn.",
   "error.agent.profileGenerationBusy": "Đang bận tạo hồ sơ. Hãy thử lại sau giây lát.",
+  "error.agent.instructionsHiddenSecrets":
+    "Chỉ dẫn có chứa bí mật mà script không thể thấy. Hãy sửa trong cài đặt agent trong OpenBot.",
   "error.agent.instructionsChanged":
     "Agent đã thay đổi tệp chỉ dẫn. Thay đổi vừa rồi của bạn chưa được lưu. Hãy thực hiện lại.",
   "error.agent.initialMessageRequired": "Cần có tin nhắn mở đầu.",
@@ -241,6 +243,8 @@ export const messages = {
   "error.agent.screenCaptureEmptyWindows":
     "Windows trả về ảnh trống. Hãy nhờ người dùng mở khóa máy tính và đóng nội dung được bảo vệ. Chính sách của tổ chức cũng có thể chặn chụp màn hình.",
   "error.agent.screenCaptureFailed": "Chụp màn hình thất bại. Hãy thử lại.",
+  "error.agent.screenCaptureDenied":
+    "Máy tính của bạn không cho OpenBot chụp màn hình. Hãy cho phép chụp màn hình cho OpenBot trong cài đặt quyền riêng tư của máy, rồi thử lại.",
   "error.agent.terminalNoAgent": "Thư mục của agent này không nằm trên máy tính này.",
   "error.agent.terminalFailed": "Không thể khởi động terminal.",
   "error.agent.retryUnavailable": "Hiện không thể thử lại lượt này.",

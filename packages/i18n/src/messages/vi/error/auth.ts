@@ -20,7 +20,9 @@ export const messages = {
   "error.auth.serviceStatus": "Dịch vụ tài khoản trả về lỗi ({status}). Hãy thử lại sau.",
   "error.auth.invalidHostedServer": "Dịch vụ tài khoản trả về máy chủ lưu trữ không hợp lệ.",
   "error.auth.invalidServerClaim": "Dịch vụ tài khoản trả về xác nhận quyền máy chủ không hợp lệ.",
+  "error.auth.invalidAccountDeletion": "Dịch vụ tài khoản trả về trạng thái xóa tài khoản không hợp lệ.",
   "error.auth.codeNotSent": "OpenBot không thể gửi mã đăng nhập.",
+  "error.auth.emailUndeliverable": "Email gửi tới địa chỉ này bị trả lại. Hãy kiểm tra địa chỉ hoặc dùng email khác.",
   "error.auth.deliveryTimeout":
     "OpenBot không thể xác nhận việc gửi mã kịp thời. Mã vẫn có thể đến; hãy kiểm tra hộp thư trước khi gửi lại.",
   "error.auth.deliveryInterrupted":
@@ -42,6 +44,4 @@ export const messages = {
   "error.auth.companySignInProviderUnreachable": "Nhà cung cấp đăng nhập doanh nghiệp không phản hồi.",
   "error.auth.companySignInDomainTaken": "Một trong các tên miền này đã đăng nhập thông qua một máy chủ khác.",
   "error.auth.companySignInNoServer": "Hãy khởi động máy chủ này trước khi thiết lập đăng nhập doanh nghiệp.",
-  "error.auth.invalidAccountDeletion": "Dịch vụ tài khoản trả về trạng thái xóa tài khoản không hợp lệ.",
-  "error.auth.emailUndeliverable": "Email gửi tới địa chỉ này bị trả lại. Hãy kiểm tra địa chỉ hoặc dùng email khác.",
 } as const satisfies PartialTranslation<typeof source>;

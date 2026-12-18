@@ -7,6 +7,7 @@ export const messages = {
   "uiBlock.outcome.expired": "Không có câu trả lời kịp thời",
   "uiBlock.outcome.closed": "Đã đóng mà không có câu trả lời",
   "uiBlock.outcome.autoAnswered": "{outcome} (không có ai trả lời kịp thời)",
+  "uiBlock.outcome.autoAllowed": "{outcome} (không hỏi, vì đã được cho phép)",
   "uiBlock.confirm.holdHint": "Nhấn giữ nút để xác nhận, hoặc nhấn một lần để xác nhận ở bước thứ hai",
   "uiBlock.confirm.prompt": "Xác nhận: {action}?",
   "uiBlock.confirm.accept": "Xác nhận",

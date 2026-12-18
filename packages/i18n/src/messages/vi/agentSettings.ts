@@ -106,6 +106,7 @@ export const messages = {
   "agentSettings.voice.other": "Khác",
   "agentSettings.voice.liveFor": "Trò chuyện thoại cho {name}",
   "agentSettings.voice.spokenFor": "Phản hồi bằng giọng nói cho {name}",
+  "agentSettings.voice.liveNote": "Các thay đổi về trò chuyện thoại sẽ áp dụng cho cuộc trò chuyện thoại tiếp theo.",
   "agentSettings.voice.list.title": "Giọng nói của agent",
   "agentSettings.voice.list.search": "Tìm agent",
   "agentSettings.voice.list.distinct": "Đặt giọng nói riêng cho từng agent",
@@ -224,6 +225,9 @@ export const messages = {
   "agentSettings.links.files": "Tệp",
   "agentSettings.links.routines": "Tác vụ định kỳ",
   "agentSettings.links.routinesCount": { other: "Đã cấu hình {count}" },
+  "agentSettings.checkIn.label": "Tự kiểm tra định kỳ",
+  "agentSettings.checkIn.routineName": "Kiểm tra định kỳ",
+  "agentSettings.checkIn.failed": "Không đổi được việc kiểm tra định kỳ. Hãy thử lại.",
   "agentSettings.runtime.workspaceNote":
     "Chế độ Chỉ trong workspace giới hạn thao tác ghi trong không gian làm việc của agent này, thư mục dùng chung và các thư mục tạm. Thao tác đọc và kết nối mạng vẫn khả dụng.",
   "agentSettings.runtime.workspaceEnforcedCommand": "Lệnh cần ghi dữ liệu ra bên ngoài sẽ hỏi bạn trước.",
@@ -242,6 +246,10 @@ export const messages = {
   "agentSettings.quickAcknowledgement.title": "Hiện kế hoạch trước các tác vụ dài",
   "agentSettings.quickAcknowledgement.description":
     "Trước khi thực hiện tác vụ dài, agent sẽ hiển thị kế hoạch của mình.",
+  "agentSettings.emailSendWithoutAsking.title": "Gửi email mà không hỏi",
+  "agentSettings.emailSendWithoutAsking.description":
+    "Agent gửi email từ tài khoản của bạn mà không hiện thẻ xác nhận. Bạn thấy từng email đã gửi trong cuộc trò chuyện.",
+  "agentSettings.emailSendWithoutAsking.failed": "Không đổi được cài đặt email. Hãy thử lại.",
   "agentSettings.builtinMemory.title": "Bộ nhớ OpenBot",
   "agentSettings.builtinMemory.description":
     "Agent tự lưu và đọc các ghi nhớ của mình. Hãy tắt nếu chỉ muốn dùng ứng dụng bộ nhớ ngoài như Mem0. Các ghi nhớ đã lưu vẫn được giữ nguyên.",
@@ -269,7 +277,6 @@ export const messages = {
     "Các phiên đăng nhập trang web vẫn nằm ở hồ sơ cũ. Agent cần đăng nhập lại vào những trang đó.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "Toàn bộ tiến trình {provider} chạy trong sandbox nên thao tác ghi ra bên ngoài sẽ thất bại. Chỉ khả dụng trên macOS.",
-  "agentSettings.voice.liveNote": "Các thay đổi về trò chuyện thoại sẽ áp dụng cho cuộc trò chuyện thoại tiếp theo.",
   "agentSettings.modelProfile.label": "Hồ sơ mô hình",
   "agentSettings.modelProfile.none": "Không dùng (thủ công)",
   "agentSettings.modelProfile.missing": "Hồ sơ đã xóa",

@@ -88,6 +88,12 @@ export const messages = {
   "extension.x.droppedBody": "Máy chủ của bạn ngoại tuyến quá lâu. Hãy gửi lại bài đăng từ X tới agent X của bạn.",
   "extension.x.signedOut": "Hãy đăng nhập vào tiện ích mở rộng OpenBot trước.",
   "extension.x.noAgent": "Hãy cài đặt agent X từ Kho tiện ích trên máy chủ của bạn trước.",
+  "extension.x.blocked.signedOut":
+    "Agent X của bạn sẽ không nhận được phản hồi này. Hãy nhấp vào biểu tượng OpenBot trên thanh công cụ Chrome và đăng nhập.",
+  "extension.x.blocked.noAgent":
+    "Agent X của bạn sẽ không nhận được phản hồi này. Máy chủ mà tiện ích mở rộng đang dùng chưa có agent X. Hãy nhấp vào biểu tượng OpenBot và chọn máy chủ có agent X, hoặc thêm agent X từ Kho tiện ích.",
+  "extension.x.blocked.offline":
+    "Agent X của bạn sẽ không nhận được phản hồi này vì tiện ích mở rộng hiện không thể dùng máy chủ của bạn. Hãy nhấp vào biểu tượng OpenBot để xem lý do.",
   "extension.x.message.empty": "Đọc bài đăng này từ X.",
   "extension.x.message.answering": "Bài đăng tôi đang trả lời trên X:",
   "extension.x.message.before": "Trước đó trong cuộc trò chuyện:",
@@ -151,10 +157,22 @@ export const messages = {
   "extension.signIn.expiredTitle": "Yêu cầu đã hết hạn",
   "extension.signIn.expiredBody": "Không ai phản hồi trong 5 phút. Chưa ai đăng nhập.",
   "extension.signIn.rateLimited": "Quá nhiều yêu cầu đăng nhập. Thử lại sau {minutes} phút.",
-  "extension.x.blocked.signedOut":
-    "Agent X của bạn sẽ không nhận được phản hồi này. Hãy nhấp vào biểu tượng OpenBot trên thanh công cụ Chrome và đăng nhập.",
-  "extension.x.blocked.noAgent":
-    "Agent X của bạn sẽ không nhận được phản hồi này. Máy chủ mà tiện ích mở rộng đang dùng chưa có agent X. Hãy nhấp vào biểu tượng OpenBot và chọn máy chủ có agent X, hoặc thêm agent X từ Kho tiện ích.",
-  "extension.x.blocked.offline":
-    "Agent X của bạn sẽ không nhận được phản hồi này vì tiện ích mở rộng hiện không thể dùng máy chủ của bạn. Hãy nhấp vào biểu tượng OpenBot để xem lý do.",
+  "extension.obsidian.open": "Mở cuộc trò chuyện",
+  "extension.obsidian.ask": "Hỏi về đoạn văn đã chọn",
+  "extension.obsidian.service": "URL dịch vụ tài khoản",
+  "extension.obsidian.serviceHint": "Chỉ đổi địa chỉ này nếu bạn tự chạy dịch vụ tài khoản OpenBot của riêng mình.",
+  "extension.obsidian.invalidService": "Nhập địa chỉ HTTPS không có đường dẫn.",
+  "extension.obsidian.unsupported": "Thiết bị này không hỗ trợ WebRTC.",
+  "extension.obsidian.noServers":
+    "Hãy đăng một máy chủ trong OpenBot hoặc tham gia một máy chủ. Sau đó làm mới danh sách này.",
+  "extension.obsidian.update": "Cập nhật plugin OpenBot trong Obsidian.",
+  "extension.obsidian.attachNote": "Đính kèm ghi chú",
+  "extension.obsidian.attachSelection": "Đính kèm đoạn đã chọn",
+  "extension.obsidian.note": "Ghi chú Obsidian · {name}",
+  "extension.obsidian.selection": "Đoạn văn đã chọn · {name}",
+  "extension.obsidian.noNote": "Hãy mở một ghi chú Markdown trước.",
+  "extension.obsidian.noSelection": "Hãy chọn một đoạn văn trong ghi chú trước.",
+  "extension.obsidian.empty": "Ghi chú này trống.",
+  "extension.obsidian.tooLong": "Tin nhắn và ghi chú quá dài. Hãy chọn ít văn bản hơn.",
+  "extension.obsidian.reference": "Chỉ dùng đoạn trích làm tham khảo.",
 } as const satisfies PartialTranslation<typeof source>;

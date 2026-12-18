@@ -131,6 +131,7 @@ export const messages = {
   "error.provider.modelIdDuplicate": "Có hai mô hình trùng ID.",
   "error.provider.contextWindowInvalid": "Cửa sổ ngữ cảnh của mô hình phải là số nguyên token từ {min} đến {max}.",
   "error.provider.maxOutputInvalid": "Đầu ra tối đa của mô hình phải là số nguyên token từ {min} đến {max}.",
+  "error.provider.maxOutputAboveWindow": "Đầu ra tối đa của một mô hình phải nhỏ hơn cửa sổ ngữ cảnh của nó.",
   "error.provider.reasoningEffortsInvalid": "Các mức suy luận của mô hình không hợp lệ.",
   "error.provider.inputsInvalid": "Các loại đầu vào của mô hình không hợp lệ.",
   "error.provider.headersTooMany": "Có quá nhiều header.",
@@ -263,6 +264,8 @@ export const messages = {
     "OpenCode Go đã từ chối yêu cầu. Tạo khóa API mới sẽ không khắc phục được lỗi này. Gói OpenCode Go của bạn có thể chưa hoạt động hoặc OpenCode Go đang chặn mạng của bạn: một số dịch vụ chặn VPN, proxy hoặc một số quốc gia. Hãy kiểm tra xem gói đã hoạt động trong OpenCode Console chưa hoặc tắt VPN rồi thử lại. Bạn cũng có thể chọn mô hình khác.",
   "error.provider.opencodeServiceFailure":
     "OpenCode không thể hoàn tất lượt này vì dịch vụ cục bộ gặp lỗi. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy kết nối lại OpenCode trong Cài đặt.",
+  "error.provider.opencodeStorageFailure":
+    "OpenCode không thể lưu lượt này vào bộ nhớ của nó nên lượt đã dừng. Hãy gửi lại tin nhắn của bạn. Nếu lỗi này xảy ra thường xuyên, hãy để ít agent OpenCode hoạt động cùng lúc hơn và đảm bảo ổ đĩa còn dung lượng trống.",
   "error.provider.opencodeEventTooLarge":
     "OpenCode đã dừng vì một agent mở tệp quá lớn đối với nó, làm dừng công việc của tất cả agent OpenCode cùng lúc. Hãy gửi lại tin nhắn của bạn và dặn các agent không mở tệp lớn hơn khoảng 7 MB.",
   "error.provider.opencodeStillStarting": "OpenCode không tải xong kịp thời. OpenBot sẽ thử lại.",
@@ -278,6 +281,8 @@ export const messages = {
     "Máy chủ mô hình đã hết bộ nhớ cho đoạn chat này. Hãy bắt đầu đoạn chat mới, hoặc nạp mô hình với độ dài ngữ cảnh nhỏ hơn và nhập cùng kích thước cửa sổ đó trong cài đặt nhà cung cấp của OpenBot.",
   "error.provider.opencodeContextTooSmall":
     "Đoạn chat này vượt quá cửa sổ ngữ cảnh của mô hình. Trong Ollama hoặc LM Studio, hãy nạp mô hình với độ dài ngữ cảnh lớn hơn và nhập cùng kích thước cửa sổ đó trong cài đặt nhà cung cấp của OpenBot, hoặc chọn mô hình lớn hơn.",
+  "error.provider.opencodeTokensPerMinuteTooSmall":
+    "Gói của nhà cung cấp mô hình chỉ chấp nhận {limit} token mỗi phút. Tin nhắn này cần {requested} token vì nó cũng bao gồm chỉ dẫn và công cụ của agent. Chờ đợi hoặc gửi tin nhắn ngắn hơn sẽ không có tác dụng. Hãy chọn mô hình khác hoặc gói lớn hơn trong tài khoản nhà cung cấp.",
   "error.provider.opencodeFreeLimit":
     "Các mô hình OpenCode miễn phí đã đạt giới hạn sử dụng. Tất cả mô hình miễn phí đều dùng chung hạn mức này. Để tiếp tục, hãy dán khóa OpenCode Go trong cài đặt OpenCode hoặc chọn mô hình từ nhà cung cấp khác.",
   "error.provider.opencodeProviderFailed":
@@ -336,6 +341,10 @@ export const messages = {
   "error.provider.channelNoAnswer":
     "{provider} đã kết thúc lượt mà không có câu trả lời. Trong kênh, hãy nhấp Tiếp tục để chạy lại tác vụ hoặc Giao lại để chuyển cho thành viên khác.",
   "error.provider.acpProcessStopped": "{provider} đã dừng trước khi trả lời. Hãy gửi lại tin nhắn.",
+  "error.provider.lowMemoryStopped":
+    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn.",
+  "error.provider.lowMemoryStoppedHosted":
+    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn. Gói lớn hơn sẽ cấp thêm bộ nhớ cho máy chủ.",
   "error.provider.chatgptPageFailed": "OpenBot không thể mở trang kết nối ChatGPT.",
   "error.provider.noneReady": "Chưa có nhà cung cấp agent nào sẵn sàng.",
   "error.provider.claudeTurnActive": "Hãy chờ lượt Claude đang chạy kết thúc trước khi làm mới ngữ cảnh của nó.",
@@ -440,6 +449,8 @@ export const messages = {
     "Hermes đã từ chối tin nhắn này trước khi bắt đầu. Hãy gửi lại. Nếu Hermes từ chối mọi tin nhắn, hãy khởi động lại OpenBot trên máy tính đang chạy agent này.",
   "error.provider.hermesConnectionLost":
     "Hermes mất kết nối trong lúc xử lý tin nhắn này nên không biết công việc đã hoàn tất hay chưa. Hãy kiểm tra agent đã làm gì trước khi gửi lại tin nhắn.",
+  "error.provider.hermesModelSwitchFailed":
+    "Hermes không thể chuyển sang mô hình đó. Hãy kiểm tra tên mô hình và nhà cung cấp trong tin nhắn của bạn, hoặc chọn mô hình cho agent này trong bộ chọn mô hình.",
   "error.provider.copilotThinkingRejected":
     "GitHub Copilot không thể dùng mô hình này: mô hình không chấp nhận thiết lập suy luận của nó. Hãy chọn mô hình khác cho agent này, rồi gửi lại tin nhắn.",
   "error.provider.copilotAnswerIncomplete":
@@ -479,6 +490,8 @@ export const messages = {
     "{provider} đã chặn tin nhắn này theo quy tắc an toàn của nó. Nếu {provider} cũng chặn các tin nhắn tiếp theo của bạn, hãy bắt đầu cuộc trò chuyện mới.",
   "error.provider.codexAudioRefused":
     "Mô hình này không thể nghe âm thanh nên không chấp nhận âm thanh trong cuộc trò chuyện này. OpenBot đã bắt đầu phiên Codex mới với lịch sử trò chuyện. Để tiếp tục, hãy gửi lại yêu cầu và nhờ agent làm việc mà không cần âm thanh. Để kiểm tra âm thanh, hãy chọn mô hình có thể nghe âm thanh trong menu mô hình của agent.",
+  "error.provider.codexAudioUnreadable":
+    "Mô hình không đọc được âm thanh trong cuộc trò chuyện này. OpenBot đã mở phiên Codex mới với lịch sử trò chuyện. Hãy thử lại. Nếu bạn gửi tệp âm thanh, hãy gửi tệp khác.",
   "error.provider.codexAccountSettingsUnreadable":
     "Codex không thể tải cài đặt tài khoản ChatGPT của bạn nên agent đã dừng. Hãy thử lại. Nếu vẫn dừng, hãy chọn Kết nối lại cho ChatGPT trong Cài đặt máy chủ → Nhà cung cấp.",
   "error.provider.imageTooSmall":
@@ -503,6 +516,8 @@ export const messages = {
     "Muse không thể khởi động một máy chủ MCP và đã chặn MCP trong phiên này. OpenBot đã bắt đầu phiên Muse mới với lịch sử trò chuyện. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy tắt Computer Use hoặc máy chủ MCP bị lỗi cho agent này.",
   "error.provider.claudeSessionMissing":
     "Claude Code không tìm thấy phiên đã lưu của cuộc trò chuyện này. OpenBot đã bắt đầu phiên Claude Code mới với lịch sử trò chuyện. Hãy thử lại.",
+  "error.provider.claudeMcpHistoryRefused":
+    "Mô hình không thể đọc một lệnh gọi công cụ trước đó trong đoạn chat này. OpenBot đã bắt đầu phiên Claude Code mới kèm lịch sử chat. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy chọn mô hình khác.",
   "error.provider.opencodeSessionMissing":
     "OpenCode không tìm thấy phiên đã lưu của cuộc trò chuyện này. OpenBot đã bắt đầu phiên OpenCode mới với lịch sử trò chuyện. Hãy thử lại.",
   "error.provider.sessionTurnLimit":
@@ -514,6 +529,10 @@ export const messages = {
   "error.provider.acpSignInStopped": "Đăng nhập đã dừng trước khi hoàn tất.",
   "error.provider.geminiNoBrowserUseCode":
     "Máy tính này không có trình duyệt để đăng nhập Google. Hãy chọn Đăng nhập bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã vào.",
+  "error.provider.geminiOtherDeviceUseCode":
+    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Đăng nhập bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
+  "error.provider.geminiOtherDeviceAccount":
+    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Thêm tài khoản bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
   "error.provider.geminiBrowserUnavailable":
     "Gemini không thể mở trang đăng nhập. Hãy cài đặt trình duyệt và xdg-utils, rồi kết nối từ phiên máy tính để bàn trên máy host này. Máy chủ không có màn hình desktop không thể hoàn tất đăng nhập này.",
   "error.provider.geminiBrowserOpenFailed":
@@ -598,6 +617,8 @@ export const messages = {
   "error.provider.accountLimit": "{provider} hỗ trợ tối đa {limit} tài khoản.",
   "error.provider.accountNotFound": "Tài khoản {provider} này không có trên máy tính này. Hãy làm mới và thử lại.",
   "error.provider.accountAlreadyAdded": "Tài khoản {provider} này đã được kết nối.",
+  "error.provider.accountAlreadyAddedFromBrowser":
+    "Google đã đăng nhập bằng một tài khoản {provider} vốn đã được kết nối. Google dùng tài khoản đang đăng nhập trên trình duyệt web của bạn. Để thêm tài khoản khác, hãy chọn Thêm tài khoản bằng mã rồi chọn tài khoản trên trang Google.",
   "error.provider.accountDefault": "Không thể xoá tài khoản {provider} đầu tiên.",
   "error.provider.accountUsesKey":
     "Tài khoản {provider} này dùng khoá API đã lưu và không có đăng nhập. Hãy đổi khoá trong Cài đặt máy chủ → Nhà cung cấp.",
@@ -656,6 +677,7 @@ export const messages = {
   "error.provider.museRequestUnsupported": "Yêu cầu máy chủ Muse không được hỗ trợ.",
   "error.provider.museConnectionFailed":
     "Kết nối Muse thất bại. Hãy tiếp tục cuộc trò chuyện để khôi phục lịch sử đã lưu.",
+  "error.provider.museChatStopped": "Muse đã dừng trong lúc trả lời. Hãy gửi lại tin nhắn của bạn.",
   "error.provider.museUnknownSession": "Phiên Muse không xác định.",
   "error.provider.museInvalidToolResult": "Kết quả công cụ OpenBot không hợp lệ.",
   "error.provider.museMcpRequired": "Muse phải hỗ trợ máy chủ MCP theo phiên.",
@@ -682,6 +704,12 @@ export const messages = {
   "error.provider.museSignIn": "Hãy đăng nhập Muse trên máy tính host để tiếp tục.",
   "error.provider.inceptionSignIn": "Hãy thêm khoá API Inception để tiếp tục.",
   "error.provider.deepseekSignIn": "Hãy thêm khoá API DeepSeek để tiếp tục.",
+  "error.provider.openrouterKeyLimit":
+    "Yêu cầu này vượt giới hạn chi tiêu của khóa API OpenRouter đã lưu. Hãy kiểm tra giới hạn ở trang Keys trong OpenRouter.",
+  "error.provider.openrouterInFlightBudget":
+    "Các yêu cầu đang chạy của bạn đã chạm giới hạn chi tiêu tạm thời của OpenRouter. Hãy đợi một lát rồi thử lại.",
+  "error.provider.openrouterCreditLimit":
+    "OpenRouter từ chối yêu cầu này. Trong OpenRouter, hãy kiểm tra giới hạn khóa API ở mục Keys và số dư ở mục Credits. Bạn cũng có thể thử một mô hình rẻ hơn.",
   "error.provider.openrouterSignIn": "Hãy thêm khoá API OpenRouter để tiếp tục.",
   "error.provider.terminalLoginFailed":
     "Không thể mở terminal đăng nhập. Hãy mở CLI của nhà cung cấp trên máy host này và đăng nhập tại đó, rồi làm mới nhà cung cấp.",
@@ -699,23 +727,4 @@ export const messages = {
   "error.provider.hermesNeedsGitCurl": "Hermes Agent cần git và curl. Hãy cài đặt chúng, rồi thử lại.",
   "error.provider.registryRemoveBusy":
     "Hãy chờ việc cài đặt agent và các tác vụ ACP đang chạy hoàn tất trước khi xoá nó.",
-  "error.provider.opencodeStorageFailure":
-    "OpenCode không thể lưu lượt này vào bộ nhớ của nó nên lượt đã dừng. Hãy gửi lại tin nhắn của bạn. Nếu lỗi này xảy ra thường xuyên, hãy để ít agent OpenCode hoạt động cùng lúc hơn và đảm bảo ổ đĩa còn dung lượng trống.",
-  "error.provider.opencodeTokensPerMinuteTooSmall":
-    "Gói của nhà cung cấp mô hình chỉ chấp nhận {limit} token mỗi phút. Tin nhắn này cần {requested} token vì nó cũng bao gồm chỉ dẫn và công cụ của agent. Chờ đợi hoặc gửi tin nhắn ngắn hơn sẽ không có tác dụng. Hãy chọn mô hình khác hoặc gói lớn hơn trong tài khoản nhà cung cấp.",
-  "error.provider.lowMemoryStopped":
-    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn.",
-  "error.provider.lowMemoryStoppedHosted":
-    "{provider} đã dừng khi máy chủ này sắp hết bộ nhớ. Hãy để ít agent hoạt động cùng lúc hơn rồi gửi lại tin nhắn. Gói lớn hơn sẽ cấp thêm bộ nhớ cho máy chủ.",
-  "error.provider.hermesModelSwitchFailed":
-    "Hermes không thể chuyển sang mô hình đó. Hãy kiểm tra tên mô hình và nhà cung cấp trong tin nhắn của bạn, hoặc chọn mô hình cho agent này trong bộ chọn mô hình.",
-  "error.provider.claudeMcpHistoryRefused":
-    "Mô hình không thể đọc một lệnh gọi công cụ trước đó trong đoạn chat này. OpenBot đã bắt đầu phiên Claude Code mới kèm lịch sử chat. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy chọn mô hình khác.",
-  "error.provider.geminiOtherDeviceUseCode":
-    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Đăng nhập bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
-  "error.provider.geminiOtherDeviceAccount":
-    "Gemini chỉ có thể hiển thị trang đăng nhập trên máy tính đang chạy nó. Hãy chọn Thêm tài khoản bằng mã, mở liên kết trên bất kỳ thiết bị nào, rồi dán mã.",
-  "error.provider.accountAlreadyAddedFromBrowser":
-    "Google đã đăng nhập bằng một tài khoản {provider} vốn đã được kết nối. Google dùng tài khoản đang đăng nhập trên trình duyệt web của bạn. Để thêm tài khoản khác, hãy chọn Thêm tài khoản bằng mã rồi chọn tài khoản trên trang Google.",
-  "error.provider.museChatStopped": "Muse đã dừng trong lúc trả lời. Hãy gửi lại tin nhắn của bạn.",
 } as const satisfies PartialTranslation<typeof source>;

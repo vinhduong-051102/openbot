@@ -4,9 +4,13 @@ import type { messages as source } from "../en/computerUse";
 export const messages = {
   "computerUse.permission.screenRecording.title": "Ghi màn hình",
   "computerUse.permission.screenRecording.description": "Cho phép OpenBot nhìn thấy các cửa sổ ứng dụng.",
+  "computerUse.permission.screenRecording.stillMissing":
+    "Nếu công tắc đã bật, hãy xóa OpenBot khỏi Screen & System Audio Recording bằng nút −, rồi thêm lại. Sau đó khởi động lại OpenBot.",
   "computerUse.permission.screenRecording.pane": "Ghi màn hình & âm thanh hệ thống",
   "computerUse.permission.accessibility.title": "Trợ năng",
   "computerUse.permission.accessibility.description": "Cho phép OpenBot nhấp chuột và nhập phím.",
+  "computerUse.permission.accessibility.stillMissing":
+    "Nếu công tắc đã bật, hãy xóa OpenBot khỏi Accessibility bằng nút −, rồi thêm lại.",
   "computerUse.permission.accessibility.pane": "Trợ năng",
   "computerUse.error.check": "OpenBot không thể kiểm tra Điều khiển máy tính.",
   "computerUse.error.openSettings": "OpenBot không thể mở Cài đặt hệ thống.",
@@ -34,6 +38,11 @@ export const messages = {
   "computerUse.manageLabel": "Quản lý {permission}",
   "computerUse.grantLabel": "Cấp quyền {permission}",
   "computerUse.help.title": "Bật {permission}",
+  "computerUse.help.enabled": "{permission} đã bật",
+  "computerUse.help.enableApp": "Bật công tắc cạnh {name}.",
+  "computerUse.help.ifMissing": "Nếu không thấy, hãy kéo ứng dụng vào danh sách.",
+  "computerUse.help.select": "Nhấn {shortcut} để chọn một vùng.",
+  "computerUse.help.reopen": "Nếu macOS hỏi, hãy thoát và mở lại {name}.",
   "computerUse.help.dragLabel": "Kéo {name} vào Cài đặt hệ thống, hoặc nhấn để hiển thị trong Finder",
   "computerUse.help.showInFinder": "Hiển thị trong Finder",
   "computerUse.help.revealFailed": "Không thể hiển thị ứng dụng trong Finder.",

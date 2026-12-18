@@ -97,6 +97,9 @@ export const messages = {
   "composer.placeholder.message": "Nhắn cho {name}",
   "composer.placeholder.messageAgent": "Nhắn cho agent",
   "composer.placeholder.answer": "Nhập câu trả lời của bạn",
+  "composer.suggestion.key": "Tab",
+  "composer.suggestion.use": "Dùng tin nhắn gợi ý",
+  "composer.suggestion.description": "Tin nhắn gợi ý: {text}. Nhấn Tab để dùng hoặc Esc để bỏ.",
   "composer.add.label": "Thêm vào prompt",
   "composer.add.files": "Đính kèm tệp",
   "composer.add.teach": "Hướng dẫn tác vụ",
@@ -193,6 +196,8 @@ export const messages = {
   "composer.compaction.estimated": "Tiến độ ước tính",
   "composer.context.noAuto": "Agent này không tự nén ngữ cảnh.",
   "composer.context.lastCompaction": "Lần nén gần nhất: {before} → {after} token",
+  "composer.context.newChatHint":
+    "Với việc mới, hãy mở cuộc trò chuyện mới. Agent sẽ bắt đầu sạch, không dựa vào bản tóm tắt.",
   "composer.compaction.elapsed": "{minutes}:{seconds}",
   "composer.newChat.action": "Đoạn chat mới",
   "composer.context.compact": "Nén ngay",
@@ -208,7 +213,4 @@ export const messages = {
   "composer.token.thread": "Luồng {name}",
   "composer.token.unavailableTab": "Thẻ trình duyệt đã đóng {name}",
   "composer.token.unavailableThread": "Luồng không khả dụng {name}",
-  "composer.suggestion.key": "Tab",
-  "composer.suggestion.use": "Dùng tin nhắn gợi ý",
-  "composer.suggestion.description": "Tin nhắn gợi ý: {text}. Nhấn Tab để dùng hoặc Esc để bỏ.",
 } as const satisfies PartialTranslation<typeof source>;

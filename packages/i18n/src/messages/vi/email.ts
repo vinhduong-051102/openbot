@@ -178,6 +178,8 @@ export const messages = {
   "email.compose.toPlaceholder": "name@company.com",
   "email.compose.cc": "Cc",
   "email.compose.addCc": "Thêm Cc",
+  "email.compose.bcc": "Bcc",
+  "email.compose.addBcc": "Thêm Bcc",
   "email.compose.replyAll": "Trả lời tất cả",
   "email.compose.attach": "Đính kèm tệp",
   "email.compose.subject": "Tiêu đề",

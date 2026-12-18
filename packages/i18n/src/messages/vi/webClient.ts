@@ -57,6 +57,8 @@ export const messages = {
   "webClient.error.desktopOnly": "Thao tác này chỉ khả dụng trên ứng dụng máy tính.",
   "webClient.voice.notSetUp":
     "Nhận dạng giọng nói chưa được thiết lập trên máy chủ này. Chủ sở hữu hoặc quản trị viên có thể chọn một mô hình trong Cài đặt máy chủ → Agent → Nhận dạng giọng nói.",
+  "webClient.voice.notUnderstood":
+    "OpenBot không hiểu được bản ghi này. Hãy nói lại. Nếu lỗi vẫn tiếp diễn, chủ sở hữu hoặc quản trị viên của máy chủ này có thể chọn mô hình khác trong Cài đặt máy chủ → Agent → Nhận dạng giọng nói.",
   "webClient.settings.preferences.title": "Tùy chọn",
   "webClient.settings.preferences.description": "Chọn ngôn ngữ và âm thanh của OpenBot trong trình duyệt này.",
   "webClient.error.checkConversation": "Hãy kiểm tra cuộc trò chuyện trước khi gửi lại.",

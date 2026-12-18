@@ -29,6 +29,11 @@ export const messages = {
   "error.billing.creditsSpendNotEnough": "Không đủ tín dụng cho lượt tạo này.",
   "error.billing.creditsSpendMember": "Bạn chỉ có thể dùng tín dụng của máy chủ mà bạn là thành viên.",
   "error.billing.creditsJobConflict": "Lượt tạo này đã sử dụng nguồn tín dụng khác.",
+  "error.billing.googleAppsHostRequired": "Chỉ máy chủ OpenBot mới có thể mua lượt gọi ứng dụng Google.",
+  "error.billing.googleAppsRequestInvalid": "Yêu cầu mua lượt gọi ứng dụng Google không hợp lệ.",
+  "error.billing.googleAppsMonthInvalid": "Bạn chỉ có thể mua lượt gọi ứng dụng Google cho tháng này hoặc tháng trước.",
+  "error.billing.googleAppsBlockReleased":
+    "Giao dịch mua lượt gọi ứng dụng Google này đã bị dừng. Hãy gửi lại với ID yêu cầu mới.",
   "error.billing.creditCodeInvalid": "Mã này không hợp lệ. Hãy kiểm tra lại rồi thử lại.",
   "error.billing.creditCodeRedeemed": "Bạn đã đổi mã này rồi.",
   "error.billing.creditCodeExpired": "Mã này đã hết hạn.",
@@ -60,9 +65,4 @@ export const messages = {
   "error.billing.notStripePage": "Trang thanh toán không phải là trang Stripe.",
   "error.billing.customServerOfferMissing": "Máy chủ này không có gói nào cần thanh toán.",
   "error.billing.checkoutUnavailable": "Hiện không thể bắt đầu thanh toán. Hãy thử lại sau một phút.",
-  "error.billing.googleAppsHostRequired": "Chỉ máy chủ OpenBot mới có thể mua lượt gọi ứng dụng Google.",
-  "error.billing.googleAppsRequestInvalid": "Yêu cầu mua lượt gọi ứng dụng Google không hợp lệ.",
-  "error.billing.googleAppsMonthInvalid": "Bạn chỉ có thể mua lượt gọi ứng dụng Google cho tháng này hoặc tháng trước.",
-  "error.billing.googleAppsBlockReleased":
-    "Giao dịch mua lượt gọi ứng dụng Google này đã bị dừng. Hãy gửi lại với ID yêu cầu mới.",
 } as const satisfies PartialTranslation<typeof source>;

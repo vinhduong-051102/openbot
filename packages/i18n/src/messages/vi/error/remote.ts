@@ -202,6 +202,8 @@ export const messages = {
   "error.remote.relayUnavailable": "Signal không gửi máy chủ chuyển tiếp nào cho kết nối này. Hãy thử lại sau.",
   "error.remote.iceFailed":
     "Không thể tạo kết nối trực tiếp tới máy host. Tường lửa, VPN hoặc proxy có thể đang chặn kết nối.",
+  "error.remote.hostPrivateNetwork":
+    "Máy chủ chỉ đưa ra địa chỉ mạng riêng (Tailscale hoặc cùng Wi-Fi), và thiết bị này không kết nối tới được. Hãy kết nối thiết bị này vào mạng đó. Nếu máy chủ dùng Mạng riêng, trên máy chủ hãy đặt Mobile Connect > Cách thiết bị kết nối thành Qua OpenBot.",
   "error.remote.iceDisconnected": "Đã mất kết nối trực tiếp tới máy host.",
   "error.remote.webrtcBlocked":
     "Thiết bị này đang chặn kết nối mà OpenBot cần. Nếu Chế độ phong tỏa (Lockdown Mode) đang bật, hãy tắt chế độ này cho OpenBot trong Cài đặt > Quyền riêng tư & Bảo mật > Chế độ phong tỏa.",
@@ -235,13 +237,6 @@ export const messages = {
   "error.remote.serverNotLoaded": "OpenBot không thể tải máy chủ. Hãy thử lại.",
   "error.remote.localServerNotStarted":
     "Máy chủ trên máy tính này chưa khởi động được. Hãy thử lại. Nếu vẫn không khởi động, hãy khởi động lại OpenBot trên máy tính này.",
-  "error.remote.localServerNotFound": "Máy chủ này không nằm trên máy tính này.",
-  "error.remote.localServerAccountRemovalFailed":
-    "Máy chủ đã được xóa trên máy tính của nó, nhưng tài khoản vẫn còn liệt kê. Hãy xóa lại để gỡ khỏi tài khoản.",
-  "error.remote.localServerLimit":
-    "Bạn chỉ có thể có tối đa {limit} máy chủ trên máy tính này. Hãy xóa một máy chủ để tạo máy chủ mới.",
-  "error.remote.localServersReadOnly":
-    "Phiên bản OpenBot này không thể đọc danh sách máy chủ trên máy tính này. Hãy cập nhật OpenBot.",
   "error.remote.restoreConflict":
     "Một số tệp máy chủ bị thiếu hoặc đã thay đổi. OpenBot không thể khôi phục máy chủ một cách an toàn.",
   "error.remote.localServerShared":
@@ -250,4 +245,11 @@ export const messages = {
     "OpenBot không thể di chuyển tất cả tệp máy chủ. Ứng dụng sẽ thử lại vào lần khởi động tiếp theo.",
   "error.remote.localServerBusy":
     "Hãy đợi các agent, quy trình và lượt truyền tệp trên máy tính này hoàn tất. Sau đó thử lại.",
+  "error.remote.localServerNotFound": "Máy chủ này không nằm trên máy tính này.",
+  "error.remote.localServerAccountRemovalFailed":
+    "Máy chủ đã được xóa trên máy tính của nó, nhưng tài khoản vẫn còn liệt kê. Hãy xóa lại để gỡ khỏi tài khoản.",
+  "error.remote.localServerLimit":
+    "Bạn chỉ có thể có tối đa {limit} máy chủ trên máy tính này. Hãy xóa một máy chủ để tạo máy chủ mới.",
+  "error.remote.localServersReadOnly":
+    "Phiên bản OpenBot này không thể đọc danh sách máy chủ trên máy tính này. Hãy cập nhật OpenBot.",
 } as const satisfies PartialTranslation<typeof source>;

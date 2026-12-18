@@ -34,6 +34,7 @@ export const messages = {
   "customProvider.error.contextWindowInvalid": "Nhập số nguyên token từ {min} đến {max}.",
   "customProvider.error.maxOutputInvalid": "Nhập số nguyên token từ {min} đến {max}.",
   "customProvider.error.maxOutputNeedsWindow": "Đầu ra tối đa cần có cửa sổ ngữ cảnh.",
+  "customProvider.error.maxOutputAboveWindow": "Đầu ra tối đa phải nhỏ hơn cửa sổ ngữ cảnh.",
   "customProvider.error.headerNameRequired": "Nhập tên header.",
   "customProvider.error.headerNameInvalid": "Dùng tên HTTP header hợp lệ.",
   "customProvider.error.headerDuplicate": "Nhà cung cấp này đã đặt {name}.",

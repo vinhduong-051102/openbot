@@ -310,6 +310,7 @@ export const messages = {
   "error.backend.mcpHeaderNameInvalid":
     "Tên header không được chứa khoảng trắng hoặc ký hiệu như : ( ) /. Hãy dùng tên như Authorization, và đặt khoá hoặc token vào Giá trị.",
   "error.backend.mcpServerNoAnswer": "Máy chủ không phản hồi trong {seconds} giây.",
+  "error.backend.mcpServerNoAnswerWithOutput": "Máy chủ không trả lời sau {seconds} giây. Nó đã ghi: {detail}",
   "error.backend.mcpSignInNotAccepted": "Máy chủ không chấp nhận đăng nhập đó.",
   "error.backend.mcpSignInGrantRefused":
     "Máy chủ không chấp nhận đăng nhập. Hãy đăng nhập lại. Nếu sự cố vẫn tiếp diễn, hãy đảm bảo tài khoản của bạn cùng trang web hoặc khu vực với ứng dụng này.",
@@ -320,6 +321,17 @@ export const messages = {
   "error.backend.googleSignInNeedsAccount":
     "Trước tiên hãy đăng nhập tài khoản OpenBot. OpenBot cần tài khoản này để hoàn tất đăng nhập Google.",
   "error.backend.googleSignInUnavailable": "OpenBot không hoàn tất được đăng nhập Google. Hãy thử lại sau.",
+  "error.backend.googleMcpDailyLimit":
+    "{service} đã đạt giới hạn OpenBot hôm nay cho tài khoản Google này. Dịch vụ sẽ hoạt động lại vào ngày mai.",
+  "error.backend.googleMcpLimited": "Google hiện đã giới hạn việc sử dụng {service}. Hãy thử lại sau.",
+  "error.backend.googleAppsLimitReached":
+    "{service} đã dừng: máy chủ này đã dùng hết hạn mức tín dụng hằng tháng cho các ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể thay đổi hạn mức trong Cài đặt máy chủ > Ứng dụng Google.",
+  "error.backend.googleAppsNoCredits":
+    "{service} đã dừng: máy chủ này không đủ tín dụng cho thêm lượt gọi ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể mua thêm tín dụng trong Cài đặt máy chủ > Ứng dụng Google.",
+  "error.backend.googleAppsCreditsUnavailable":
+    "OpenBot hiện không thể lấy tín dụng cho các lượt gọi {service}. Hãy thử lại sau.",
+  "error.backend.googleAppsMonthlyLimit":
+    "Máy chủ này không còn lượt gọi ứng dụng Google trả phí nào trong tháng này. Hãy nạp thêm tín dụng rồi thử lại.",
   "error.backend.mcpSignInAppRefused":
     "Máy chủ đăng nhập không chấp nhận ứng dụng đăng nhập của máy chủ này. Hãy kiểm tra client ID và client secret của ứng dụng đăng nhập, rồi đăng nhập lại.",
   "error.backend.mcpSignInAppSecretMissing":
@@ -364,6 +376,8 @@ export const messages = {
     "OpenBot không thể khởi động máy chủ MCP {name} vì chương trình của nó chưa được cài trên máy tính đang chạy OpenBot. Hãy cài ứng dụng cung cấp {name} trên máy tính đó, hoặc tắt {name} trong Kho tiện ích, mục Ứng dụng.",
   "error.backend.mcpServerToolSchemaUnsupported":
     "{provider} không thể dùng máy chủ MCP {name} vì công cụ {tool} của nó có định dạng đầu vào mà {provider} không hỗ trợ. Các agent {provider} vẫn hoạt động khi không có {name}. Agent của nhà cung cấp khác vẫn có thể dùng nó.",
+  "error.backend.mcpServerToolCheckPending":
+    "Các agent {provider} không dùng máy chủ MCP {name} trong đoạn chat này vì {name} không gửi kịp danh sách công cụ. Một đoạn chat sau có thể dùng {name} khi OpenBot đã kiểm tra xong các công cụ của nó.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} đã ngừng chờ trước khi máy chủ khởi động nên các agent của nó không nhận được công cụ của máy chủ này.",
   "error.backend.mcpServerStoppedDuringCall": "Máy chủ MCP đã dừng trước khi phản hồi lệnh gọi này.",
@@ -405,6 +419,8 @@ export const messages = {
     "Máy chủ MCP đã từ chối yêu cầu này, nhưng phiên đăng nhập vào nó vẫn còn hiệu lực. Có thể tài khoản không dùng được công cụ này, hoặc đăng nhập chưa cấp đủ quyền truy cập cần thiết. Người dùng có thể xem gói và quyền truy cập của tài khoản tại dịch vụ, hoặc đăng nhập lại vào máy chủ trong OpenBot và cho phép mọi quyền truy cập mà nó yêu cầu.",
   "error.backend.mcpOAuthScopeNeeded":
     "Máy chủ MCP cần nhiều quyền truy cập hơn cho yêu cầu này so với đăng nhập hiện cấp. Phiên đăng nhập vẫn được giữ cho các công cụ khác. Người dùng phải đăng nhập lại vào máy chủ trong OpenBot và cho phép quyền truy cập mà nó yêu cầu.",
+  "error.backend.mcpApprovalUnavailable":
+    "Ứng dụng này cần người dùng phê duyệt thao tác này, nhưng agent này chưa thể hiện phê duyệt. Chưa có gì thay đổi. Người dùng có thể làm thao tác này trong chính ứng dụng, ví dụ trên trang web của nó.",
   "error.backend.mcpServerUnreachable": "OpenBot không thể kết nối tới máy chủ. Hãy kiểm tra URL và mạng của bạn.",
   "error.backend.mcpServerCertificateUntrusted":
     "OpenBot không tin cậy chứng chỉ bảo mật của máy chủ này. Hãy đảm bảo máy tính đang chạy OpenBot tin cậy nó. Nếu bạn đã tin cậy sau khi OpenBot khởi động, hãy thoát OpenBot trên máy tính đó và mở lại.",
@@ -440,10 +456,20 @@ export const messages = {
   "error.backend.libraryFolderMoveInvalid": "Không thể chuyển thư mục này tới đó.",
   "error.backend.dashboardCardLimit": "Bảng điều khiển chỉ chứa tối đa {limit} thẻ.",
   "error.backend.dashboardCardGone": "Thẻ không tồn tại hoặc đã bị gỡ.",
+  "error.backend.customWidgetLimit": "Máy chủ này chỉ giữ được {limit} widget Màn hình chính.",
+  "error.backend.customWidgetGone": "Widget không tồn tại hoặc đã bị xóa.",
+  "error.backend.customWidgetPictureGone": "Ảnh của widget không tồn tại hoặc đã được thay thế.",
   "error.backend.dashboardCardSize": "Thẻ không thể có kích thước này.",
   "error.backend.dashboardChart": "Biểu đồ trên thẻ không hợp lệ.",
   "error.backend.dashboardContent": "Tiêu đề hoặc nội dung thẻ trống hoặc quá dài.",
   "error.backend.dashboardRefresh": "Cập nhật tự động cần một lệnh và khoảng thời gian từ 10 giây đến 1 ngày.",
+  "error.backend.dashboardPageLimit": "Bảng điều khiển chỉ có thể chứa tối đa {limit} trang.",
+  "error.backend.dashboardPageGone": "Trang không tồn tại hoặc đã bị xóa.",
+  "error.backend.dashboardPagePublishUnavailable": "Hãy đăng nhập vào OpenBot để xuất bản trang.",
+  "error.backend.dashboardPageContent":
+    "Tiêu đề hoặc nội dung trang bị trống hoặc quá dài, hoặc nguồn hay tác vụ định kỳ của trang không hợp lệ.",
+  "error.backend.dashboardPageMasked":
+    "OpenBot ẩn bí mật khi hiển thị trang, và sẽ ẩn một phần của văn bản này, ví dụ giá trị của trường tên key. Hãy đổi tên trường hoặc bỏ bí mật, rồi viết lại trang.",
   "error.backend.workflowFolderLimit": "Một máy chủ có tối đa {limit} thư mục quy trình.",
   "error.backend.workflowFolderPlacementLimit": "Có quá nhiều quy trình trong các thư mục.",
   "error.backend.sectionNameDuplicate": "Tên mục không được trùng nhau.",
@@ -563,6 +589,8 @@ export const messages = {
   "error.backend.mcpServerHttpUrl":
     "Máy chủ phản hồi {status}. Hãy kiểm tra URL. Liên kết có thể sai, đã hết hạn hoặc đã bị xoá.",
   "error.backend.mcpServerTemporaryFailure": "{host} hiện đang gặp sự cố. Hãy thử lại sau vài phút.",
+  "error.backend.mcpServerBlocksNetwork":
+    "{host} chặn kết nối từ mạng của máy tính đang chạy OpenBot. Đăng nhập lại sẽ không khắc phục được. Hãy thử lại sau hoặc dùng mạng khác.",
   "error.backend.mcpServerBearerKey":
     "Máy chủ này dùng khoá API, không dùng đăng nhập. Trong Header, hãy đặt khoá là Authorization và giá trị là Bearer, một dấu cách, rồi khoá API của bạn.",
   "error.backend.mcpSignInAppUrl": "Ứng dụng đăng nhập cần một URL máy chủ hợp lệ.",
@@ -613,25 +641,5 @@ export const messages = {
     "OpenBot không kết nối được https://{domain}. Hãy kiểm tra bản ghi DNS và chứng chỉ TLS, rồi thử lại.",
   "error.backend.webhookDomainNotForwarded":
     "{domain} không chuyển nguyên vẹn các yêu cầu webhook đến hooks.openbot.run. Hãy kiểm tra proxy, rồi thử lại.",
-  "error.backend.googleMcpDailyLimit":
-    "{service} đã đạt giới hạn OpenBot hôm nay cho tài khoản Google này. Dịch vụ sẽ hoạt động lại vào ngày mai.",
-  "error.backend.googleMcpLimited": "Google hiện đã giới hạn việc sử dụng {service}. Hãy thử lại sau.",
-  "error.backend.googleAppsLimitReached":
-    "{service} đã dừng: máy chủ này đã dùng hết hạn mức tín dụng hằng tháng cho các ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể thay đổi hạn mức trong Cài đặt máy chủ > Ứng dụng Google.",
-  "error.backend.googleAppsNoCredits":
-    "{service} đã dừng: máy chủ này không đủ tín dụng cho thêm lượt gọi ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể mua thêm tín dụng trong Cài đặt máy chủ > Ứng dụng Google.",
-  "error.backend.googleAppsCreditsUnavailable":
-    "OpenBot hiện không thể lấy tín dụng cho các lượt gọi {service}. Hãy thử lại sau.",
-  "error.backend.googleAppsMonthlyLimit":
-    "Máy chủ này không còn lượt gọi ứng dụng Google trả phí nào trong tháng này. Hãy nạp thêm tín dụng rồi thử lại.",
-  "error.backend.mcpServerToolCheckPending":
-    "Các agent {provider} không dùng máy chủ MCP {name} trong đoạn chat này vì {name} không gửi kịp danh sách công cụ. Một đoạn chat sau có thể dùng {name} khi OpenBot đã kiểm tra xong các công cụ của nó.",
-  "error.backend.dashboardPageLimit": "Bảng điều khiển chỉ có thể chứa tối đa {limit} trang.",
-  "error.backend.dashboardPageGone": "Trang không tồn tại hoặc đã bị xóa.",
-  "error.backend.dashboardPagePublishUnavailable": "Hãy đăng nhập vào OpenBot để xuất bản trang.",
-  "error.backend.dashboardPageContent":
-    "Tiêu đề hoặc nội dung trang bị trống hoặc quá dài, hoặc nguồn hay tác vụ định kỳ của trang không hợp lệ.",
-  "error.backend.mcpServerBlocksNetwork":
-    "{host} chặn kết nối từ mạng của máy tính đang chạy OpenBot. Đăng nhập lại sẽ không khắc phục được. Hãy thử lại sau hoặc dùng mạng khác.",
   "error.backend.dashboardPageChanged": "Trang Bảng điều khiển đã thay đổi. Hãy xem lại rồi thử lại.",
 } as const satisfies PartialTranslation<typeof source>;

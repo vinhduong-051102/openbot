@@ -437,6 +437,7 @@ export const messages = {
   "connector.whatsappAgent.legacyLabel": "Cách cũ: liên kết số điện thoại như một thiết bị",
   "connector.whatsappAgent.legacyDescription":
     "Cách cũ. OpenBot liên kết một số WhatsApp như thiết bị liên kết bằng mã QR, và những người bạn cho phép có thể nhắn tới số đó.",
+  "connector.whatsappAgent.linkNumberInstead": "Liên kết một số khác",
   "connector.whatsapp.sendersTitle": "Ai có thể nhắn tới {number}",
   "connector.whatsapp.sendersDescription": "Các liên hệ và nhóm này có thể giao việc cho agent của bạn.",
   "connector.whatsapp.sendersEmpty": "Chỉ bạn mới có thể nhắn tin. Hãy thêm một liên hệ hoặc nhóm.",
@@ -471,6 +472,8 @@ export const messages = {
   "connector.whatsapp.requestDetail": "Mã {code} · {number}",
   "connector.whatsapp.approve": "Phê duyệt",
   "connector.whatsapp.deny": "Từ chối",
+  "connector.whatsapp.deniedToast": "Đã từ chối yêu cầu của {name}",
+  "connector.whatsapp.deniedToastDetail": "Nếu người này nhắn lại, yêu cầu mới sẽ hiện ở đây.",
   "connector.onePassword.title": "1Password",
   "connector.onePassword.description":
     "Chia sẻ một kho 1Password riêng với OpenBot qua tài khoản dịch vụ để agent có thể đăng nhập vào các trang web trong trình duyệt OpenBot.",

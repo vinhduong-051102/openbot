@@ -40,6 +40,12 @@ export const messages = {
   "mobile.auth.email.send": "Gửi mã",
   "mobile.auth.email.sending": "Đang gửi mã…",
   "mobile.auth.email.tryAgainIn": "Thử lại sau {time}",
+  "mobile.auth.email.tryAgainInHours": { one: "Thử lại sau {count} giờ", other: "Thử lại sau {count} giờ" },
+  "mobile.auth.email.tryAgainInDays": { one: "Thử lại sau {count} ngày", other: "Thử lại sau {count} ngày" },
+  "mobile.auth.email.humanCheck": "Xác nhận bạn là con người",
+  "mobile.auth.email.humanCheckHint":
+    "Chưa nhận được mã? Hãy xem trong thư mục spam. Hoặc hoàn tất một kiểm tra ngắn để nhận thêm một mã.",
+  "mobile.auth.email.spamHint": "Chưa nhận được mã? Hãy xem trong thư mục spam hoặc thư rác.",
   "mobile.auth.email.checkDelivery": "Kiểm tra việc gửi",
   "mobile.auth.email.checkAgainIn": "Kiểm tra lại sau {time}",
   "mobile.auth.email.codeTitle": "Kiểm tra hộp thư của bạn",
@@ -58,8 +64,8 @@ export const messages = {
   "mobile.auth.email.companyContinue": "Tiếp tục với đăng nhập công ty",
   "mobile.auth.email.companyWaiting": "Đang chờ đăng nhập công ty của bạn…",
   "mobile.auth.email.developmentCode": "Mã phát triển: {code}",
-  "mobile.auth.email.suggestion": "Ý bạn là {email}?",
   "mobile.auth.email.error.invalidEmail": "Hãy nhập địa chỉ email hợp lệ.",
+  "mobile.auth.email.suggestion": "Ý bạn là {email}?",
   "mobile.auth.email.error.undeliverable":
     "Email gửi đến địa chỉ này đã bị trả lại. Hãy kiểm tra lại địa chỉ hoặc dùng email khác.",
   "mobile.auth.email.error.inviteCode": "Hãy nhập liên kết mời hoặc mã mời gồm 8 ký tự.",

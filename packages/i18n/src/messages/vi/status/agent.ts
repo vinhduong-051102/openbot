@@ -22,6 +22,8 @@ export const messages = {
   "status.agent.instructionsChanged": "Đã cập nhật chỉ dẫn",
   "status.agent.modelSwitchedForLimit": "Đã chạm hạn mức sử dụng. Đã chuyển sang {model}.",
   "status.agent.modelReturnedAfterLimit": "Hết giới hạn sử dụng. Đã chuyển lại về {model}.",
+  "status.agent.modelTriedAfterLimit":
+    "Đã chuyển lại sang {model} để thử lại. Nhà cung cấp không cho biết hạn mức sử dụng đã hết hay chưa.",
   "status.agent.routineSkippedRunOpen": "Đã bỏ qua: lần chạy trước chưa hoàn tất",
   "status.agent.routineSkippedUsageLimit": "Đã bỏ qua: đã chạm hạn mức sử dụng",
   "status.agent.modelSwitchedForError": "Lỗi nhà cung cấp. Đã chuyển sang {model}.",
@@ -68,6 +70,18 @@ export const messages = {
   "status.agent.sendIdea": "Nội dung này sẽ tạo một issue công khai trên GitHub. Tên của bạn sẽ không hiển thị.",
   "status.agent.feedbackRecentErrors": "Lỗi gần đây trong đoạn chat:",
   "status.agent.feedbackSameAs": "Bổ sung vào issue #{issue}",
+  "status.agent.feedbackError":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã thấy lỗi gì? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackFrequency":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra thường xuyên như thế nào? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackRecovery":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Điều gì đã xảy ra khi bạn thử tiếp tục? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackRegression":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Tính năng này hoạt động lần cuối ở phiên bản nào? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackSteps":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã làm gì ngay trước khi gặp vấn đề? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackSurface":
+    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra trên ứng dụng máy tính, trên web hay trên điện thoại của bạn? Hãy trả lời tại đây để bổ sung chi tiết.",
   "status.agent.feedbackSent": "Đã gửi tới nhóm OpenBot: {title}",
   "status.agent.feedbackWithdrawn": "Đã gỡ khỏi GitHub: {title}",
   "status.agent.feedbackWithdrawCommand": "Gỡ báo cáo #{issue} khỏi GitHub",
@@ -89,6 +103,7 @@ export const messages = {
     "Cấp cho mỗi agent trong {agents} một hồ sơ trình duyệt riêng. Các tab đang mở sẽ đóng lại.",
   "status.agent.addFolders": "Cho phép {agent} thay đổi tệp trong {folders}.",
   "status.agent.newAgentFolders": "Tạo agent {agent} và cho phép thay đổi tệp trong {folders}.",
+  "status.agent.feedbackPreparing": "Đang chuẩn bị phản hồi của bạn…",
   "status.agent.feedbackSending": "Đang gửi phản hồi của bạn tới nhóm OpenBot…",
   "status.agent.workflowDelete":
     "Xóa quy trình {title} cùng lịch sử chạy và các phiên bản. Các bước đang mở sẽ dừng lại.",
@@ -134,6 +149,7 @@ export const messages = {
   "status.agent.skillUsing": "Đang dùng kỹ năng {name}…",
   "status.agent.backdropSetting": "Đang đổi phông nền…",
   "status.agent.dashboardUpdating": "Đang cập nhật Bảng điều khiển…",
+  "status.agent.widgetUpdating": "Đang cập nhật widget Màn hình chính…",
   "status.agent.skillReading": "Đang đọc kỹ năng…",
   "status.agent.toolStepFailed": "Một bước công cụ bị lỗi; đang xem kết quả và quyết định hướng thử tiếp theo…",
   "status.agent.toolResultReviewing": "Đang xem kết quả công cụ mới nhất…",
@@ -216,6 +232,8 @@ export const messages = {
   "status.agent.planContinues": "Kế hoạch vẫn còn bước chưa hoàn tất. Agent đang tiếp tục ({current}/{limit}).",
   "status.agent.planStopped": "Agent đã dừng khi kế hoạch vẫn còn bước chưa xong. Hãy gửi tin nhắn để tiếp tục.",
   "status.agent.turnStopped": "Agent đã dừng.",
+  "status.agent.restartStopped": "OpenBot đã khởi động lại trước khi agent hoàn tất. Hãy gửi tin nhắn để tiếp tục.",
+  "status.agent.restartContinues": "OpenBot đã khởi động lại trước khi agent hoàn tất. Agent đang tiếp tục.",
   "status.agent.continuationLimitReached":
     "Agent đã dừng trước khi hoàn tất yêu cầu và không thể tự tiếp tục thêm. Hãy gửi tin nhắn để tiếp tục.",
   "status.agent.compactionContinues": "Kết nối bị ngắt trong lúc agent rút gọn ngữ cảnh. Agent đang tiếp tục.",
@@ -233,24 +251,11 @@ export const messages = {
   "status.agent.gmailSend.textVersion": "Ứng dụng email chỉ hiển thị văn bản thuần sẽ hiển thị phiên bản này:",
   "status.agent.gmailSend.send": "Gửi email",
   "status.agent.gmailSend.cancel": "Không gửi",
+  "status.agent.gmailSend.sendAlways": "Gửi, đừng hỏi lại",
+  "status.agent.gmailSend.automaticTitle": "Đang gửi email này",
   "status.agent.importedChatTitle": "Đoạn chat đã nhập",
   "status.agent.takeoverLateCompleted":
     "Tôi đã hoàn tất thao tác trực tiếp trên trình duyệt ở tab {tabId}. Hãy chụp lại trạng thái mới và tiếp tục.",
   "status.agent.takeoverLateCancelled":
     "Tôi đã hủy thao tác trực tiếp trên trình duyệt ở tab {tabId}. Đừng thử lại cho tới khi tôi yêu cầu.",
-  "status.agent.feedbackError":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã thấy lỗi gì? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackFrequency":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra thường xuyên như thế nào? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackRecovery":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Điều gì đã xảy ra khi bạn thử tiếp tục? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackRegression":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Tính năng này hoạt động lần cuối ở phiên bản nào? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackSteps":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã làm gì ngay trước khi gặp vấn đề? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackSurface":
-    "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra trên ứng dụng máy tính, trên web hay trên điện thoại của bạn? Hãy trả lời tại đây để bổ sung chi tiết.",
-  "status.agent.feedbackPreparing": "Đang chuẩn bị phản hồi của bạn…",
-  "status.agent.restartStopped": "OpenBot đã khởi động lại trước khi agent hoàn tất. Hãy gửi tin nhắn để tiếp tục.",
-  "status.agent.restartContinues": "OpenBot đã khởi động lại trước khi agent hoàn tất. Agent đang tiếp tục.",
 } as const satisfies PartialTranslation<typeof source>;

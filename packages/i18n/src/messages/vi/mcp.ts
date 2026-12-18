@@ -71,6 +71,8 @@ export const messages = {
   "mcp.panel.commandDescription":
     "Chỉ nhập tên chương trình. Trường này không được đọc như dòng lệnh, nên tham số như serve-sqlite cần đặt vào mục Tham số bên dưới.",
   "mcp.panel.arguments": "Tham số",
+  "mcp.panel.argumentsDescription":
+    "Mỗi đối số nằm trên một dòng riêng, ví dụ -y một dòng và tên gói ở dòng kế tiếp. Đường dẫn thư mục có khoảng trắng thì giữ trên một dòng.",
   "mcp.panel.addArgument": "Thêm tham số",
   "mcp.panel.argument": "Tham số {position}",
   "mcp.panel.removeArgument": "Gỡ tham số {position}",

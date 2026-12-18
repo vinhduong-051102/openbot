@@ -18,6 +18,8 @@ export const messages = {
   "error.voice.prepareRequired":
     "Tính năng chuyển giọng nói thành văn bản cục bộ không khả dụng. Hãy chạy `bun run voice:prepare` rồi khởi động lại OpenBot.",
   "error.voice.transcriptionFailed": "OpenBot không thể chuyển bản ghi âm này thành văn bản.",
+  "error.voice.notUnderstood":
+    "OpenBot không hiểu được bản ghi này. Hãy nói lại, hoặc kiểm tra ngôn ngữ và mô hình nhận dạng giọng nói trong Cài đặt → Giọng nói.",
   "error.voice.videoModelMissing":
     "Chưa thiết lập mô hình nhận dạng giọng nói cho bản ghi âm trong Cài đặt → Giọng nói.",
   "error.voice.videoModelMissingServer":
@@ -55,6 +57,16 @@ export const messages = {
   "error.voice.live.refused":
     "OpenAI đã từ chối bắt đầu đàm thoại trực tiếp. Hãy thử lại sau, hoặc tắt đàm thoại trực tiếp trong Cài đặt để trò chuyện bằng giọng nói.",
   "error.voice.live.off": "Đàm thoại trực tiếp Codex đang tắt. Hãy bật trong Cài đặt → Giọng nói.",
+  "error.voice.geminiLive.off": "Đàm thoại trực tiếp Gemini đang tắt. Hãy bật trong Cài đặt → Giọng nói.",
+  "error.voice.geminiLive.serverKeyRequired":
+    "Máy chủ này chưa có khóa API Gemini. Chủ sở hữu hoặc quản trị viên có thể thêm khóa trong Cài đặt máy chủ → Mặc định agent.",
+  "error.voice.geminiLive.serverKeyRejected":
+    "Google không chấp nhận khóa API Gemini của máy chủ này. Chủ sở hữu hoặc quản trị viên có thể thay đổi khóa trong Cài đặt máy chủ → Mặc định agent.",
+  "error.voice.geminiLive.unavailable": "Khóa API Gemini này không thể dùng Gemini 4 Live.",
+  "error.voice.geminiLive.failed": "Không thể bắt đầu đàm thoại trực tiếp Gemini: {reason}",
+  "error.voice.geminiLive.badAnswer": "Google đã gửi một phản hồi mà OpenBot không thể đọc. Hãy thử lại.",
+  "error.voice.geminiLive.connectionLost":
+    "Đàm thoại trực tiếp Gemini bị mất kết nối. Hãy bật lại micro để bắt đầu lại.",
   "error.voice.server.routeOff":
     "Máy chủ giọng nói chưa được thiết lập cho tính năng này. Hãy kiểm tra Cài đặt → Giọng nói.",
   "error.voice.server.keyRefused": "{host} đã từ chối khóa API.",
@@ -69,14 +81,4 @@ export const messages = {
     "Nhận dạng giọng nói chưa được thiết lập trên máy chủ này. Hãy nhờ chủ sở hữu thiết lập trong Cài đặt → Giọng nói.",
   "error.voice.host.invalidRecording": "Bản ghi âm không hợp lệ. Hãy ghi âm lại.",
   "error.voice.host.tooLong": "Bản ghi âm quá dài. Hãy nói trong tối đa 2 phút.",
-  "error.voice.geminiLive.off": "Đàm thoại trực tiếp Gemini đang tắt. Hãy bật trong Cài đặt → Giọng nói.",
-  "error.voice.geminiLive.serverKeyRequired":
-    "Máy chủ này chưa có khóa API Gemini. Chủ sở hữu hoặc quản trị viên có thể thêm khóa trong Cài đặt máy chủ → Mặc định agent.",
-  "error.voice.geminiLive.serverKeyRejected":
-    "Google không chấp nhận khóa API Gemini của máy chủ này. Chủ sở hữu hoặc quản trị viên có thể thay đổi khóa trong Cài đặt máy chủ → Mặc định agent.",
-  "error.voice.geminiLive.unavailable": "Khóa API Gemini này không thể dùng Gemini 4 Live.",
-  "error.voice.geminiLive.failed": "Không thể bắt đầu đàm thoại trực tiếp Gemini: {reason}",
-  "error.voice.geminiLive.badAnswer": "Google đã gửi một phản hồi mà OpenBot không thể đọc. Hãy thử lại.",
-  "error.voice.geminiLive.connectionLost":
-    "Đàm thoại trực tiếp Gemini bị mất kết nối. Hãy bật lại micro để bắt đầu lại.",
 } as const satisfies PartialTranslation<typeof source>;

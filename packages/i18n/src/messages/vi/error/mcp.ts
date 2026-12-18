@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/mcp";
 
 export const messages = {
+  "error.mcp.managementFailed":
+    "OpenBot không cập nhật được quyền truy cập MCP. Hãy kiểm tra tên kết nối, quyền và giới hạn, rồi thử lại.",
+  "error.mcp.linkUnavailable":
+    "Máy chủ này không liên kết được với máy chủ khác. Hãy đăng nó lên tài khoản của bạn trước.",
   "error.mcp.redirectByName": "Không thể truy cập địa chỉ này theo tên.",
   "error.mcp.redirectNotSignIn": "Địa chỉ này không thuộc phiên đăng nhập.",
   "error.mcp.redirectRefused": "Đăng nhập bị từ chối. Hãy quay lại OpenBot và thử lại.",

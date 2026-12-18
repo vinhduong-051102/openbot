@@ -10,6 +10,7 @@ export const messages = {
   "mobile.agent.session.unavailable": "Giá trị đã lưu {value} không khả dụng. Hãy chọn giá trị khác hoặc đặt lại.",
   "mobile.agent.session.pending": "Thay đổi sẽ áp dụng ở lượt tiếp theo.",
   "mobile.agent.pin.pin": "Ghim",
+  "mobile.agent.pin.pinToTop": "Ghim lên đầu",
   "mobile.agent.pin.unpin": "Bỏ ghim",
   "mobile.agent.pin.pinInFolder": "Ghim trong thư mục",
   "mobile.agent.pin.unpinFromFolder": "Bỏ ghim khỏi thư mục",
@@ -217,6 +218,10 @@ export const messages = {
   "mobile.agent.webhook.secretHidden": "Khoá ký, đã ẩn",
   "mobile.agent.webhook.secretOnce": "Hãy sao chép khoá này ngay. Khoá sẽ không hiển thị lại.",
   "mobile.agent.webhook.copySecret": "Sao chép khoá",
+  "mobile.agent.webhook.secretUrl": "URL có khóa bí mật",
+  "mobile.agent.webhook.copySecretUrl": "Sao chép URL có khóa bí mật",
+  "mobile.agent.webhook.secretUrlHint":
+    "Đưa URL này cho bên gửi không tạo được chữ ký OpenBot, như Tally hoặc Gumroad. URL nhận mọi nội dung JSON hoặc dữ liệu biểu mẫu.",
   "mobile.agent.webhook.copyFailed": "Không thể sao chép. Hãy thử lại.",
   "mobile.agent.webhook.rotate": "Tạo lại khoá ký",
   "mobile.agent.webhook.events": "Sự kiện",
@@ -313,6 +318,7 @@ export const messages = {
   "mobile.agent.runtime.updateToUse": "Hãy cập nhật OpenBot để dùng {name}",
   "mobile.agent.runtime.hostDefault": "Mặc định của máy host",
   "mobile.agent.runtime.provider": "Nhà cung cấp",
+  "mobile.agent.runtime.customProvider": "Tùy chỉnh",
   "mobile.agent.runtime.account": "Tài khoản",
   "mobile.agent.runtime.accountNumbered": "Tài khoản {number}",
   "mobile.agent.runtime.accountApiKeyNumbered": "Khoá API {number}",
@@ -417,6 +423,9 @@ export const messages = {
   "mobile.agent.browserProfile.movedNote":
     "Các phiên đăng nhập trang web vẫn ở hồ sơ cũ. Agent phải đăng nhập lại vào các trang này.",
   "mobile.agent.browserProfile.saveFailed": "OpenBot không thể đổi hồ sơ trình duyệt của agent.",
+  "mobile.agent.emailSend.label": "Gửi email mà không hỏi",
+  "mobile.agent.emailSend.footer":
+    "Agent gửi email từ tài khoản của bạn mà không hiện thẻ xác nhận. Bạn thấy từng email đã gửi trong cuộc trò chuyện.",
   "mobile.agent.planCard.label": "Hiện kế hoạch trước các tác vụ dài",
   "mobile.agent.planCard.footer":
     "Trước một tác vụ dài, agent hiện kế hoạch của nó. Tác vụ bắt đầu sau 10 giây, hoặc khi bạn nhấn Bắt đầu.",
@@ -613,6 +622,10 @@ export const messages = {
   "mobile.agent.add.descriptionPlaceholder":
     "Lên kế hoạch chuyến đi, so sánh các lựa chọn hoặc hỗ trợ công việc hằng ngày.",
   "mobile.agent.add.nameRequired": "Hãy nhập tên cho agent này.",
+  "mobile.agent.add.providerSetupTitle": "Thiết lập nhà cung cấp trước",
+  "mobile.agent.add.providerSetupManage": "Mở Nhà cung cấp để thiết lập, rồi tạo lại agent.",
+  "mobile.agent.add.providerSetupAsk": "Nhờ chủ máy chủ thiết lập, rồi thử lại.",
+  "mobile.agent.add.openProviders": "Mở Nhà cung cấp",
   "mobile.agent.edit.loading": "Đang tải agent…",
   "mobile.agent.edit.gone": "Agent này không còn khả dụng trên máy host này.",
   "mobile.agent.edit.failed": "OpenBot không thể cập nhật agent này.",

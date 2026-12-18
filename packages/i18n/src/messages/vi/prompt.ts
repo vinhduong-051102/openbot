@@ -104,6 +104,8 @@ export const messages = {
     "Các agent trên máy chủ này chưa được phép dùng tín dụng. Hãy nhờ chủ sở hữu hoặc quản trị viên máy chủ bật tính năng này.",
   "prompt.creditsHold.dontAsk": "Không hỏi lại",
   "prompt.creditsHold.skip": "Bỏ qua",
+  "prompt.creditsHold.ownUse": "Thanh toán {cost} từ tín dụng của riêng bạn ({balance})?",
+  "prompt.creditsHold.useOwn": "Xác nhận",
   "prompt.creditsHold.turnOn": "Bật",
   "prompt.creditsHold.dontAskServer": "Các agent trên máy chủ này sẽ ngừng hỏi xin tín dụng từ mọi thành viên.",
   "prompt.creditsHold.dontAskMember":
@@ -111,6 +113,4 @@ export const messages = {
   "prompt.creditsHold.mutedServer": "Các agent trên máy chủ này sẽ không hỏi xin tín dụng",
   "prompt.creditsHold.mutedServerUndo": "Để nhận lại các yêu cầu này, hãy bật “{setting}” trong cài đặt máy chủ.",
   "prompt.creditsHold.mutedMember": "Các agent sẽ không hỏi xin tín dụng từ bạn",
-  "prompt.creditsHold.ownUse": "Thanh toán {cost} từ tín dụng của riêng bạn ({balance})?",
-  "prompt.creditsHold.useOwn": "Xác nhận",
 } as const satisfies PartialTranslation<typeof source>;

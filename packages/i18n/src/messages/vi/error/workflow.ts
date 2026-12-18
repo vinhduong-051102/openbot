@@ -82,6 +82,9 @@ export const messages = {
   "error.workflow.stepMissing": "Bước này không còn tồn tại.",
   "error.workflow.nodeMissing": "Bước này không có trong quy trình.",
   "error.workflow.runMissing": "Lượt chạy này không còn tồn tại.",
+  "error.workflow.queuedMissing": "Sự kiện đang chờ này không còn tồn tại.",
+  "error.workflow.githubItemBusy":
+    "Một lần chạy cho issue hoặc pull request này vẫn đang mở. Sự kiện này sẽ bắt đầu khi lần chạy đó kết thúc.",
   "error.workflow.notRetryable": "Chỉ bước bị thất bại hoặc đã dừng mới có thể chạy lại.",
   "error.workflow.noDecision": "Bước này không chờ quyết định nào.",
   "error.workflow.outputPlaceMissing": "Hãy chọn nơi nhắn tin cho đầu ra này.",
@@ -93,6 +96,18 @@ export const messages = {
     "Đầu ra này tác động lên tin nhắn Slack đã khởi chạy quy trình. Hãy bắt đầu lượt chạy từ một lượt nhắc tên trên Slack, hoặc chọn Đăng trong kênh.",
   "error.workflow.telegramNoMessage":
     "Đầu ra này tác động lên tin nhắn Telegram đã khởi chạy quy trình. Hãy bắt đầu lượt chạy từ một lượt nhắc tên trên Telegram, hoặc chọn Đăng trong đoạn chat.",
+  "error.workflow.emailNoMessage":
+    "Đầu ra này trả lời email đã khởi chạy lần chạy. Hãy khởi chạy từ một email mới trong hộp thư này, hoặc chọn Email mới.",
+  "error.workflow.emailNoRecipient": "Thêm một địa chỉ trong Đến.",
+  "error.workflow.emailNoSubject": "Thêm tiêu đề cho email.",
+  "error.workflow.emailMailboxGone": "Hộp thư của đầu ra này đã bị xóa. Hãy chọn lại hộp thư.",
+  "error.workflow.emailOff":
+    "OpenBot hiện không kết nối được với hộp thư. Hãy kiểm tra hộp thư trong Email, rồi thử lại.",
+  "error.workflow.emailRefused": "Máy chủ thư đã từ chối email. Hãy kiểm tra địa chỉ và dung lượng email.",
+  "error.workflow.emailUncertain":
+    "Email bị dừng trên đường đi. Email có thể đã được gửi. Hãy xem trong thư mục Đã gửi trước khi thử lại.",
+  "error.workflow.emailDisabled":
+    "Email đang tắt trên máy chủ này. Chủ sở hữu hoặc quản trị viên có thể bật trong cài đặt máy chủ.",
   "error.workflow.outputConnectionOff":
     "Kết nối nhắn tin của đầu ra này đang tắt hoặc đã bị gỡ. Hãy chọn lại nơi nhận.",
   "error.workflow.outputNotRunning": "Kết nối nhắn tin hiện không chạy. Hãy thử lại khi kết nối đang hoạt động.",

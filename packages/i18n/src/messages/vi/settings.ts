@@ -29,6 +29,8 @@ export const messages = {
   "settings.movingFaces.title": "Khuôn mặt agent chuyển động",
   "settings.movingFaces.description":
     "Khuôn mặt agent chớp mắt và cử động. Mặc định đứng yên trên máy tính không có GPU.",
+  "settings.iconAnimations.title": "Hiệu ứng biểu tượng",
+  "settings.iconAnimations.description": "Biểu tượng nhảy nhẹ khi bạn trỏ vào một nút.",
   "settings.startupAnimation.title": "Hiệu ứng khởi động",
   "settings.startupAnimation.description": "Hiển thị hiệu ứng agent trong khi mở OpenBot.",
   "settings.logoColor.title": "Màu logo",
@@ -596,6 +598,49 @@ export const messages = {
   "settings.profile.account.title": "Tài khoản",
   "settings.profile.email.title": "Email",
   "settings.profile.email.description": "Dùng để đăng nhập vào OpenBot.",
+  "settings.profile.deletion.title": "Xóa tài khoản",
+  "settings.profile.deletion.description":
+    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
+  "settings.profile.deletion.paidPlans": {
+    other: "Bạn đang trả phí cho {count} gói. Hãy hủy trong mục Thanh toán và chờ đến khi hết thời hạn đã thanh toán.",
+  },
+  "settings.profile.deletion.sharedServers": {
+    other:
+      "Bạn đang sở hữu {count} máy chủ có người khác sử dụng. Hãy gỡ những người đó hoặc chuyển quyền sở hữu cho chủ sở hữu mới.",
+  },
+  "settings.profile.deletion.openBilling": "Mở mục Thanh toán",
+  "settings.profile.deletion.action": "Xóa tài khoản",
+  "settings.profile.deletion.scheduledTitle": "Đã lên lịch xóa",
+  "settings.profile.deletion.daysLeft": { other: "Sau {count} ngày" },
+  "settings.profile.deletion.scheduledDescription": "OpenBot sẽ xóa tài khoản của bạn vào ngày {date}.",
+  "settings.profile.deletion.scheduledBlocked":
+    "Nếu vào ngày đó bạn vẫn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng, OpenBot sẽ hủy việc xóa tài khoản.",
+  "settings.profile.deletion.cancel": "Hủy xóa",
+  "settings.profile.deletion.cancelled": "Đã hủy xóa tài khoản. Tài khoản của bạn vẫn được giữ nguyên.",
+  "settings.profile.deletion.loadFailed": "Không tải được trạng thái xóa tài khoản.",
+  "settings.profile.deletion.scheduleFailed": "Không lên lịch xóa tài khoản được. Hãy thử lại.",
+  "settings.profile.deletion.scheduleBlocked":
+    "Bạn chưa thể xóa tài khoản lúc này. Bạn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng.",
+  "settings.profile.deletion.cancelFailed": "Không hủy được việc xóa tài khoản. Hãy thử lại.",
+  "settings.profile.deletion.dialog.title": "Xóa tài khoản của bạn?",
+  "settings.profile.deletion.dialog.description":
+    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
+  "settings.profile.deletion.dialog.timeline": "Điều gì sẽ xảy ra",
+  "settings.profile.deletion.dialog.today": "Hôm nay",
+  "settings.profile.deletion.dialog.todayDetail":
+    "Việc xóa được lên lịch. Bạn vẫn đăng nhập và có thể hủy trong Cài đặt.",
+  "settings.profile.deletion.dialog.endDetail": "OpenBot sẽ xóa tài khoản. Bạn không thể khôi phục sau ngày này.",
+  "settings.profile.deletion.dialog.deleted": "Sẽ bị xóa",
+  "settings.profile.deletion.dialog.deletedProfile": "Hồ sơ, tên và ảnh đại diện của bạn",
+  "settings.profile.deletion.dialog.deletedSessions": "Phiên đăng nhập của bạn trên mọi máy tính và điện thoại",
+  "settings.profile.deletion.dialog.deletedServers":
+    "Kết nối của các máy chủ với OpenBot, tư cách thành viên và các lời mời đang mở của bạn",
+  "settings.profile.deletion.dialog.kept": "Được giữ lại",
+  "settings.profile.deletion.dialog.keptLocal":
+    "Agent, đoạn chat và tệp trên máy tính và máy chủ của bạn. Chúng chưa từng rời khỏi đó.",
+  "settings.profile.deletion.dialog.keptInvoices": "Hóa đơn, theo quy định của pháp luật.",
+  "settings.profile.deletion.dialog.hold": "Nhấn giữ để xóa tài khoản",
+  "settings.profile.deletion.dialog.holdHint": "Giữ nút trong 2 giây.",
   "settings.profile.sessions.title": "Phiên đăng nhập tài khoản",
   "settings.profile.sessions.description":
     "Các phiên vẫn duy trì đăng nhập cho đến khi bạn đăng xuất hoặc ngắt kết nối. Việc ngắt kết nối cũng kết thúc các kết nối từ xa đang hoạt động của tài khoản này.",
@@ -777,6 +822,8 @@ export const messages = {
   "settings.voice.pause.description":
     "Trong cuộc trò chuyện thoại, OpenBot sẽ gửi lời nói của bạn khi bạn ngừng nói trong khoảng thời gian này. Hãy chọn khoảng ngừng dài hơn nếu bạn nói chậm hoặc dừng lại để suy nghĩ. Đàm thoại trực tiếp Codex tự nhận biết lúc kết thúc câu.",
   "settings.voice.pause.seconds": "{seconds} giây",
+  "settings.voice.pause.custom": "Tùy chỉnh",
+  "settings.voice.pause.range": "Nhập từ {min} đến {max} giây.",
   "settings.voice.loadFailed": "Không đọc được danh sách mô hình giọng nói.",
   "settings.voice.saveFailed": "Không lưu được cài đặt giọng nói. Hãy thử lại.",
   "settings.voice.downloadFailed": "Không bắt đầu tải xuống được. Hãy thử lại.",
@@ -814,6 +861,7 @@ export const messages = {
   "settings.voice.speech.model.xai.description":
     "Gửi văn bản phản hồi tới xAI. Dùng khóa API riêng của bạn và xAI tính phí theo lượt sử dụng.",
   "settings.voice.speech.serverSpeaks": "Máy chủ giọng nói của bạn đang đọc to các phản hồi.",
+  "settings.voice.speech.serverVoice": "Máy chủ giọng nói của bạn tạo các câu trả lời bằng giọng nói.",
   "settings.voice.speech.section": "Đọc phản hồi",
   "settings.voice.speech.model.description": "Đọc to phản hồi ngay trên máy tính này bằng 31 ngôn ngữ.",
   "settings.voice.speech.readReplies.title": "Đọc to phản hồi",
@@ -824,8 +872,15 @@ export const messages = {
     "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng giọng nói trực tiếp của OpenAI qua tài khoản Codex bạn đã đăng nhập. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới OpenAI.",
   "settings.voice.speech.codexLive.serverDescription":
     "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng giọng nói trực tiếp của OpenAI qua tài khoản Codex đăng nhập trên máy chủ. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới OpenAI.",
+  "settings.voice.geminiLive.title": "Đàm thoại trực tiếp Gemini",
+  "settings.voice.geminiLive.description":
+    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của bạn. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
+  "settings.voice.geminiLive.serverDescription":
+    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của máy chủ. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
   "settings.voice.speech.speed.title": "Tốc độ",
   "settings.voice.speech.voice.title": "Giọng đọc",
+  "settings.voice.speech.voice.description":
+    "Áp dụng cho cuộc trò chuyện thoại tiếp theo của bạn. Agent có giọng đọc riêng sẽ giữ nguyên giọng đó.",
   "settings.voice.speech.voice.female": "Giọng nữ {number}",
   "settings.voice.speech.voice.male": "Giọng nam {number}",
   "settings.voice.speech.voice.listen": "Nghe thử",
@@ -857,6 +912,7 @@ export const messages = {
   "settings.shortcuts.command.showShortcuts": "Hiện bảng phím tắt",
   "settings.shortcuts.command.openSettings": "Mở cài đặt",
   "settings.shortcuts.command.stopAllAgents": "Dừng tất cả agent",
+  "settings.shortcuts.command.switchAgent": "Đổi agent",
   "settings.shortcuts.command.switchServer": "Chuyển máy chủ",
   "settings.shortcuts.command.zoom": "Thu phóng",
   "settings.shortcuts.refused.invalid": "Hãy thêm phím bổ trợ",
@@ -1074,58 +1130,6 @@ export const messages = {
   "settings.profile.extensionSignIn.snoozedOff": "Đã ẩn cho đến khi bạn bật lại.",
   "settings.profile.extensionSignIn.turnOn": "Bật lại",
   "settings.profile.extensionSignIn.failed": "Không bật lại được yêu cầu đăng nhập.",
-  "settings.profile.deletion.title": "Xóa tài khoản",
-  "settings.profile.deletion.description":
-    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
-  "settings.profile.deletion.paidPlans": {
-    other: "Bạn đang trả phí cho {count} gói. Hãy hủy trong mục Thanh toán và chờ đến khi hết thời hạn đã thanh toán.",
-  },
-  "settings.profile.deletion.sharedServers": {
-    other:
-      "Bạn đang sở hữu {count} máy chủ có người khác sử dụng. Hãy gỡ những người đó hoặc chuyển quyền sở hữu cho chủ sở hữu mới.",
-  },
-  "settings.profile.deletion.openBilling": "Mở mục Thanh toán",
-  "settings.profile.deletion.action": "Xóa tài khoản",
-  "settings.profile.deletion.scheduledTitle": "Đã lên lịch xóa",
-  "settings.profile.deletion.daysLeft": { other: "Sau {count} ngày" },
-  "settings.profile.deletion.scheduledDescription": "OpenBot sẽ xóa tài khoản của bạn vào ngày {date}.",
-  "settings.profile.deletion.scheduledBlocked":
-    "Nếu vào ngày đó bạn vẫn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng, OpenBot sẽ hủy việc xóa tài khoản.",
-  "settings.profile.deletion.cancel": "Hủy xóa",
-  "settings.profile.deletion.cancelled": "Đã hủy xóa tài khoản. Tài khoản của bạn vẫn được giữ nguyên.",
-  "settings.profile.deletion.loadFailed": "Không tải được trạng thái xóa tài khoản.",
-  "settings.profile.deletion.scheduleFailed": "Không lên lịch xóa tài khoản được. Hãy thử lại.",
-  "settings.profile.deletion.scheduleBlocked":
-    "Bạn chưa thể xóa tài khoản lúc này. Bạn đang trả phí cho một gói hoặc sở hữu máy chủ có người khác sử dụng.",
-  "settings.profile.deletion.cancelFailed": "Không hủy được việc xóa tài khoản. Hãy thử lại.",
-  "settings.profile.deletion.dialog.title": "Xóa tài khoản của bạn?",
-  "settings.profile.deletion.dialog.description":
-    "OpenBot sẽ xóa tài khoản của bạn sau {days} ngày kể từ khi bạn xác nhận. Bạn có thể hủy trước thời điểm đó.",
-  "settings.profile.deletion.dialog.timeline": "Điều gì sẽ xảy ra",
-  "settings.profile.deletion.dialog.today": "Hôm nay",
-  "settings.profile.deletion.dialog.todayDetail":
-    "Việc xóa được lên lịch. Bạn vẫn đăng nhập và có thể hủy trong Cài đặt.",
-  "settings.profile.deletion.dialog.endDetail": "OpenBot sẽ xóa tài khoản. Bạn không thể khôi phục sau ngày này.",
-  "settings.profile.deletion.dialog.deleted": "Sẽ bị xóa",
-  "settings.profile.deletion.dialog.deletedProfile": "Hồ sơ, tên và ảnh đại diện của bạn",
-  "settings.profile.deletion.dialog.deletedSessions": "Phiên đăng nhập của bạn trên mọi máy tính và điện thoại",
-  "settings.profile.deletion.dialog.deletedServers":
-    "Kết nối của các máy chủ với OpenBot, tư cách thành viên và các lời mời đang mở của bạn",
-  "settings.profile.deletion.dialog.kept": "Được giữ lại",
-  "settings.profile.deletion.dialog.keptLocal":
-    "Agent, đoạn chat và tệp trên máy tính và máy chủ của bạn. Chúng chưa từng rời khỏi đó.",
-  "settings.profile.deletion.dialog.keptInvoices": "Hóa đơn, theo quy định của pháp luật.",
-  "settings.profile.deletion.dialog.hold": "Nhấn giữ để xóa tài khoản",
-  "settings.profile.deletion.dialog.holdHint": "Giữ nút trong 2 giây.",
-  "settings.voice.pause.custom": "Tùy chỉnh",
-  "settings.voice.pause.range": "Nhập từ {min} đến {max} giây.",
-  "settings.voice.geminiLive.title": "Đàm thoại trực tiếp Gemini",
-  "settings.voice.geminiLive.description":
-    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của bạn. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
-  "settings.voice.geminiLive.serverDescription":
-    "Cuộc trò chuyện thoại với bất kỳ agent nào đều dùng Gemini 4 Live với khóa API Gemini của máy chủ. Giọng nói, yêu cầu của bạn và phản hồi của agent được gửi tới Google.",
-  "settings.voice.speech.voice.description":
-    "Áp dụng cho cuộc trò chuyện thoại tiếp theo của bạn. Agent có giọng đọc riêng sẽ giữ nguyên giọng đó.",
   "settings.googleApps.title": "Ứng dụng Google",
   "settings.googleApps.description": "Các lượt gọi mà agent thực hiện tới Gmail, Google Calendar và Google Drive.",
   "settings.googleApps.loadFailed": "Không tải được mức sử dụng ứng dụng Google.",
