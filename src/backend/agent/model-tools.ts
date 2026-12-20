@@ -229,7 +229,7 @@ function customEndpointModels(
     else if (endpoint.loading)
       message = `${runner} reads the last change of this endpoint after its current task stops.`;
     else if (all.length === 0)
-      message = `${runner} lists no model of this endpoint. The user checks it in ${CUSTOM_PROVIDER_SETTINGS}.`;
+      message = `${runner} lists no model of this endpoint. Check it with openbot.test_custom_provider and fix its address or models with openbot.update_custom_provider when the user asks, or the user checks it in ${CUSTOM_PROVIDER_SETTINGS}.`;
     if (listed.length === 0 && message === undefined && off.length === 0) return [];
     return {
       id: endpoint.id,

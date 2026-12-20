@@ -111,6 +111,16 @@ export const messages = {
   "status.agent.deleteModelProfile":
     "Xóa hồ sơ mô hình {profile}. Các agent đang dùng sẽ quay về mô hình riêng: {agents}. Các thư mục mất hồ sơ mặc định này: {folders}. Không thể hoàn tác thao tác này.",
   "status.agent.modelProfileNone": "không có",
+  "status.agent.createCustomProvider":
+    "Thêm nhà kết nối tùy chỉnh {name} ở {baseUrl}, dùng khóa API {apiKey} và các mô hình {models}. OpenBot sẽ khởi động lại phần chạy mô hình để nạp nhà kết nối này.",
+  "status.agent.updateCustomProvider":
+    "Sửa nhà kết nối tùy chỉnh {name}: địa chỉ {baseUrl}, khóa API {apiKey}, mô hình {models}. Các agent dùng mô hình bị bỏ sẽ chuyển sang mô hình khác. OpenBot sẽ khởi động lại phần chạy mô hình.",
+  "status.agent.deleteCustomProvider":
+    "Xóa nhà kết nối tùy chỉnh {name} ở {baseUrl}. Các agent đang dùng sẽ chuyển sang mô hình khác: {agents}. Không thể hoàn tác thao tác này.",
+  "status.agent.customProviderNoKey": "không có khóa",
+  "status.agent.customProviderKeptKey": "khóa đã lưu (giữ nguyên)",
+  "status.agent.testCustomProvider":
+    "Gửi khóa API {apiKey} tới {baseUrl} để đọc danh sách mô hình. OpenBot không gửi tin nhắn chat nào và không lưu gì.",
   "status.agent.vaultCardFillFrames": "Các trường thẻ nằm trong khung nhúng từ {origins}.",
   "status.agent.linkCardFill":
     "Điền thẻ Link dùng một lần {card} trên {site}. Bạn đã phê duyệt khoản thanh toán này trong Link cho {merchant}.",

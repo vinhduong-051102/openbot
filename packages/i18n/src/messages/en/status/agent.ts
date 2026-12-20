@@ -106,6 +106,16 @@ export const messages = defineMessages("status.agent", {
   "status.agent.deleteModelProfile":
     "Delete the model profile {profile}. Agents that use it go back to their own model: {agents}. Folders that lose it as their default: {folders}. You cannot undo this.",
   "status.agent.modelProfileNone": "none",
+  "status.agent.createCustomProvider":
+    "Add the custom provider {name} at {baseUrl} with the API key {apiKey} and the models {models}. OpenBot restarts the model runtime to load it.",
+  "status.agent.updateCustomProvider":
+    "Change the custom provider {name}: address {baseUrl}, API key {apiKey}, models {models}. Agents on removed models move to another model. OpenBot restarts the model runtime.",
+  "status.agent.deleteCustomProvider":
+    "Delete the custom provider {name} at {baseUrl}. Agents that use it move to another model: {agents}. You cannot undo this.",
+  "status.agent.customProviderNoKey": "no key",
+  "status.agent.customProviderKeptKey": "the saved key (unchanged)",
+  "status.agent.testCustomProvider":
+    "Send the API key {apiKey} to {baseUrl} to read its model list. OpenBot sends no chat message and saves nothing.",
   "status.agent.vaultCardFillFrames": "The card fields are in frames from {origins}.",
   "status.agent.linkCardFill":
     "Fill the one-time Link card {card} on {site}. You approved this payment in Link for {merchant}.",

@@ -106,7 +106,7 @@ export function AgentEventBridge() {
     });
   };
   const backdropPage = { ...agentBackdropPage, isReader };
-  const { applyAgentStatus, refreshAgentProviders } = useProviders();
+  const { applyAgentStatus, refreshAgentProviders, refreshActiveCustomProviders } = useProviders();
   const {
     agentList,
     setModelOptions,
@@ -200,6 +200,7 @@ export function AgentEventBridge() {
       case "status":
         applyAgentStatus(event.status);
         if (event.status.phase === "ready" || event.status.phase === "blocked") readModelOptions();
+        refreshActiveCustomProviders();
         return;
       case "usage-changed":
         applyAccountUsage(event.usage);

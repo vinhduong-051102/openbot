@@ -44,6 +44,8 @@ class ModelServerTimeout extends Schema.TaggedError<ModelServerTimeout>()("Model
 
 class ModelServerRejected extends Schema.TaggedError<ModelServerRejected>()("ModelServerRejected", {
   message: Schema.String,
+  /** The HTTP status when the server answered with an error status. */
+  status: Schema.optionalKey(Schema.Number),
 }) {}
 
 class InvalidModelList extends Schema.TaggedError<InvalidModelList>()("InvalidModelList", {
@@ -94,6 +96,7 @@ export const probeModels = Effect.fn("ModelServerProbe.probe")(function* (
         if (!response.ok) {
           return yield* new ModelServerRejected({
             message: sourceText("error.provider.discoveryHttp", { host, status: String(response.status) }),
+            status: response.status,
           });
         }
         const text = yield* readLimited(response, host);

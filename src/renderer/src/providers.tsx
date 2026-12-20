@@ -129,6 +129,29 @@ const Providers = createSimpleContext({
       if (providerAdminServerId()) return hostCustomProviders.customProviders();
       return undefined;
     }
+    let customProviderRead: "idle" | "reading" | "again" = "idle";
+    function refreshActiveCustomProviders(): void {
+      if (customProviderRead !== "idle") {
+        customProviderRead = "again";
+        return;
+      }
+      const store =
+        activeServer()?.kind === "local"
+          ? localCustomProviders
+          : providerAdminServerId()
+            ? hostCustomProviders
+            : undefined;
+      if (!store) return;
+      customProviderRead = "reading";
+      void store
+        .refreshCustomProviders()
+        .catch(() => undefined)
+        .finally(() => {
+          const again = customProviderRead === "again";
+          customProviderRead = "idle";
+          if (again) refreshActiveCustomProviders();
+        });
+    }
     const hostEditsCustomProviders = createMemo(() =>
       serverSupportsCapability(activeServer(), CUSTOM_PROVIDER_EDIT_CAPABILITY),
     );
@@ -627,6 +650,7 @@ const Providers = createSimpleContext({
       customAgentsServerId,
       hostCustomAgents,
       activeCustomProviders,
+      refreshActiveCustomProviders,
       refreshingProviders,
       applyAgentStatus,
       connectProvider,

@@ -230,6 +230,11 @@ import {
 } from "./credit-media-tools";
 import { CRM_TOOL_NAMES, handleCrmTool } from "./crm-tool";
 import {
+  CUSTOM_PROVIDER_TOOL_NAMES,
+  type CustomProviderToolHooks,
+  handleCustomProviderTool,
+} from "./custom-provider-tools";
+import {
   type AgentCustomWidgets,
   CUSTOM_WIDGET_TOOL,
   CustomWidgetInputFailed,
@@ -652,6 +657,7 @@ export interface OpenBotToolRouterOptions {
   feedbackWithdrawal?: FeedbackWithdrawal | undefined;
   serverClaims?: AgentServerClaims | null | undefined;
   browserProfiles?: (() => AgentBrowserProfiles | null) | undefined;
+  customProviders?: (() => CustomProviderToolHooks | null) | undefined;
   agentFolders?: (() => AgentFolderGrants | null) | undefined;
   crm?: (() => CrmHandle | null) | undefined;
   crmAgentVisibleToMembers?: ((agentId: string) => boolean) | undefined;
@@ -783,6 +789,7 @@ export class OpenBotToolRouter {
   readonly #routineRunTurns = new Map<string, RoutineRunTurn>();
   readonly #serverClaims: AgentServerClaims | null;
   readonly #browserProfiles: () => AgentBrowserProfiles | null;
+  readonly #customProviders: () => CustomProviderToolHooks | null;
   readonly #agentFolders: () => AgentFolderGrants | null;
   readonly #crm: () => CrmHandle | null;
   readonly #crmAgentVisibleToMembers: (agentId: string) => boolean;
@@ -863,6 +870,7 @@ export class OpenBotToolRouter {
     this.#feedbackWithdrawal = options.feedbackWithdrawal ?? null;
     this.#serverClaims = options.serverClaims ?? null;
     this.#browserProfiles = options.browserProfiles ?? (() => null);
+    this.#customProviders = options.customProviders ?? (() => null);
     this.#agentFolders = options.agentFolders ?? (() => null);
     this.#crm = options.crm ?? (() => null);
     this.#crmAgentVisibleToMembers = options.crmAgentVisibleToMembers ?? (() => true);
@@ -1318,6 +1326,7 @@ export class OpenBotToolRouter {
               });
             const correctableTool =
               PROFILE_TOOL_NAMES.has(tool) ||
+              CUSTOM_PROVIDER_TOOL_NAMES.has(tool) ||
               CHANNEL_AGENT_TOOL_NAMES.has(tool) ||
               SIDEBAR_TOOL_NAMES.has(tool) ||
               tool.startsWith("channel_") ||
@@ -1622,6 +1631,56 @@ export class OpenBotToolRouter {
       automatic ? { actionId: EMAIL_SEND_ACTION_ID, afterMs: EMAIL_AUTO_SEND_AFTER_MS, allowed: true } : undefined,
     );
     return null;
+  });
+
+  readonly #customProviderTool = Effect.fn("OpenBotToolRouter.customProviderTool")(function* (
+    this: OpenBotToolRouter,
+    client: AgentClient,
+    request: AppServerRequest,
+    params: DynamicToolCallParams,
+    senderAgentId: string,
+  ) {
+    const threadId = this.#conversation.publicThreadId(senderAgentId, params.threadId);
+    if (this.#messaging.store.linkForThread(threadId))
+      return openBotToolFailure(
+        `${params.tool} does not work in an external chat. Ask the user to manage custom providers in OpenBot.`,
+      );
+    if (!this.#requestersCanAdminister(senderAgentId, params.turnId))
+      return openBotToolFailure(
+        "Only an owner or admin of this OpenBot server can manage custom providers. Ask them to do it.",
+      );
+    const providers = this.#customProviders();
+    if (!providers) return openBotToolFailure("Custom providers are not available in this OpenBot.");
+    return yield* handleCustomProviderTool(params, {
+      providers,
+      listAgents: () => this.#hooks.listAgents(),
+      apiKey: (name) => this.#savedApiKeyValue(senderAgentId, name),
+      approve: (reason) => this.#ownerApproval(client, request, params, senderAgentId, reason),
+    });
+  });
+
+  /** Reads the value of a saved API key by name for a server-side request. It never reaches the agent. */
+  readonly #savedApiKeyValue = Effect.fn("OpenBotToolRouter.savedApiKeyValue")(function* (
+    this: OpenBotToolRouter,
+    agentId: string,
+    name: string,
+  ) {
+    const vault = this.#vaultItems;
+    if (vault) yield* vault.reload();
+    const vaultValue = vault?.ready() ? vault.apiKeys(agentId).find((key) => key.name === name)?.value : undefined;
+    let value = vaultValue?.trim() || null;
+    if (!value && this.#apiKeys) {
+      const saved = (yield* this.#apiKeys
+        .list(agentId)
+        .pipe(Effect.catch(() => Effect.succeed<SavedApiKey[]>([])))).find((key) => key.name === name);
+      if (saved)
+        value =
+          (yield* Effect.tryPromise(() => readFile(saved.path, "utf8")).pipe(
+            Effect.catch(() => Effect.succeed("")),
+          )).trim() || null;
+    }
+    if (value) registerSecretValue(value);
+    return value;
   });
 
   readonly #sendGmailDraft = Effect.fn("OpenBotToolRouter.sendGmailDraft")(function* (
@@ -2998,6 +3057,9 @@ export class OpenBotToolRouter {
         approve: (reason) => this.#ownerApproval(client, request, params, senderAgentId, reason),
       });
     }
+
+    if (CUSTOM_PROVIDER_TOOL_NAMES.has(params.tool))
+      return yield* this.#customProviderTool(client, request, params, senderAgentId);
 
     if (params.tool === "start_new_chat") {
       const agent = this.#store.list().find((candidate) => candidate.id === senderAgentId);

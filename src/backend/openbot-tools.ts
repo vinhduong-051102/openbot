@@ -36,6 +36,13 @@ import { setCommitCoAuthorToolSchema } from "./agent/commit-co-author-tool";
 import { CREDIT_MEDIA_TOOL_DEFINITIONS } from "./agent/credit-media-tools";
 import { CRM_TOOL_DEFINITIONS } from "./agent/crm-tool";
 import {
+  createCustomProviderToolSchema,
+  deleteCustomProviderToolSchema,
+  listCustomProvidersToolSchema,
+  testCustomProviderToolSchema,
+  updateCustomProviderToolSchema,
+} from "./agent/custom-provider-tools";
+import {
   CUSTOM_WIDGET_TOOL,
   CUSTOM_WIDGET_TOOL_DESCRIPTION,
   customWidgetToolSchema,
@@ -646,6 +653,36 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     description:
       "Delete a model profile when the user asks. The owner approves a card that lists the agents and folders that use it. Its agents go back to their own model, and folders lose it as their default. It cannot be undone.",
     shape: deleteModelProfileToolSchema.shape,
+  },
+  {
+    name: "list_custom_providers",
+    description:
+      "List custom providers (OpenAI-compatible APIs): id, name, base URL, hasApiKey and models. Read-only; owner or admin only.",
+    shape: listCustomProvidersToolSchema.shape,
+  },
+  {
+    name: "create_custom_provider",
+    description:
+      "Add a custom provider when the user asks, with models from test_custom_provider. Omit apiKeyName only for a server without a key. The owner approves a card. It gives no model to an agent.",
+    shape: createCustomProviderToolSchema.shape,
+  },
+  {
+    name: "update_custom_provider",
+    description:
+      "Change a custom provider when the user asks; models replaces the list, and omitting apiKeyName keeps the saved key. A base URL on another server needs apiKeyName again. The owner approves a card.",
+    shape: updateCustomProviderToolSchema.shape,
+  },
+  {
+    name: "delete_custom_provider",
+    description:
+      "Delete a custom provider when the user asks. The owner approves a card listing the agents that move to another model.",
+    shape: deleteCustomProviderToolSchema.shape,
+  },
+  {
+    name: "test_custom_provider",
+    description:
+      "Read the model ids at baseUrl + /models, for a saved providerId or a new baseUrl and apiKeyName. Sends no chat message and changes nothing.",
+    shape: testCustomProviderToolSchema.shape,
   },
   {
     name: "start_new_chat",

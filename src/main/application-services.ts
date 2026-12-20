@@ -92,6 +92,7 @@ import {
 } from "electron";
 import { toAgentRemovalFailed } from "../backend/agent/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/cli-code-login";
+import type { CustomProviderToolHooks } from "../backend/agent/custom-provider-tools";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosted-site-coordinator";
 import { toMcpGatewayFailed } from "../backend/agent/mcp-gateway";
 import { ModelProfileStore } from "../backend/agent/model-profile-store";
@@ -295,6 +296,7 @@ import { type CustomAgentChanges, createCustomAgentChanges } from "./custom-agen
 import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./custom-agent-store";
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
 import { CustomProviderStore } from "./custom-provider-store";
+import { createCustomProviderToolHooks } from "./custom-provider-tool-hooks";
 import { DASHBOARD_PAGE_PUBLISH_FOLDER, DashboardPagePublisher } from "./dashboard-page-publisher";
 import { DashboardPagesService } from "./dashboard-pages-service";
 import { DashboardService } from "./dashboard-service";
@@ -1860,6 +1862,7 @@ export async function createApplicationServices({
   });
   let browserProxyStatusChanged = () => {};
   let agentBrowserProfiles: BrowserProfileService | null = null;
+  let customProviderToolHooks: CustomProviderToolHooks | null = null;
   let browserMemberName: (memberId: string) => string | null = () => null;
   let crmHandle: CrmHandle | null = null;
   let emailHandle: EmailService | null = null;
@@ -2934,6 +2937,7 @@ export async function createApplicationServices({
     agentApiKeys,
     localSkillTools: () => localSkillTools(skills),
     browserProfiles: () => agentBrowserProfiles,
+    customProviderTools: () => customProviderToolHooks,
     agentFolders: () => agentFolders,
     clientBrowser,
     clientComputer,
@@ -3880,6 +3884,12 @@ export async function createApplicationServices({
     customProviders,
     providerRuntimes,
     refreshModelReasoning: () => modelReasoning.refresh().pipe(Effect.map(({ changed }) => changed)),
+  });
+  customProviderToolHooks = createCustomProviderToolHooks({
+    changes: customProviderChanges,
+    store: customProviders,
+    detection: providerDetection,
+    changed: () => service.notifyProviderSettingsChanged(),
   });
   modelReasoningWait = Effect.runFork(
     Effect.gen(function* () {

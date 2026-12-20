@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.91.3] - 2026-12-20
+
+### Added
+
+- Custom providers: agents can now list, create, update, delete and test custom model providers from chat (list_custom_providers, create_custom_provider, update_custom_provider, delete_custom_provider, test_custom_provider). API keys are referenced by name only and are never shown. Creating, changing or deleting a provider, and testing with an API key, each ask the owner to confirm first. Settings > Providers refreshes by itself after a change.
+
 ## [0.91.2] - 2026-12-18
 
 ### Changed
