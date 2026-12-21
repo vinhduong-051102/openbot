@@ -372,6 +372,15 @@
     --agent-avatar-outline: var(--openbot-bg-control-hover);
   }
 }
+/* The base button style is `flex: 0 0 auto`, so the channel title button never
+   shrinks: a long description overflows the side-panel-narrowed header and runs
+   under the "Channel settings" tab. Let it shrink so the ellipsis on
+   .channel-header-copy h1 / .channel-header-title takes effect. */
+.channel-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
 .channel-header-copy {
   display: flex;
   min-width: 0;

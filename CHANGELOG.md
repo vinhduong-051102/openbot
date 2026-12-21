@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.91.4] - 2026-12-21
+
+### Fixed
+
+- Kênh: khi mở bảng bên phải, dòng mô tả dài của kênh không còn chạy xuống dưới nút "Cài đặt kênh" nữa. Tiêu đề kênh giờ co lại theo chỗ trống và mô tả bị cắt bằng dấu "…".
+
 ## [0.91.3] - 2026-12-20
 
 ### Added
