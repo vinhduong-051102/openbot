@@ -57,6 +57,19 @@ export const messages = {
   "connector.github.disconnectEffectKeptHost": "Đoạn chat, tệp và bộ nhớ agent vẫn giữ nguyên trên {host}.",
   "connector.github.keepConnected": "Giữ kết nối",
   "connector.github.close": "Đóng",
+  "connector.github.accountsTitle": "Tài khoản",
+  "connector.github.accountsDescription":
+    "Agent dùng tài khoản truy cập được từng kho mã. Tài khoản đầu tiên là mặc định.",
+  "connector.github.addAccount": "Thêm tài khoản",
+  "connector.github.addAccountHint":
+    "GitHub đã mở trong trình duyệt. Hãy đăng nhập ở đó bằng tài khoản cần thêm, rồi nhập mã.",
+  "connector.github.removeAccount": "Gỡ",
+  "connector.github.removeAccountLabel": "Gỡ @{login}",
+  "connector.github.removeAccountConfirmTitle": "Gỡ @{login}?",
+  "connector.github.removeAccountConfirmDescription":
+    "Agent sẽ mất quyền vào các kho mã mà chỉ @{login} truy cập được. Các tài khoản GitHub khác vẫn được kết nối.",
+  "connector.github.disconnectAllDescription": "Ngắt kết nối sẽ gỡ mọi tài khoản GitHub khỏi máy tính này.",
+  "connector.github.disconnectAllDescriptionHost": "Ngắt kết nối sẽ gỡ mọi tài khoản GitHub khỏi {host}.",
   "connector.dangerZone": "Vùng nguy hiểm",
   "connector.statusUnknown": "Không rõ",
   "connector.readFailed": "OpenBot không thể đọc trạng thái của kết nối này.",

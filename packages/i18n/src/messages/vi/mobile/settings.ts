@@ -376,6 +376,9 @@ export const messages = {
   "mobile.settings.notificationRules.kind.channelHint": "Có tin nhắn mới trong kênh bạn đã tham gia.",
   "mobile.settings.notificationRules.kind.thread": "Phản hồi trong luồng",
   "mobile.settings.notificationRules.kind.threadHint": "Có phản hồi trong luồng phụ mà bạn theo dõi.",
+  "mobile.settings.notificationRules.onlyMyAgents": "Chỉ agent của tôi",
+  "mobile.settings.notificationRules.onlyMyAgentsFooter":
+    "Tắt thông báo của các agent mà vai trò chỉ giao cho thành viên khác. Câu hỏi và yêu cầu duyệt của các agent đó cũng bị tắt.",
   "mobile.settings.notificationRules.exceptionsTitle": "Ngoại lệ",
   "mobile.settings.notificationRules.exceptionsFooter":
     "Một agent, một máy chủ hoặc một kênh có thể có loại thông báo, thiết bị và tắt tiếng riêng.",
@@ -672,10 +675,12 @@ export const messages = {
   "mobile.settings.voice.recognition.groq": "Groq Whisper large-v3 turbo",
   "mobile.settings.voice.models.description.parakeetUltra": "Ít lỗi hơn Parakeet v3, trong cùng 25 ngôn ngữ châu Âu.",
   "mobile.settings.voice.models.description.zipformerThai": "Chỉ tiếng Thái. Nhỏ gọn và nhanh.",
+  "mobile.settings.voice.models.description.lomasubOpen": "Chỉ tiếng Thái. Ít lỗi hơn Zipformer Thai.",
   "mobile.settings.voice.models.description.senseVoice":
     "Tiếng Trung, tiếng Quảng Đông, tiếng Nhật, tiếng Hàn và tiếng Anh. Nhanh.",
   "mobile.settings.voice.recognition.parakeetUltra": "Parakeet Ultra",
   "mobile.settings.voice.recognition.zipformerThai": "Zipformer Thai",
+  "mobile.settings.voice.recognition.lomasubOpen": "Lomasub-open",
   "mobile.settings.voice.recognition.senseVoice": "SenseVoice Small",
   "mobile.settings.voice.models.description.scribe": "Hơn 90 ngôn ngữ. Gửi giọng nói của bạn tới ElevenLabs.",
   "mobile.settings.voice.models.description.serverListen":

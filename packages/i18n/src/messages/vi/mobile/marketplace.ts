@@ -113,6 +113,7 @@ export const messages = {
   "mobile.marketplace.app.connected": "Đã kết nối",
   "mobile.marketplace.app.connectedHint":
     "Các agent của bạn có thể dùng ứng dụng này. Quản lý trong cài đặt MCP của máy chủ.",
+  "mobile.marketplace.app.connectAgainHint": "Máy chủ vẫn giữ phiên đăng nhập. Để thêm ứng dụng, hãy làm lại bước đó.",
   "mobile.marketplace.app.connectFailed": "Ứng dụng chưa kết nối được.",
   "mobile.marketplace.app.linkInvalid": "Hãy dùng liên kết https trên {hostname}.",
   "mobile.marketplace.app.docs": "Lấy khoá",

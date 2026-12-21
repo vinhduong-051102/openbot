@@ -2,6 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/agent";
 
 export const messages = {
+  "error.agent.followUpsChange": "Không thể thay đổi Chủ động. Hãy kiểm tra quyền truy cập rồi thử lại.",
+  "error.agent.followUpsStale": "Chủ động đã được thay đổi trên thiết bị khác. Hãy tải lại.",
+  "error.agent.followUpsRead": "Không thể tải Chủ động.",
   "error.agent.historyUnavailable":
     "Không có lịch sử cho yêu cầu này. Hãy đọc lại lịch sử gần đây hoặc dùng channel_history khi làm việc trên kênh.",
   "error.agent.historyArgumentsInvalid":

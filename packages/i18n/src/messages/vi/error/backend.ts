@@ -419,6 +419,12 @@ export const messages = {
     "Máy chủ MCP đã từ chối yêu cầu này, nhưng phiên đăng nhập vào nó vẫn còn hiệu lực. Có thể tài khoản không dùng được công cụ này, hoặc đăng nhập chưa cấp đủ quyền truy cập cần thiết. Người dùng có thể xem gói và quyền truy cập của tài khoản tại dịch vụ, hoặc đăng nhập lại vào máy chủ trong OpenBot và cho phép mọi quyền truy cập mà nó yêu cầu.",
   "error.backend.mcpOAuthScopeNeeded":
     "Máy chủ MCP cần nhiều quyền truy cập hơn cho yêu cầu này so với đăng nhập hiện cấp. Phiên đăng nhập vẫn được giữ cho các công cụ khác. Người dùng phải đăng nhập lại vào máy chủ trong OpenBot và cho phép quyền truy cập mà nó yêu cầu.",
+  "error.backend.mcpApprovalDeclined":
+    "Người dùng đã không duyệt thao tác này trong OpenBot nên ứng dụng đã không thực hiện. Đừng thử lại trừ khi người dùng yêu cầu.",
+  "error.backend.mcpApprovalClosed":
+    "Yêu cầu duyệt cho thao tác này đã đóng trước khi người dùng trả lời nên ứng dụng đã không thực hiện. Hãy hỏi người dùng trước khi thử lại.",
+  "error.backend.mcpApprovalNobodyAnswers":
+    "Ứng dụng này cần người dùng duyệt thao tác này, nhưng trong cuộc trò chuyện này không ai trả lời yêu cầu duyệt được, ví dụ cuộc trò chuyện qua ứng dụng nhắn tin, hoặc khi OpenBot không biết cuộc chat nào đã gọi. Ứng dụng đã không thực hiện. Hãy nhờ người dùng làm việc này trong một cuộc chat OpenBot hoặc ngay trong ứng dụng đó.",
   "error.backend.mcpApprovalUnavailable":
     "Ứng dụng này cần người dùng phê duyệt thao tác này, nhưng agent này chưa thể hiện phê duyệt. Chưa có gì thay đổi. Người dùng có thể làm thao tác này trong chính ứng dụng, ví dụ trên trang web của nó.",
   "error.backend.mcpServerUnreachable": "OpenBot không thể kết nối tới máy chủ. Hãy kiểm tra URL và mạng của bạn.",

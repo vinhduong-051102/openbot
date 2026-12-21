@@ -17,6 +17,8 @@ export const messages = {
   "error.voice.transcriptionTimedOut": "Quá trình chuyển giọng nói thành văn bản đã quá thời gian chờ.",
   "error.voice.prepareRequired":
     "Tính năng chuyển giọng nói thành văn bản cục bộ không khả dụng. Hãy chạy `bun run voice:prepare` rồi khởi động lại OpenBot.",
+  "error.voice.runtimeLoadFailed":
+    "Không khởi động được tính năng chuyển giọng nói thành chữ trên máy. Hãy cập nhật OpenBot, hoặc chọn mô hình đọc chính tả trên đám mây hay máy chủ giọng nói trong Cài đặt → Giọng nói.",
   "error.voice.transcriptionFailed": "OpenBot không thể chuyển bản ghi âm này thành văn bản.",
   "error.voice.notUnderstood":
     "OpenBot không hiểu được bản ghi này. Hãy nói lại, hoặc kiểm tra ngôn ngữ và mô hình nhận dạng giọng nói trong Cài đặt → Giọng nói.",

@@ -283,7 +283,5 @@ export const messages = {
   "agentSettings.modelProfile.manage": "Quản lý",
   "agentSettings.modelProfile.activeNote":
     "Agent đang dùng hồ sơ dùng chung {name} (tự chuyển chủ động theo ngưỡng % hạn mức), nên Mô hình dự phòng riêng lẻ tạm ẩn khi đang gắn hồ sơ.",
-  "agentSettings.modelProfile.emptyNote":
-    "Dùng Hồ sơ mô hình để áp dụng chung cho nhiều agent và chuyển chủ động theo % hạn mức còn lại. Nếu chỉ muốn chỉnh lẻ cho agent này hoặc bật chế độ hỏi trước khi chuyển lúc chạm 100%, hãy dùng Mô hình dự phòng bên dưới.",
   "agentSettings.modelProfile.fromGroup": "Theo nhóm {group}",
 } as const satisfies PartialTranslation<typeof source>;

@@ -49,7 +49,6 @@ export const messages = {
   "modelProfiles.moveUp": "Đưa bậc {position} lên",
   "modelProfiles.moveDown": "Đưa bậc {position} xuống",
   "modelProfiles.removeEntry": "Xóa bậc {position}",
-  "modelProfiles.thresholdLabel": "Ngưỡng chuyển",
   "modelProfiles.thresholdHint":
     "Chuyển sang bậc kế tiếp khi hạn mức còn lại bằng hoặc thấp hơn mức % này. Đặt 0% nếu chỉ chuyển khi chạm trần hoặc gặp lỗi.",
   "modelProfiles.thresholdPrimaryLabel": "Ngưỡng 5 giờ",
@@ -82,7 +81,6 @@ export const messages = {
   "modelProfiles.fallback.limitOrError": "{from} chạm giới hạn hoặc lỗi, đang dùng {to} theo profile",
   "modelProfiles.fallback.limitOrErrorNamed": "{from} chạm giới hạn hoặc lỗi, đang dùng {to} theo profile {profile}",
   "modelProfiles.fallback.generic": "Đang chạy bậc dự phòng {to} (bậc {tier}) theo profile {profile}",
-  "modelProfiles.fallback.cause": "{cause} · đang dùng {to}",
   "modelProfiles.group.menu": "Hồ sơ mô hình…",
   "modelProfiles.group.title": "Áp dụng hồ sơ mô hình cho nhóm",
   "modelProfiles.group.description":

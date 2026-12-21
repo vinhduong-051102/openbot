@@ -25,6 +25,7 @@ export const messages = {
   "prompt.approval.agentWorkspace": "Không gian làm việc của agent",
   "prompt.approval.allow": "Cho phép",
   "prompt.approval.alwaysAllow": "Luôn cho phép",
+  "prompt.approval.allowForRequest": "Cho phép cho yêu cầu này",
   "prompt.approval.deny": "Từ chối",
   "prompt.approval.cut":
     "Thẻ này chỉ hiển thị phần đầu của yêu cầu nên chỉ có nút Từ chối. Nếu nút Cho phép không sớm xuất hiện, hãy cập nhật OpenBot trên máy chủ.",

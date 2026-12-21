@@ -19,6 +19,11 @@ export const messages = {
   "mobile.link.plugin.description": "Xem plugin này trên trang web OpenBot.",
   "mobile.link.plugin.openFailed": "Không thể mở trang plugin.",
   "mobile.link.plugin.view": "Xem plugin",
+  "mobile.link.email.title": "Mở thư này trên máy tính",
+  "mobile.link.email.description":
+    "Trang Email nằm trong OpenBot trên máy tính của bạn. Bạn cũng có thể mở thư trong trình duyệt.",
+  "mobile.link.email.browser": "Mở trong trình duyệt",
+  "mobile.link.email.openFailed": "Không thể mở thư trong trình duyệt.",
   "mobile.link.unavailable.title": "Liên kết không khả dụng",
   "mobile.link.unavailable.description":
     "Liên kết này không hợp lệ, không còn khả dụng hoặc không được hỗ trợ trên thiết bị di động.",

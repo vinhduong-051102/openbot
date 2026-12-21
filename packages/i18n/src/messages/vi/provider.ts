@@ -330,6 +330,8 @@ export const messages = {
   "provider.settings.removeCredentials": "OpenBot sẽ xóa thông tin đăng nhập của tài khoản này khỏi máy tính này.",
   "provider.settings.disconnectTitle": "Ngắt kết nối {name}?",
   "provider.settings.disconnectOthers": "Các tài khoản {provider} khác sẽ chờ cho đến khi bạn kết nối lại {provider}.",
+  "provider.settings.disconnectBackup":
+    "{agents} sẽ dùng mô hình dự phòng nếu có sẵn. Nếu không, các agent này không chạy được cho đến khi bạn đăng nhập lại.",
   "provider.settings.disconnectLocal":
     "OpenBot sẽ đăng xuất {provider} trên máy tính này. {provider} CLI trong terminal của bạn cũng sẽ đăng xuất.",
   "provider.settings.disconnectHost": "OpenBot sẽ đăng xuất {provider} trên máy chủ.",

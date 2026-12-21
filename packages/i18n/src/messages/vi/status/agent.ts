@@ -2,6 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.followUpsFailedTitle": "Sửa các kiểm tra trên {pull}",
+  "status.agent.followUpsFailedReason": "Một kiểm tra GitHub đã thất bại ở commit mới nhất.",
   "status.agent.mcpSignInPage":
     "{name} yêu cầu bạn đăng nhập trên `{address}`. [Đăng nhập]({url}), sau đó chọn Tiếp tục.",
   "status.agent.mcpSignInPageDoneDetail": "Agent sẽ thử lại yêu cầu.",

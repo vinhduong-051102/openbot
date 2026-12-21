@@ -45,6 +45,13 @@ export const messages = {
   "sitePage.connect.restartHint": "Trong OpenBot, mở {marketplace}, chọn {apps}, chọn {name}, rồi chọn {connect}.",
   "sitePage.connect.notOpened":
     "Khởi động OpenBot rồi thử lại. Nếu máy tính này chưa có OpenBot, hãy tải xuống và kết nối {name} từ ứng dụng.",
+  "sitePage.mcpReturn.sending": "Đang gửi thông tin đăng nhập về OpenBot…",
+  "sitePage.mcpReturn.sent": "Thẻ OpenBot của bạn sẽ hoàn tất đăng nhập. Bạn có thể đóng thẻ này.",
+  "sitePage.mcpReturn.pasteTitle": "Hoàn tất đăng nhập trong OpenBot",
+  "sitePage.mcpReturn.pasteBody":
+    "Không có thẻ OpenBot nào trong trình duyệt này nhận lượt đăng nhập này. Hãy sao chép địa chỉ này và dán vào cửa sổ đăng nhập của OpenBot.",
+  "sitePage.mcpReturn.copy": "Sao chép địa chỉ",
+  "sitePage.mcpReturn.copied": "Đã sao chép địa chỉ",
   "sitePage.openApp.title": "Chưa mở được ứng dụng?",
   "sitePage.openApp.dismiss": "Để sau",
   "sitePage.billing.pageTitle": "Thanh toán OpenBot",

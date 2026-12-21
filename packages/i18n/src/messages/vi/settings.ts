@@ -23,6 +23,27 @@ export const messages = {
   "settings.codeFont.title": "Phông chữ mã nguồn",
   "settings.codeFont.description": "Phông chữ của mã nguồn, terminal và đường dẫn tệp.",
   "settings.codeFont.default": "Mặc định",
+  "settings.textWeight.title": "Độ đậm chữ",
+  "settings.textWeight.description": "Độ dày nét chữ của văn bản.",
+  "settings.textWeight.light": "Mảnh",
+  "settings.textWeight.regular": "Thường",
+  "settings.textWeight.medium": "Vừa",
+  "settings.letterSpacing.title": "Khoảng cách chữ",
+  "settings.letterSpacing.description": "Khoảng cách giữa các chữ cái của văn bản.",
+  "settings.letterSpacing.tight": "Hẹp",
+  "settings.letterSpacing.regular": "Bình thường",
+  "settings.letterSpacing.wide": "Rộng",
+  "settings.chatTextSize.title": "Cỡ chữ trong chat",
+  "settings.chatTextSize.description": "Kích thước chữ của tin nhắn trong các cuộc chat.",
+  "settings.chatTextSize.small": "Nhỏ",
+  "settings.chatTextSize.regular": "Bình thường",
+  "settings.chatTextSize.large": "Lớn",
+  "settings.chatTextSize.larger": "Lớn hơn",
+  "settings.chatLineSpacing.title": "Giãn dòng trong chat",
+  "settings.chatLineSpacing.description": "Khoảng cách giữa các dòng của tin nhắn chat.",
+  "settings.chatLineSpacing.compact": "Gọn",
+  "settings.chatLineSpacing.regular": "Bình thường",
+  "settings.chatLineSpacing.relaxed": "Thoáng",
   "settings.motion.title": "Chuyển động",
   "settings.backgroundBlur.title": "Làm mờ nền",
   "settings.backgroundBlur.description": "Làm mờ phía sau menu và hộp thoại. Mặc định tắt trên máy tính không có GPU.",
@@ -101,6 +122,8 @@ export const messages = {
   "settings.keepRunning.description": "Giữ các tác vụ đang hoạt động tiếp tục chạy sau khi bạn đóng cửa sổ.",
   "settings.menuBar.title": "Hiển thị OpenBot trên thanh menu",
   "settings.menuBar.description": "Mở hoặc thoát OpenBot từ biểu tượng trên thanh menu.",
+  "settings.showInDock.title": "Hiện OpenBot trên Dock",
+  "settings.showInDock.description": "Khi tắt, biểu tượng trên Dock chỉ hiện khi có cửa sổ OpenBot đang mở.",
   "settings.keepAwake.title": "Giữ máy tính không ngủ",
   "settings.keepAwake.description": "Các tác vụ định kỳ chạy đúng giờ khi máy tính cắm nguồn. Màn hình vẫn có thể tắt.",
   "settings.keepAwakeOnBattery.title": "Cả khi dùng pin",
@@ -229,6 +252,10 @@ export const messages = {
     "Bật từng loại thông báo bạn muốn nhận. Đây là mặc định cho tất cả máy chủ, agent và kênh.",
   "settings.notificationRules.groupNeedsMe": "Khi agent cần tôi",
   "settings.notificationRules.groupUpdates": "Cập nhật",
+  "settings.notificationRules.groupAgents": "Agent",
+  "settings.notificationRules.onlyMyAgents": "Chỉ agent của tôi",
+  "settings.notificationRules.onlyMyAgentsDetail":
+    "Tắt thông báo của các agent mà vai trò chỉ giao cho thành viên khác. Câu hỏi và yêu cầu duyệt của các agent đó cũng bị tắt.",
   "settings.notificationRules.kindInput": "Câu hỏi",
   "settings.notificationRules.kindInputDetail": "Agent hỏi bạn điều gì đó và chờ phản hồi.",
   "settings.notificationRules.kindApproval": "Phê duyệt",
@@ -403,6 +430,13 @@ export const messages = {
     "Bật: siêu dữ liệu sử dụng và độ ổn định được gửi tới hệ thống phân tích tự vận hành của OpenBot kèm ID tài khoản và email của bạn, cùng các trang web bạn và agent truy cập, việc dùng công cụ và bản tóm tắt thiết lập hằng ngày. Tắt: chỉ dữ liệu sử dụng cơ bản như số lượt và số token được gửi kèm ID cài đặt ngẫu nhiên. Đoạn chat, tệp và prompt không bao giờ được gửi đi.",
   "settings.analytics.webDescription":
     "Bật: siêu dữ liệu sử dụng và độ ổn định được gửi tới hệ thống phân tích tự vận hành của OpenBot kèm ID tài khoản và email của bạn. Tắt: cùng siêu dữ liệu đó chỉ gửi kèm ID cài đặt ngẫu nhiên. Đoạn chat, tệp và prompt không bao giờ được gửi đi. Cài đặt này áp dụng cho trình duyệt này.",
+  "settings.telemetryOff.title": "Tắt toàn bộ dữ liệu đo lường",
+  "settings.telemetryOff.description":
+    "Ứng dụng này và máy chủ trên máy tính này không gửi đi dữ liệu sử dụng hay báo cáo lỗi nào. OpenBot xóa mã cài đặt ngẫu nhiên.",
+  "settings.telemetryOff.confirmTitle": "Tắt toàn bộ dữ liệu đo lường?",
+  "settings.telemetryOff.confirmDescription":
+    "OpenBot ngừng gửi mọi dữ liệu sử dụng và báo cáo lỗi từ ứng dụng này và từ máy chủ trên máy tính này. Khi có lỗi, chúng tôi sẽ không thấy được nên sẽ sửa chậm hơn.",
+  "settings.telemetryOff.confirm": "Tắt",
   "settings.tab.general.title": "Chung",
   "settings.tab.general.description": "Chọn cách hoạt động của đoạn chat và dữ liệu OpenBot chia sẻ.",
   "settings.tab.agents.title": "Agent",
@@ -652,6 +686,8 @@ export const messages = {
   "settings.profile.sessions.kind.hostedServer": "Máy chủ đám mây",
   "settings.profile.sessions.hostedServerNote":
     "Ngắt kết nối sẽ đăng xuất máy chủ này. Hãy khởi động lại máy chủ để đăng nhập lại.",
+  "settings.profile.sessions.hostedServerPoolNote":
+    "Máy chủ này luôn được giữ đăng nhập. Để xóa máy chủ, hãy mở Thanh toán.",
   "settings.profile.sessions.details": "{kind} · Đăng nhập {signedIn} · Hoạt động {lastActive}",
   "settings.profile.sessions.disconnectLabel": "Ngắt kết nối phiên {name} từ {signedIn}",
   "settings.profile.sessions.loadFailed": "Không tải được các phiên tài khoản. Hãy thử lại.",
@@ -992,10 +1028,13 @@ export const messages = {
   "settings.voice.model.senseVoice.description":
     "Nhanh. Hỗ trợ tiếng Trung, tiếng Quảng Đông, tiếng Nhật, tiếng Hàn và tiếng Anh.",
   "settings.voice.model.zipformerThai.description": "Nhanh. Chỉ tiếng Thái. Dung lượng tải nhỏ.",
+  "settings.voice.model.lomasubOpen.description": "Ít lỗi hơn Zipformer Thai. Chỉ tiếng Thái. Chậm hơn.",
   "settings.voice.language.findsItself":
     "Mô hình này tự nhận diện ngôn ngữ nói. Để chọn cố định ngôn ngữ, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.language.thaiOnly":
     "Zipformer Thai chỉ nhận diện tiếng Thái. Để chọn ngôn ngữ khác, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
+  "settings.voice.language.lomasubThaiOnly":
+    "Lomasub-open chỉ nhận dạng tiếng Thái. Để chọn ngôn ngữ, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
   "settings.voice.languages.title": "Ngôn ngữ ưu tiên",
   "settings.voice.languages.description":
     "Các mô hình hỗ trợ tốt những ngôn ngữ này sẽ hiện lên đầu dưới dạng đề xuất.",

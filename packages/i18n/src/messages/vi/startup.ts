@@ -26,6 +26,11 @@ export const messages = {
   "startup.newerDataLoopBody":
     "Một phiên bản OpenBot mới hơn đã lưu dữ liệu của bạn và phiên bản này ({version}) không thể mở dữ liệu đó. OpenBot {loopVersion} đã dừng trước khi mở nhiều lần liên tiếp nên không được cài đặt lại.\n\nHãy cài đặt phiên bản mới hơn {loopVersion} khi có sẵn. Để được trợ giúp, hãy mở hướng dẫn.\n\nDữ liệu cục bộ của bạn không bị đặt lại hay ghi đè.",
   "startup.newerDataReleases": "Xem bản phát hành",
+  "startup.windowBlockedTitle": "OpenBot không mở được cửa sổ",
+  "startup.windowBlockedBody":
+    "Có thể phần mềm bảo mật trên máy này đã chặn cửa sổ OpenBot. Hãy cài bản OpenBot mới nhất rồi mở lại. Nếu OpenBot vẫn không mở, hãy thêm OpenBot.exe vào danh sách ứng dụng tin cậy trong phần mềm bảo mật. Smart App Control trong Windows Security không có tùy chọn cho việc này.\n\nDữ liệu trên máy của bạn không bị đặt lại hay ghi đè.",
+  "startup.windowBlockedUpdatingBody":
+    "Có thể phần mềm bảo mật trên máy này đã chặn cửa sổ OpenBot. OpenBot sẽ cài bản mới nhất rồi tự mở lại.\n\nDữ liệu trên máy của bạn không bị đặt lại hay ghi đè.",
   "startup.recoveryWindowTitle": "Khôi phục OpenBot",
   "startup.recoveryTitle": "OpenBot không mở được",
   "startup.recoveryBody": {

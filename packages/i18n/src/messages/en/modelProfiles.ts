@@ -48,7 +48,6 @@ export const messages = defineMessages("modelProfiles", {
   "modelProfiles.moveUp": "Move tier {position} up",
   "modelProfiles.moveDown": "Move tier {position} down",
   "modelProfiles.removeEntry": "Remove tier {position}",
-  "modelProfiles.thresholdLabel": "Switch threshold",
   "modelProfiles.thresholdHint":
     "Switch to next tier when remaining quota is at or below this %. Set 0% for limit/error only.",
   "modelProfiles.thresholdPrimaryLabel": "5-hour threshold",
@@ -81,7 +80,6 @@ export const messages = defineMessages("modelProfiles", {
   "modelProfiles.fallback.limitOrError": "{from} hit limit or error, using {to} via profile",
   "modelProfiles.fallback.limitOrErrorNamed": "{from} hit limit or error, using {to} via {profile}",
   "modelProfiles.fallback.generic": "Running on fallback {to} (tier {tier}) via {profile}",
-  "modelProfiles.fallback.cause": "{cause} · using {to}",
   "modelProfiles.group.menu": "Model profile…",
   "modelProfiles.group.title": "Apply model profile to folder",
   "modelProfiles.group.description":

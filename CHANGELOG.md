@@ -6,6 +6,18 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.92.1] - 2026-12-21
+
+### Changed
+
+- Gộp bản upstream 0.92.0 vào bản riêng: có thêm màn Chủ động (Nhắc việc), Truy cập MCP mới trên điện thoại, nhiều tài khoản GitHub, sao chép liên kết thư Email và các tùy chọn chữ trong Cài đặt. Các thay đổi riêng của bản này vẫn được giữ.
+- Tiếng Việt: dịch thêm 296 dòng chữ mới từ upstream (Chủ động, Máy chủ trên điện thoại, Cài đặt, Email, GitHub và thông báo lỗi), nên các màn này không còn hiện tiếng Anh.
+- Bỏ 3 dòng chữ cũ của Hồ sơ mô hình không còn được dùng ở đâu.
+
+### Fixed
+
+- Kênh: khi mở bảng bên phải, dòng mô tả dài của kênh không còn chạy xuống dưới nút "Cài đặt kênh" (giữ nguyên bản sửa từ 0.91.4).
+
 ## [0.91.4] - 2026-12-21
 
 ### Fixed

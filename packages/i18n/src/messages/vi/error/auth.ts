@@ -23,6 +23,8 @@ export const messages = {
   "error.auth.invalidAccountDeletion": "Dịch vụ tài khoản trả về trạng thái xóa tài khoản không hợp lệ.",
   "error.auth.codeNotSent": "OpenBot không thể gửi mã đăng nhập.",
   "error.auth.emailUndeliverable": "Email gửi tới địa chỉ này bị trả lại. Hãy kiểm tra địa chỉ hoặc dùng email khác.",
+  "error.auth.hostedServerSessionProtected":
+    "Không thể ngắt kết nối phiên của máy chủ này. Để xóa máy chủ, hãy mở Thanh toán.",
   "error.auth.deliveryTimeout":
     "OpenBot không thể xác nhận việc gửi mã kịp thời. Mã vẫn có thể đến; hãy kiểm tra hộp thư trước khi gửi lại.",
   "error.auth.deliveryInterrupted":

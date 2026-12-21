@@ -12,6 +12,8 @@ export const messages = {
   "error.connector.githubOffline":
     "OpenBot không thể kết nối tới GitHub. Hãy kiểm tra kết nối mạng và cài đặt DNS của máy tính hoặc máy chủ chạy OpenBot, sau đó thử lại.",
   "error.connector.githubExpired": "Kết nối GitHub đã hết hạn. Hãy kết nối lại GitHub.",
+  "error.connector.githubTooManyAccounts":
+    "OpenBot chỉ kết nối được tối đa {limit} tài khoản GitHub. Hãy gỡ bớt một tài khoản trước.",
   "error.connector.githubFileUnreadable": "Không thể đọc tệp kết nối GitHub.",
   "error.connector.githubFileTooLarge": "Tệp kết nối GitHub quá lớn.",
   "error.connector.linkDenied": "Đăng nhập Link đã bị từ chối.",
