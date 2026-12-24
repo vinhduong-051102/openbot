@@ -122,6 +122,9 @@ const Settings = Schema.Struct({
       agentKeys: Schema.Array(Key).check(Schema.isMaxLength(INPUT_LIMITS.hostAgents)),
       channelKeys: Schema.optionalKey(Schema.Array(Key).check(Schema.isMaxLength(TRANSFER_CHANNELS))),
       parent: Schema.optionalKey(name(128)),
+      // Not checked here: a value of a newer version must not refuse the settings.
+      color: Schema.optionalKey(Schema.Unknown),
+      icon: Schema.optionalKey(Schema.Unknown),
     }),
   ).check(Schema.isMaxLength(64)),
   routineFlows: Schema.Array(

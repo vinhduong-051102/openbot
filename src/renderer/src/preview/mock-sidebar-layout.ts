@@ -4,6 +4,7 @@ import {
   type SidebarSection,
   sidebarFolderParents,
   sidebarFolderTreeOrder,
+  sidebarSectionStyle,
 } from "@openbot/contracts/ipc";
 
 export function applySidebarLayoutAction(
@@ -14,13 +15,14 @@ export function applySidebarLayoutAction(
   const parents = sidebarFolderParents(next);
   return {
     ...next,
-    sections: next.sections.map(({ id, name }) => withParent({ id, name }, parents.get(id))),
+    sections: next.sections.map((section) => withParent(section, parents.get(section.id))),
     order: sidebarFolderTreeOrder(next.order, parents),
   };
 }
 
 function withParent(section: SidebarSection, parentId: string | undefined): SidebarSection {
-  return parentId === undefined ? { id: section.id, name: section.name } : { ...section, parentId };
+  const { parentId: _parentId, ...rest } = section;
+  return parentId === undefined ? rest : { ...rest, parentId };
 }
 
 function applyFlatAction(layout: SidebarLayoutSnapshot, action: SidebarLayoutAction): SidebarLayoutSnapshot {
@@ -45,6 +47,23 @@ function applyFlatAction(layout: SidebarLayoutSnapshot, action: SidebarLayoutAct
       sections: layout.sections.map((section) =>
         section.id === action.sectionId ? { ...section, name: action.name.trim() } : section,
       ),
+    };
+  }
+  if (action.type === "set-style") {
+    return {
+      ...layout,
+      revision,
+      sections: layout.sections.map((section) => {
+        if (section.id !== action.sectionId) return section;
+        const { color, icon, ...rest } = section;
+        return {
+          ...rest,
+          ...sidebarSectionStyle({
+            color: action.color === undefined ? color : action.color,
+            icon: action.icon === undefined ? icon : action.icon,
+          }),
+        };
+      }),
     };
   }
   if (action.type === "delete") {

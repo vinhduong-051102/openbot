@@ -1,4 +1,10 @@
-import type { SetSidebarPinsInput, SidebarPin, SidebarPinsSnapshot } from "@openbot/contracts/ipc";
+import type {
+  SetSidebarPinsInput,
+  SidebarLayoutAction,
+  SidebarLayoutSnapshot,
+  SidebarPin,
+  SidebarPinsSnapshot,
+} from "@openbot/contracts/ipc";
 import {
   normalizeSidebarPinnedItems,
   reownSidebarPinnedItems,
@@ -20,18 +26,16 @@ import {
   writeSidebarFolderPins,
   writeSidebarPins,
 } from "./sidebar-pins-storage";
-import {
-  readSidebarSectionStyles,
-  type SidebarSectionStylesByServer,
-  writeSidebarSectionStyles,
-} from "./sidebar-section-styles-storage";
+import { readSidebarSectionStyles, writeSidebarSectionStyles } from "./sidebar-section-styles-storage";
 import { readSidebarCollapsed, type SidebarCollapsedByServer, writeSidebarCollapsed } from "./sidebar-sections-storage";
 import { readSidebarTabs, type SidebarTabsByServer, writeSidebarTabs } from "./sidebar-tabs-storage";
 
 export function createSidebarPreferences(options: {
   scope: () => string;
   folderPinsSupported: () => boolean;
+  layout: () => SidebarLayoutSnapshot;
   sync?: SidebarPinSync;
+  sectionStyleSync?: SidebarSectionStyleSync;
 }) {
   let pinsByServer = readSidebarPins();
   const [sidebarPinsByServer, setSidebarPinsByServer] = createSignal<SidebarPinsByServer>(pinsByServer);
@@ -42,9 +46,8 @@ export function createSidebarPreferences(options: {
     readSidebarCollapsed(),
   );
   const [sidebarTabsByServer, setSidebarTabsByServer] = createSignal<SidebarTabsByServer>(readSidebarTabs());
-  const [sidebarSectionStylesByServer, setSidebarSectionStylesByServer] = createSignal<SidebarSectionStylesByServer>(
-    readSidebarSectionStyles(),
-  );
+  const [localSectionStylesByServer, setLocalSectionStylesByServer] = createSignal(readSidebarSectionStyles());
+  const seedingSectionStyleScopes = new Set<string>();
   const pendingScopes = readPendingSidebarPinScopes();
   const localChanges = new Map<string, number>();
 
@@ -54,23 +57,64 @@ export function createSidebarPreferences(options: {
   );
   const collapsedSidebarSectionIds = createMemo(() => sidebarCollapsedByServer()[options.scope()] ?? []);
   const sidebarTabIds = createMemo((): readonly string[] | undefined => sidebarTabsByServer()[options.scope()]);
-  const sidebarSectionStyles = createMemo<SidebarSectionStylesMap>(
-    () => sidebarSectionStylesByServer()[options.scope()] ?? {},
-  );
+  const serverSectionStyles = createMemo(() => layoutSectionStyles(options.layout()));
+  /** A style from before the server kept them stays visible until the server has one for that section. */
+  const sidebarSectionStyles = createMemo<SidebarSectionStylesMap>(() => ({
+    ...localSectionStylesByServer()[options.scope()],
+    ...serverSectionStyles(),
+  }));
 
-  function setSidebarSectionStyle(sectionId: string, style: SidebarSectionStyle | null): void {
-    const serverId = options.scope();
+  /** Reads the storage first: another window can have moved its styles to the server. */
+  function storeLocalSectionStyle(scope: string, sectionId: string, style: SidebarSectionStyle | null): void {
+    const next = readSidebarSectionStyles();
+    const { [sectionId]: _replaced, ...styles } = next[scope] ?? {};
+    if (style) styles[sectionId] = style;
+    if (Object.keys(styles).length > 0) next[scope] = styles;
+    else delete next[scope];
+    writeSidebarSectionStyles(next);
+    setLocalSectionStylesByServer(next);
+  }
+
+  async function setSidebarSectionStyle(sectionId: string, style: SidebarSectionStyle | null): Promise<void> {
+    const scope = options.scope();
     const clean = normalizeSidebarSectionStyle(style);
-    setSidebarSectionStylesByServer((current) => {
-      const serverStyles = { ...(current[serverId] ?? {}) };
-      if (clean) serverStyles[sectionId] = clean;
-      else delete serverStyles[sectionId];
-      const next = { ...current };
-      if (Object.keys(serverStyles).length > 0) next[serverId] = serverStyles;
-      else delete next[serverId];
-      writeSidebarSectionStyles(next);
-      return next;
-    });
+    const sync = options.sectionStyleSync;
+    // A saved frame can show a server style before the connection tells what the host supports.
+    if (!sync || !(sync.supports(scope) || serverSectionStyles()[sectionId])) {
+      storeLocalSectionStyle(scope, sectionId, clean);
+      return;
+    }
+    await sync.set(scope, setStyleAction(sectionId, clean));
+    storeLocalSectionStyle(scope, sectionId, null);
+  }
+
+  function forgetSidebarSectionStyle(sectionId: string): void {
+    const scope = options.scope();
+    if (localSectionStylesByServer()[scope]?.[sectionId]) storeLocalSectionStyle(scope, sectionId, null);
+  }
+
+  /**
+   * Moves the styles that this device kept to the server. A section that has a style on the server keeps
+   * it. A local style goes away only after the server has one, so a failure leaves it for the next load.
+   */
+  async function syncActiveServerSectionStyles(): Promise<void> {
+    const sync = options.sectionStyleSync;
+    const scope = options.scope();
+    if (!sync?.supports(scope) || seedingSectionStyleScopes.has(scope)) return;
+    const sectionIds = Object.keys(readSidebarSectionStyles()[scope] ?? {});
+    if (sectionIds.length === 0) return;
+    seedingSectionStyleScopes.add(scope);
+    try {
+      let layout = await sync.read(scope);
+      for (const sectionId of sectionIds) {
+        const style = readSidebarSectionStyles()[scope]?.[sectionId];
+        if (!style || !layout.sections.some((section) => section.id === sectionId)) continue;
+        if (!layoutSectionStyles(layout)[sectionId]) layout = await sync.set(scope, setStyleAction(sectionId, style));
+        storeLocalSectionStyle(scope, sectionId, null);
+      }
+    } finally {
+      seedingSectionStyleScopes.delete(scope);
+    }
   }
 
   function setSidebarTabIds(tabIds: string[]): void {
@@ -240,6 +284,8 @@ export function createSidebarPreferences(options: {
     collapseSidebarSection,
     sidebarSectionStyles,
     setSidebarSectionStyle,
+    forgetSidebarSectionStyle,
+    syncActiveServerSectionStyles,
     sidebarTabIds,
     setSidebarTabIds,
     pinnedSidebarItems,
@@ -262,6 +308,25 @@ export interface SidebarPinSync {
   read(scope: string): Promise<SidebarPinsSnapshot>;
   set(scope: string, pins: SetSidebarPinsInput): Promise<SidebarPinsSnapshot>;
   seed(scope: string, pins: SetSidebarPinsInput): Promise<SidebarPinsSnapshot>;
+}
+
+export interface SidebarSectionStyleSync {
+  supports(scope: string): boolean;
+  read(scope: string): Promise<SidebarLayoutSnapshot>;
+  set(scope: string, action: SidebarLayoutAction): Promise<SidebarLayoutSnapshot>;
+}
+
+function layoutSectionStyles(layout: SidebarLayoutSnapshot): SidebarSectionStylesMap {
+  return Object.fromEntries(
+    layout.sections.flatMap((section) => {
+      const style = normalizeSidebarSectionStyle(section);
+      return style ? [[section.id, style] as const] : [];
+    }),
+  );
+}
+
+function setStyleAction(sectionId: string, style: SidebarSectionStyle | null): SidebarLayoutAction {
+  return { type: "set-style", sectionId, color: style?.color ?? null, icon: style?.icon ?? null };
 }
 
 function withScopeItems(

@@ -109,6 +109,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Diese Verbindung kann nicht zeigen, woher die Modelle eines Anbieters kommen.",
   "error.team.routineFlowStopUnsupported": "Diese Verbindung kann keinen Routinelauf stoppen.",
+  "error.team.sidebarFolderStylesUnsupported": "Diese Verbindung unterstützt keine Farben und Symbole für Ordner.",
   "error.team.sidebarFoldersUnsupported": "Diese Verbindung unterstützt keine Ordner in Ordnern.",
   "error.team.libraryFoldersUnsupported": "Diese Verbindung unterstützt keine Bibliotheksordner.",
   "error.team.dashboardUnsupported": "Diese Verbindung unterstützt das Dashboard nicht.",

@@ -97,6 +97,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "החיבור הזה אינו יכול למצוא את שרתי המודלים והסוכנים של השרת.",
   "error.team.providerModelSourceUnsupported": "החיבור הזה אינו יכול להראות מאיפה מגיעים המודלים של ספק.",
   "error.team.routineFlowStopUnsupported": "החיבור הזה לא יכול לעצור הרצה של שגרה.",
+  "error.team.sidebarFolderStylesUnsupported": "צבעים וסמלים של תיקיות אינם נתמכים בחיבור הזה.",
   "error.team.sidebarFoldersUnsupported": "תיקיות בתוך תיקיות אינן נתמכות בחיבור הזה.",
   "error.team.libraryFoldersUnsupported": "תיקיות הספרייה אינן נתמכות בחיבור הזה.",
   "error.team.dashboardUnsupported": "לוח המחוונים אינו נתמך בחיבור הזה.",

@@ -1018,6 +1018,17 @@ takes a `parentId`, and `nest` puts a folder with its folders in a parent before
 moves the folders and chats of the folder to its parent; at the top level the chats have no folder.
 The store refuses a fourth level, a folder that goes into itself, and a sibling of another parent.
 
+A folder can have a `color` and an `icon` (`SIDEBAR_SECTION_COLORS`, `SIDEBAR_SECTION_ICONS`), shared by
+all members of the server. `set-style` changes them: an absent field stays, and null removes it. The
+store drops an unknown value at load. The optional `sidebar-folder-styles-v1` capability, protocol 10
+only, adds the fields and the action to the `sidebar-folders-v1` routes, event and sync row. For a peer
+without it, `peerSidebarFolders` removes the fields and the host refuses `set-style`.
+
+Before, each device kept the styles in `localStorage` (`openbot:sidebar-section-styles:v1`). The renderer
+still does this for a host without the capability. With it, `syncActiveServerSectionStyles` moves the
+saved styles to the server at connect. It fills only a folder with no color and no icon, and removes
+the local copy of a folder only when the server has a style for it.
+
 The renderer shows folders when the server can nest them (`foldersSupported`). A nested header shows
 "Parent / Name", and the headers stay at the top when the list scrolls. A joined desktop, the web
 client and the mobile app use the optional `sidebar-folders-v1` capability
@@ -1028,8 +1039,8 @@ released actions, `parentId` on `create`, and `nest`. A peer with the capability
 the top level, and its changes keep the parents. The iPhone app shows nested folders as one list,
 as the desktop does: "Parent / Name", a folder icon, and the unread count of a closed folder. A closed
 folder hides the folders in it. With the capability, its folder menu has "New folder inside" and
-"Move to" (`nest`). An instance transfer creates each folder at the top level, because its
-file has no field for the parent.
+"Move to" (`nest`). An instance transfer keeps the parent, the color and the icon of each folder. A folder
+that the other computer already has by name keeps its own color and icon; the import fills only an empty one.
 
 On the desktop app, ⌘1-9 (Ctrl+1-9 on Windows and Linux) opens the first nine agents in the
 order that the user arranged: pinned agents, then the folders (`sidebarAgentOrder`). The "Needs you"

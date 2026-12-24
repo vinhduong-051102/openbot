@@ -98,6 +98,7 @@ const ServerScope = createSimpleContext({
       loadLayout: loadSidebarLayout,
       reconcileActiveServerPins,
       syncActiveServerPins,
+      syncActiveServerSectionStyles,
     } = useSidebar();
     const { setGlobalSearchVisibility, selectAgent, openAgentMessage } = useNavigation();
     const { conversations, clearRecentReplies, requestConversationRead, applyConversationReads, isAgentChatOpen } =
@@ -289,6 +290,7 @@ const ServerScope = createSimpleContext({
         );
       if (!syncResumes && server && serverSupportsCapability(server, SIDEBAR_PINS_CAPABILITY))
         void syncActiveServerPins().catch(() => undefined);
+      void syncActiveServerSectionStyles().catch(() => undefined);
       if (!syncResumes && server && serverSupportsCapability(server, AGENT_HIDDEN_CAPABILITY)) {
         reads.push(
           serversPort()

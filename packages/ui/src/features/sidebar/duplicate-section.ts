@@ -1,5 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { SidebarLayoutAction, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
+import { type SidebarLayoutAction, type SidebarLayoutSnapshot, sidebarSectionStyle } from "@openbot/contracts/ipc";
 
 export interface SectionDuplicateDeps {
   layout: SidebarLayoutSnapshot;
@@ -54,6 +54,11 @@ export async function duplicateSection(deps: SectionDuplicateDeps, sectionId: st
     added.find((section) => section.name.toLocaleLowerCase() === name.toLocaleLowerCase()) ??
     (added.length === 1 ? added[0] : undefined);
   if (!created) throw new Error("The new sidebar section is missing.");
+  const style = sidebarSectionStyle(source);
+  if (style.color || style.icon) {
+    layout = await deps.mutateLayout({ type: "set-style", sectionId: created.id, ...style });
+    if (!layout) return null;
+  }
   for (const agentId of copied) {
     const copy = await deps.duplicateAgent(agentId);
     if (!copy) return null;

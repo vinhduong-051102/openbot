@@ -60,6 +60,7 @@ import { FOCUS_USE_CAPABILITY } from "@openbot/contracts/team-protocol/focus-use
 import { HOST_APPEARANCE_CAPABILITY, type ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
 import { HOST_RESTART_CAPABILITY } from "@openbot/contracts/team-protocol/host-restart-v1";
 import { MESSAGE_DELETE_CAPABILITY } from "@openbot/contracts/team-protocol/message-delete-v1";
+import { SIDEBAR_FOLDER_STYLES_CAPABILITY } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
 import {
   SIDEBAR_FOLDER_PINS_CAPABILITY,
   SIDEBAR_PINS_CAPABILITY,
@@ -881,6 +882,7 @@ export function createWebWorkspace(
   const pinScope = () => (state.host ? `${props.accountId}:${state.host.hostId}` : "");
   const pinScopes = new Set<string>();
   const folderPinScopes = new Set<string>();
+  const folderStyleScopes = new Set<string>();
   const openHostPins = (scope: string) => {
     const pins = runtime.sidebarPins;
     if (!pins || scope !== pinScope()) throw new Error(currentText().t("error.team.sidebarPinsUnsupported"));
@@ -889,6 +891,19 @@ export function createWebWorkspace(
   const preferences = createSidebarPreferences({
     scope: pinScope,
     folderPinsSupported: () => state.capabilities.includes(SIDEBAR_FOLDER_PINS_CAPABILITY),
+    layout: () => state.sidebarLayout,
+    sectionStyleSync: {
+      supports: (scope) => folderStyleScopes.has(scope),
+      read: async (scope) => {
+        const read = runtime.getSidebarLayout;
+        if (!read || scope !== pinScope()) throw new Error(currentText().t("webClient.error.sidebarLayout"));
+        return read();
+      },
+      set: async (scope, action) => {
+        if (scope !== pinScope()) throw new Error(currentText().t("webClient.error.sidebarLayout"));
+        return applySidebarLayoutAction(action);
+      },
+    },
     sync: {
       supports: (scope) => pinScopes.has(scope),
       supportsFolderPins: (scope) => folderPinScopes.has(scope),
@@ -1100,6 +1115,18 @@ export function createWebWorkspace(
     if (!capabilities.includes("sidebar-layout") || !read)
       return { ...defaultSidebarLayout(), agentOrder: [...agentIds] };
     return read();
+  }
+  async function applySidebarLayoutAction(action: SidebarLayoutAction): Promise<SidebarLayoutSnapshot> {
+    const mutate = runtime.mutateSidebarLayout;
+    if (state.status !== "online" || !state.capabilities.includes("sidebar-layout") || !mutate)
+      throw new Error(currentText().t("webClient.error.sidebarLayout"));
+    const current = generation;
+    const layout = await mutate(action);
+    if (!disposed && current === generation)
+      setState((draft) => {
+        if (layout.revision >= draft.sidebarLayout.revision) draft.sidebarLayout = layout;
+      });
+    return layout;
   }
   async function readUserHiddenAgents(capabilities: readonly string[]): Promise<HiddenAgent[]> {
     const read = runtime.listHiddenAgents;
@@ -1643,8 +1670,11 @@ export function createWebWorkspace(
       else pinScopes.delete(pinScope());
       if (capabilities.includes(SIDEBAR_FOLDER_PINS_CAPABILITY)) folderPinScopes.add(pinScope());
       else folderPinScopes.delete(pinScope());
+      if (capabilities.includes(SIDEBAR_FOLDER_STYLES_CAPABILITY)) folderStyleScopes.add(pinScope());
+      else folderStyleScopes.delete(pinScope());
       preferences.reconcileActiveServerPins(agents.map((agent) => agent.id));
       void preferences.syncActiveServerPins().catch(() => undefined);
+      void preferences.syncActiveServerSectionStyles().catch(() => undefined);
       const wanted = selectedId ?? previousSelected;
       const first = agents.find((agent) => agent.id === wanted) ?? agents[0];
       const opened = first ? select(first.id) : null;
@@ -2650,17 +2680,10 @@ export function createWebWorkspace(
       });
     },
     async mutateSidebarLayout(action: SidebarLayoutAction) {
-      if (state.status !== "online" || !state.capabilities.includes("sidebar-layout")) {
-        throw new Error(currentText().t("webClient.error.sidebarLayout"));
-      }
-      const mutate = runtime.mutateSidebarLayout;
-      if (!mutate) throw new Error(currentText().t("webClient.error.sidebarLayout"));
       const current = generation;
-      const layout = await mutate(action);
-      if (disposed || current !== generation) return;
-      setState((draft) => {
-        if (layout.revision >= draft.sidebarLayout.revision) draft.sidebarLayout = layout;
-      });
+      await applySidebarLayoutAction(action);
+      if (action.type === "delete" && !disposed && current === generation)
+        preferences.forgetSidebarSectionStyle(action.sectionId);
     },
     async duplicateAgent(agentId: string): Promise<void> {
       if (state.status !== "online" || !state.capabilities.includes("agent-duplication")) return;

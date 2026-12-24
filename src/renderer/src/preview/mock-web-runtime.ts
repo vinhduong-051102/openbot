@@ -1,6 +1,10 @@
 import { CHANNEL_CHATS_CAPABILITY } from "@openbot/contracts/ipc";
 import { MESSAGE_DELETE_CAPABILITY } from "@openbot/contracts/team-protocol/message-delete-v1";
 import { MESSAGE_PINS_CAPABILITY } from "@openbot/contracts/team-protocol/message-pins-v1";
+import {
+  SIDEBAR_FOLDER_STYLES_CAPABILITY,
+  SIDEBAR_FOLDERS_CAPABILITY,
+} from "@openbot/contracts/team-protocol/sidebar-folders-v1";
 import type { WebRuntimeFactory } from "../features/web-client/web-client-context";
 import type { WebRuntimeEvents, WebWorkspaceRuntime } from "../features/web-client/web-runtime";
 import { createMockOpenBot, type MockOpenBotControls } from "./mock-openbot";
@@ -60,6 +64,8 @@ export function mockWebRuntimeFor(mock: MockOpenBotControls, events: WebRuntimeE
         "agent-create-model",
         "agent-duplication",
         "sidebar-layout",
+        SIDEBAR_FOLDERS_CAPABILITY,
+        SIDEBAR_FOLDER_STYLES_CAPABILITY,
         CHANNEL_CHATS_CAPABILITY,
         MESSAGE_DELETE_CAPABILITY,
         MESSAGE_PINS_CAPABILITY,

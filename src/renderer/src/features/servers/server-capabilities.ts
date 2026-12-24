@@ -142,6 +142,7 @@ export function serverSupportsCapability(
       capability === "host-shared-instructions-v1" ||
       capability === "agent-access-v1" ||
       capability === "sidebar-folders-v1" ||
+      capability === "sidebar-folder-styles-v1" ||
       capability === "library-folders-v1" ||
       capability === "server-audit-v1" ||
       capability === "server-recap-v1" ||

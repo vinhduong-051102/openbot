@@ -98,6 +98,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "To połączenie nie może znaleźć serwerów modeli i agentów serwera.",
   "error.team.providerModelSourceUnsupported": "To połączenie nie może pokazać, skąd pochodzą modele dostawcy.",
   "error.team.routineFlowStopUnsupported": "To połączenie nie może zatrzymać uruchomienia rutyny.",
+  "error.team.sidebarFolderStylesUnsupported": "To połączenie nie obsługuje kolorów ani ikon folderów.",
   "error.team.sidebarFoldersUnsupported": "To połączenie nie obsługuje folderów w folderach.",
   "error.team.libraryFoldersUnsupported": "To połączenie nie obsługuje folderów Biblioteki.",
   "error.team.dashboardUnsupported": "To połączenie nie obsługuje Pulpitu.",

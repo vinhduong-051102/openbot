@@ -15,6 +15,7 @@ import {
   sidebarFolderHeight,
   sidebarFolderParents,
   sidebarFolderTreeOrder,
+  sidebarSectionStyle,
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { isUuidV4, legacyAgentId } from "@openbot/contracts/validation";
@@ -248,10 +249,7 @@ function withFolderTree(layout: SidebarLayoutSnapshot): SidebarLayoutSnapshot {
   const parents = sidebarFolderParents(layout);
   return {
     ...layout,
-    sections: layout.sections.map(({ id, name }) => {
-      const parentId = parents.get(id);
-      return parentId === undefined ? { id, name } : { id, name, parentId };
-    }),
+    sections: layout.sections.map((section) => withParent(section, parents.get(section.id))),
     order: sidebarFolderTreeOrder(layout.order, parents),
   };
 }
@@ -300,6 +298,22 @@ function applyFlatSidebarLayoutAction(
         revision: current.revision + 1,
         sections: current.sections.map((candidate) =>
           candidate.id === section.id ? { ...candidate, name } : candidate,
+        ),
+      };
+    }
+    case "set-style": {
+      const section = requireCustomSection(current, action.sectionId);
+      const { color: previousColor, icon: previousIcon, ...rest } = section;
+      const style = sidebarSectionStyle({
+        color: action.color === undefined ? previousColor : action.color,
+        icon: action.icon === undefined ? previousIcon : action.icon,
+      });
+      if (style.color === previousColor && style.icon === previousIcon) return current;
+      return {
+        ...current,
+        revision: current.revision + 1,
+        sections: current.sections.map((candidate) =>
+          candidate.id === section.id ? { ...rest, ...style } : candidate,
         ),
       };
     }
@@ -439,9 +453,8 @@ function validSectionName(name: string, existing: readonly SidebarSection[]): st
 }
 
 function withParent(section: SidebarSection, parentId: string | undefined): SidebarSection {
-  return parentId === undefined
-    ? { id: section.id, name: section.name }
-    : { id: section.id, name: section.name, parentId };
+  const { parentId: _parentId, ...rest } = section;
+  return parentId === undefined ? rest : { ...rest, parentId };
 }
 
 function folderDepth(layout: SidebarLayoutSnapshot, sectionId: string): number {
@@ -515,6 +528,7 @@ function snapshotFromLegacyStored(stored: LegacyStoredSidebarLayout): Omit<Sideb
   };
 }
 
-function storedSection({ id, name, parentId }: SidebarSection): SidebarSection {
-  return isString(parentId) ? { id, name, parentId } : { id, name };
+function storedSection(section: SidebarSection): SidebarSection {
+  const { id, name, parentId } = section;
+  return { id, name, ...(isString(parentId) ? { parentId } : {}), ...sidebarSectionStyle(section) };
 }

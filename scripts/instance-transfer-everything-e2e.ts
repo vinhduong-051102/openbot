@@ -35,7 +35,9 @@ import { completeLines } from "./complete-lines";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/instance-transfer-everything-e2e");
 const root = await mkdtemp(join(tmpdir(), "openbot-transfer-everything-"));
-const fakeCodex = join(root, "codex");
+const fakeCodexScript = join(root, "codex");
+// Windows cannot start a script with a shebang line, so a launcher runs it there.
+const fakeCodex = process.platform === "win32" ? `${fakeCodexScript}.cmd` : fakeCodexScript;
 const fakeLog = join(root, "codex.jsonl");
 const home = join(root, "home");
 
@@ -59,6 +61,7 @@ const { WorkflowStore } = await import("../src/backend/workflows/workflow-store"
 const { workflowScheduleDueAt } = await import("../src/backend/workflows/workflow-triggers");
 const { telegramTriggerMatches } = await import("../src/backend/workflows/telegram-matching");
 const { HostEventsService } = await import("../src/main/host-events-service");
+const { SidebarLayoutStore } = await import("../src/backend/sidebar-layout-store");
 
 const HISTORY_MARK = "the blue notebook is on the second shelf";
 
@@ -223,6 +226,7 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
     },
     accountPrincipal: () => "account-1",
   });
+  const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
   const positions = new Map<string, { nodeKey: string; x: number; y: number }[]>();
   const pins = new Set<string>();
   const folderPins = new Set<string>();
@@ -392,8 +396,8 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
       saveCustomProvider: () => Effect.void,
       customAgents: () => Effect.succeed([]),
       providersOff: () => AGENT_PROVIDERS.filter((provider) => provider !== "codex"),
-      sidebar: () => ({ revision: 0, sections: [], order: [], agentAssignments: {}, agentOrder: [] }),
-      mutateSidebar: () => Effect.die("The check has no sidebar sections."),
+      sidebar: () => sidebar.getSnapshot(),
+      mutateSidebar: (action) => sidebar.mutate(action, agents.sidebarChatIds()),
       routineFlowLinks: () => Effect.succeed([]),
       connectRoutineFlow: () => Effect.die("The check has no routine flows."),
       routineFlowPositions: (agentId) => Effect.succeed(positions.get(agentId) ?? []),
@@ -435,6 +439,7 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
     identity,
     library,
     members,
+    sidebar,
   };
 }
 
@@ -443,6 +448,204 @@ function idle(agents: InstanceType<typeof AgentService>, agentId: string) {
     agents
       .listQueue(agentId)
       .deliveries.every((delivery) => !["queued", "starting", "running"].includes(delivery.status)),
+  );
+}
+
+type FolderView = { color?: string; icon?: string; parent?: string };
+
+// Folders by lower-case name, with the look and the parent name of each.
+function folderViews(owner: ReturnType<typeof profile>): Record<string, FolderView> {
+  const { sections } = owner.sidebar.getSnapshot();
+  return Object.fromEntries(
+    sections
+      .map(({ name, color, icon, parentId }) => {
+        const parent = sections.find((candidate) => candidate.id === parentId)?.name.toLowerCase();
+        return [name.toLowerCase(), { color, icon, parent }] as const;
+      })
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([name, view]) => [name, JSON.parse(JSON.stringify(view))]),
+  );
+}
+
+type FileSection = { name: string; color?: unknown; icon?: unknown; parent?: string };
+
+// The look of folders travels in the export file and fills only blanks on import.
+async function checkFolderStyles(origin: ReturnType<typeof profile>, agentIds: string[]) {
+  const { unzipSync, zipSync } = await import("fflate");
+  const [nightAgent, reviewAgent, plainAgent] = agentIds;
+  assert.ok(nightAgent && reviewAgent && plainAgent, "The folder check needs three agents.");
+  await runCauseEffect(origin.sidebar.initialize());
+  const mutate = (owner: ReturnType<typeof profile>, action: Parameters<typeof owner.sidebar.mutate>[0]) =>
+    runCauseEffect(owner.sidebar.mutate(action, owner.agents.sidebarChatIds()));
+  const folder = async (owner: ReturnType<typeof profile>, name: string, parent?: string) => {
+    const parentId = owner.sidebar.getSnapshot().sections.find((section) => section.name === parent)?.id;
+    const layout = await mutate(owner, { type: "create", name, ...(parentId ? { parentId } : {}) });
+    const made = layout.sections.find((section) => section.name === name);
+    assert.ok(made, `The folder ${name} was not made.`);
+    return made.id;
+  };
+  const newsroom = await folder(origin, "Newsroom");
+  const desk = await folder(origin, "Desk", "Newsroom");
+  const night = await folder(origin, "Night", "Desk");
+  const reviews = await folder(origin, "Reviews");
+  const plain = await folder(origin, "Plain");
+  await mutate(origin, { type: "set-style", sectionId: newsroom, color: "blue", icon: "briefcase" });
+  await mutate(origin, { type: "set-style", sectionId: desk, color: "pink", icon: "code" });
+  await mutate(origin, { type: "set-style", sectionId: night, color: "teal", icon: "zap" });
+  await mutate(origin, { type: "set-style", sectionId: reviews, color: "red", icon: "bug" });
+  await mutate(origin, { type: "assign", agentId: nightAgent, sectionId: night });
+  await mutate(origin, { type: "assign", agentId: reviewAgent, sectionId: reviews });
+  await mutate(origin, { type: "assign", agentId: plainAgent, sectionId: plain });
+  const expected = folderViews(origin);
+
+  const styledFile = join(root, "styles.zip");
+  await runCauseEffect(origin.transfer.exportTo(styledFile, { agentIds, includeFiles: false, includeSettings: true }));
+  const styled = unzipSync(new Uint8Array(await readFile(styledFile)));
+  const readManifest = (): { settings: { sidebarSections: FileSection[] } } =>
+    JSON.parse(new TextDecoder().decode(styled[INSTANCE_TRANSFER_MANIFEST]));
+  const fileSections = readManifest().settings.sidebarSections;
+  const inFile = (name: string) => fileSections.find((section) => section.name === name);
+  pass(
+    "folder styles: the file has the color and icon of each folder, nested ones too",
+    inFile("Newsroom")?.color === "blue" &&
+      inFile("Desk")?.icon === "code" &&
+      inFile("Night")?.color === "teal" &&
+      inFile("Night")?.parent === "Desk" &&
+      inFile("Reviews")?.icon === "bug",
+    JSON.stringify(fileSections),
+  );
+  const plainInFile = inFile("Plain");
+  pass(
+    "folder styles: a folder without a look has no color or icon field in the file",
+    plainInFile !== undefined && !("color" in plainInFile) && !("icon" in plainInFile),
+    JSON.stringify(plainInFile),
+  );
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, "styled-manifest.json"), `${new TextDecoder().decode(styled[INSTANCE_TRANSFER_MANIFEST])}\n`);
+
+  // A copy of the styled file with its folder entries changed.
+  const variant = async (name: string, change: (section: FileSection) => void) => {
+    const manifest = readManifest();
+    manifest.settings.sidebarSections.forEach(change);
+    const path = join(root, `${name}.zip`);
+    await writeFile(
+      path,
+      zipSync({ ...styled, [INSTANCE_TRANSFER_MANIFEST]: new TextEncoder().encode(JSON.stringify(manifest)) }),
+    );
+    return path;
+  };
+  const load = async (owner: ReturnType<typeof profile>, path: string) => {
+    const preview = await runCauseEffect(owner.transfer.stage(path));
+    return runCauseEffect(
+      owner.transfer.apply({
+        token: preview.token,
+        keys: preview.agents.map((agent) => agent.key),
+        includeSettings: true,
+      }),
+    );
+  };
+  const fresh = async (name: string) => {
+    const owner = profile(name);
+    await runCauseEffect(owner.agents.initialize());
+    await runCauseEffect(owner.sidebar.initialize());
+    return owner;
+  };
+  const skippedFolder = (warnings: readonly string[]) =>
+    warnings.filter((warning) => /Newsroom|Desk|Night|Reviews|Plain/.test(warning));
+
+  const imported = await fresh("styles-new");
+  const importedResult = await load(imported, styledFile);
+  pass(
+    "folder styles: an import keeps each color, icon and parent",
+    JSON.stringify(folderViews(imported)) === JSON.stringify(expected) &&
+      skippedFolder(importedResult.warnings).length === 0,
+    JSON.stringify({ folders: folderViews(imported), warnings: importedResult.warnings }),
+  );
+  const reread = new SidebarLayoutStore(join(root, "styles-new", "user-data", "sidebar-layout.json"));
+  await runCauseEffect(reread.initialize());
+  pass(
+    "folder styles: the imported look is saved on disk",
+    JSON.stringify(reread.getSnapshot().sections) === JSON.stringify(imported.sidebar.getSnapshot().sections),
+  );
+
+  const old = await fresh("styles-old");
+  const oldResult = await load(
+    old,
+    await variant("styles-old-file", (section) => {
+      delete section.color;
+      delete section.icon;
+    }),
+  );
+  const unstyled = Object.fromEntries(
+    Object.entries(expected).map(([name, view]) => [name, view.parent ? { parent: view.parent } : {}]),
+  );
+  pass(
+    "folder styles: a file from an older app imports the folders without a look and without a warning",
+    JSON.stringify(folderViews(old)) === JSON.stringify(unstyled) && skippedFolder(oldResult.warnings).length === 0,
+    JSON.stringify({ folders: folderViews(old), warnings: oldResult.warnings }),
+  );
+
+  const merged = await fresh("styles-merge");
+  const keptColor = await folder(merged, "newsroom");
+  const keptBoth = await folder(merged, "Reviews");
+  await mutate(merged, { type: "set-style", sectionId: keptColor, color: "green" });
+  await mutate(merged, { type: "set-style", sectionId: keptBoth, color: "amber", icon: "star" });
+  const mergedResult = await load(merged, styledFile);
+  const after = folderViews(merged);
+  pass(
+    "folder styles: a folder with the same name keeps its own color and gets only the missing icon",
+    after.newsroom?.color === "green" && after.newsroom.icon === "briefcase",
+    JSON.stringify(after.newsroom),
+  );
+  pass(
+    "folder styles: a folder with the same name and a full look keeps it",
+    after.reviews?.color === "amber" && after.reviews.icon === "star",
+    JSON.stringify(after.reviews),
+  );
+  pass(
+    "folder styles: a same name makes no second folder, keeps its spelling and takes new children",
+    merged.sidebar.getSnapshot().sections.length === 5 &&
+      merged.sidebar.getSnapshot().sections.some((section) => section.name === "newsroom") &&
+      after.desk?.parent === "newsroom" &&
+      after.night?.color === "teal" &&
+      skippedFolder(mergedResult.warnings).length === 0,
+    JSON.stringify(after),
+  );
+
+  const bad: Record<string, { color?: unknown; icon?: unknown }> = {
+    Newsroom: { color: "chartreuse", icon: "rocket" },
+    Desk: { color: 42, icon: ["code"] },
+    Night: { color: null, icon: { name: "zap" } },
+    Reviews: { color: "red", icon: "folder" },
+    Plain: { color: "", icon: "BUG" },
+  };
+  const invalid = await fresh("styles-invalid");
+  const invalidResult = await load(
+    invalid,
+    await variant("styles-invalid-file", (section) => Object.assign(section, bad[section.name])),
+  );
+  pass(
+    "folder styles: values that this app does not know are dropped and the folders still import",
+    JSON.stringify(folderViews(invalid)) === JSON.stringify({ ...unstyled, reviews: { color: "red" } }) &&
+      skippedFolder(invalidResult.warnings).length === 0 &&
+      invalid.agents.listAgents().length === agentIds.length,
+    JSON.stringify({ folders: folderViews(invalid), warnings: invalidResult.warnings }),
+  );
+
+  const againFile = join(root, "styles-again.zip");
+  await runCauseEffect(
+    imported.transfer.exportTo(againFile, {
+      agentIds: imported.agents.listAgents().map((agent) => agent.id),
+      includeFiles: false,
+      includeSettings: true,
+    }),
+  );
+  const third = await fresh("styles-third");
+  await load(third, againFile);
+  pass(
+    "folder styles: a second export and import keeps the same look",
+    JSON.stringify(folderViews(third)) === JSON.stringify(expected),
+    JSON.stringify(folderViews(third)),
   );
 }
 
@@ -541,7 +744,8 @@ async function checkIncompleteTransfer(file: string, archive: Record<string, Uin
 }
 
 try {
-  await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+  await writeFile(fakeCodexScript, FAKE_CODEX, { mode: 0o755 });
+  if (process.platform === "win32") await writeFile(fakeCodex, `@node "%~dp0codex" %*\r\n`);
   const source = profile("source");
   const target = profile("target");
   const released = profile("released");
@@ -1545,6 +1749,8 @@ try {
     );
     pass(`${label} copy: no shared skill is added`, (await runCauseEffect(destination.library.list())).length === 0);
   }
+
+  await checkFolderStyles(source, [writer.id, editor.id, archivist.id]);
 
   report.passed = true;
 } catch (error) {

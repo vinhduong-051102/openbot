@@ -102,6 +102,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "Это подключение не может найти серверы моделей и агентов на сервере.",
   "error.team.providerModelSourceUnsupported": "Это подключение не может показать, откуда берутся модели провайдера.",
   "error.team.routineFlowStopUnsupported": "Это подключение не может остановить запуск регулярной задачи.",
+  "error.team.sidebarFolderStylesUnsupported": "Это подключение не поддерживает цвета и значки папок.",
   "error.team.sidebarFoldersUnsupported": "Это подключение не поддерживает папки в папках.",
   "error.team.libraryFoldersUnsupported": "Это подключение не поддерживает папки Библиотеки.",
   "error.team.dashboardUnsupported": "Это подключение не поддерживает Панель.",

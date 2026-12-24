@@ -53,6 +53,7 @@ import { isReleasedRoutine } from "./route-agent-routines";
 import { visibleConversationReads } from "./route-agents";
 import { visiblePeerChannels, visiblePeerChannelsByIds } from "./route-channels";
 import { crmCustomerPage, crmCustomersByIds } from "./route-crm";
+import { peerSidebarFolders } from "./route-sidebar-folders";
 import { peerSidebarPins } from "./route-sidebar-pins";
 import type { SyncEntries, SyncHostCollection, SyncHubViewer } from "./sync-hub";
 import { visibleWorkflowSummaries, visibleWorkflowSummariesByIds, type WorkflowViewer } from "./workflow-visibility";
@@ -252,7 +253,7 @@ export function teamSyncCollections(sources: TeamSyncSources): SyncHostCollectio
       read(viewer) {
         const value = sources.sidebarLayout().getSnapshot();
         const body = viewer.capabilities.has(SIDEBAR_FOLDERS_CAPABILITY)
-          ? encode(viewer, "POST", SIDEBAR_FOLDERS_ROUTES.read, value)
+          ? encode(viewer, "POST", SIDEBAR_FOLDERS_ROUTES.read, peerSidebarFolders(value, viewer.capabilities))
           : encode(viewer, "GET", TEAM_API_ROUTES.sidebarLayout.state, value);
         return snapshotRow(body);
       },

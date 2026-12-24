@@ -102,6 +102,7 @@ export const messages = {
     "Esta conexão não pode encontrar os servidores de modelos e os agentes do servidor.",
   "error.team.providerModelSourceUnsupported": "Esta conexão não pode mostrar de onde vêm os modelos de um provedor.",
   "error.team.routineFlowStopUnsupported": "Esta conexão não pode parar a execução de uma rotina.",
+  "error.team.sidebarFolderStylesUnsupported": "Esta conexão não oferece suporte a cores e ícones de pastas.",
   "error.team.sidebarFoldersUnsupported": "Esta conexão não oferece suporte a pastas dentro de pastas.",
   "error.team.libraryFoldersUnsupported": "Esta conexão não oferece suporte a pastas da Biblioteca.",
   "error.team.dashboardUnsupported": "Esta conexão não oferece suporte ao Painel.",

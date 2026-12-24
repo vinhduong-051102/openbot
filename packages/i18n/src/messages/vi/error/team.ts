@@ -100,6 +100,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Kết nối này không thể hiển thị nguồn cung cấp mô hình của nhà cung cấp.",
   "error.team.routineFlowStopUnsupported": "Kết nối này không thể dừng một lượt chạy tác vụ định kỳ.",
+  "error.team.sidebarFolderStylesUnsupported": "Kết nối này không hỗ trợ màu và biểu tượng của thư mục.",
   "error.team.sidebarFoldersUnsupported": "Kết nối này không hỗ trợ thư mục lồng nhau.",
   "error.team.libraryFoldersUnsupported": "Kết nối này không hỗ trợ thư mục Thư viện.",
   "error.team.dashboardUnsupported": "Kết nối này không hỗ trợ Bảng điều khiển.",

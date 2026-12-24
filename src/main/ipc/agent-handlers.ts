@@ -236,6 +236,7 @@ import {
   SIDE_QUESTION_THREADS_CAPABILITY,
 } from "@openbot/contracts/team-protocol/side-question-v1";
 import {
+  SIDEBAR_FOLDER_STYLES_CAPABILITY,
   SIDEBAR_FOLDERS_CAPABILITY,
   SIDEBAR_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
@@ -1046,6 +1047,11 @@ export function agentIpcHandlers({
       mutateSidebarLayout: scopedHandler(parseSidebarFolderAction, {
         local: (action) => runCauseEffect(sidebarLayout.mutate(action, service.sidebarChatIds())),
         remote: (action, serverId) => {
+          if (
+            action.type === "set-style" &&
+            !remoteServers.supportsCapability(serverId, SIDEBAR_FOLDER_STYLES_CAPABILITY)
+          )
+            throw new Error(sourceText("error.team.sidebarFolderStylesUnsupported"));
           if (remoteServers.supportsCapability(serverId, SIDEBAR_FOLDERS_CAPABILITY))
             return remoteFolderLayout(serverId, action);
           if (action.type === "nest" || (action.type === "create" && action.parentId !== undefined))

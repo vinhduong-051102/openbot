@@ -11,7 +11,11 @@ import { guardedDecoder } from "../ipc-decoding";
 import { type HiddenAgentsSnapshot, isHiddenAgentsSnapshot } from "../ipc-hidden-agents";
 import { isQueueSnapshot, type QueueSnapshot } from "../ipc-queue";
 import { isRoutine, type Routine } from "../ipc-routines";
-import { isSidebarLayoutSnapshot, type SidebarLayoutSnapshot } from "../ipc-sidebar-layout";
+import {
+  isSidebarLayoutSnapshot,
+  type SidebarLayoutSnapshot,
+  withKnownSidebarSectionStyle,
+} from "../ipc-sidebar-layout";
 import { isSidebarPinsSnapshot, type SidebarPinsSnapshot } from "../ipc-sidebar-pins";
 import { decodeWorkflowSummary, type WorkflowSummary } from "../ipc-workflows";
 import { isBoolean, isDynamicRecord, isNumber, isString } from "../runtime-values";
@@ -99,9 +103,21 @@ export const SIDEBAR_PINS_SYNC_COLLECTION: SyncCollectionSpec<SidebarPinsSnapsho
   wireDecoder(isSidebarPinsSnapshot, "pinned chats response"),
 );
 
+const decodeSidebarLayoutRow = guardedDecoder(isSidebarLayoutSnapshot, "sidebar layout response");
+
 export const SIDEBAR_LAYOUT_SYNC_COLLECTION: SyncCollectionSpec<SidebarLayoutSnapshot> = snapshotCollection(
   "sidebar-layout.v1",
-  guardedDecoder(isSidebarLayoutSnapshot, "sidebar layout response"),
+  (value) =>
+    decodeSidebarLayoutRow(
+      isDynamicRecord(value) && Array.isArray(value.sections)
+        ? {
+            ...value,
+            sections: value.sections.map((section) =>
+              isDynamicRecord(section) ? withKnownSidebarSectionStyle(section) : section,
+            ),
+          }
+        : value,
+    ),
 );
 
 export const NOTIFICATION_LEVELS_SYNC_COLLECTION: SyncCollectionSpec<AgentNotificationLevelsSnapshot> =

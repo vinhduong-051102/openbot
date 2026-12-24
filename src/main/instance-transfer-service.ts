@@ -70,6 +70,7 @@ import {
   type SidebarPinKind,
   sidebarFolderParents,
   sidebarFolderTreeOrder,
+  sidebarSectionStyle,
   type UpdateAgentInput,
   type UpdateHostIdentityInput,
   withoutWorkflowBuilder,
@@ -749,6 +750,7 @@ export class InstanceTransferService {
             agentKeys: keysIn(keys),
             ...(channelKeysIn.length > 0 ? { channelKeys: channelKeysIn } : {}),
             ...(parent ? { parent: parent.name } : {}),
+            ...sidebarSectionStyle(section),
           },
         ];
       }),
@@ -1459,6 +1461,21 @@ export class InstanceTransferService {
       }
       if (!target) continue;
       folderIds.set(section.name.toLowerCase(), target.id);
+      const { color, icon } = sidebarSectionStyle(section);
+      const missing = { ...(target.color ? {} : { color }), ...(target.icon ? {} : { icon }) };
+      if (missing.color || missing.icon) {
+        const styled = yield* Effect.result(
+          port.mutateSidebar({ type: "set-style", sectionId: target.id, ...sidebarSectionStyle(missing) }),
+        );
+        if (Result.isSuccess(styled)) layout = styled.success;
+        else
+          warnings.push(
+            sourceText("error.import.transferSettingSkipped", {
+              name: section.name,
+              reason: message(causeOf(styled.failure)),
+            }),
+          );
+      }
       for (const agentId of members) {
         const assigned = yield* Effect.result(port.mutateSidebar({ type: "assign", agentId, sectionId: target.id }));
         if (Result.isSuccess(assigned)) layout = assigned.success;

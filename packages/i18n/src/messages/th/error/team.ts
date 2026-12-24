@@ -95,6 +95,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "การเชื่อมต่อนี้ไม่สามารถค้นหาเซิร์ฟเวอร์โมเดลและเอเจนต์ของเซิร์ฟเวอร์",
   "error.team.providerModelSourceUnsupported": "การเชื่อมต่อนี้ไม่สามารถแสดงแหล่งที่มาของโมเดลของผู้ให้บริการ",
   "error.team.routineFlowStopUnsupported": "การเชื่อมต่อนี้ไม่สามารถหยุดการเรียกใช้งานประจำ",
+  "error.team.sidebarFolderStylesUnsupported": "การเชื่อมต่อนี้ไม่รองรับสีและไอคอนของโฟลเดอร์",
   "error.team.sidebarFoldersUnsupported": "การเชื่อมต่อนี้ไม่รองรับโฟลเดอร์ซ้อนในโฟลเดอร์",
   "error.team.libraryFoldersUnsupported": "การเชื่อมต่อนี้ไม่รองรับโฟลเดอร์คลัง",
   "error.team.dashboardUnsupported": "การเชื่อมต่อนี้ไม่รองรับแดชบอร์ด",

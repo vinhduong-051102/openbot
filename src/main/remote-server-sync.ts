@@ -33,6 +33,7 @@ import { CRM_CAPABILITY, CRM_ROUTES } from "@openbot/contracts/team-protocol/crm
 import { type TeamCurrentCapability, teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
 import { QUEUE_WELCOME_CAPABILITY } from "@openbot/contracts/team-protocol/queue-welcome-v1";
 import {
+  SIDEBAR_FOLDER_STYLES_CAPABILITY,
   SIDEBAR_FOLDERS_CAPABILITY,
   SIDEBAR_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
@@ -875,6 +876,7 @@ export class RemoteServerSync {
     const names = [
       ...enabled.map((registration) => registration.name),
       String(this.#options.supports(serverId, SIDEBAR_FOLDERS_CAPABILITY)),
+      String(this.#options.supports(serverId, SIDEBAR_FOLDER_STYLES_CAPABILITY)),
       String(this.#options.supports(serverId, SYNC_LOG_META_CAPABILITY)),
     ].join("\n");
     const current = this.#servers.get(serverId);

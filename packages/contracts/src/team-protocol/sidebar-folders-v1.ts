@@ -1,4 +1,10 @@
-import { isSidebarLayoutSnapshot, type SidebarLayoutSnapshot } from "../ipc-sidebar-layout";
+import {
+  isSidebarLayoutSnapshot,
+  SIDEBAR_SECTION_COLORS,
+  SIDEBAR_SECTION_ICONS,
+  type SidebarLayoutSnapshot,
+  withKnownSidebarSectionStyle,
+} from "../ipc-sidebar-layout";
 import { isDynamicRecord } from "../runtime-values";
 import {
   type AdminDecoder,
@@ -14,6 +20,8 @@ import {
 } from "./admin-wire";
 
 export const SIDEBAR_FOLDERS_CAPABILITY = "sidebar-folders-v1";
+/** Adds `color` and `icon` to the folders of `sidebar-folders-v1`, and the `set-style` action. */
+export const SIDEBAR_FOLDER_STYLES_CAPABILITY = "sidebar-folder-styles-v1";
 export const SIDEBAR_FOLDERS_ROUTES = {
   read: "/v1/sidebar-folders",
   actions: "/v1/sidebar-folders/actions",
@@ -40,9 +48,14 @@ const assignments: AdminDecoder = (input) => {
     Object.entries(input).map(([chatId, sectionId]) => [identifier(chatId), identifier(sectionId)] as const),
   );
 };
+const color = oneOf(...SIDEBAR_SECTION_COLORS);
+const icon = oneOf(...SIDEBAR_SECTION_ICONS);
+const styledSection = fields({ id: identifier, name }, { parentId: identifier, color, icon });
+const section: AdminDecoder = (input) =>
+  styledSection(isDynamicRecord(input) ? withKnownSidebarSectionStyle(input) : input);
 const layout = fields({
   revision: count,
-  sections: list(fields({ id: identifier, name }, { parentId: identifier }), SECTION_LIMIT),
+  sections: list(section, SECTION_LIMIT),
   order: list(identifier, SECTION_LIMIT + 2),
   agentAssignments: assignments,
   agentOrder: list(identifier, CHAT_LIMIT),
@@ -102,6 +115,13 @@ const actions = new Map<string, AdminDecoder>([
         parentId: nullable(identifier),
         beforeSectionId: nullable(identifier),
       }),
+    ),
+  ],
+  [
+    "set-style",
+    exact(
+      ["type", "sectionId", "color", "icon"],
+      fields({ type: type("set-style"), sectionId: identifier }, { color: nullable(color), icon: nullable(icon) }),
     ),
   ],
 ]);

@@ -96,6 +96,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "目前連線無法查詢伺服器上的模型伺服器和智慧體。",
   "error.team.providerModelSourceUnsupported": "目前連線無法顯示供應商模型的來源。",
   "error.team.routineFlowStopUnsupported": "此連線無法停止自動化任務的執行。",
+  "error.team.sidebarFolderStylesUnsupported": "目前連線不支援資料夾顏色和圖示。",
   "error.team.sidebarFoldersUnsupported": "目前連線不支援資料夾巢狀。",
   "error.team.libraryFoldersUnsupported": "目前連線不支援檔案庫資料夾。",
   "error.team.dashboardUnsupported": "目前連線不支援儀表板。",

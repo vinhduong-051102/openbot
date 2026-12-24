@@ -110,6 +110,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Questa connessione non può mostrare da dove arrivano i modelli di un provider.",
   "error.team.routineFlowStopUnsupported": "Questa connessione non può fermare l’esecuzione di una routine.",
+  "error.team.sidebarFolderStylesUnsupported": "Questa connessione non supporta i colori e le icone delle cartelle.",
   "error.team.sidebarFoldersUnsupported": "Le cartelle nelle cartelle non sono supportate da questa connessione.",
   "error.team.libraryFoldersUnsupported": "Le cartelle della Libreria non sono supportate da questa connessione.",
   "error.team.dashboardUnsupported": "La Dashboard non è supportata da questa connessione.",

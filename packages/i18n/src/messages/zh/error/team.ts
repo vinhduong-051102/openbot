@@ -95,6 +95,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "当前连接无法查找服务器上的模型服务器和智能体。",
   "error.team.providerModelSourceUnsupported": "当前连接无法显示提供商模型的来源。",
   "error.team.routineFlowStopUnsupported": "此连接无法停止自动化任务的运行。",
+  "error.team.sidebarFolderStylesUnsupported": "当前连接不支持文件夹颜色和图标。",
   "error.team.sidebarFoldersUnsupported": "当前连接不支持文件夹嵌套。",
   "error.team.libraryFoldersUnsupported": "当前连接不支持资料库文件夹。",
   "error.team.dashboardUnsupported": "当前连接不支持仪表板。",

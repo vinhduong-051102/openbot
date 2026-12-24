@@ -735,7 +735,7 @@ import { routeServerAudit } from "./team-api/route-server-audit";
 import { routeServerRecap } from "./team-api/route-server-recap";
 import { routeSharedTables } from "./team-api/route-shared-tables";
 import { routeSideQuestion } from "./team-api/route-side-question";
-import { routeSidebarFolders } from "./team-api/route-sidebar-folders";
+import { peerSidebarFolders, routeSidebarFolders } from "./team-api/route-sidebar-folders";
 import { peerSidebarPins, routeSidebarPins } from "./team-api/route-sidebar-pins";
 import { routeSignInRelay } from "./team-api/route-sign-in-relay";
 import { routeSkillLearning } from "./team-api/route-skill-learning";
@@ -2641,7 +2641,12 @@ export class TeamApiServer {
               ? // The layout with the parents. `sidebar-layout-changed` goes through the frozen adapter, which drops them.
                 sidebarFoldersEvent({
                   type: "sidebar-folders-changed",
-                  layout: this.#peerView(event.layout, connection.capabilities, blocked, providerHiddenFor(protocol)),
+                  layout: this.#peerView(
+                    peerSidebarFolders(event.layout, connection.capabilities),
+                    connection.capabilities,
+                    blocked,
+                    providerHiddenFor(protocol),
+                  ),
                 })
               : optionalTeamEvent(
                   event.type === "agent-task-conversation"

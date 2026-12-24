@@ -97,6 +97,7 @@ export const messages = defineMessages("error.team", {
   "error.team.providerDetectionUnsupported": "This connection cannot find the model servers and agents of the server.",
   "error.team.providerModelSourceUnsupported": "This connection cannot show where the models of a provider come from.",
   "error.team.routineFlowStopUnsupported": "This connection cannot stop a routine run.",
+  "error.team.sidebarFolderStylesUnsupported": "Folder colors and icons are not supported by this connection.",
   "error.team.sidebarFoldersUnsupported": "Folders in folders are not supported by this connection.",
   "error.team.libraryFoldersUnsupported": "Library folders are not supported by this connection.",
   "error.team.dashboardUnsupported": "The Dashboard is not supported by this connection.",

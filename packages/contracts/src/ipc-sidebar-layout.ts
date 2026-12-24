@@ -1,12 +1,75 @@
-import { isDynamicRecord, isNumber, isString } from "./runtime-values";
+import { type DynamicRecord, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
 
 export const SIDEBAR_PEOPLE_SECTION_ID = "people";
 export const SIDEBAR_UNASSIGNED_SECTION_ID = "unassigned";
+
+export const SIDEBAR_SECTION_COLORS = [
+  "blue",
+  "indigo",
+  "violet",
+  "pink",
+  "red",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "cyan",
+] as const;
+
+export type SidebarSectionColor = (typeof SIDEBAR_SECTION_COLORS)[number];
+
+export const SIDEBAR_SECTION_ICONS = [
+  "folder",
+  "layers",
+  "group",
+  "briefcase",
+  "code",
+  "brain",
+  "sparkles",
+  "shield",
+  "globe",
+  "workflow",
+  "zap",
+  "star",
+  "bug",
+  "book",
+  "chart",
+  "megaphone",
+] as const;
+
+export type SidebarSectionIcon = (typeof SIDEBAR_SECTION_ICONS)[number];
+
+export function isSidebarSectionColor(value: unknown): value is SidebarSectionColor {
+  return isOneOf(SIDEBAR_SECTION_COLORS, value);
+}
+
+export function isSidebarSectionIcon(value: unknown): value is SidebarSectionIcon {
+  return isOneOf(SIDEBAR_SECTION_ICONS, value);
+}
 
 export interface SidebarSection {
   id: string;
   name: string;
   parentId?: string;
+  color?: SidebarSectionColor;
+  icon?: SidebarSectionIcon;
+}
+
+/** The style to keep. An unknown value and the default icon "folder" count as absent. */
+export function sidebarSectionStyle(input: {
+  color?: unknown;
+  icon?: unknown;
+}): Pick<SidebarSection, "color" | "icon"> {
+  return {
+    ...(isSidebarSectionColor(input.color) ? { color: input.color } : {}),
+    ...(isSidebarSectionIcon(input.icon) && input.icon !== "folder" ? { icon: input.icon } : {}),
+  };
+}
+
+/** A section from another version of OpenBot, without a color or an icon that this version does not know. */
+export function withKnownSidebarSectionStyle(section: DynamicRecord): DynamicRecord {
+  const { color, icon, ...rest } = section;
+  return { ...rest, ...sidebarSectionStyle({ color, icon }) };
 }
 
 export const SIDEBAR_FOLDER_LEVELS = 3;
@@ -44,6 +107,8 @@ export function isSidebarLayoutSnapshot(value: unknown): value is SidebarLayoutS
   for (const section of value.sections) {
     if (!isDynamicRecord(section) || !isString(section.id) || !isString(section.name)) return false;
     if (section.parentId !== undefined && !isString(section.parentId)) return false;
+    if (section.color !== undefined && !isSidebarSectionColor(section.color)) return false;
+    if (section.icon !== undefined && !isSidebarSectionIcon(section.icon)) return false;
     if (sectionIds.has(section.id)) return false;
     sectionIds.add(section.id);
   }
@@ -62,7 +127,14 @@ export type SidebarLayoutAction =
   | { type: "move"; sectionId: string; direction: "up" | "down"; steps?: number }
   | { type: "assign"; agentId: string; sectionId: string | null }
   | { type: "move-agent"; agentId: string; sectionId: string | null; beforeAgentId: string | null }
-  | { type: "nest"; sectionId: string; parentId: string | null; beforeSectionId: string | null };
+  | { type: "nest"; sectionId: string; parentId: string | null; beforeSectionId: string | null }
+  /** An absent field stays as it is; null removes it. */
+  | {
+      type: "set-style";
+      sectionId: string;
+      color?: SidebarSectionColor | null;
+      icon?: SidebarSectionIcon | null;
+    };
 
 export function sidebarFolderParents(layout: Pick<SidebarLayoutSnapshot, "sections" | "order">): Map<string, string> {
   const known = new Map(layout.sections.map((section) => [section.id, section]));

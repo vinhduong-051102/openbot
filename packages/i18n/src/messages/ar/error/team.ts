@@ -98,6 +98,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "لا يمكن لهذا الاتصال العثور على خوادم النماذج والوكلاء على الخادم.",
   "error.team.providerModelSourceUnsupported": "لا يمكن لهذا الاتصال عرض مصدر نماذج المزوّد.",
   "error.team.routineFlowStopUnsupported": "لا يمكن لهذا الاتصال إيقاف تشغيل مهمة دورية.",
+  "error.team.sidebarFolderStylesUnsupported": "هذا الاتصال لا يدعم ألوان المجلدات وأيقوناتها.",
   "error.team.sidebarFoldersUnsupported": "المجلدات داخل المجلدات غير مدعومة في هذا الاتصال.",
   "error.team.libraryFoldersUnsupported": "مجلدات المكتبة غير مدعومة في هذا الاتصال.",
   "error.team.dashboardUnsupported": "لوحة المعلومات غير مدعومة في هذا الاتصال.",

@@ -268,6 +268,7 @@ import {
   type ServerSafeModeReason,
 } from "@openbot/contracts/team-protocol/server-safe-mode-v1";
 import {
+  SIDEBAR_FOLDER_STYLES_CAPABILITY,
   SIDEBAR_FOLDERS_CAPABILITY,
   SIDEBAR_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
@@ -1570,6 +1571,8 @@ export function createWebWorkspaceRuntime(
       const folders = capabilities.includes(SIDEBAR_FOLDERS_CAPABILITY);
       if (!folders && (action.type === "nest" || (action.type === "create" && action.parentId !== undefined)))
         throw new Error(currentText().t("error.team.sidebarFoldersUnsupported"));
+      if (action.type === "set-style" && !(folders && capabilities.includes(SIDEBAR_FOLDER_STYLES_CAPABILITY)))
+        throw new Error(currentText().t("error.team.sidebarFolderStylesUnsupported"));
       const value = await request(
         "POST",
         folders ? SIDEBAR_FOLDERS_ROUTES.actions : TEAM_API_ROUTES.sidebarLayout.actions,

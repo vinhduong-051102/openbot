@@ -1,3 +1,4 @@
+import { type SidebarSectionColor, type SidebarSectionIcon, sidebarSectionStyle } from "@openbot/contracts/ipc";
 import type { AppTextKey } from "@openbot/i18n";
 import {
   BookOpen,
@@ -19,20 +20,14 @@ import {
   Zap,
 } from "@openbot/ui";
 
-export const SIDEBAR_SECTION_COLORS = [
-  "blue",
-  "indigo",
-  "violet",
-  "pink",
-  "red",
-  "orange",
-  "amber",
-  "green",
-  "teal",
-  "cyan",
-] as const;
-
-export type SidebarSectionColor = (typeof SIDEBAR_SECTION_COLORS)[number];
+export {
+  isSidebarSectionColor,
+  isSidebarSectionIcon,
+  SIDEBAR_SECTION_COLORS,
+  SIDEBAR_SECTION_ICONS,
+  type SidebarSectionColor,
+  type SidebarSectionIcon,
+} from "@openbot/contracts/ipc";
 
 export const SIDEBAR_SECTION_COLOR_LABEL = {
   blue: "agent.color.blue",
@@ -46,27 +41,6 @@ export const SIDEBAR_SECTION_COLOR_LABEL = {
   teal: "agent.color.cyan",
   cyan: "agent.color.sky",
 } as const satisfies Record<SidebarSectionColor, AppTextKey>;
-
-export const SIDEBAR_SECTION_ICONS = [
-  "folder",
-  "layers",
-  "group",
-  "briefcase",
-  "code",
-  "brain",
-  "sparkles",
-  "shield",
-  "globe",
-  "workflow",
-  "zap",
-  "star",
-  "bug",
-  "book",
-  "chart",
-  "megaphone",
-] as const;
-
-export type SidebarSectionIcon = (typeof SIDEBAR_SECTION_ICONS)[number];
 
 export const SIDEBAR_SECTION_ICON_LABEL = {
   folder: "sidebar.group.icon.folder",
@@ -94,28 +68,12 @@ export interface SidebarSectionStyle {
 
 export type SidebarSectionStylesMap = Readonly<Record<string, SidebarSectionStyle>>;
 
-const COLOR_SET = new Set<string>(SIDEBAR_SECTION_COLORS);
-const ICON_SET = new Set<string>(SIDEBAR_SECTION_ICONS);
-
-export function isSidebarSectionColor(value: unknown): value is SidebarSectionColor {
-  return typeof value === "string" && COLOR_SET.has(value);
-}
-
-export function isSidebarSectionIcon(value: unknown): value is SidebarSectionIcon {
-  return typeof value === "string" && ICON_SET.has(value);
-}
-
 export function normalizeSidebarSectionStyle(
   style: SidebarSectionStyle | null | undefined,
 ): SidebarSectionStyle | null {
   if (!style) return null;
-  const color = isSidebarSectionColor(style.color) ? style.color : undefined;
-  const icon = isSidebarSectionIcon(style.icon) && style.icon !== "folder" ? style.icon : undefined;
-  if (!color && !icon) return null;
-  return {
-    ...(color ? { color } : {}),
-    ...(icon ? { icon } : {}),
-  };
+  const known = sidebarSectionStyle(style);
+  return known.color || known.icon ? known : null;
 }
 
 /** Same shape as the icons from @openbot/ui (props type follows upstream). */

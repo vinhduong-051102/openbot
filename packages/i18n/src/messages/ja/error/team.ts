@@ -97,6 +97,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "この接続ではサーバーのモデルサーバーとエージェントを検出できません。",
   "error.team.providerModelSourceUnsupported": "この接続ではプロバイダーのモデルの取得元を表示できません。",
   "error.team.routineFlowStopUnsupported": "この接続ではルーティンの実行を停止できません。",
+  "error.team.sidebarFolderStylesUnsupported": "この接続ではフォルダーの色とアイコンを使用できません。",
   "error.team.sidebarFoldersUnsupported": "この接続ではフォルダー内のフォルダーを使用できません。",
   "error.team.libraryFoldersUnsupported": "この接続ではライブラリのフォルダーを使用できません。",
   "error.team.dashboardUnsupported": "この接続ではダッシュボードを使用できません。",

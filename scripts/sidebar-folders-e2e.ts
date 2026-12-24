@@ -17,14 +17,16 @@ import {
   TEAM_PROTOCOL_V1_WEBSOCKET,
   TEAM_PROTOCOL_VERSION_HEADER,
 } from "@openbot/contracts/team-protocol";
-import { teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
+import { encodeTeamCapabilitiesV10, teamCapabilitiesForProtocol } from "@openbot/contracts/team-protocol/current";
 import {
   SIDEBAR_FOLDERS_CODECS,
   SIDEBAR_FOLDERS_ROUTES,
   sidebarFoldersEvent,
 } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
+import { decodeSyncServerMessage, SYNC_CAPABILITY } from "@openbot/contracts/team-protocol/sync-v1";
 import { TEAM_PROTOCOL_V7 } from "@openbot/contracts/team-protocol/v7";
 import { TEAM_PROTOCOL_V9 } from "@openbot/contracts/team-protocol/v9";
+import { TEAM_ABSENT_CAPABILITIES_HEADER, TEAM_PROTOCOL_V10 } from "@openbot/contracts/team-protocol/v10";
 import { sourceText } from "@openbot/i18n/source";
 import { plugin } from "bun";
 import { Effect } from "effect";
@@ -87,7 +89,7 @@ const report: { passed: boolean; findings: string[]; unverified: string[]; steps
   findings: [],
   unverified: [
     "The desktop and iPhone sidebars. This check drives the host contract only; the Sidebar stories show the desktop tree.",
-    "Instance transfer. Its export file has no field for the parents, so a moved instance gets its folders at the top level.",
+    "Instance transfer. The instance-transfer check covers the folders and their looks.",
   ],
   steps: [],
 };
@@ -256,6 +258,11 @@ async function call(
     [TEAM_APP_VERSION_HEADER]: HOST_VERSION,
     [TEAM_CAPABILITIES_HEADER]: teamCapabilitiesForProtocol(protocol).join(","),
   };
+  if (protocol === TEAM_PROTOCOL_V10) {
+    const lists = encodeTeamCapabilitiesV10(teamCapabilitiesForProtocol(protocol));
+    headers[TEAM_CAPABILITIES_HEADER] = lists.capabilities.join(",");
+    if (lists.absent.length) headers[TEAM_ABSENT_CAPABILITIES_HEADER] = lists.absent.join(",");
+  }
   if (input.body !== undefined) headers["Content-Type"] = "application/json";
   if (input.token) headers.Authorization = `Bearer ${input.token}`;
   const response = await fetch(`http://127.0.0.1:${current().port}${path}`, {
@@ -341,7 +348,7 @@ interface EventSocket {
   received: unknown[];
 }
 
-async function openEvents(token: string, protocol: number): Promise<EventSocket> {
+async function openEvents(token: string, protocol: number, extra: readonly string[] = []): Promise<EventSocket> {
   const socket = new WebSocket(`ws://127.0.0.1:${current().port}${TEAM_API_ROUTES.events}`, [
     TEAM_PROTOCOL_V1_WEBSOCKET,
     `openbot-token.${token}`,
@@ -360,7 +367,7 @@ async function openEvents(token: string, protocol: number): Promise<EventSocket>
     JSON.stringify({
       type: "agent-event-scope",
       includeConversations: false,
-      capabilities: ["agent-runtime-snapshots", ...teamCapabilitiesForProtocol(protocol)],
+      capabilities: ["agent-runtime-snapshots", ...teamCapabilitiesForProtocol(protocol), ...extra],
     }),
   );
   await snapshot;
@@ -400,6 +407,70 @@ function legacyEventWith(events: EventSocket, name: string) {
 function sectionsOf(layout: JsonObject): JsonObject[] {
   assert.ok(Array.isArray(layout.sections), "The layout has no sections.");
   return layout.sections.map((section) => record(section, "section"));
+}
+
+// Protocol 10 is the first with sidebar-folder-styles-v1. Protocol 9 has folders without looks.
+async function styled(token: string, action: JsonObject): Promise<SidebarLayoutSnapshot> {
+  const response = await call("POST", SIDEBAR_FOLDERS_ROUTES.actions, {
+    token,
+    body: action,
+    protocol: TEAM_PROTOCOL_V10,
+  });
+  assert.equal(
+    response.status,
+    200,
+    `${String(action.type)} returned ${response.status}: ${JSON.stringify(response.body)}.`,
+  );
+  return layoutOf(response.body);
+}
+
+function lookOf(layout: SidebarLayoutSnapshot, sectionId: string): string {
+  const section = layout.sections.find((candidate) => candidate.id === sectionId);
+  assert.ok(section, `No folder ${sectionId}.`);
+  return `${section.color ?? "-"}/${section.icon ?? "-"}`;
+}
+
+// The released shapes have no color and no icon, so the raw JSON must not have the fields at all.
+function assertNoLooks(value: unknown, label: string): void {
+  const json = JSON.stringify(value);
+  assert.ok(json.includes('"sections"'), `${label} has no layout: ${json}`);
+  assert.ok(!/"(color|icon)":/.test(json), `${label} carries a color or an icon: ${json}`);
+}
+
+interface SyncRows {
+  socket: WebSocket;
+  rows: unknown[];
+}
+
+// Each `rows` entry is the raw JSON of one layout that the sync channel sent.
+async function syncLayout(token: string, protocol: number): Promise<SyncRows> {
+  const events = await openEvents(token, protocol, [SYNC_CAPABILITY]);
+  const rows: unknown[] = [];
+  const first = nextMessage(events.socket, (value) => {
+    const message = decodeSyncServerMessage(value);
+    if (message?.type !== "sync-changes" || message.collection !== "sidebar-layout.v1") return null;
+    return message.synced ? message : null;
+  });
+  events.socket.addEventListener("message", (event) => {
+    const value = record(JSON.parse(String(event.data)), "event");
+    if (value.collection !== "sidebar-layout.v1" || !Array.isArray(value.upserts)) return;
+    for (const upsert of value.upserts) rows.push(record(upsert, "upsert").value);
+  });
+  events.socket.send(
+    JSON.stringify({ type: "sync-subscribe", collection: "sidebar-layout.v1", have: [], more: false }),
+  );
+  await first;
+  return { socket: events.socket, rows };
+}
+
+async function syncedName(sync: SyncRows, name: string): Promise<JsonObject> {
+  for (;;) {
+    const found = sync.rows
+      .map((row) => record(row, "row"))
+      .findLast((row) => sectionsOf(row).some((section) => section.name === name));
+    if (found) return found;
+    await new Promise((done) => setTimeout(done, 25));
+  }
 }
 
 try {
@@ -497,6 +568,33 @@ try {
       return { seen: seen.revision, restored: layout.revision };
     },
   );
+
+  await step("store: a color or an icon that this version does not know is dropped and the folder loads", async () => {
+    const path = join(root, "unknown-look", "sidebar-layout.json");
+    mkdirSync(join(root, "unknown-look"), { recursive: true });
+    const [odd, half] = [randomUUID(), randomUUID()];
+    const file = {
+      version: 2,
+      revision: 3,
+      sections: [
+        { id: odd, name: "Odd", color: "chartreuse", icon: 7 },
+        { id: half, name: "Half", color: "blue", icon: "rocket" },
+      ],
+      order: [SIDEBAR_PEOPLE_SECTION_ID, odd, half, SIDEBAR_UNASSIGNED_SECTION_ID],
+      agentAssignments: {},
+      agentOrder: [],
+    };
+    writeFileSync(path, JSON.stringify(file));
+    const store = new SidebarLayoutStore(path);
+    await runCauseEffect(store.initialize());
+    const loaded = store.getSnapshot();
+    assert.equal(loaded.revision, 3, "The file was reset.");
+    assert.deepEqual(loaded.sections, [
+      { id: odd, name: "Odd" },
+      { id: half, name: "Half", color: "blue" },
+    ]);
+    return { sections: loaded.sections.length };
+  });
 
   host = await startHost();
 
@@ -718,14 +816,195 @@ try {
     return { capable: types(capable).length, legacy: types(legacy).length };
   });
 
-  await step("restart: the folders and the parents persist", async () => {
+  const token = setup.memberToken;
+  const looks = await step("styles: set, keep, change and remove a color and an icon", async () => {
+    const made = async (name: string, more: JsonObject = {}) =>
+      sectionIdNamed(await act(token, { type: "create", name, ...more }), name);
+    const brand = await made("Brand");
+    const campaign = await made("Campaign", { parentId: brand, agentId: setup.shownId });
+    const assets = await made("Assets", { parentId: campaign });
+    const set = (sectionId: string, look: JsonObject) => styled(token, { type: "set-style", sectionId, ...look });
+    assert.equal(lookOf(await set(brand, { color: "blue", icon: "briefcase" }), brand), "blue/briefcase");
+    assert.equal(lookOf(await set(brand, { color: "red" }), brand), "red/briefcase", "An absent icon was lost.");
+    assert.equal(lookOf(await set(brand, { icon: "star" }), brand), "red/star", "An absent color was lost.");
+    assert.equal(lookOf(await set(brand, { color: null }), brand), "-/star", "null did not remove the color.");
+    assert.equal(lookOf(await set(brand, { icon: null }), brand), "-/-", "null did not remove the icon.");
+    await set(brand, { color: "blue", icon: "briefcase" });
+    assert.equal(lookOf(await set(brand, { icon: "folder" }), brand), "blue/-", "The default icon was stored.");
+    const before = current().sidebar.getSnapshot();
+    assert.equal((await set(brand, { color: "blue" })).revision, before.revision, "No change raised the revision.");
+    await set(brand, { icon: "briefcase" });
+    await set(campaign, { color: "pink", icon: "megaphone" });
+    const layout = await set(assets, { color: "teal", icon: "book" });
+    assert.equal(lookOf(layout, brand), "blue/briefcase");
+    assert.equal(lookOf(layout, campaign), "pink/megaphone");
+    assert.equal(lookOf(layout, assets), "teal/book");
+    return { brand, campaign, assets };
+  });
+
+  await step("styles: values that do not exist and system folders are refused without a change", async () => {
+    const statuses: number[] = [];
+    for (const action of [
+      { type: "set-style", sectionId: looks.brand, color: "chartreuse" },
+      { type: "set-style", sectionId: looks.brand, icon: "rocket" },
+      { type: "set-style", sectionId: looks.brand, color: 5 },
+      { type: "set-style", sectionId: looks.brand, color: "" },
+      { type: "set-style", sectionId: looks.brand, icon: ["star"] },
+      { type: "set-style", sectionId: SIDEBAR_UNASSIGNED_SECTION_ID, color: "red" },
+      { type: "set-style", sectionId: randomUUID(), color: "red" },
+    ]) {
+      const before = current().sidebar.getSnapshot();
+      const response = await call("POST", SIDEBAR_FOLDERS_ROUTES.actions, {
+        token,
+        body: action,
+        protocol: TEAM_PROTOCOL_V10,
+      });
+      assert.ok(response.status >= 400, `${JSON.stringify(action)} returned ${response.status}.`);
+      assert.deepEqual(current().sidebar.getSnapshot(), before, `${JSON.stringify(action)} changed the layout.`);
+      statuses.push(response.status);
+    }
+    return { statuses };
+  });
+
+  await step("styles: clients without the capability get the released shapes and cannot set a look", async () => {
+    const before = current().sidebar.getSnapshot();
+    const action = { type: "set-style", sectionId: looks.brand, color: "red" };
+    const refused = await call("POST", SIDEBAR_FOLDERS_ROUTES.actions, { token, body: action });
+    assert.equal(refused.status, 400);
+    assert.equal(record(refused.body, "refusal").error, sourceText("error.team.sidebarFolderStylesUnsupported"));
+    const released = await call("POST", TEAM_API_ROUTES.sidebarLayout.actions, {
+      token,
+      body: action,
+      protocol: TEAM_PROTOCOL_V7,
+    });
+    assert.ok(released.status >= 400, `The released route accepted set-style: ${released.status}.`);
+    assert.deepEqual(current().sidebar.getSnapshot(), before, "A refused set-style changed the layout.");
+
+    const read = await call("POST", SIDEBAR_FOLDERS_ROUTES.read, { token, body: {} });
+    assert.equal(read.status, 200);
+    assertNoLooks(read.body, "The folders read of protocol 9");
+    const acted = await call("POST", SIDEBAR_FOLDERS_ROUTES.actions, {
+      token,
+      body: { type: "rename", sectionId: looks.assets, name: "Asset library" },
+    });
+    assert.equal(acted.status, 200);
+    assertNoLooks(acted.body, "The folders action answer of protocol 9");
+    for (const protocol of [TEAM_PROTOCOL_V7, TEAM_PROTOCOL_V9]) {
+      const state = await call("GET", TEAM_API_ROUTES.sidebarLayout.state, { token, protocol });
+      assert.equal(state.status, 200);
+      assertNoLooks(state.body, `The released read of protocol ${protocol}`);
+    }
+    const newer = await call("POST", SIDEBAR_FOLDERS_ROUTES.read, { token, body: {}, protocol: TEAM_PROTOCOL_V10 });
+    assert.equal(lookOf(layoutOf(newer.body), looks.brand), "blue/briefcase", "The newer client lost the look.");
+    return { refused: refused.status, released: released.status };
+  });
+
+  await step("styles: events carry a look only to the client with the capability", async () => {
+    const newer = await openEvents(token, TEAM_PROTOCOL_V10);
+    const folder = await openEvents(token, TEAM_PROTOCOL_V9);
+    const old = await openEvents(token, TEAM_PROTOCOL_V7);
+    const newerEvent = foldersEventWith(newer, "Brand hub");
+    const folderEvent = nextMessage(folder.socket, (value) =>
+      JSON.stringify(value).includes('"Brand hub"') ? value : null,
+    );
+    const oldEvent = legacyEventWith(old, "Brand hub");
+    await act(token, { type: "rename", sectionId: looks.brand, name: "Brand hub" });
+    assert.equal(lookOf((await newerEvent).layout, looks.brand), "blue/briefcase");
+    assertNoLooks(await folderEvent, "The folders event of protocol 9");
+    assertNoLooks(await oldEvent, "The released event");
+    for (const events of [newer, folder, old]) events.socket.close();
+    return { sockets: 3 };
+  });
+
+  await step("styles: the sync channel gives each client its own shape, before and after a change", async () => {
+    const newer = await syncLayout(token, TEAM_PROTOCOL_V10);
+    const folder = await syncLayout(token, TEAM_PROTOCOL_V9);
+    const old = await syncLayout(token, TEAM_PROTOCOL_V7);
+    assert.equal(
+      lookOf(layoutOf(await syncedName(newer, "Brand hub")), looks.brand),
+      "blue/briefcase",
+      "The sync row of the newer client has no look.",
+    );
+    assertNoLooks(await syncedName(folder, "Brand hub"), "The first sync row of protocol 9");
+    const oldRow = await syncedName(old, "Brand hub");
+    assertNoLooks(oldRow, "The first sync row of protocol 7");
+    assert.ok(
+      sectionsOf(oldRow).every((section) => !("parentId" in section)),
+      "The first sync row of protocol 7 has parentId.",
+    );
+    await styled(token, { type: "set-style", sectionId: looks.brand, color: "violet" });
+    await act(token, { type: "rename", sectionId: looks.brand, name: "Brand center" });
+    assert.equal(lookOf(layoutOf(await syncedName(newer, "Brand center")), looks.brand), "violet/briefcase");
+    await syncedName(folder, "Brand center");
+    await syncedName(old, "Brand center");
+    for (const row of folder.rows) assertNoLooks(row, "A sync row of protocol 9");
+    for (const row of old.rows) assertNoLooks(row, "A sync row of protocol 7");
+    for (const sync of [newer, folder, old]) sync.socket.close();
+    return { newer: newer.rows.length, folder: folder.rows.length, old: old.rows.length };
+  });
+
+  await step("styles: rename, move, nest and delete by older and newer clients keep each look", async () => {
+    const expectLooks = (ids: string[], label: string) => {
+      const layout = current().sidebar.getSnapshot();
+      const all: Record<string, string> = {
+        [looks.brand]: "violet/briefcase",
+        [looks.campaign]: "pink/megaphone",
+        [looks.assets]: "teal/book",
+      };
+      for (const id of ids) assert.equal(lookOf(layout, id), all[id], `${label} changed a look.`);
+    };
+    const every = [looks.brand, looks.campaign, looks.assets];
+    const released = async (action: JsonObject) => {
+      const response = await call("POST", TEAM_API_ROUTES.sidebarLayout.actions, {
+        token,
+        body: action,
+        protocol: TEAM_PROTOCOL_V7,
+      });
+      assert.equal(response.status, 200, `Released ${String(action.type)} returned ${response.status}.`);
+      assertNoLooks(response.body, `The released ${String(action.type)} answer`);
+      expectLooks(every, `A released ${String(action.type)}`);
+    };
+    await released({ type: "rename", sectionId: looks.campaign, name: "Spring campaign" });
+    await released({ type: "move", sectionId: looks.brand, direction: "up" });
+    await released({ type: "assign", agentId: setup.shownId, sectionId: looks.assets });
+    await released({ type: "create", name: "Released folder" });
+    await act(token, { type: "nest", sectionId: looks.campaign, parentId: null, beforeSectionId: null });
+    expectLooks(every, "A nest to the top");
+    await act(token, { type: "nest", sectionId: looks.campaign, parentId: looks.brand, beforeSectionId: null });
+    expectLooks(every, "A nest into a folder");
+    await act(token, { type: "move-agent", agentId: setup.shownId, sectionId: looks.campaign, beforeAgentId: null });
+    expectLooks(every, "A chat move");
+    const layout = await styled(token, { type: "delete", sectionId: looks.brand });
+    assert.equal(parentOf(layout, looks.campaign), undefined);
+    expectLooks([looks.campaign, looks.assets], "A delete of the parent folder");
+    const releasedDelete = await call("POST", TEAM_API_ROUTES.sidebarLayout.actions, {
+      token,
+      body: { type: "delete", sectionId: sectionIdNamed(layout, "Released folder") },
+      protocol: TEAM_PROTOCOL_V7,
+    });
+    assert.equal(releasedDelete.status, 200);
+    expectLooks([looks.campaign, looks.assets], "A released delete");
+    await act(token, { type: "delete", sectionId: looks.campaign });
+    expectLooks([looks.assets], "A delete of a middle folder");
+    return { kept: lookOf(current().sidebar.getSnapshot(), looks.assets) };
+  });
+
+  await step("restart: the folders, the parents and the looks persist", async () => {
     const before = current().sidebar.getSnapshot();
     for (const events of [capable, legacy]) events.socket.close();
     await stopHost();
     host = await startHost();
     assert.deepEqual(current().sidebar.getSnapshot(), before, "The layout changed after a restart.");
-    const read = await folders(SIDEBAR_FOLDERS_ROUTES.read, setup.memberToken, {});
-    assert.deepEqual(layoutOf(read.body), before);
+    // The member cannot see one agent, so the answer leaves that agent out of the order.
+    const read = await call("POST", SIDEBAR_FOLDERS_ROUTES.read, {
+      token: setup.memberToken,
+      body: {},
+      protocol: TEAM_PROTOCOL_V10,
+    });
+    assert.deepEqual(layoutOf(read.body), {
+      ...before,
+      agentOrder: before.agentOrder.filter((agentId) => agentId !== setup.closedId),
+    });
     return { revision: before.revision };
   });
 
@@ -733,7 +1012,8 @@ try {
 } finally {
   for (const socket of sockets) socket.close();
   await stopHost();
-  await rm(root, { recursive: true, force: true });
+  // Windows can still hold the database file here; a left temporary folder does not fail the check.
+  await rm(root, { recursive: true, force: true }).catch(() => undefined);
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`Report: ${join(OUT, "report.json")}\n`);

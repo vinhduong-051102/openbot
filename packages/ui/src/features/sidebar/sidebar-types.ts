@@ -78,7 +78,7 @@ export interface SidebarProps {
   onTabIdsChange?: ((tabIds: string[]) => void) | undefined;
   collapsedSectionIds: string[];
   sectionStyles?: SidebarSectionStylesMap | undefined;
-  onSetSectionStyle?: ((sectionId: string, style: SidebarSectionStyle | null) => void) | undefined;
+  onSetSectionStyle?: ((sectionId: string, style: SidebarSectionStyle | null) => Promise<void>) | undefined;
   onMutateLayout: (action: SidebarLayoutAction) => Promise<void>;
   foldersSupported?: boolean | undefined;
   sectionDuplicateSupported?: boolean | undefined;

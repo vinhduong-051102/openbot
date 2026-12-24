@@ -99,6 +99,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Bu bağlantı bir sağlayıcının modellerinin nereden geldiğini gösteremez.",
   "error.team.routineFlowStopUnsupported": "Bu bağlantı bir rutin çalıştırmasını durduramaz.",
+  "error.team.sidebarFolderStylesUnsupported": "Bu bağlantı klasör renklerini ve simgelerini desteklemiyor.",
   "error.team.sidebarFoldersUnsupported": "Klasör içinde klasör bu bağlantı tarafından desteklenmiyor.",
   "error.team.libraryFoldersUnsupported": "Kitaplık klasörleri bu bağlantı tarafından desteklenmiyor.",
   "error.team.dashboardUnsupported": "Pano bu bağlantı tarafından desteklenmiyor.",

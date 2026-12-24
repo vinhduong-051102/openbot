@@ -45,6 +45,8 @@ import {
   isProviderAccountId,
   isReasoningEffort,
   isRoutineSchedule,
+  isSidebarSectionColor,
+  isSidebarSectionIcon,
   isSpeechVoice,
   type ListArchivedAgentTasksInput,
   type ListChannelRoutineRunsInput,
@@ -170,6 +172,19 @@ export function parseSidebarFolderAction(value: unknown): SidebarLayoutAction {
       parentId: parentId === null ? null : requireString(parentId, "parentId", INPUT_LIMITS.identifier),
       beforeSectionId:
         beforeSectionId === null ? null : requireString(beforeSectionId, "beforeSectionId", INPUT_LIMITS.identifier),
+    };
+  }
+  if (value.type === "set-style") {
+    const { color, icon } = value;
+    if (color !== undefined && color !== null && !isSidebarSectionColor(color))
+      throw new Error("Invalid sidebar folder color.");
+    if (icon !== undefined && icon !== null && !isSidebarSectionIcon(icon))
+      throw new Error("Invalid sidebar folder icon.");
+    return {
+      type: "set-style",
+      sectionId: requireString(value.sectionId, "sectionId", INPUT_LIMITS.identifier),
+      ...(color === undefined ? {} : { color }),
+      ...(icon === undefined ? {} : { icon }),
     };
   }
   const action = parseSidebarLayoutAction(value);

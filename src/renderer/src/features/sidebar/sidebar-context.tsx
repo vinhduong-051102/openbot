@@ -1,4 +1,5 @@
 import type { ServerSummary, SidebarLayoutAction, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
+import { SIDEBAR_FOLDER_STYLES_CAPABILITY } from "@openbot/contracts/team-protocol/sidebar-folders-v1";
 import {
   SIDEBAR_FOLDER_PINS_CAPABILITY,
   SIDEBAR_PINS_CAPABILITY,
@@ -34,6 +35,21 @@ const Sidebar = createSimpleContext({
           servers().find((server) => server.id === activeServerId()),
           SIDEBAR_FOLDER_PINS_CAPABILITY,
         ),
+      layout: sidebarLayout,
+      sectionStyleSync: {
+        supports: (serverId) =>
+          serverSupportsCapability(
+            servers().find((server) => server.id === serverId),
+            SIDEBAR_FOLDER_STYLES_CAPABILITY,
+          ),
+        read: (serverId) => sidebarPort().agent.getSidebarLayout(serverId),
+        set: async (serverId, action) => {
+          const layout = await sidebarPort().agent.mutateSidebarLayout(action, serverId);
+          if (serverId === activeServerId())
+            setSidebarLayout((current) => (layout.revision >= current.revision ? layout : current));
+          return layout;
+        },
+      },
       sync: {
         supports: (serverId) =>
           serverSupportsCapability(
@@ -71,6 +87,7 @@ const Sidebar = createSimpleContext({
 
     async function mutateSidebarLayout(action: SidebarLayoutAction): Promise<void> {
       await applySidebarLayoutAction(action);
+      if (action.type === "delete") preferences.forgetSidebarSectionStyle(action.sectionId);
     }
 
     function reorderSidebarPeople(memberIds: string[]): void {

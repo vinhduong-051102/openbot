@@ -105,6 +105,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Esta conexión no puede mostrar de dónde vienen los modelos de un proveedor.",
   "error.team.routineFlowStopUnsupported": "Esta conexión no puede detener una ejecución de rutina.",
+  "error.team.sidebarFolderStylesUnsupported": "Esta conexión no permite colores ni iconos de carpetas.",
   "error.team.sidebarFoldersUnsupported": "Esta conexión no permite carpetas dentro de carpetas.",
   "error.team.libraryFoldersUnsupported": "Esta conexión no permite carpetas de la Biblioteca.",
   "error.team.dashboardUnsupported": "Esta conexión no permite el Panel.",

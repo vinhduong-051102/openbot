@@ -6,6 +6,21 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.92.2] - 2026-12-24
+
+### Changed
+
+- The icon and the color of a sidebar folder are now saved on the server, so every member sees the same
+  ones. OpenBot moves the icons and colors that you already chose to the server. A folder that has an
+  icon or a color on the server keeps it. A server with an older version keeps them on your device.
+
+### Fixed
+
+- An export to another computer now includes the icon and the color of each sidebar folder. Before,
+  the folders arrived with the default icon and no color. To move them, update both computers, then
+  export again. An old export file does not have the icons and the colors.
+- A duplicated sidebar folder keeps the icon and the color. Before, the copy had the default ones.
+
 ## [0.92.1] - 2026-12-21
 
 ### Changed

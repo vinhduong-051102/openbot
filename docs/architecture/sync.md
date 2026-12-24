@@ -228,7 +228,7 @@ diff does not send the delete, because the key was not in `have`.
 | `agents.v1` | collection | agent ID | `ClientAgentSummary`, an item of `GET /v1/agents` | none | `agents-changed` |
 | `hidden-agents.v1` | collection | `snapshot` | `HiddenAgentsSnapshot`, the body of `POST /v1/hidden-agents` | `agent-hidden-v1` | `hidden-agents-changed` |
 | `sidebar-pins.v1` | collection | `snapshot` | `SidebarPinsSnapshot`, the body of `POST /v1/sidebar-pins` | `sidebar-pins-v1` | `sidebar-pins-changed` |
-| `sidebar-layout.v1` | collection | `snapshot` | `SidebarLayoutSnapshot`: the body of `POST /v1/sidebar-folders` with `sidebar-folders-v1`, else of `GET /v1/sidebar-layout` | none | `sidebar-folders-changed` or `sidebar-layout-changed` |
+| `sidebar-layout.v1` | collection | `snapshot` | `SidebarLayoutSnapshot`: the body of `POST /v1/sidebar-folders` with `sidebar-folders-v1` (`color` and `icon` only with `sidebar-folder-styles-v1`), else of `GET /v1/sidebar-layout` | none | `sidebar-folders-changed` or `sidebar-layout-changed` |
 | `notification-levels.v1` | collection | `snapshot` | `AgentNotificationLevelsSnapshot`, the body of `POST /v1/agent-notification-levels` | `agent-notification-levels-v1` | `agent-notification-levels-changed` |
 | `conversation-reads.v1` | collection | agent ID | `ConversationReadEntry`: a value of `GET /v1/agents/conversation-reads` with its key as `agentId` | none | `conversation-invalidated`, `conversation` |
 | `routines.v1:<agentId>` | collection | routine ID | `Routine`, an item of `GET /v1/agents/<id>/routines` | none | `routines-changed` |

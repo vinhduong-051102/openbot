@@ -112,6 +112,8 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Cette connexion ne peut pas indiquer d’où viennent les modèles d’un fournisseur.",
   "error.team.routineFlowStopUnsupported": "Cette connexion ne peut pas arrêter une exécution de routine.",
+  "error.team.sidebarFolderStylesUnsupported":
+    "Cette connexion ne prend pas en charge les couleurs et les icônes des dossiers.",
   "error.team.sidebarFoldersUnsupported":
     "Les dossiers dans des dossiers ne sont pas pris en charge par cette connexion.",
   "error.team.libraryFoldersUnsupported":

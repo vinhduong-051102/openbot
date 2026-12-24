@@ -238,7 +238,7 @@ export function createSidebarPendingStore(deps: {
     beginDelete();
     try {
       await props.onMutateLayout({ type: "delete", sectionId: deletion.id });
-      props.onSetSectionStyle?.(deletion.id, null);
+
       closeDelete();
     } catch (error) {
       failDelete(error);
@@ -293,6 +293,7 @@ export function createSidebarPendingStore(deps: {
     });
     const style = input.color || input.icon ? { color: input.color, icon: input.icon } : null;
     const chatIds = [...new Set(input.chatIds)];
+    let createdId: string | undefined;
     try {
       if (current.mode === "create") {
         const [firstChatId, ...restChatIds] = chatIds;
@@ -306,7 +307,8 @@ export function createSidebarPendingStore(deps: {
           (section) => section.name.toLocaleLowerCase() === trimmed.toLocaleLowerCase(),
         );
         if (created) {
-          props.onSetSectionStyle?.(created.id, style);
+          createdId = created.id;
+          if (style) await props.onSetSectionStyle?.(created.id, style);
           for (const chatId of restChatIds) {
             await props.onMutateLayout({ type: "assign", agentId: chatId, sectionId: created.id });
           }
@@ -317,7 +319,7 @@ export function createSidebarPendingStore(deps: {
         if (existing && existing.name !== trimmed) {
           await props.onMutateLayout({ type: "rename", sectionId, name: trimmed });
         }
-        props.onSetSectionStyle?.(sectionId, style);
+        await props.onSetSectionStyle?.(sectionId, style);
         const hiddenIds = new Set((props.userHiddenAgents ?? []).map((entry) => entry.agentId));
         const visibleChatIds = new Set<string>([
           ...props.agents.filter((agent) => !hiddenIds.has(agent.id)).map((agent) => agent.id),
@@ -342,7 +344,13 @@ export function createSidebarPendingStore(deps: {
       setPending((state) => {
         if (!state.groupDialog) return;
         const text = currentText();
-        state.groupDialog.error = text.errorMessage(error, text.t("sidebar.section.saveFailed"));
+        const message = text.errorMessage(error, text.t("sidebar.section.saveFailed"));
+        // The folder exists now, so the next save must edit it: a second create fails on the name.
+        if (createdId) {
+          state.groupDialog = { mode: "edit", sectionId: createdId, saving: false, error: message };
+          return;
+        }
+        state.groupDialog.error = message;
         state.groupDialog.saving = false;
       });
     }

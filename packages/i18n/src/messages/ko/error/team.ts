@@ -98,6 +98,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "이 연결에서는 서버의 모델 서버와 에이전트를 찾을 수 없어요.",
   "error.team.providerModelSourceUnsupported": "이 연결에서는 제공자의 모델 출처를 표시할 수 없어요.",
   "error.team.routineFlowStopUnsupported": "이 연결에서는 루틴 실행을 중지할 수 없어요.",
+  "error.team.sidebarFolderStylesUnsupported": "이 연결에서는 폴더 색상과 아이콘을 지원하지 않아요.",
   "error.team.sidebarFoldersUnsupported": "이 연결에서는 폴더 안의 폴더를 지원하지 않아요.",
   "error.team.libraryFoldersUnsupported": "이 연결에서는 라이브러리 폴더를 지원하지 않아요.",
   "error.team.dashboardUnsupported": "이 연결에서는 대시보드를 지원하지 않아요.",

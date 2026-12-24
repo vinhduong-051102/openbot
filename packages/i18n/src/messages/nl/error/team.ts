@@ -102,6 +102,7 @@ export const messages = {
   "error.team.providerModelSourceUnsupported":
     "Deze verbinding kan niet tonen waar de modellen van een provider vandaan komen.",
   "error.team.routineFlowStopUnsupported": "Deze verbinding kan een routine-uitvoering niet stoppen.",
+  "error.team.sidebarFolderStylesUnsupported": "Deze verbinding ondersteunt geen kleuren en pictogrammen voor mappen.",
   "error.team.sidebarFoldersUnsupported": "Deze verbinding ondersteunt geen mappen in mappen.",
   "error.team.libraryFoldersUnsupported": "Deze verbinding ondersteunt geen bibliotheekmappen.",
   "error.team.dashboardUnsupported": "Deze verbinding ondersteunt het Dashboard niet.",
