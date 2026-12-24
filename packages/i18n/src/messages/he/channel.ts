@@ -77,6 +77,12 @@ export const messages = {
   "channel.settings.parallelLimit": "משימות במקביל",
   "channel.settings.parallelLimitDefault": "ברירת מחדל ({count})",
   "channel.settings.parallelLimitDescription": "המספר המרבי של משימות שהסוכנים עובדים עליהן בו־זמנית בערוץ הזה.",
+  "channel.settings.parallelLimitDefaultCapped": "ברירת מחדל, בפועל {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "בפועל {count} לכל היותר, כי השרת מוגבל לשרשור אחד בו־זמנית.",
+    two: "בפועל {count} לכל היותר, כי השרת מוגבל לשני שרשורים בו־זמנית.",
+    other: "בפועל {count} לכל היותר, כי השרת מוגבל ל־{count} שרשורים בו־זמנית.",
+  },
   "channel.settings.memoryCount": {
     one: "זיכרון אחד שמור",
     two: "שני זיכרונות שמורים",

@@ -85,6 +85,13 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "По умолчанию ({count})",
   "channel.settings.parallelLimitDescription":
     "Наибольшее число задач, над которыми агенты работают одновременно в этом канале.",
+  "channel.settings.parallelLimitDefaultCapped": "По умолчанию, фактически {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "Фактически не более {count}: сервер ограничен {count} потоком одновременно.",
+    few: "Фактически не более {count}: сервер ограничен {count} потоками одновременно.",
+    many: "Фактически не более {count}: сервер ограничен {count} потоками одновременно.",
+    other: "Фактически не более {count}: сервер ограничен {count} потока одновременно.",
+  },
   "channel.settings.memoryCount": {
     one: "сохранено: {count}",
     few: "сохранено: {count}",

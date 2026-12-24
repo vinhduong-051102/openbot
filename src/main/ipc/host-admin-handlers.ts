@@ -11,6 +11,7 @@ import {
   decodeHostAgentLimit,
   decodeHostAgentMemoryLimit,
   decodeHostBrowsingMemory,
+  decodeHostEffectiveTurnLimit,
   decodeHostMemoryReview,
   decodeHostPersonality,
   decodeHostRemoteChatContent,
@@ -28,6 +29,7 @@ import {
   decodeServerAuditLog,
   decodeSetVoiceAudioInput,
   decodeVoiceAudioSetting,
+  effectiveHostTurnLimit,
   type HostAgentLimitInput,
   type HostPersonality,
   type HostSharedInstructions,
@@ -142,6 +144,10 @@ import {
   HOST_SIGNAL_HOME_ROUTES,
 } from "@openbot/contracts/team-protocol/host-signal-home-v1";
 import { HOST_TIMEZONE_CAPABILITY, HOST_TIMEZONE_ROUTES } from "@openbot/contracts/team-protocol/host-timezone-v1";
+import {
+  HOST_TURN_LIMIT_READ_CAPABILITY,
+  HOST_TURN_LIMIT_READ_ROUTE,
+} from "@openbot/contracts/team-protocol/host-turn-limit-read-v1";
 import {
   HOST_TURN_LIMITS_CAPABILITY,
   HOST_TURN_LIMITS_ROUTES,
@@ -364,6 +370,16 @@ export function hostAdminIpcHandlers({
     if (!remoteServers.supportsCapability(serverId, HOST_TURN_LIMITS_CAPABILITY))
       throw new Error(sourceText("error.team.hostTurnLimitsUnsupported"));
     return runCauseEffect(remoteServers.request(serverId, route, decodeHostTurnLimits, { method: "POST", body }));
+  }
+  function remoteEffectiveTurnLimit(serverId: string) {
+    if (!remoteServers.supportsCapability(serverId, HOST_TURN_LIMIT_READ_CAPABILITY))
+      throw new Error(sourceText("error.team.hostTurnLimitsUnsupported"));
+    return runCauseEffect(
+      remoteServers.request(serverId, HOST_TURN_LIMIT_READ_ROUTE, decodeHostEffectiveTurnLimit, {
+        method: "POST",
+        body: {},
+      }),
+    );
   }
   function remoteAgentLimit(serverId: string, route: string, body: Record<string, never> | HostAgentLimitInput) {
     if (!remoteServers.supportsCapability(serverId, HOST_AGENT_LIMIT_CAPABILITY))
@@ -687,6 +703,10 @@ export function hostAdminIpcHandlers({
       setTurnLimits: scopedHandler(parseHostTurnLimitsInput, {
         local: (input) => runCauseEffect(hostTurnLimits.set(input)),
         remote: (input, serverId) => remoteTurnLimits(serverId, HOST_TURN_LIMITS_ROUTES.update, input),
+      }),
+      getEffectiveTurnLimit: scopedQueryHandler({
+        local: () => effectiveHostTurnLimit(hostTurnLimits.get()),
+        remote: remoteEffectiveTurnLimit,
       }),
       getAgentLimit: scopedQueryHandler({
         local: () => hostAgentLimit.get(),

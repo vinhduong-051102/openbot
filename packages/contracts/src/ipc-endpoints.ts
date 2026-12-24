@@ -479,7 +479,7 @@ import type { HostReleaseStatus } from "./ipc-host-release";
 import type { HostSharedInstructions } from "./ipc-host-shared-instructions";
 import type { HostSignalHomeSettings } from "./ipc-host-signal-home";
 import type { HostTimezoneSettings } from "./ipc-host-timezone";
-import type { HostTurnLimits, HostTurnLimitsInput } from "./ipc-host-turn-limits";
+import type { HostEffectiveTurnLimit, HostTurnLimits, HostTurnLimitsInput } from "./ipc-host-turn-limits";
 import type {
   DeleteHostedSiteInput,
   HostedSiteList,
@@ -1504,6 +1504,7 @@ export const IPC_ENDPOINTS = {
       "host-admin:change-voice-model",
     ),
     getTurnLimits: scopedQuery<HostTurnLimits, "required">()("host-admin:get-turn-limits"),
+    getEffectiveTurnLimit: scopedQuery<HostEffectiveTurnLimit, "required">()("host-admin:get-effective-turn-limit"),
     setTurnLimits: scopedRequest<HostTurnLimitsInput, HostTurnLimits, "required">()("host-admin:set-turn-limits"),
     getAgentLimit: scopedQuery<HostAgentLimit, "required">()("host-admin:get-agent-limit"),
     setAgentLimit: scopedRequest<HostAgentLimitInput, HostAgentLimit, "required">()("host-admin:set-agent-limit"),

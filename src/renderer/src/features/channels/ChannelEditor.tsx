@@ -291,16 +291,35 @@ export function ChannelEditor(props: ChannelEditorProps) {
     });
   }
 
-  const parallelLimitOptions = [
-    "default",
-    ...Array.from({ length: CHANNEL_PARALLEL_LIMIT_MAX }, (_, index) => String(index + 1)),
-  ];
   const parallelLimitValue = () => {
     const limit = channel()?.parallelLimit;
     return isChannelParallelLimit(limit) ? String(limit) : "default";
   };
+  const hostLimitBelow = (limit: number): number | undefined => {
+    const hostLimit = channels.hostTurnLimit();
+    return typeof hostLimit === "number" && hostLimit < limit ? hostLimit : undefined;
+  };
+  const parallelLimitOptions = createMemo(
+    () => {
+      const highest = hostLimitBelow(CHANNEL_PARALLEL_LIMIT_MAX) ?? CHANNEL_PARALLEL_LIMIT_MAX;
+      const options = ["default", ...Array.from({ length: highest }, (_, index) => String(index + 1))];
+      const saved = parallelLimitValue();
+      return options.includes(saved) ? options : [...options, saved];
+    },
+    {
+      equals: (before, after) => before.length === after.length && before.every((item, index) => item === after[index]),
+    },
+  );
+  const savedLimitCap = () => {
+    const saved = parallelLimitValue();
+    return saved === "default" ? undefined : hostLimitBelow(Number(saved));
+  };
   function parallelLimitLabel(value: string): string {
-    return value === "default" ? t("channel.settings.parallelLimitDefault", { count: CHANNEL_PARALLEL_LIMIT }) : value;
+    if (value !== "default") return value;
+    const cap = hostLimitBelow(CHANNEL_PARALLEL_LIMIT);
+    return cap === undefined
+      ? t("channel.settings.parallelLimitDefault", { count: CHANNEL_PARALLEL_LIMIT })
+      : t("channel.settings.parallelLimitDefaultCapped", { count: cap });
   }
   function chooseParallelLimit(value: string | null): void {
     if (!value || value === parallelLimitValue()) return;
@@ -461,7 +480,7 @@ export function ChannelEditor(props: ChannelEditorProps) {
       <Show when={channels.parallelLimitSupported()}>
         <SettingsField label={t("channel.settings.parallelLimit")}>
           <Select<string>
-            options={parallelLimitOptions}
+            options={parallelLimitOptions()}
             value={parallelLimitValue()}
             onChange={chooseParallelLimit}
             disabled={channel()?.archived === true}
@@ -479,6 +498,11 @@ export function ChannelEditor(props: ChannelEditorProps) {
             </SelectTrigger>
             <SelectContent />
           </Select>
+          <Show when={savedLimitCap()}>
+            {(cap) => (
+              <span class="ui-field-description">{t("channel.settings.parallelLimitCapped", { count: cap() })}</span>
+            )}
+          </Show>
           <span class="ui-field-description">{t("channel.settings.parallelLimitDescription")}</span>
         </SettingsField>
       </Show>

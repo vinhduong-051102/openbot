@@ -502,6 +502,10 @@ import {
 } from "@openbot/contracts/team-protocol/host-signal-home-v1";
 import { HOST_TURN_LIMITS_EVENTS_CAPABILITY } from "@openbot/contracts/team-protocol/host-turn-limits-events-v1";
 import {
+  HOST_TURN_LIMIT_READ_CAPABILITY,
+  HOST_TURN_LIMIT_READ_ROUTE,
+} from "@openbot/contracts/team-protocol/host-turn-limit-read-v1";
+import {
   HOST_TURN_LIMITS_CAPABILITY,
   HOST_TURN_LIMITS_ROUTES,
 } from "@openbot/contracts/team-protocol/host-turn-limits-v1";
@@ -5795,6 +5799,19 @@ try {
         isDeepStrictEqual(hostTurnLimits.get(), automatic),
       [summary(unsupported), summary(memberRead), summary(memberSet)],
     );
+    const readEffective = (token: string, capabilities: string[] = [HOST_TURN_LIMIT_READ_CAPABILITY]) =>
+      call("POST", HOST_TURN_LIMIT_READ_ROUTE, { token, json: {}, capabilities, protocol: TEAM_PROTOCOL_V10 });
+    const compatibility = await call("GET", TEAM_API_ROUTES.compatibility, { protocol: TEAM_PROTOCOL_V10 });
+    const effectiveUnsupported = await readEffective(bobToken, []);
+    const effectiveAutomatic = await readEffective(bobToken);
+    check(
+      "the host advertises host-turn-limit-read-v1; a member reads only the limit that runs, and a client without the capability gets 400",
+      JSON.stringify(compatibility.body).includes(HOST_TURN_LIMIT_READ_CAPABILITY) &&
+        errorIs(effectiveUnsupported, 400, sourceText("error.team.hostTurnLimitsUnsupported")) &&
+        effectiveAutomatic.status === 200 &&
+        isDeepStrictEqual(effectiveAutomatic.body, { turnLimit: 8 }),
+      [summary(effectiveUnsupported), summary(effectiveAutomatic)],
+    );
     const outOfRange = await Promise.all(
       [
         { turnLimit: 0, agentTaskLimit: null },
@@ -5882,6 +5899,7 @@ try {
       ...v9,
     });
     const heard = await listening.until(() => listening.state.changed === 1);
+    const effectiveChosen = await readEffective(bobToken);
     for (const listener of agentEventListeners) listener({ type: "library-folders-changed" });
     const olderMarked = await older.until(() => older.state.marked);
     listening.socket.close();
@@ -5890,6 +5908,11 @@ try {
       "a change of the limits reaches a member socket that has the events capability, and not an older socket",
       listening.ready && older.ready && heard && olderMarked && older.state.changed === 0,
       JSON.stringify({ listening: listening.state, older: older.state }),
+    );
+    check(
+      "after the event, a member reads the limit that the admin chose",
+      effectiveChosen.status === 200 && isDeepStrictEqual(effectiveChosen.body, { turnLimit: 32 }),
+      summary(effectiveChosen),
     );
     const creditsListening = await openTurnLimitsSocket([OPENBOT_CREDITS_EVENTS_CAPABILITY]);
     const creditsOlder = await openTurnLimitsSocket([]);
@@ -5989,6 +6012,12 @@ try {
       json: { turnLimit: "unlimited", agentTaskLimit: 64 },
       ...v9,
     });
+    const effectiveUnlimited = await readEffective(bobToken);
+    check(
+      "a member reads unlimited when the admin chose no total limit",
+      effectiveUnlimited.status === 200 && isDeepStrictEqual(effectiveUnlimited.body, { turnLimit: "unlimited" }),
+      summary(effectiveUnlimited),
+    );
     const reloadedUnlimited = new HostTurnLimitsPreferenceStore(hostTurnLimitsPath, () => 8);
     await runCauseEffect(reloadedUnlimited.load());
     const unlimited = { turnLimit: "unlimited", automaticTurnLimit: 8, agentTaskLimit: 64, defaultAgentTaskLimit: 4 };

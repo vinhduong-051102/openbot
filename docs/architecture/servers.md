@@ -1484,6 +1484,7 @@ host advertises a capability only when its `TeamApiAdmin` member exists.
 | `host-signal-home-v1` | Read (any member) the Signal servers of the host with the latency that the host measures, and choose (owner or admin) one or automatic. Protocol 10 only | `hostAdmin` |
 | `host-voice-model-v1` | Read the speech recognition model of the host and its downloads, and select, download, stop or remove a model. Owner or admin. Only a server in server mode, a hosted server or a server on a computer advertises it: the desktop app of a person keeps the model in its own Settings > Voice. Protocol 10 only | `hostAdmin` |
 | `host-turn-limits-v1` | Read and set the turns at the same time on the host (1 to 128, unlimited, or automatic) and the default task limit of an agent (1 to 64). Owner or admin. Protocol 9 only | `hostAdmin` |
+| `host-turn-limit-read-v1` | Read (any member) the turns at the same time that the host runs now: the chosen limit, else the automatic one, else unlimited. Nothing else of `host-turn-limits-v1`. Protocol 10 only | `hostAdmin` |
 | `host-agent-limit-v1` | Read and set the most agents on the host (1 to 500, or the default 100). Owner or admin. Protocol 10 | `hostAdmin` |
 | `large-agent-lists-v1` | The client decodes agent lists of up to 500 agents. Above 100 agents, the host refuses a client without it. Protocol 10 | none |
 | `host-personality-v1` | Read (any member) and set (owner or admin) the response style of the agents | `hostAdmin` |
@@ -1618,6 +1619,12 @@ the memory of a server, no limit on a desktop computer. `automaticTurnLimit` giv
 value can be above it; low memory still holds a new turn. `agentTaskLimit` is the task limit of an
 agent with no limit of its own; `null` is `defaultAgentTaskLimit` (4). A save starts the turns that a
 higher limit lets start. `openbot status` shows the limit that runs.
+
+`host-turn-limit-read-v1` gives every member the one number that the host runs
+(`POST /v1/admin/host/turn-limits/effective`, answer `{ turnLimit }`: `turnLimit`, else
+`automaticTurnLimit`, else `"unlimited"`). The app reads it while a channel is open, and reads it
+again on `host-turn-limits-changed`, which goes to every member. Only an owner or admin changes the limit,
+with `host-turn-limits-v1`. With an older host the channel settings do not know the limit.
 
 `host-agent-limit-v1` reads and sets the most agents on the host (`openbot-host-agent-limit-v1.json`,
 Server Settings › Agent defaults › Agents on this server). `limit` is 1 to 500; `null` is `defaultLimit`

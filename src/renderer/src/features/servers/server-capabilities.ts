@@ -117,6 +117,7 @@ export function serverSupportsCapability(
       capability === "host-timezone-v1" ||
       capability === "host-signal-home-v1" ||
       capability === "host-turn-limits-v1" ||
+      capability === "host-turn-limit-read-v1" ||
       capability === "host-agent-limit-v1" ||
       capability === "host-restart-v1" ||
       capability === "host-appearance-v1" ||

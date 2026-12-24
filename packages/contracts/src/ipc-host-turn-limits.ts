@@ -22,6 +22,16 @@ export interface HostTurnLimitsInput {
   agentTaskLimit: number | null;
 }
 
+export interface HostEffectiveTurnLimit {
+  turnLimit: HostTurnLimit;
+}
+
+export function effectiveHostTurnLimit(
+  limits: Pick<HostTurnLimits, "turnLimit" | "automaticTurnLimit">,
+): HostEffectiveTurnLimit {
+  return { turnLimit: limits.turnLimit ?? limits.automaticTurnLimit ?? "unlimited" };
+}
+
 function nullableLimit<Limit>(value: unknown, valid: (value: unknown) => value is Limit): Limit | null {
   if (value !== null && !valid(value)) throw new Error("Invalid turn limit.");
   return value;
@@ -46,4 +56,10 @@ export function parseHostTurnLimitsInput(value: unknown): HostTurnLimitsInput {
     turnLimit: nullableLimit(value.turnLimit, isHostTurnLimit),
     agentTaskLimit: nullableLimit(value.agentTaskLimit, isHostAgentTaskLimit),
   };
+}
+
+export function decodeHostEffectiveTurnLimit(value: unknown): HostEffectiveTurnLimit {
+  if (!isDynamicRecord(value) || (value.turnLimit !== "unlimited" && !isAutomaticTurnLimit(value.turnLimit)))
+    throw new Error("Invalid turn limit.");
+  return { turnLimit: value.turnLimit };
 }

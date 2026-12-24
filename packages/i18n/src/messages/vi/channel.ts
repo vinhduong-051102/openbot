@@ -79,6 +79,10 @@ export const messages = {
   "channel.settings.parallelLimit": "Số việc chạy song song",
   "channel.settings.parallelLimitDefault": "Mặc định ({count})",
   "channel.settings.parallelLimitDescription": "Số việc tối đa các agent làm cùng lúc trong phòng này.",
+  "channel.settings.parallelLimitDefaultCapped": "Mặc định, thực tế {count}",
+  "channel.settings.parallelLimitCapped": {
+    other: "Thực tế tối đa {count}, do máy chủ đang giới hạn {count} lượt.",
+  },
   "channel.settings.memoryCount": { other: "Đã lưu {count}" },
   "channel.settings.newConversation.title": "Cuộc trò chuyện mới",
   "channel.settings.newConversation.description":

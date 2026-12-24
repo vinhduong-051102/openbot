@@ -75,6 +75,10 @@ export const messages = {
   "channel.settings.parallelLimit": "并行任务",
   "channel.settings.parallelLimitDefault": "默认（{count}）",
   "channel.settings.parallelLimitDescription": "智能体在此频道中同时处理的最大任务数。",
+  "channel.settings.parallelLimitDefaultCapped": "默认，实际为 {count}",
+  "channel.settings.parallelLimitCapped": {
+    other: "实际最多 {count} 个，因为服务器限制同时运行 {count} 个线程。",
+  },
   "channel.settings.memoryCount": {
     other: "共存 {count} 条",
   },

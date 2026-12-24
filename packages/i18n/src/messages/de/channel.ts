@@ -80,6 +80,11 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Standard ({count})",
   "channel.settings.parallelLimitDescription":
     "Höchstzahl der Aufgaben, an denen die Agenten in diesem Kanal gleichzeitig arbeiten.",
+  "channel.settings.parallelLimitDefaultCapped": "Standard, tatsächlich {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "Tatsächlich höchstens {count}, weil der Server auf {count} Thread gleichzeitig begrenzt ist.",
+    other: "Tatsächlich höchstens {count}, weil der Server auf {count} Threads gleichzeitig begrenzt ist.",
+  },
   "channel.settings.memoryCount": {
     one: "{count} gespeichert",
     other: "{count} gespeichert",

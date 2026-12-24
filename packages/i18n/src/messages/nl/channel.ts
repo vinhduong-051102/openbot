@@ -80,6 +80,11 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Standaard ({count})",
   "channel.settings.parallelLimitDescription":
     "Het maximale aantal taken waaraan de agents tegelijk werken in dit kanaal.",
+  "channel.settings.parallelLimitDefaultCapped": "Standaard, in de praktijk {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "In de praktijk maximaal {count}, omdat de server beperkt is tot {count} thread tegelijk.",
+    other: "In de praktijk maximaal {count}, omdat de server beperkt is tot {count} threads tegelijk.",
+  },
   "channel.settings.memoryCount": { one: "{count} opgeslagen", other: "{count} opgeslagen" },
   "channel.settings.newConversation.title": "Nieuw gesprek",
   "channel.settings.newConversation.description":

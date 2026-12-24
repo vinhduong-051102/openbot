@@ -25,6 +25,7 @@ function takeOlderWindow(target: ChannelPage, source: ChannelPage): void {
 }
 
 import type { ChannelFoldersMode } from "./channel-folders-port";
+import { type ChannelHostTurnLimitSource, createChannelHostTurnLimit } from "./channel-host-turn-limit";
 import type { ChannelsPort } from "./channels-port";
 
 interface ChannelsState {
@@ -57,6 +58,7 @@ export interface ChannelsEnvironment {
   isolationSupported: () => boolean;
   browserSupported: () => boolean;
   parallelLimitSupported: () => boolean;
+  hostTurnLimit: ChannelHostTurnLimitSource;
   pictureSupported: () => boolean;
   contextActionsSupported: () => boolean;
   foldersMode: () => ChannelFoldersMode | null;
@@ -663,6 +665,10 @@ export function createChannelsController(env: ChannelsEnvironment) {
       window.removeEventListener("focus", focus);
     };
   });
+  const hostTurnLimit = createChannelHostTurnLimit(
+    env.hostTurnLimit,
+    () => state.selectedId !== null && supported() && env.parallelLimitSupported(),
+  );
   function markAllRead(): Promise<boolean> {
     const unread = state.channels.filter((channel) => channel.unreadCount > 0).map((channel) => channel.id);
     const account = env.scopeKey();
@@ -721,6 +727,7 @@ export function createChannelsController(env: ChannelsEnvironment) {
     isolationSupported: () => supported() && env.isolationSupported(),
     browserSupported: () => supported() && env.browserSupported(),
     parallelLimitSupported: () => supported() && env.parallelLimitSupported(),
+    hostTurnLimit,
     messageDeletionSupported,
     deletesAnyMessage: env.deletesAnyMessage,
     deleteMessage,

@@ -78,6 +78,11 @@ export const messages = defineMessages("channel", {
   "channel.settings.parallelLimit": "Parallel tasks",
   "channel.settings.parallelLimitDefault": "Default ({count})",
   "channel.settings.parallelLimitDescription": "The most tasks the agents work on at once in this channel.",
+  "channel.settings.parallelLimitDefaultCapped": "Default, {count} in practice",
+  "channel.settings.parallelLimitCapped": {
+    one: "At most {count} in practice, because the server is limited to {count} thread at a time.",
+    other: "At most {count} in practice, because the server is limited to {count} threads at a time.",
+  },
   "channel.settings.memoryCount": { one: "{count} saved", other: "{count} saved" },
   "channel.settings.newConversation.title": "New conversation",
   "channel.settings.newConversation.description": "The members forget the earlier messages. The channel setup stays.",

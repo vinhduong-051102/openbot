@@ -75,6 +75,10 @@ export const messages = {
   "channel.settings.parallelLimit": "งานที่ทำพร้อมกัน",
   "channel.settings.parallelLimitDefault": "ค่าเริ่มต้น ({count})",
   "channel.settings.parallelLimitDescription": "จำนวนงานสูงสุดที่เอเจนต์ทำพร้อมกันในช่องนี้",
+  "channel.settings.parallelLimitDefaultCapped": "ค่าเริ่มต้น ใช้จริง {count}",
+  "channel.settings.parallelLimitCapped": {
+    other: "ใช้จริงได้สูงสุด {count} เพราะเซิร์ฟเวอร์จำกัดไว้ที่ {count} เธรดพร้อมกัน",
+  },
   "channel.settings.memoryCount": { other: "บันทึกแล้ว {count} รายการ" },
   "channel.settings.newConversation.title": "บทสนทนาใหม่",
   "channel.settings.newConversation.description": "สมาชิกจะลืมข้อความก่อนหน้า การตั้งค่าช่องยังคงอยู่",

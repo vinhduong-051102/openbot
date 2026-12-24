@@ -84,6 +84,15 @@ export const messages = {
   "channel.settings.parallelLimit": "المهام المتوازية",
   "channel.settings.parallelLimitDefault": "الافتراضي ({count})",
   "channel.settings.parallelLimitDescription": "أقصى عدد من المهام التي يعمل عليها الوكلاء في وقت واحد في هذه القناة.",
+  "channel.settings.parallelLimitDefaultCapped": "الافتراضي، فعليًا {count}",
+  "channel.settings.parallelLimitCapped": {
+    zero: "الحد الفعلي {count}، لأن الخادم لا يسمح بأي سلسلة في الوقت نفسه.",
+    one: "الحد الفعلي {count}، لأن الخادم محدود بسلسلة واحدة في الوقت نفسه.",
+    two: "الحد الفعلي {count}، لأن الخادم محدود بسلسلتين في الوقت نفسه.",
+    few: "الحد الفعلي {count}، لأن الخادم محدود بـ {count} سلاسل في الوقت نفسه.",
+    many: "الحد الفعلي {count}، لأن الخادم محدود بـ {count} سلسلة في الوقت نفسه.",
+    other: "الحد الفعلي {count}، لأن الخادم محدود بـ {count} سلسلة في الوقت نفسه.",
+  },
   "channel.settings.memoryCount": {
     zero: "لا شيء محفوظ",
     one: "عنصر واحد محفوظ",

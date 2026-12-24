@@ -81,6 +81,11 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Varsayılan ({count})",
   "channel.settings.parallelLimitDescription":
     "Ajanların bu kanalda aynı anda üzerinde çalıştığı en fazla görev sayısı.",
+  "channel.settings.parallelLimitDefaultCapped": "Varsayılan, gerçekte {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "Gerçekte en fazla {count}, çünkü sunucu aynı anda {count} iş parçacığıyla sınırlı.",
+    other: "Gerçekte en fazla {count}, çünkü sunucu aynı anda {count} iş parçacığıyla sınırlı.",
+  },
   "channel.settings.memoryCount": { one: "{count} kayıtlı", other: "{count} kayıtlı" },
   "channel.settings.newConversation.title": "Yeni konuşma",
   "channel.settings.newConversation.description": "Üyeler önceki mesajları unutur. Kanal ayarları kalır.",

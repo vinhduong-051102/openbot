@@ -81,6 +81,11 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Padrão ({count})",
   "channel.settings.parallelLimitDescription":
     "O máximo de tarefas em que os agentes trabalham ao mesmo tempo neste canal.",
+  "channel.settings.parallelLimitDefaultCapped": "Padrão, {count} na prática",
+  "channel.settings.parallelLimitCapped": {
+    one: "Na prática, no máximo {count}, porque o servidor está limitado a {count} thread de cada vez.",
+    other: "Na prática, no máximo {count}, porque o servidor está limitado a {count} threads de cada vez.",
+  },
   "channel.settings.memoryCount": {
     one: "{count} guardada",
     other: "{count} guardadas",

@@ -9,6 +9,7 @@ import { CHANNEL_ISOLATION_CAPABILITY } from "@openbot/contracts/team-protocol/c
 import { CHANNEL_PARALLEL_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/channel-parallel-limit-v1";
 import { CHANNEL_PICTURE_CAPABILITY } from "@openbot/contracts/team-protocol/channel-picture-v1";
 import { CHAT_HISTORY_CAPABILITY } from "@openbot/contracts/team-protocol/chat-history-v1";
+import { HOST_TURN_LIMIT_READ_CAPABILITY } from "@openbot/contracts/team-protocol/host-turn-limit-read-v1";
 import { MESSAGE_DELETE_CAPABILITY } from "@openbot/contracts/team-protocol/message-delete-v1";
 import { CHANNELS_SYNC_COLLECTION } from "@openbot/contracts/team-protocol/sync-collections";
 import {
@@ -92,6 +93,21 @@ export function ChannelsProvider(props: ParentProps) {
     isolationSupported: () => activeServerSupportsCapability(CHANNEL_ISOLATION_CAPABILITY),
     browserSupported: () => activeServerSupportsCapability(CHANNEL_BROWSER_CAPABILITY),
     parallelLimitSupported: () => activeServerSupportsCapability(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
+    hostTurnLimit: {
+      serverId: () => {
+        const server = activeServer();
+        return server &&
+          (server.kind === "local" || server.state === "online") &&
+          activeServerSupportsCapability(HOST_TURN_LIMIT_READ_CAPABILITY)
+          ? server.id
+          : null;
+      },
+      read: (serverId) => window.openbot.hostAdmin.getEffectiveTurnLimit(serverId),
+      onChanged: (changedServerId, listener) =>
+        window.openbot.agent.onScopedEvent(({ serverId, event }) => {
+          if (serverId === changedServerId && event.type === "host-turn-limits-changed") listener();
+        }),
+    },
     messageDeletionSupported: () => activeServerSupportsCapability(MESSAGE_DELETE_CAPABILITY),
     deletesAnyMessage: () => activeServer()?.kind === "local" || serverRoleCanAdminister(activeServer()),
     pictureSupported: () =>

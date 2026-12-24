@@ -6,6 +6,14 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.92.3] - 2026-12-24
+
+### Changed
+
+- The parallel tasks setting of a channel now follows the thread limit of the server. You can choose
+  only a number that the server allows. When the server allows fewer tasks than the channel, the
+  setting shows how many can really run. The number that you saved for the channel does not change.
+
 ## [0.92.2] - 2026-12-24
 
 ### Changed

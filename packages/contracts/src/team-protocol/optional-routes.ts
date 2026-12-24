@@ -108,6 +108,7 @@ import { HOST_RESTART_CODECS } from "./host-restart-v1";
 import { HOST_SHARED_INSTRUCTIONS_CODECS } from "./host-shared-instructions-v1";
 import { HOST_SIGNAL_HOME_CODECS } from "./host-signal-home-v1";
 import { HOST_TIMEZONE_CODECS } from "./host-timezone-v1";
+import { HOST_TURN_LIMIT_READ_CODECS } from "./host-turn-limit-read-v1";
 import { HOST_TURN_LIMITS_CODECS } from "./host-turn-limits-v1";
 import { HOST_UPDATE_EARLY_ACCESS_CODECS } from "./host-update-early-access-v1";
 import { HOST_UPDATE_CODECS } from "./host-update-v1";
@@ -274,6 +275,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...HOST_VOICE_MODEL_CODECS,
   ...HOST_SIGNAL_HOME_CODECS,
   ...HOST_TURN_LIMITS_CODECS,
+  ...HOST_TURN_LIMIT_READ_CODECS,
   ...HOST_AGENT_LIMIT_CODECS,
   ...ATTENTION_QUEUE_CODECS,
   ...FOLLOW_UP_CODECS,

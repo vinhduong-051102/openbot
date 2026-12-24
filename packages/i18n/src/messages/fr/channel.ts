@@ -81,6 +81,11 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Par défaut ({count})",
   "channel.settings.parallelLimitDescription":
     "Le nombre maximal de tâches que les agents traitent en même temps dans ce canal.",
+  "channel.settings.parallelLimitDefaultCapped": "Par défaut, {count} en pratique",
+  "channel.settings.parallelLimitCapped": {
+    one: "En pratique, {count} au maximum, car le serveur est limité à {count} fil à la fois.",
+    other: "En pratique, {count} au maximum, car le serveur est limité à {count} fils à la fois.",
+  },
   "channel.settings.memoryCount": { one: "{count} enregistré", other: "{count} enregistrés" },
   "channel.settings.newConversation.title": "Nouvelle conversation",
   "channel.settings.newConversation.description":

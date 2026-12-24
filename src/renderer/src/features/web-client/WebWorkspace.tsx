@@ -31,6 +31,7 @@ import {
   decodeAgentPlanCardSettings,
   decodeAgentSpeedSettings,
   decodeHostAgentLimit,
+  decodeHostEffectiveTurnLimit,
   decodeHostSignalHomeSettings,
   decodeHostTurnLimits,
   decodeHostVoiceModel,
@@ -107,6 +108,10 @@ import { HOST_AGENT_LIMIT_ROUTES } from "@openbot/contracts/team-protocol/host-a
 import { HOST_PERSONALITY_CAPABILITY } from "@openbot/contracts/team-protocol/host-personality-v1";
 import { HOST_RELEASE_CAPABILITY } from "@openbot/contracts/team-protocol/host-release-v1";
 import { HOST_SIGNAL_HOME_ROUTES } from "@openbot/contracts/team-protocol/host-signal-home-v1";
+import {
+  HOST_TURN_LIMIT_READ_CAPABILITY,
+  HOST_TURN_LIMIT_READ_ROUTE,
+} from "@openbot/contracts/team-protocol/host-turn-limit-read-v1";
 import { HOST_TURN_LIMITS_ROUTES } from "@openbot/contracts/team-protocol/host-turn-limits-v1";
 import { HOST_UPDATE_EARLY_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/host-update-early-access-v1";
 import { HOST_VOICE_MODEL_ROUTES } from "@openbot/contracts/team-protocol/host-voice-model-v1";
@@ -2554,6 +2559,24 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     isolationSupported: () => workspace.state.capabilities.includes(CHANNEL_ISOLATION_CAPABILITY),
     browserSupported: () => workspace.state.capabilities.includes(CHANNEL_BROWSER_CAPABILITY),
     parallelLimitSupported: () => workspace.state.capabilities.includes(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
+    hostTurnLimit: {
+      serverId: () =>
+        workspace.state.capabilities.includes(HOST_TURN_LIMIT_READ_CAPABILITY)
+          ? (workspace.state.host?.hostId ?? null)
+          : null,
+      read: async (serverId) =>
+        hostRequest(serverId)("POST", HOST_TURN_LIMIT_READ_ROUTE, decodeHostEffectiveTurnLimit, {}),
+      onChanged: (_serverId, listener) => {
+        const stopEvents = workspace.onHostEvent((event) => {
+          if (event.type === "host-turn-limits-changed") listener();
+        });
+        const stopResync = workspace.onHostResync(listener);
+        return () => {
+          stopEvents();
+          stopResync();
+        };
+      },
+    },
     messageDeletionSupported: () => workspace.state.capabilities.includes(MESSAGE_DELETE_CAPABILITY),
     deletesAnyMessage: () => canAdministerServer(workspace.state.host?.role),
     pictureSupported: () => workspace.state.capabilities.includes(CHANNEL_PICTURE_CAPABILITY),

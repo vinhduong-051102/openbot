@@ -78,6 +78,10 @@ export const messages = {
   "channel.settings.parallelLimit": "並行タスク",
   "channel.settings.parallelLimitDefault": "デフォルト ({count})",
   "channel.settings.parallelLimitDescription": "このチャンネルでエージェントが同時に取り組むタスクの最大数です。",
+  "channel.settings.parallelLimitDefaultCapped": "デフォルト、実際は {count}",
+  "channel.settings.parallelLimitCapped": {
+    other: "サーバーの同時実行が {count} スレッドに制限されているため、実際は最大 {count} です。",
+  },
   "channel.settings.memoryCount": { other: "{count} 件保存済み" },
   "channel.settings.newConversation.title": "新しい会話",
   "channel.settings.newConversation.description": "メンバーは以前のメッセージを忘れます。チャンネルの設定は残ります。",

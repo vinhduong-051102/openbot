@@ -1,5 +1,6 @@
 import {
   AGENT_TASK_LIMIT_DEFAULT,
+  effectiveHostTurnLimit,
   type HostAdminDesktopApi,
   type HostTurnLimits,
   type HostTurnLimitsInput,
@@ -8,7 +9,7 @@ import {
 
 export function createMockHostTurnLimits(
   changed: () => void,
-): Pick<HostAdminDesktopApi, "getTurnLimits" | "setTurnLimits"> {
+): Pick<HostAdminDesktopApi, "getTurnLimits" | "setTurnLimits" | "getEffectiveTurnLimit"> {
   let limits: HostTurnLimitsInput = { turnLimit: null, agentTaskLimit: null };
   const snapshot = (): HostTurnLimits => ({
     ...limits,
@@ -17,6 +18,7 @@ export function createMockHostTurnLimits(
   });
   return {
     getTurnLimits: async () => snapshot(),
+    getEffectiveTurnLimit: async () => effectiveHostTurnLimit(snapshot()),
     setTurnLimits: async (input) => {
       limits = parseHostTurnLimitsInput(input);
       changed();

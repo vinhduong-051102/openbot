@@ -85,6 +85,13 @@ export const messages = {
   "channel.settings.parallelLimitDefault": "Domyślnie ({count})",
   "channel.settings.parallelLimitDescription":
     "Największa liczba zadań, nad którymi agenci pracują naraz w tym kanale.",
+  "channel.settings.parallelLimitDefaultCapped": "Domyślnie, w praktyce {count}",
+  "channel.settings.parallelLimitCapped": {
+    one: "W praktyce najwyżej {count}, bo serwer ma limit {count} wątku naraz.",
+    few: "W praktyce najwyżej {count}, bo serwer ma limit {count} wątków naraz.",
+    many: "W praktyce najwyżej {count}, bo serwer ma limit {count} wątków naraz.",
+    other: "W praktyce najwyżej {count}, bo serwer ma limit {count} wątku naraz.",
+  },
   "channel.settings.memoryCount": {
     one: "{count} zapisane",
     few: "{count} zapisane",

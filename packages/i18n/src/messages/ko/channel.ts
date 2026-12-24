@@ -79,6 +79,10 @@ export const messages = {
   "channel.settings.parallelLimit": "병렬 작업",
   "channel.settings.parallelLimitDefault": "기본값 ({count})",
   "channel.settings.parallelLimitDescription": "이 채널에서 에이전트가 동시에 처리하는 최대 작업 수입니다.",
+  "channel.settings.parallelLimitDefaultCapped": "기본값, 실제 {count}",
+  "channel.settings.parallelLimitCapped": {
+    other: "서버가 동시 스레드를 {count}개로 제한하므로 실제로는 최대 {count}개입니다.",
+  },
   "channel.settings.memoryCount": { other: "{count}개 저장됨" },
   "channel.settings.newConversation.title": "새 대화",
   "channel.settings.newConversation.description": "멤버가 이전 메시지를 잊습니다. 채널 설정은 그대로입니다.",
