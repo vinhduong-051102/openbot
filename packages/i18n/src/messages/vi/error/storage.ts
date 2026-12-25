@@ -5,4 +5,5 @@ export const messages = {
   "error.storage.unsupported": "Máy chủ này không hỗ trợ lưu trữ.",
   "error.storage.agentMissing": "Agent không tồn tại.",
   "error.storage.unreadableFile": "OpenBot không thể đọc {path}. Tệp bị hỏng.",
+  "error.storage.studioToolsInUse": "App Studio đang dùng các công cụ của nó. Hãy thử lại khi xong.",
 } as const satisfies PartialTranslation<typeof source>;

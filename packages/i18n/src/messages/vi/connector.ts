@@ -4,7 +4,7 @@ import type { messages as source } from "../en/connector";
 export const messages = {
   "connector.github.title": "GitHub",
   "connector.github.description":
-    "Mọi agent trên máy tính này đều có thể dùng kho lưu trữ GitHub, issue, pull request cùng gh và git của bạn.",
+    "Các agent trên máy tính này có thể dùng kho lưu trữ GitHub, issue, pull request cùng gh và git của bạn.",
   "connector.github.connect": "Kết nối GitHub",
   "connector.github.pendingTitle": "Nhập mã này trên GitHub",
   "connector.github.pendingDescription": "GitHub đã mở trong trình duyệt. Hãy nhập mã vào đó để kết nối.",
@@ -16,6 +16,8 @@ export const messages = {
   "connector.github.connectedAs": "Đã kết nối với @{login}",
   "connector.github.repositoriesTitle": "Kho lưu trữ",
   "connector.github.repositoriesDescription": "Agent chỉ dùng được các kho lưu trữ đã cài đặt OpenBot GitHub App.",
+  "connector.github.agentsNote":
+    "Áp dụng cho các công cụ GitHub, gh và git. Agent vẫn có thể tìm thấy phiên đăng nhập GitHub đã lưu trên máy tính mà agent chạy.",
   "connector.github.chooseRepositories": "Chọn kho lưu trữ",
   "connector.github.repositoriesLoading": "Đang đọc danh sách kho lưu trữ từ GitHub",
   "connector.github.repositoriesFailed": "OpenBot không thể đọc danh sách kho lưu trữ từ GitHub.",
@@ -42,7 +44,7 @@ export const messages = {
   "connector.github.codeLabel": "Mã {code}",
   "connector.github.failedTitle": "Không kết nối được GitHub",
   "connector.github.cancelConnecting": "Hủy kết nối GitHub",
-  "connector.github.connectedSummary": { other: "{count} kho lưu trữ · mọi agent trên máy tính này" },
+  "connector.github.connectedSummary": { other: "{count} kho lưu trữ" },
   "connector.github.done": "Xong",
   "connector.github.later": "Để sau",
   "connector.github.disconnectConfirmTitle": "Ngắt kết nối GitHub?",
@@ -51,8 +53,7 @@ export const messages = {
   "connector.github.disconnectEffectRevoke": "Sau đó GitHub sẽ mở ra để bạn có thể thu hồi quyền của OpenBot.",
   "connector.github.disconnectEffectKept": "Đoạn chat, tệp và bộ nhớ agent vẫn giữ nguyên trên máy tính này.",
   "connector.github.descriptionHost":
-    "Mọi agent trên {host} đều có thể dùng kho lưu trữ GitHub, issue, pull request cùng gh và git của bạn.",
-  "connector.github.connectedSummaryHost": { other: "{count} kho lưu trữ · mọi agent trên {host}" },
+    "Các agent trên {host} có thể dùng kho lưu trữ GitHub, issue, pull request cùng gh và git của bạn.",
   "connector.github.disconnectConfirmDescriptionHost": "Ngắt kết nối sẽ gỡ phiên đăng nhập của @{login} khỏi {host}.",
   "connector.github.disconnectEffectKeptHost": "Đoạn chat, tệp và bộ nhớ agent vẫn giữ nguyên trên {host}.",
   "connector.github.keepConnected": "Giữ kết nối",
@@ -82,6 +83,7 @@ export const messages = {
   "connector.slack.summaryNoAgent": "{workspace} · Chưa có agent trả lời",
   "connector.slack.attentionTitle": { other: "{count} không gian làm việc cần chú ý" },
   "connector.slack.attentionDescription": "Xem trạng thái bên dưới để biết cách xử lý.",
+  "connector.slack.noAgentTitle": { other: "{count} không gian làm việc chưa có agent" },
   "connector.slack.connect": "Kết nối Slack",
   "connector.slack.addAgent": "Thêm agent",
   "connector.slack.actionFailed": "Slack không chấp nhận thay đổi",
@@ -118,6 +120,7 @@ export const messages = {
   "connector.slack.connectStepReturn": "Hộp thoại này sẽ tiếp tục khi hoàn tất bên Slack",
   "connector.slack.connectInSlack": "Kết nối trong Slack",
   "connector.slack.connectWaiting": "Đang chờ Slack. Hãy hoàn tất cài đặt trong trình duyệt.",
+  "connector.slack.connectFailed": "Slack chưa kết nối xong. Hãy chọn nút bên dưới để thử lại.",
   "connector.slack.agentStepTitle": "Thêm Slack Orchestrator",
   "connector.slack.agentStepDescription": "Agent mới này sẽ trả lời mọi tin nhắn gửi tới @OpenBot trong {workspace}.",
   "connector.slack.orchestratorName": "Slack Orchestrator",
@@ -152,6 +155,7 @@ export const messages = {
   "connector.discord.summaryNoAgent": "{workspace} · Chưa có agent trả lời",
   "connector.discord.attentionTitle": { other: "{count} máy chủ Discord cần chú ý" },
   "connector.discord.attentionDescription": "Xem trạng thái bên dưới để biết cách xử lý.",
+  "connector.discord.noAgentTitle": { other: "{count} máy chủ Discord chưa có agent" },
   "connector.discord.connect": "Kết nối Discord",
   "connector.discord.addAgent": "Thêm agent",
   "connector.discord.actionFailed": "Discord không chấp nhận thay đổi",
@@ -186,6 +190,13 @@ export const messages = {
   "connector.discord.connectStepReturn": "Hộp thoại này sẽ tiếp tục khi hoàn tất bên Discord",
   "connector.discord.connectInDiscord": "Kết nối trong Discord",
   "connector.discord.connectWaiting": "Đang chờ Discord. Hãy hoàn tất cấp quyền trong trình duyệt.",
+  "connector.discord.connectFailed": "Discord chưa kết nối xong. Hãy chọn nút bên dưới để thử lại.",
+  "connector.messaging.pasteLinkLabel": "Liên kết từ trang trên trình duyệt",
+  "connector.messaging.pasteLinkHint":
+    "OpenBot không mở từ trình duyệt? Trên trang đó, hãy chọn Mở OpenBot, rồi Sao chép liên kết và dán liên kết vào đây.",
+  "connector.messaging.pasteLinkFinish": "Hoàn tất kết nối",
+  "connector.messaging.pasteLinkFailed":
+    "Liên kết này không dùng được. Hãy sao chép lại liên kết từ trang trên trình duyệt, hoặc đóng cửa sổ này và kết nối lại.",
   "connector.discord.agentStepTitle": "Thêm Discord Orchestrator",
   "connector.discord.agentStepDescription": "Agent mới này sẽ trả lời mọi tin nhắn gửi tới @OpenBot trong {workspace}.",
   "connector.discord.orchestratorName": "Discord Orchestrator",
@@ -234,6 +245,7 @@ export const messages = {
   "connector.telegram.summaryNoAgent": { other: "{count} đoạn chat · Chưa có agent trả lời" },
   "connector.telegram.attentionTitle": { other: "{count} đoạn chat cần chú ý" },
   "connector.telegram.attentionDescription": "Xem trạng thái bên dưới để biết cách xử lý.",
+  "connector.telegram.noAgentTitle": { other: "{count} đoạn chat chưa có agent" },
   "connector.telegram.connect": "Kết nối Telegram",
   "connector.telegram.addAgent": "Thêm agent",
   "connector.telegram.actionFailed": "Telegram không chấp nhận thay đổi",
@@ -276,10 +288,15 @@ export const messages = {
   "connector.telegram.connectTitle": "Liên kết đoạn chat Telegram",
   "connector.telegram.connectDescription":
     "Thêm bot OpenBot vào một nhóm hoặc mở đoạn chat trực tiếp với bot. Một bot phục vụ tất cả đoạn chat của bạn.",
-  "connector.telegram.connectStepBrowser": "Telegram mở trong trình duyệt của bạn",
+  "connector.telegram.connectStepBrowser": "Trình duyệt của bạn mở liên kết Telegram",
   "connector.telegram.connectStepPick": "Chọn nhóm hoặc nhấn Start trong đoạn chat trực tiếp",
   "connector.telegram.connectStepReturn": "Hộp thoại này sẽ tiếp tục khi đoạn chat được liên kết",
   "connector.telegram.connectWaiting": "Đang chờ Telegram. Hãy chọn đoạn chat trong Telegram.",
+  "connector.telegram.qrLabel": "Mã QR của liên kết Telegram",
+  "connector.telegram.linkScan": "Telegram không mở? Hãy quét mã này bằng ứng dụng Telegram trên điện thoại.",
+  "connector.telegram.copyLink": "Sao chép liên kết",
+  "connector.telegram.openAgain": "Mở lại",
+  "connector.telegram.linkExpired": "Liên kết đã hết hạn. Hãy chọn một nút bên dưới để lấy liên kết mới.",
   "connector.telegram.agentStepTitle": "Thêm Telegram Orchestrator",
   "connector.telegram.agentStepDescription":
     "Agent mới này sẽ trả lời tin nhắn gửi cho OpenBot trong {chat} và mọi đoạn chat bạn liên kết sau này.",
@@ -306,10 +323,13 @@ export const messages = {
     "Liên kết một số WhatsApp với máy chủ này. WhatsApp Orchestrator sẽ hỏi đúng agent và trả lời.",
   "connector.whatsapp.statusConnected": "Đã kết nối",
   "connector.whatsapp.statusAttention": "Cần kiểm tra",
+  "connector.whatsapp.statusReconnecting": "Đang kết nối lại",
   "connector.whatsapp.summaryConnected": { other: "{count} số · WhatsApp Orchestrator trả lời" },
   "connector.whatsapp.summaryNoAgent": { other: "{count} số · Chưa có agent trả lời" },
+  "connector.whatsapp.summaryReconnecting": "OpenBot đang kết nối lại với WhatsApp",
   "connector.whatsapp.attentionTitle": { other: "{count} số cần kiểm tra" },
   "connector.whatsapp.attentionDescription": "Trạng thái bên dưới cho biết việc cần làm.",
+  "connector.whatsapp.noAgentTitle": { other: "{count} số chưa có agent" },
   "connector.whatsapp.connect": "Liên kết WhatsApp",
   "connector.whatsapp.addAgent": "Thêm agent",
   "connector.whatsapp.actionFailed": "WhatsApp không chấp nhận thay đổi này",
@@ -325,6 +345,8 @@ export const messages = {
     "WhatsApp đã gỡ máy chủ này khỏi danh sách thiết bị liên kết. Hãy liên kết lại số điện thoại.",
   "connector.whatsapp.helpError":
     "OpenBot không thể kết nối WhatsApp trên số này. Hãy kết nối lại hoặc ngắt kết nối số này.",
+  "connector.whatsapp.helpReconnecting":
+    "OpenBot mất kết nối với WhatsApp và đang tự kết nối lại. Bài đăng của agent sẽ chờ trong vài phút.",
   "connector.whatsapp.helpKeysUnreadable":
     "OpenBot không thể đọc khóa đã lưu của số này. Hãy liên kết lại số điện thoại.",
   "connector.whatsapp.retryAt": "WhatsApp yêu cầu OpenBot chờ. Hệ thống sẽ thử lại lúc {time}.",
@@ -338,6 +360,8 @@ export const messages = {
     "Mọi số điện thoại sẽ ngắt kết nối. Mọi người không thể liên hệ agent của bạn qua WhatsApp nữa.",
   "connector.whatsapp.disconnectAllSummaryOrchestrator":
     "Mọi số điện thoại sẽ ngắt kết nối. WhatsApp Orchestrator và các cuộc trò chuyện của nó sẽ bị xóa khỏi OpenBot.",
+  "connector.whatsapp.disconnectAllSummaryKept":
+    "Mọi số sẽ ngắt kết nối. Các cuộc trò chuyện và Điều phối viên WhatsApp vẫn ở trong OpenBot. Bạn có thể xóa agent này nếu không cần nữa.",
   "connector.whatsapp.rowAction": "{action}: {name}",
   "connector.whatsapp.ownNumber": "Số cá nhân",
   "connector.whatsapp.ownNumberDescription":
@@ -348,6 +372,10 @@ export const messages = {
   "connector.whatsapp.statusReactions": "Biểu cảm trạng thái",
   "connector.whatsapp.statusReactionsDescription":
     "OpenBot thả 👀 khi nhận được tin nhắn và ✅ khi đã có câu trả lời. Tắt đi để không gửi biểu cảm.",
+  "connector.whatsapp.privateGroupFailures": "Gửi riêng thông báo lỗi của nhóm",
+  "connector.whatsapp.privateGroupFailuresDescription":
+    "OpenBot gửi thông báo, tên nhóm và thời gian tới “Nhắn cho chính bạn”. Nhóm không nhận thông báo hay biểu cảm ❌.",
+  "connector.whatsapp.failureLanguage": "Ngôn ngữ thông báo",
   "connector.whatsapp.orchestratorTitle": "WhatsApp Orchestrator",
   "connector.whatsapp.orchestratorDescription":
     "Agent này nhận tin nhắn gửi cho OpenBot từ tất cả các số đã liên kết của bạn. Agent tự trả lời tin nhắn ngắn, giao các việc khác cho agent phù hợp và trả lời trên WhatsApp.",
@@ -395,6 +423,7 @@ export const messages = {
   "connector.whatsapp.failedRefused": "WhatsApp đã từ chối liên kết. Hãy đợi vài phút rồi thử lại.",
   "connector.whatsapp.failedBusy": "Đang có một phiên liên kết khác chạy. Hãy đợi phiên đó kết thúc rồi thử lại.",
   "connector.whatsapp.failedUnavailable": "OpenBot không thể kết nối WhatsApp. Hãy kiểm tra kết nối Internet.",
+  "connector.whatsapp.failedDeclined": "WhatsApp không chấp nhận kết nối từ OpenBot. Hãy chờ vài phút rồi thử lại.",
   "connector.whatsapp.tryAgain": "Thử lại",
   "connector.whatsapp.agentStepTitle": "Thêm WhatsApp Orchestrator",
   "connector.whatsapp.agentStepDescription":
@@ -412,6 +441,8 @@ export const messages = {
     "OpenBot sẽ đăng xuất khỏi WhatsApp trên {number}. Nếu OpenBot đang tắt, hãy gỡ thêm thiết bị trong WhatsApp > Thiết bị liên kết.",
   "connector.whatsapp.disconnectEffect": "Mọi người không thể liên hệ agent của bạn qua {number} nữa.",
   "connector.whatsapp.removeEffectKept": "Các cuộc trò chuyện và WhatsApp Orchestrator vẫn giữ nguyên trong OpenBot.",
+  "connector.whatsapp.removeEffectKeptLast":
+    "Các cuộc trò chuyện và Điều phối viên WhatsApp vẫn ở trong OpenBot. Bạn có thể xóa agent này nếu không cần nữa.",
   "connector.whatsapp.removeEffectDeleted":
     "Đây là số cuối cùng nên WhatsApp Orchestrator và các cuộc trò chuyện của nó sẽ bị xóa khỏi OpenBot.",
   "connector.whatsapp.keep": "Giữ liên kết",

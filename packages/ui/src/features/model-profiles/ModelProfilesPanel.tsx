@@ -896,6 +896,10 @@ export function ModelProfilesPanel(props: ModelProfilesPanelProps) {
                                     value={String(modelProfileWindowThresholds(entry())[window])}
                                     disabled={status.busy}
                                     aria-label={t(WINDOW_THRESHOLD_LABEL[window])}
+                                    onWheel={(event) => {
+                                      // Let the page scroll instead of stepping a focused number input.
+                                      if (event.deltaY && !event.ctrlKey && !event.shiftKey) event.currentTarget.blur();
+                                    }}
                                     onInput={(event) =>
                                       updateEntry(
                                         index,

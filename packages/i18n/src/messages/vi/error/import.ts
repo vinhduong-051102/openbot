@@ -16,6 +16,8 @@ export const messages = {
     '{name}: bỏ qua tác vụ định kỳ "{routine}" vì tên, nội dung hoặc lịch chạy không hợp lệ.',
   "error.import.memoriesSkipped": "{name}: bỏ qua {skipped} ghi nhớ vì trống hoặc dài hơn {limit} ký tự.",
   "error.import.memoryLimit": "{name}: chỉ nhập {limit} ghi nhớ đầu tiên.",
+  "error.import.memoryInclusionReset":
+    "{name}: OpenBot không khôi phục được những ghi nhớ dùng trong mọi đoạn chat, nên đã chọn lại.",
   "error.import.manifestMissing": "Bản xuất phải chứa {manifest}.",
   "error.import.skillFolderMissing": "{name}: thư mục kỹ năng {skill} không có SKILL.md.",
   "error.import.avatarSkipped": "{name}: bỏ qua ảnh đại diện vì không phải tệp PNG, JPEG hoặc WebP dưới 512 KB.",
@@ -40,6 +42,17 @@ export const messages = {
   "error.import.entryDamaged": "Tệp trong bản xuất bị hỏng.",
   "error.import.foldersSkipped":
     "Đã bỏ qua {number} tệp trong thư mục .git và node_modules. Công cụ có thể tạo lại các tệp này.",
+  "error.import.fullPathsSkipped": {
+    other: "Đã bỏ qua {count} tệp vì tên của chúng là đường dẫn đầy đủ trên máy tính.",
+  },
+  "error.import.fullPathSkillsSkipped": {
+    other: "{name}: đã bỏ qua {count} kỹ năng vì tên thư mục của chúng là đường dẫn đầy đủ trên máy tính.",
+  },
+  "error.import.onlyFullPaths":
+    "Mọi tên tệp trong bản xuất đều là đường dẫn đầy đủ trên máy tính nên không nhập được gì. Hãy tạo lại bản xuất bằng agent xuất của OpenBot.",
+  "error.import.transferChannelThreadsLeftOut": "Các luồng của {name} không được chuyển. Đoạn chat chính thì có.",
+  "error.import.transferFoldersLeftOut":
+    "Các thư mục như node_modules, .venv và .git không nằm trong tệp không gian làm việc.",
   "error.import.empty": "Bản xuất trống.",
   "error.import.remoteZipTooLarge": "Để nhập vào máy chủ đã tham gia, bản xuất phải là tệp .zip dưới 100 MB.",
   "error.import.hostBusy": "Máy chủ đang đọc các bản xuất khác. Hãy thử lại sau vài phút.",
@@ -80,8 +93,12 @@ export const messages = {
   "error.import.transferChannelInstructionsCut":
     "{name}: tệp chỉ giữ {limit} ký tự đầu của chỉ dẫn kênh vì kênh mới chỉ cho phép tối đa {limit} ký tự.",
   "error.import.transferSettingSkipped": "{name} không được nhập. {reason}",
+  "error.import.transferRoutineModelMissing":
+    '{name}: mô hình "{model}" của tác vụ định kỳ "{routine}" chưa có ở đây, nên tác vụ dùng mô hình của agent.',
   "error.import.transferRunsSkipped": "{name}: lịch sử chạy của tác vụ định kỳ “{routine}” không được nhập.",
   "error.import.transferSharedSkillsSkipped": "Không thể đọc các kỹ năng dùng chung nên chúng không có trong tệp.",
+  "error.import.transferThreadModelMissing":
+    '{name}: mô hình "{model}" của luồng "{thread}" chưa có ở đây, nên luồng dùng mô hình của agent.',
   "error.import.transferSharedSkillsNotAdded": "Không thể thêm các kỹ năng dùng chung trong tệp vào máy chủ này.",
   "error.import.transferMemberPreferencesSkipped": { other: "Không thể lưu tùy chọn của {count} thành viên." },
   "error.import.transferSharedSkillExists":
@@ -92,9 +109,17 @@ export const messages = {
   "error.import.transferRoutineFlowSkipped": "Quá trình nhập đã bỏ qua một luồng tác vụ định kỳ. {reason}",
   "error.import.transferCustomAgentCommand":
     '{name}: không nhập các agent tùy chỉnh vì chúng chạy lệnh hệ thống. Hãy kiểm tra lệnh "{command}" và thêm lại agent trong Cài đặt.',
+  "error.import.transferOlderSkillLimit": "Phiên bản OpenBot cũ hơn chỉ nhập {limit} kỹ năng đầu tiên của mỗi agent.",
   "error.import.transferSkillLimit":
     "{name}: tệp chỉ giữ {limit} trên tổng số {total} kỹ năng đầu tiên vì mỗi agent chỉ có tối đa {limit} kỹ năng.",
   "error.import.transferFilesGone": "{number} tệp đã bị xóa trong lúc xuất nên không có trong tệp.",
+  "error.import.transferFileBusy":
+    "Một chương trình khác đang dùng “{item}” nên không đọc được để xuất. Hãy đóng chương trình đó rồi thử lại.",
+  "error.import.transferFileNoAccess": "OpenBot không có quyền đọc “{item}”. Hãy đổi quyền rồi thử lại.",
+  "error.import.transferFilePathLong":
+    "Đường dẫn của “{item}” quá dài nên không đọc được để xuất. Hãy di chuyển hoặc đổi tên để đường dẫn ngắn hơn, rồi thử lại.",
+  "error.import.transferFileUnreadable":
+    "Không đọc được “{item}” để xuất. Hãy đóng các chương trình đang dùng mục này, hoặc chuyển nó ra khỏi thư mục, rồi thử lại.",
   "error.import.transferProviderKey": "{name}: hãy nhập lại khóa API trong Cài đặt.",
   "error.import.transferAgentEnv": "{name}: hãy nhập lại giá trị của {names} trong Cài đặt.",
   "error.import.transferMcpValues":
@@ -133,6 +158,7 @@ export const messages = {
     "{name}: agent đã dùng {number} thư mục ngoài không gian làm việc. Hãy thêm lại trong cài đặt của agent, mục Thư mục.",
   "error.import.transferPartsClosed": "Quá trình chuyển dữ liệu với máy chủ đã dừng. Hãy thử lại.",
   "error.import.transferPartInvalid": "Một phần của tệp chuyển dữ liệu chưa được truyền đúng cách. Hãy thử lại.",
+  "error.import.transferStalled": "Việc tải lên đã dừng vì máy chủ không trả lời. Hãy kiểm tra kết nối rồi thử lại.",
   "error.import.transferStepFailed": "Máy chủ này chưa lưu được mục đó.",
   "error.import.transferNoSpace": "Máy chủ không đủ dung lượng ổ đĩa trống cho tệp chuyển dữ liệu này.",
 } as const satisfies PartialTranslation<typeof source>;

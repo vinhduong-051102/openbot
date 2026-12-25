@@ -10,6 +10,8 @@ export const messages = {
   "error.attachment.unavailable": "Tệp này không còn khả dụng.",
   "error.attachment.noApp":
     "Không có ứng dụng nào trên máy tính này mở được tệp. Hãy tải xuống rồi mở từ trình quản lý tệp.",
+  "error.attachment.downloadsUnavailable":
+    "OpenBot không tìm thấy hoặc không tạo được thư mục Tải xuống. Hãy kiểm tra thư mục rồi thử lại.",
   "error.attachment.tooMany": "Chọn tối đa {limit} tệp.",
   "error.attachment.mediaUnsupported":
     "Máy chủ này không hỗ trợ tệp đính kèm MP3 hoặc MOV. Hãy cập nhật OpenBot trên máy host rồi thử lại.",

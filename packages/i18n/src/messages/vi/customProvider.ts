@@ -29,8 +29,7 @@ export const messages = {
   "customProvider.error.modelsLimit": "Không thêm quá {max} mô hình.",
   "customProvider.error.modelIdRequired": "Nhập ID mô hình.",
   "customProvider.error.modelIdDuplicate": "Nhà cung cấp này đã có {id}.",
-  "customProvider.error.modelIdInvalid":
-    "Không thể dùng ID mô hình này. Hãy xóa khoảng trắng, dấu ngoặc kép và dấu câu khác.",
+  "customProvider.error.modelIdInvalid": "Không thể dùng ID mô hình này. Hãy xóa dấu ngoặc kép và dấu câu khác.",
   "customProvider.error.contextWindowInvalid": "Nhập số nguyên token từ {min} đến {max}.",
   "customProvider.error.maxOutputInvalid": "Nhập số nguyên token từ {min} đến {max}.",
   "customProvider.error.maxOutputNeedsWindow": "Đầu ra tối đa cần có cửa sổ ngữ cảnh.",
@@ -243,9 +242,25 @@ export const messages = {
   "customProvider.list.label": "Endpoint tùy chỉnh",
   "customProvider.list.apiKeySaved": "Đã lưu khóa API",
   "customProvider.list.runsOn": "Chạy trên {name}",
+  "customProvider.list.tooManyModels":
+    "Một điểm cuối không thể có quá {max} mô hình. Hãy sửa điểm cuối này và gỡ các mô hình bạn không cần.",
   "customProvider.list.editLabel": "Sửa {name}",
   "customProvider.list.deleteLabel": "Xóa {name}",
   "customProvider.list.confirmTitle": "Gỡ {name}?",
   "customProvider.list.confirmDescription":
     "Khóa API sẽ bị xóa, các mô hình sẽ biến mất khỏi danh sách chọn, và mọi agent đang dùng chúng sẽ chuyển về mô hình mặc định.",
+  "customProvider.unreadable.unnamed": "Điểm cuối không có tên",
+  "customProvider.unreadable.summary": "Không đọc được: {names}",
+  "customProvider.unreadable.description":
+    "OpenBot không đọc được điểm cuối đã lưu này nên agent không thể dùng các mô hình của nó. Hãy gỡ rồi thêm lại.",
+  "customProvider.unreadable.confirmDescription":
+    "Thao tác này xóa địa chỉ, mô hình và khóa API đã lưu của điểm cuối. Bạn không thể hoàn tác.",
+  "customProvider.unreadableList.title": "Không đọc được các điểm cuối đã lưu",
+  "customProvider.unreadableList.description":
+    "OpenBot không đọc được tệp chứa các điểm cuối đã lưu nên agent không thể dùng các mô hình của chúng. Hãy tạo danh sách mới rồi thêm lại các điểm cuối. OpenBot giữ lại tệp cũ.",
+  "customProvider.unreadableList.start": "Tạo danh sách mới",
+  "customProvider.unreadableList.confirmTitle": "Tạo danh sách mới?",
+  "customProvider.unreadableList.confirmDescription":
+    "Danh sách mới sẽ trống, vì vậy bạn phải thêm lại các điểm cuối và khóa API của chúng. OpenBot giữ lại tệp cũ.",
+  "customProvider.unreadableList.failed": "Không thể tạo danh sách mới.",
 } as const satisfies PartialTranslation<typeof source>;

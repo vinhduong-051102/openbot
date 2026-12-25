@@ -1,7 +1,10 @@
 import { isAvatarMimeType } from "@openbot/contracts/avatar-images";
 import {
+  CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY,
   CHANNEL_CHATS_CAPABILITY,
   CHANNEL_DELETE_CAPABILITY,
+  CHANNEL_PARALLEL_LIMIT_CAPABILITY,
+  CHANNEL_PARALLEL_LIMIT_COMMAND_CAPABILITY,
   CHANNEL_TASK_CANCEL_CAPABILITY,
   CHANNEL_TASK_RETRY_CAPABILITY,
   type Channel,
@@ -37,6 +40,7 @@ import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
 import { CHAT_HISTORY_CAPABILITY, CHAT_HISTORY_ROUTES } from "@openbot/contracts/team-protocol/chat-history-v1";
 import { ROUTINES_ONCE_CAPABILITY } from "@openbot/contracts/team-protocol/routines-once-v1";
 import { CHANNELS_SYNC_COLLECTION } from "@openbot/contracts/team-protocol/sync-collections";
+import { CHANNEL_MESSAGES_SYNC_LOG } from "@openbot/contracts/team-protocol/sync-logs";
 import { decodeTeamProtocolV2Json, type TeamProtocolV2Json } from "@openbot/contracts/team-protocol/v2";
 import { sourceText } from "@openbot/i18n/source";
 import type { RemoteFileUpload } from "@openbot/team-client/remote-peer";
@@ -72,6 +76,9 @@ export interface ChannelState {
   canDelete: boolean;
   canCancelTasks: boolean;
   canRetryTasks: boolean;
+  canSetParallelLimit: boolean;
+  canSetParallelLimitDirectly: boolean;
+  canSetAssignmentLimit: boolean;
   canSetPicture: boolean;
   canUseContextActions: boolean;
   canUseOnceRoutines: boolean;
@@ -86,6 +93,9 @@ const FLAG_KEYS: readonly (keyof ChannelFlags)[] = [
   "canDelete",
   "canCancelTasks",
   "canRetryTasks",
+  "canSetParallelLimit",
+  "canSetParallelLimitDirectly",
+  "canSetAssignmentLimit",
   "canSetPicture",
   "canUseContextActions",
   "canUseOnceRoutines",
@@ -102,7 +112,6 @@ export interface ChannelView extends ChannelFlags {
   page: ChannelPage | undefined;
 }
 const CHANGE_READ_INTERVAL_MS = 250;
-const EMPTY_WARMED_CHANNELS: ReadonlySet<string> = new Set();
 const EMPTY: ChannelState = {
   channels: [],
   pages: new Map(),
@@ -110,6 +119,9 @@ const EMPTY: ChannelState = {
   canDelete: false,
   canCancelTasks: false,
   canRetryTasks: false,
+  canSetParallelLimit: false,
+  canSetParallelLimitDirectly: false,
+  canSetAssignmentLimit: false,
   canSetPicture: false,
   canUseContextActions: false,
   canUseOnceRoutines: false,
@@ -133,7 +145,7 @@ interface Entry {
   changeTimer: ReturnType<typeof setTimeout> | null;
   changeReadAt: number;
   changeMissed: boolean;
-  warmed: Set<string>;
+  prefetched: Set<string>;
   channelsSync: SyncBinding<SyncCollection<ChannelSummary>> | null;
   logReleases: Map<string, () => void>;
 }
@@ -182,7 +194,7 @@ export class MobileChannelStore {
         changeTimer: null,
         changeReadAt: 0,
         changeMissed: false,
-        warmed: new Set(),
+        prefetched: new Set(),
         channelsSync: null,
         logReleases: new Map(),
       };
@@ -267,6 +279,9 @@ export class MobileChannelStore {
       canDelete: capabilities.includes(CHANNEL_DELETE_CAPABILITY),
       canCancelTasks: capabilities.includes(CHANNEL_TASK_CANCEL_CAPABILITY),
       canRetryTasks: capabilities.includes(CHANNEL_TASK_RETRY_CAPABILITY),
+      canSetParallelLimit: capabilities.includes(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
+      canSetParallelLimitDirectly: capabilities.includes(CHANNEL_PARALLEL_LIMIT_COMMAND_CAPABILITY),
+      canSetAssignmentLimit: capabilities.includes(CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY),
       canSetPicture: capabilities.includes(CHANNEL_PICTURE_CAPABILITY),
       canUseContextActions: capabilities.includes(CHAT_HISTORY_CAPABILITY),
       canUseOnceRoutines: capabilities.includes(ROUTINES_ONCE_CAPABILITY),
@@ -283,6 +298,9 @@ export class MobileChannelStore {
       canDelete: capabilities.includes(CHANNEL_DELETE_CAPABILITY),
       canCancelTasks: capabilities.includes(CHANNEL_TASK_CANCEL_CAPABILITY),
       canRetryTasks: capabilities.includes(CHANNEL_TASK_RETRY_CAPABILITY),
+      canSetParallelLimit: capabilities.includes(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
+      canSetParallelLimitDirectly: capabilities.includes(CHANNEL_PARALLEL_LIMIT_COMMAND_CAPABILITY),
+      canSetAssignmentLimit: capabilities.includes(CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY),
       canSetPicture: capabilities.includes(CHANNEL_PICTURE_CAPABILITY),
       canUseContextActions: capabilities.includes(CHAT_HISTORY_CAPABILITY),
       canUseOnceRoutines: capabilities.includes(ROUTINES_ONCE_CAPABILITY),
@@ -296,12 +314,12 @@ export class MobileChannelStore {
     if (!entry?.state.channels.length || !pages.length) return;
     const ids = new Set(entry.state.channels.map((channel) => channel.id));
     const next = new Map(entry.state.pages);
+    for (const id of next.keys()) ids.delete(id);
     for (const page of pages) {
-      if (!ids.has(page.channel.id) || next.has(page.channel.id)) continue;
-      next.set(page.channel.id, page);
-      if (warmedIds?.has(page.channel.id) && !entry.observed.has(page.channel.id)) {
-        entry.warmed.add(page.channel.id);
-      }
+      const { id } = page.channel;
+      if (!ids.delete(id)) continue;
+      next.set(id, page);
+      if (warmedIds?.has(id)) this.markPrefetched(entry, id);
     }
     if (next.size !== entry.state.pages.size) this.publish(entry, { pages: next });
   }
@@ -332,9 +350,9 @@ export class MobileChannelStore {
   }
   observe(serverId: string, channelId: string) {
     const entry = this.entry(serverId);
-    entry.warmed.delete(channelId);
     entry.observed.set(channelId, (entry.observed.get(channelId) ?? 0) + 1);
     if (entry.observed.get(channelId) === 1) {
+      entry.prefetched.delete(channelId);
       if (this.logs && !entry.logReleases.has(channelId))
         entry.logReleases.set(channelId, this.logs.retain(serverId, channelId));
       void this.refresh(serverId);
@@ -401,29 +419,29 @@ export class MobileChannelStore {
     }
     return this.read(serverId, entry);
   }
+  private markPrefetched(entry: Entry, id: string) {
+    if (!entry.observed.has(id)) entry.prefetched.add(id);
+  }
   async prefetch(serverId: string, channelId: string): Promise<boolean> {
-    const entry = this.entry(serverId);
-    if (!this.active || !entry.state.supported) return false;
-    if (entry.state.pages.has(channelId) || entry.observed.has(channelId)) return false;
-    const writes = entry.writes;
-    const page = await this.request("POST", CHANNEL_ROUTES.read, decodeChannelPage, { channelId }, serverId);
-    if (!entry.valid || !this.active || writes !== entry.writes || entry.observed.has(channelId)) return false;
-    if (!entry.state.channels.some((channel) => channel.id === channelId)) return false;
-    const current = entry.state.pages.get(channelId);
-    if (current && page.channel.revision < current.channel.revision) return false;
-    const merged = mergeLatestChannelPage(current, page);
-    if (merged === current) return false;
-    const nextPages = new Map(entry.state.pages);
-    nextPages.set(channelId, merged);
-    entry.warmed.add(channelId);
-    this.publish(entry, { pages: nextPages });
+    const source = this.entry(serverId);
+    const { writes, state } = source;
+    const canAccept = () => this.active && source.valid && source.writes === writes && !source.observed.has(channelId);
+    if (!state.supported || state.pages.has(channelId) || !canAccept()) return false;
+    const incoming = await this.request("POST", CHANNEL_ROUTES.read, decodeChannelPage, { channelId }, serverId);
+    if (!canAccept() || !source.state.channels.some(({ id }) => id === channelId)) return false;
+    const held = source.state.pages.get(channelId);
+    if (held && held.channel.revision > incoming.channel.revision) return false;
+    const page = mergeLatestChannelPage(held, incoming);
+    if (page === held) return false;
+    this.markPrefetched(source, channelId);
+    this.publishPage(source, channelId, page);
     return true;
   }
   hasObserved(serverId: string): boolean {
     return (this.entries.get(serverId)?.observed.size ?? 0) > 0;
   }
   warmedChannelIds(serverId: string): ReadonlySet<string> {
-    return this.entries.get(serverId)?.warmed ?? EMPTY_WARMED_CHANNELS;
+    return this.entries.get(serverId)?.prefetched ?? new Set<string>();
   }
   private read(serverId: string, entry: Entry): Promise<void> {
     if (entry.pending) {
@@ -458,6 +476,7 @@ export class MobileChannelStore {
             listedIds = ids;
             const pages = new Map(entry.state.pages);
             for (const id of pages.keys()) if (!ids.has(id)) pages.delete(id);
+            this.sync?.retainLogs(serverId, CHANNEL_MESSAGES_SYNC_LOG, ids);
             this.publish(entry, {
               channels: stableChannels,
               pages: pages.size === entry.state.pages.size ? entry.state.pages : pages,
@@ -468,6 +487,7 @@ export class MobileChannelStore {
             const page = await this.latestPage(serverId, id);
             if (!entry.valid || !this.active) return;
             if (writes !== entry.writes) {
+              if (entry.observed.has(id)) entry.readChannels.add(id);
               entry.dirty = true;
               return;
             }

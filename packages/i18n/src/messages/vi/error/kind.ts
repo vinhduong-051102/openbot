@@ -7,6 +7,8 @@ export const messages = {
     "Yêu cầu mất quá nhiều thời gian. Hãy kiểm tra xem thao tác đã hoàn tất chưa trước khi thử lại.",
   "error.kind.storage":
     "Không đủ dung lượng lưu trữ. Hãy giải phóng dung lượng trên máy tính chạy OpenBot rồi thử lại.",
+  "error.kind.databaseBusy":
+    "OpenBot không lưu được vì cơ sở dữ liệu đang bận. Hãy chờ một lát rồi thử lại. Nguyên nhân có thể là một chương trình khác trên máy tính chạy OpenBot.",
   "error.kind.filePermission":
     "OpenBot không có quyền thực hiện thao tác này. Hãy kiểm tra quyền hạn của tệp hoặc thư mục rồi thử lại.",
   "error.kind.notFound": "Không tìm thấy tệp hoặc thư mục cần thiết. Hãy khôi phục hoặc chọn mục khác rồi thử lại.",

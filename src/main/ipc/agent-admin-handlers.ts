@@ -74,6 +74,7 @@ import { AGENT_INSTALL_CAPABILITY, AGENT_INSTALL_ROUTES } from "@openbot/contrac
 import {
   AGENT_MEMORY_SOURCE_CAPABILITY,
   AGENT_MEMORY_SOURCE_ROUTES,
+  AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY,
 } from "@openbot/contracts/team-protocol/agent-memory-source-v1";
 import { AGENT_NEW_CHAT_CAPABILITY, AGENT_NEW_CHAT_ROUTES } from "@openbot/contracts/team-protocol/agent-new-chat-v1";
 import {
@@ -119,6 +120,7 @@ import { acceptEmpty, type ResponseDecoder } from "../remote-host-decoding";
 import type { RemoteRequestInit } from "../remote-server-client";
 import type { RemoteWorkflowError } from "../remote-service-effects";
 import type { SkillMarketplaceService } from "../skill-marketplace-service";
+import { TEAM_WEBRTC_REMOTE_REQUEST_TIMEOUT_MILLISECONDS } from "../team-webrtc-client-transport";
 import { parseInstallAgentTemplate, parsePublishAgentTemplate } from "./agent-template-handlers";
 import {
   parseDeleteLibrarySkills,
@@ -130,6 +132,8 @@ import {
 import type { IpcGroupHandlers } from "./define-ipc-group";
 import { scopedHandler, scopedQueryHandler } from "./scoped-handler";
 import { requireString } from "./validation";
+
+const SKILL_INSTALL_TIMEOUT_MS = TEAM_WEBRTC_REMOTE_REQUEST_TIMEOUT_MILLISECONDS;
 
 interface AgentAdminRemoteServers {
   supportsCapability(serverId: string, capability: TeamCurrentCapability): boolean;
@@ -181,10 +185,16 @@ export function agentAdminIpcHandlers({
     return runCauseEffect(remoteServers.request(serverId, path, decodeAgentAdminSettings, { method: "POST", body }));
   }
 
-  function remoteSkills<T>(serverId: string, path: string, body: unknown, decoder: ResponseDecoder<T>): Promise<T> {
+  function remoteSkills<T>(
+    serverId: string,
+    path: string,
+    body: unknown,
+    decoder: ResponseDecoder<T>,
+    limits: Pick<RemoteRequestInit, "timeoutMs"> = {},
+  ): Promise<T> {
     if (!remoteServers.supportsCapability(serverId, SKILLS_ADMIN_CAPABILITY))
       throw new Error(sourceText("error.agent.skillsLocalOnly"));
-    return runCauseEffect(remoteServers.request(serverId, path, decoder, { method: "POST", body }));
+    return runCauseEffect(remoteServers.request(serverId, path, decoder, { method: "POST", body, ...limits }));
   }
 
   function remoteLibrary<T>(serverId: string, path: string, body: unknown, decoder: ResponseDecoder<T>): Promise<T> {
@@ -266,7 +276,14 @@ export function agentAdminIpcHandlers({
       }),
       updateAgentMemorySource: scopedHandler(parseUpdateAgentMemorySourceInput, {
         local: (input) => runCauseEffect(hostSettings.updateMemorySource(input)),
-        remote: (input, serverId) => remoteMemorySource(serverId, AGENT_MEMORY_SOURCE_ROUTES.update, input),
+        remote: (input, serverId) => {
+          if (
+            input.bankId !== undefined &&
+            !remoteServers.supportsCapability(serverId, AGENT_MEMORY_SOURCE_SELF_HOSTED_CAPABILITY)
+          )
+            throw new Error(sourceText("error.team.agentSettingsUnsupported"));
+          return remoteMemorySource(serverId, AGENT_MEMORY_SOURCE_ROUTES.update, input);
+        },
       }),
       getAgentFastMode: scopedHandler((value) => requireString(value, "agentId"), {
         local: (agentId) => hostSettings.readFastMode(agentId),
@@ -385,7 +402,9 @@ export function agentAdminIpcHandlers({
       installAgentSkill: scopedHandler(parseInstallSkill, {
         local: (input) => runCauseEffect(skills.install(input)),
         remote: (input, serverId) =>
-          remoteSkills(serverId, SKILLS_ADMIN_ROUTES.install, input, decodeRemoteInstalledSkill),
+          remoteSkills(serverId, SKILLS_ADMIN_ROUTES.install, input, decodeRemoteInstalledSkill, {
+            timeoutMs: SKILL_INSTALL_TIMEOUT_MS,
+          }),
       }),
       uninstallAgentSkill: scopedHandler(parseUninstallSkill, {
         local: (input) => runCauseEffect(skills.uninstall(input)),

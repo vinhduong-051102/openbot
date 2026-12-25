@@ -3,9 +3,9 @@ import type { messages as source } from "../../en/error/skill";
 
 export const messages = {
   "error.skill.symlinks": "Gói kỹ năng không được chứa liên kết tượng trưng (symlink).",
-  "error.skill.expandedTooLarge": "Kỹ năng sau khi giải nén phải nhỏ hơn 10 MB.",
+  "error.skill.expandedTooLarge": "Kỹ năng sau khi giải nén phải nhỏ hơn {limit} MB.",
   "error.skill.irregularEntry": "Gói kỹ năng chỉ được chứa các tệp và thư mục thông thường.",
-  "error.skill.packageTooLarge": "Gói kỹ năng phải nhỏ hơn 10 MB.",
+  "error.skill.packageTooLarge": "Gói kỹ năng phải nhỏ hơn {limit} MB.",
   "error.skill.missingSkillFile": "Gói kỹ năng phải có tệp SKILL.md ở thư mục gốc.",
   "error.skill.frontmatterMissing": "SKILL.md phải bắt đầu bằng phần mở đầu YAML (frontmatter).",
   "error.skill.metadataInvalid": "Siêu dữ liệu trong SKILL.md không hợp lệ.",
@@ -31,6 +31,8 @@ export const messages = {
   "error.skill.notFound": "Không tìm thấy kỹ năng.",
   "error.skill.disableModified":
     "Kỹ năng này có thay đổi cục bộ. Hãy lưu hoặc đồng bộ cả hai bản sao của nhà cung cấp trước khi tắt.",
+  "error.skill.disableDifferentChanges":
+    "Kỹ năng này đã bị thay đổi theo hai cách khác nhau. Hãy yêu cầu agent chỉ giữ một phiên bản, rồi tắt lại kỹ năng.",
   "error.skill.disableNeedsRepair": "Cần sửa chữa kỹ năng này trước khi có thể tắt.",
   "error.skill.enableNeedsRepair": "Cần sửa chữa kỹ năng này trước khi có thể bật.",
   "error.skill.providerFolderOccupied":
@@ -38,6 +40,7 @@ export const messages = {
   "error.skill.chooseLocalAgent": "Hãy chọn một agent cục bộ trước.",
   "error.skill.localLibraryUnavailable": "Thư viện kỹ năng cục bộ không khả dụng.",
   "error.skill.lockInvalid": "Bản ghi kỹ năng đã cài đặt không hợp lệ và được giữ nguyên.",
+  "error.skill.recordDamaged": "Bản ghi cài đặt của kỹ năng này bị hỏng. Hãy sửa hoặc gỡ kỹ năng.",
   "error.skill.installPathSymlink": "Đường dẫn cài đặt kỹ năng không được chứa liên kết tượng trưng (symlink).",
   "error.skill.duplicateSlug": 'Có hai kỹ năng cùng mang tên "{slug}". Hãy đổi tên một trong hai trước khi xuất bản.',
   "error.skill.publishNeedsRepair": "{name} có thay đổi cục bộ hoặc cần sửa chữa trước khi xuất bản.",

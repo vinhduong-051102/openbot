@@ -16,6 +16,8 @@ export const messages = {
   "error.update.downloadFailed": "Không thể tải xuống bản cập nhật. Hãy thử lại.",
   "error.update.signatureNotConfirmed":
     "OpenBot không thể xác minh bản cập nhật. Hãy thử lại. Nếu lỗi này tiếp diễn, hãy tải xuống OpenBot từ openbot.run/download.",
+  "error.update.macSignatureRejected":
+    "macOS không xác minh được chữ ký của bản cập nhật. Hãy tải OpenBot từ openbot.run/download và cài thủ công.",
   "error.update.checkFailed": "Không thể kiểm tra bản cập nhật. Hãy thử lại.",
   "error.update.checkStalled": "Quá trình kiểm tra bản cập nhật đã ngừng phản hồi. Hãy thử lại.",
   "error.update.checkOffline": "Không thể kết nối tới dịch vụ cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.",

@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "Chi tiết {name}",
   "skill.assignedDescription": "Kỹ năng đã gán cho {name}",
   "skill.addFromMarketplace": "Thêm từ Kho tiện ích",
+  "skill.showLocal": "Hiện kỹ năng cục bộ",
   "skill.limitReached": "Agent này đã đạt giới hạn {limit} kỹ năng. Hãy gỡ bớt một kỹ năng trước khi thêm mới.",
   "skill.managedOnHost": "Kỹ năng của agent này được quản lý trên máy host.",
   "skill.loading": "Đang tải kỹ năng…",
@@ -57,6 +58,9 @@ export const messages = {
   "skill.local.add": "Thêm kỹ năng",
   "skill.local.loading": "Đang tải kỹ năng cục bộ…",
   "skill.local.empty": "Chưa có kỹ năng cục bộ nào.",
+  "skill.local.deleteDescription":
+    "Thao tác này xóa kỹ năng khỏi thư viện kỹ năng và khỏi mọi agent đang có, kèm các thay đổi cục bộ. Bạn không thể hoàn tác.",
+  "skill.local.deleteFailed": "Không thể xóa kỹ năng. Hãy thử lại.",
   "skill.preview.label": "Xem trước {name}",
   "skill.preview.creator": "Bởi {name}",
   "skill.preview.examplePrompt": "Giúp tôi sử dụng kỹ năng này.",

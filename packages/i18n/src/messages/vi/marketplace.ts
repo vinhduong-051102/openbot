@@ -98,6 +98,8 @@ export const messages = {
   "marketplace.app.reconnect": "Kết nối lại",
   "marketplace.app.connectNamed": "Kết nối {name}",
   "marketplace.app.reconnectNamed": "Kết nối lại {name}",
+  "marketplace.app.addAgent": "Thêm agent",
+  "marketplace.app.addAgentNamed": "Thêm agent cho {name}",
   "marketplace.app.connected": "Đã kết nối",
   "marketplace.app.attention": "Cần chú ý",
   "marketplace.app.partialTitle": "{name} chưa hoàn tất",
@@ -332,7 +334,7 @@ export const messages = {
   "marketplace.plugin.figma.prompt.handoff": "Bàn giao tệp thanh toán: liệt kê các màn hình, thành phần và kiểu dáng.",
   "marketplace.plugin.figma.prompt.audit": "Kiểm tra tệp này để tìm các khoảng cách và cách dùng màu chưa nhất quán.",
   "marketplace.plugin.figma.prompt.assets": "Trích xuất bộ biểu tượng tiếp thị ở tỷ lệ 2x cho gói ứng dụng.",
-  "marketplace.plugin.paper.tagline": "Khung vẽ thiết kế xây dựng trên HTML và CSS",
+  "marketplace.plugin.paper.tagline": "Dùng Paper Desktop",
   "marketplace.plugin.paper.description":
     "Paper cho phép agent đọc và ghi tệp thiết kế đang mở trong Paper Desktop: kiểm tra artboard, vùng chọn, kiểu đã tính toán, JSX và token, cũng như tạo hoặc sửa khung, văn bản và kiểu dáng. Hãy cài đặt Paper Desktop, mở ứng dụng một lần và mở sẵn một tệp trước khi bắt đầu. OpenBot sẽ khởi chạy Paper CLI do Paper Desktop cài đặt. Paper không cần khóa. Các công cụ ghi sẽ thay đổi tệp đang mở, vì vậy hãy xem kỹ từng thao tác ghi trước khi phê duyệt.",
   "marketplace.plugin.paper.app":
@@ -343,6 +345,13 @@ export const messages = {
     "Sử dụng các kiểu dáng trong kho mã này để thiết kế trang cài đặt trong Paper.",
   "marketplace.plugin.paper.prompt.tokens":
     "Liệt kê các design token trong tệp Paper đang mở và đối chiếu với giao diện của chúng ta.",
+  "marketplace.plugin.paperCloud.tagline": "Không cần Paper Desktop",
+  "marketplace.plugin.paperCloud.description":
+    "Paper cho phép agent đọc và ghi các tệp thiết kế Paper của bạn: xem bảng vẽ, vùng chọn, kiểu đã tính, JSX và token, cũng như tạo hoặc thay đổi khung, văn bản và kiểu dáng. Hãy đăng nhập bằng tài khoản Paper. OpenBot kết nối tới máy chủ MCP từ xa của Paper nên bạn không cần Paper Desktop, kể cả khi agent chạy trên máy chủ. Paper gọi máy chủ này là bản truy cập sớm. Công cụ ghi sẽ thay đổi tệp của bạn, vì vậy hãy xem kỹ từng lần ghi trước khi duyệt.",
+  "marketplace.plugin.paperCloud.app":
+    "Đọc và ghi các tệp Paper của bạn qua máy chủ MCP từ xa của Paper. Mỗi người dùng đăng nhập bằng tài khoản Paper riêng.",
+  "marketplace.plugin.paperCloud.prompt.tokens":
+    "Liệt kê các token thiết kế trong tệp Paper của tôi và so sánh với giao diện của chúng tôi.",
   "marketplace.plugin.higgsfield.tagline": "Hình ảnh, video và âm thanh AI",
   "marketplace.plugin.higgsfield.description":
     "Higgsfield cho phép agent tạo hình ảnh, video, nhân vật và âm thanh bằng các mô hình Higgsfield như Seedance, Kling, Veo và MiniMax Hailuo, kiểm tra số dư tín dụng và duyệt Thư viện tài nguyên. Kết quả được lưu vào mục Assets trên Higgsfield của người dùng. Mỗi người dùng đăng nhập vào tài khoản Higgsfield riêng qua trình duyệt. Mỗi lần tạo sẽ dùng tín dụng của tài khoản đó theo mức phí tiêu chuẩn, kể cả với gói không giới hạn.",
@@ -493,7 +502,8 @@ export const messages = {
   "marketplace.plugin.obsidian.prompt.recall": "Ghi chú của tôi nói gì về các quyết định trong dự án này?",
   "marketplace.plugin.obsidian.prompt.save": "Lưu quyết định này thành một ghi chú mới trong kho của tôi.",
   "marketplace.plugin.obsidian.prompt.log": "Thêm bản tóm tắt công việc hôm nay vào ghi chú Nhật ký công việc của tôi.",
-  "marketplace.plugin.obsidian.hint.apiKey": "Trong Obsidian, mở Settings > Local REST API và sao chép khóa API.",
+  "marketplace.plugin.obsidian.hint.apiKey":
+    'Trong Obsidian, mở Settings > Community plugins > Browse, rồi cài và bật "Local REST API with MCP" của Adam Coddington. Sao chép khóa API trong phần cài đặt của plugin.',
   "marketplace.plugin.resend.tagline": "Email giao dịch",
   "marketplace.plugin.resend.description":
     "Resend cho phép agent gửi email giao dịch và kiểm tra trạng thái gửi qua một API duy nhất. Khóa API từ bảng điều khiển Resend được truyền cho máy chủ cục bộ dưới dạng một biến môi trường.",
@@ -756,6 +766,7 @@ export const messages = {
   "marketplace.skills.github.openName": "Mở {repository} trên GitHub",
   "marketplace.skills.status.notAdded": "Chưa thêm",
   "marketplace.skills.status.on": "Trên {agents}",
+  "marketplace.skills.status.newAgents": "Trên agent mới",
   "marketplace.skills.agentCount": { other: "{count} agent" },
   "marketplace.skills.allAgents": "tất cả agent",
   "marketplace.skills.agentsTitle": "Agent · {total}",
@@ -772,6 +783,11 @@ export const messages = {
   "marketplace.skills.addToAgents": "Thêm vào agent",
   "marketplace.skills.onOf": "Trên {have} / {total}",
   "marketplace.skills.chooseAgents": "{name} đang có trên {agents}. Chọn agent",
+  "marketplace.skills.newAgents.choice": "Thêm cả vào agent mới",
+  "marketplace.skills.newAgents.title": "Agent mới",
+  "marketplace.skills.newAgents.description": "Các agent tạo sau này sẽ có kỹ năng này",
+  "marketplace.skills.newAgents.inline": "agent mới",
+  "marketplace.skills.newAgents.removeName": "Gỡ {name} khỏi agent mới",
   "marketplace.skills.dialog.list": "Các agent có {name}",
   "marketplace.skills.dialog.search": { other: "Tìm trong {count} agent" },
   "marketplace.skills.dialog.all": { other: "Tất cả {count} agent" },
@@ -808,6 +824,8 @@ export const messages = {
   "marketplace.notice.serverRemoved": "Đã gỡ {name}.",
   "marketplace.notice.skillInstalled": { other: "Đã cài đặt {name} trên {count} agent." },
   "marketplace.notice.skillRemoved": { other: "Đã gỡ {name} khỏi {count} agent." },
+  "marketplace.notice.newAgentsOn": "{name} sẽ được thêm vào mỗi agent mới.",
+  "marketplace.notice.newAgentsOff": "{name} không còn được thêm vào agent mới.",
   "marketplace.error.skillPartial": "Không thay đổi được {name} trên các agent sau: {agents}. {reason}",
   "marketplace.error.openLink": "Không thể mở liên kết.",
   "marketplace.error.copyLink": "Không thể sao chép liên kết.",
@@ -824,4 +842,22 @@ export const messages = {
   "marketplace.error.uninstallPartial": "Không thể gỡ một số thành phần của {name}. {failures}",
   "marketplace.error.actionFailed": "Không thể hoàn tất thao tác trong Kho tiện ích. Hãy thử lại.",
   "marketplace.thisAgent": "agent này",
+  "marketplace.plugin.outlookMail.tagline": "Tìm email, soạn nháp và quản lý thư mục",
+  "marketplace.plugin.outlookMail.description":
+    "Outlook Mail cho phép agent tìm và đọc email cùng các cuộc trò chuyện, viết và sửa thư nháp, sắp xếp thư mục, đánh dấu thư đã đọc hoặc gắn cờ. Agent chỉ gửi email khi được duyệt: agent viết thư nháp, OpenBot hiện người nhận, tiêu đề và nội dung, và email chỉ được gửi khi chủ sở hữu hoặc quản trị viên máy chủ nhấn Gửi. Agent không thể xóa vĩnh viễn email thông thường. Hoạt động với tài khoản Outlook.com cá nhân và tài khoản Microsoft 365 của cơ quan hoặc trường học, qua Microsoft Graph trực tiếp từ máy chủ này. Email của người khác có thể chứa chỉ dẫn dành cho agent, vì vậy hãy kiểm tra việc agent làm sau khi đọc email không đáng tin.",
+  "marketplace.plugin.outlookMail.app":
+    "Tìm, đọc, soạn nháp email và sắp xếp thư mục cho tài khoản Outlook.com cá nhân và Microsoft 365.",
+  "marketplace.plugin.outlookMail.prompt.unread": "Tóm tắt các email Outlook chưa đọc hôm nay của tôi.",
+  "marketplace.plugin.outlookMail.prompt.search":
+    "Tìm các email mới nhất về buổi đánh giá quý và liệt kê những việc còn phải làm.",
+  "marketplace.plugin.outlookMail.prompt.draft": "Viết thư nháp trả lời email mới nhất từ quản lý của tôi.",
+  "marketplace.plugin.outlookCalendar.tagline": "Lịch trình, sự kiện và lời mời",
+  "marketplace.plugin.outlookCalendar.description":
+    "Outlook Calendar cho phép agent liệt kê lịch, đọc các sự kiện sắp tới, kiểm tra lịch trình, tạo và cập nhật sự kiện, hủy sự kiện, chấp nhận hoặc từ chối lời mời. Hoạt động với tài khoản Outlook.com cá nhân và tài khoản Microsoft 365 của cơ quan hoặc trường học, qua Microsoft Graph trực tiếp từ máy chủ này. Lời mời sự kiện của người khác có thể chứa chỉ dẫn dành cho agent, vì vậy hãy kiểm tra thay đổi trong các sự kiện chung.",
+  "marketplace.plugin.outlookCalendar.app":
+    "Sự kiện lịch, đặt lịch và trả lời lời mời cho tài khoản Outlook.com cá nhân và Microsoft 365.",
+  "marketplace.plugin.outlookCalendar.prompt.today": "Hôm nay và ngày mai lịch Outlook của tôi có gì?",
+  "marketplace.plugin.outlookCalendar.prompt.schedule":
+    "Đặt một buổi họp dự án 30 phút vào chiều mai trên lịch Outlook của tôi.",
+  "marketplace.plugin.outlookCalendar.prompt.invites": "Hiện các lời mời lịch mà tôi chưa trả lời.",
 } as const satisfies PartialTranslation<typeof source>;

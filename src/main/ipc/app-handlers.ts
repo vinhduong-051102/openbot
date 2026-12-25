@@ -16,6 +16,7 @@ import {
   GROK_BOT_EXPORT_URL,
 } from "@openbot/contracts/ipc";
 import type { AppTranslate } from "@openbot/i18n";
+import { appLanguageOption } from "@openbot/i18n/languages";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
@@ -43,6 +44,7 @@ import { isTailscaleConnected } from "../private-network-detection";
 import type { RemoteNetworkRoutePreferenceStore } from "../remote-network-route-preference-store";
 import type { RemoteSessionCache } from "../remote-session-cache";
 import type { RemoteSessionReusePreferenceStore } from "../remote-session-reuse-preference-store";
+import { analyzeSetupHistory, setupHistoryPrompts } from "../setup-history";
 import { readSetupState, writeSetupState } from "../setup-store";
 import { systemHourCycle } from "../system-hour-cycle";
 import type { TelemetrySwitch } from "../telemetry-preference";
@@ -63,6 +65,7 @@ import {
   parseRemoteSessionReusePreference,
   parseRendererTimingReport,
   parseSetup,
+  parseSetupHistoryProvider,
   parseTelemetryPreference,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
@@ -110,11 +113,18 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
 
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { DOWNLOAD_URL } from "../download-url";
+import { drawsWithoutGpu } from "../gpu-compositing";
 import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
-import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
+import {
+  authorizedHandler,
+  eventPayloadHandler,
+  handler,
+  type IpcGroupHandlers,
+  payloadHandler,
+} from "./define-ipc-group";
 
 export interface AppIpcDependencies {
   service: AgentService;
@@ -127,10 +137,10 @@ export interface AppIpcDependencies {
   busyMessageMode: BusyMessageModePreferenceStore;
   agentDefaults: AgentDefaultsPreferenceStore;
   agentMemoryLimit: AgentMemoryLimitSetting;
-  remoteSessionReuse: RemoteSessionReusePreferenceStore;
+  remoteSessionReuse: Pick<RemoteSessionReusePreferenceStore, "get" | "set">;
   remoteNetworkRoute: RemoteNetworkRoutePreferenceStore;
   applyRemoteNetworkRoute: () => Promise<void>;
-  remoteSessionCache: RemoteSessionCache;
+  remoteSessionCache: Pick<RemoteSessionCache, "setEnabled">;
   externalLinkPreference: ExternalLinkPreferenceStore;
   externalLinks: ExternalLinkOpener;
   openLink: (url: string) => Promise<void>;
@@ -201,7 +211,7 @@ export function appIpcHandlers({
           throw new Error(`Unsupported desktop platform: ${platform}`);
         }
         const version = app.isPackaged ? app.getVersion() : developmentVersion;
-        const softwareRendering = !app.getGPUFeatureStatus().gpu_compositing.startsWith("enabled");
+        const softwareRendering = drawsWithoutGpu();
         const hourCycle = systemHourCycle();
         const aboveAppsSupport = aboveAppsScreenSupport();
         const { off: telemetryOff, installId: analyticsInstallId } = telemetry.state();
@@ -214,12 +224,36 @@ export function appIpcHandlers({
           ...(analyticsInstallId ? { analyticsInstallId } : {}),
           ...(telemetryOff ? { telemetryOff } : {}),
           ...(softwareRendering ? { softwareRendering } : {}),
+          ...(service.meetEnabled ? { meetEnabled: true } : {}),
           ...(hourCycle ? { hourCycle } : {}),
           ...(aboveAppsSupport ? { aboveAppsSupport } : {}),
           ...(dynamicIslandAvailable ? {} : { dynamicIslandUnavailable: true }),
         };
       }),
       getSetupState: handler(() => runCauseEffect(readSetupState(setupFile))),
+      analyzeSetupHistory: authorizedHandler(
+        (event) => {
+          if (!isMainWindow(event.sender)) throw new Error("Only the main window can request setup suggestions.");
+        },
+        parseSetupHistoryProvider,
+        (_event, provider) => runCauseEffect(analyzeSetupHistory(provider)),
+      ),
+      generateSetupAgents: authorizedHandler(
+        (event) => {
+          if (!isMainWindow(event.sender)) throw new Error("Only the main window can request setup agents.");
+        },
+        parseSetupHistoryProvider,
+        (_event, provider) =>
+          runCauseEffect(
+            setupHistoryPrompts(provider).pipe(
+              Effect.flatMap((prompts) =>
+                prompts?.length
+                  ? service.generateSetupAgents(provider, prompts, appLanguageOption(language.locale).label)
+                  : Effect.succeed(null),
+              ),
+            ),
+          ),
+      ),
       getAnalyticsPreference: handler(() =>
         runCauseEffect(
           readSetupState(setupFile).pipe(Effect.flatMap((setup) => analyticsPreferences.read(setup.completed))),
@@ -240,18 +274,20 @@ export function appIpcHandlers({
       ),
       reportRendererTiming: eventPayloadHandler(parseRendererTimingReport, (event, report) => {
         if (report.workspaceReady && isMainWindow(event.sender)) startup?.workspaceReady();
-        resources.observeRendererTiming(report);
+        resources.observeRendererTiming(report, { contents: event.sender, mainWindow: isMainWindow(event.sender) });
       }),
       getApprovalAutomation: handler(() => approvalAutomation.current()),
       getBusyMessageModePreference: handler(() => busyMessageMode.get()),
       getAgentDefaults: handler(() => agentDefaults.get()),
       getAgentMemoryLimitPreference: handler(() => agentMemoryLimit.get()),
-      getRemoteSessionReusePreference: handler(() => remoteSessionReuse.get()),
-      setRemoteSessionReusePreference: payloadHandler(parseRemoteSessionReusePreference, async (parsed) => {
-        const saved = await runCauseEffect(remoteSessionReuse.set(parsed));
-        await Effect.runPromise(remoteSessionCache.setEnabled(saved.keepBetweenRuns));
-        return saved;
-      }),
+      getRemoteSessionReusePreference: handler(remoteSessionReuse.get.bind(remoteSessionReuse)),
+      setRemoteSessionReusePreference: payloadHandler(parseRemoteSessionReusePreference, (preference) =>
+        runCauseEffect(
+          remoteSessionReuse
+            .set(preference)
+            .pipe(Effect.tap(({ keepBetweenRuns }) => remoteSessionCache.setEnabled(keepBetweenRuns))),
+        ),
+      ),
       getRemoteNetworkRoute: handler(() => ({
         ...remoteNetworkRoute.get(),
         tailscaleConnected: isTailscaleConnected(),
@@ -290,7 +326,9 @@ export function appIpcHandlers({
         const before = await runCauseEffect(readSetupState(setupFile));
         await runCauseEffect(analyticsPreferences.saveDefault(before.completed));
         const state = await runCauseEffect(writeSetupState(setupFile, input));
-        await runCauseEffect(service.setPreferredProvider(input.preferredProvider, input.preferredModel));
+        await runCauseEffect(
+          service.setPreferredProvider(input.preferredProvider, input.preferredModel, input.preferredReasoningEffort),
+        );
         await initializeAgent();
         return state;
       }),

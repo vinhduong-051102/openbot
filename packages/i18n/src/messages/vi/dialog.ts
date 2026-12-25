@@ -2,12 +2,9 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/dialog";
 
 export const messages = {
-  "dialog.chooseSiteDirectory": "Chọn thư mục trang web tĩnh",
   "dialog.chooseAgentFolder": "Chọn thư mục cho {agent}",
   "dialog.chooseChannelFolder": "Chọn thư mục cho {channel}",
   "dialog.chooseAgentExclusion": "Chọn thư mục mà {agent} không được thay đổi",
-  "dialog.chooseSkill": "Chọn thư mục kỹ năng hoặc tệp ZIP",
-  "dialog.filter.skillPackages": "Gói kỹ năng",
   "dialog.filter.images": "Hình ảnh",
   "dialog.filter.supportedFiles": "Tệp được hỗ trợ",
   "dialog.filter.attachment": "Tệp đính kèm",

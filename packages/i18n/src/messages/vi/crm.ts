@@ -276,6 +276,10 @@ export const messages = {
   "crm.review.noMatch": "Không có đề xuất phù hợp",
   "crm.review.reject": "Từ chối",
   "crm.review.approve": "Chấp thuận",
+  "crm.review.approveAll": "Duyệt tất cả",
+  "crm.review.approveAllTitle": { other: "Duyệt {count} đề xuất?" },
+  "crm.review.approveAllBody":
+    "CRM áp dụng từng đề xuất một, từ cũ nhất. Khi gặp đề xuất không áp dụng được, CRM dừng lại và các đề xuất còn lại vẫn ở trong danh sách.",
   "crm.review.suggests": "{agent} đề xuất: {change}",
   "crm.access.button": { other: "{count} agent" },
   "crm.access.title": "Các agent có thể đọc CRM và đề xuất thay đổi",

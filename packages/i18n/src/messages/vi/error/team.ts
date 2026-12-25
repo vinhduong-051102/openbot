@@ -11,6 +11,8 @@ export const messages = {
   "error.team.notConfigured": "OpenBot này chưa được cấu hình.",
   "error.team.keyRotationMissing": "Không có thay đổi khóa máy chủ nào đang chờ.",
   "error.team.serverNotActive": "Máy chủ này không còn là máy chủ đang hoạt động cho tài khoản đã đăng nhập.",
+  "error.team.newServerHasWallet":
+    "Chỉ máy chủ cũ mới dùng được ví tiền mã hóa đang kết nối ở đây. Hãy chuyển số tiền bạn cần, chọn Ngắt kết nối ví trong Kho bảo mật, rồi thử lại.",
   "error.team.logoInvalid": "Hãy chọn ảnh PNG, JPEG hoặc WebP hợp lệ có dung lượng tối đa 512 KB.",
   "error.team.ownerMembershipConflict": "Tư cách chủ sở hữu trên control-plane xung đột với máy host này.",
   "error.team.ownerIdentityMismatch": "Danh tính chủ sở hữu trên control-plane không khớp với máy host này.",
@@ -19,6 +21,9 @@ export const messages = {
   "error.team.activeInviteLimit": "Một máy host chỉ có tối đa {limit} lời mời đang hoạt động.",
   "error.team.inviteInvalid": "Lời mời không hợp lệ hoặc đã hết hạn.",
   "error.team.inviteEmailMismatch": "Lời mời này thuộc về một địa chỉ email khác.",
+  "error.team.inviteEmailRateLimited": {
+    other: "Hiện OpenBot không gửi thêm email được. Hãy chờ {count} phút rồi gửi lại lời mời.",
+  },
   "error.team.memberDisabled": "Thành viên nhóm này đã bị vô hiệu hóa.",
   "error.team.memberLimit": "Một máy host chỉ có tối đa {limit} thành viên.",
   "error.team.accountNotMember": "Tài khoản OpenBot này không phải thành viên của nhóm.",
@@ -41,6 +46,7 @@ export const messages = {
   "error.team.avatarUrlInvalid": "URL ảnh đại diện tài khoản không hợp lệ.",
   "error.team.serverNameLength": "Tên máy chủ phải dài từ {min} đến {max} ký tự.",
   "error.team.serverNameHostname": "Tên máy chủ phải tạo ra một tên miền công khai hợp lệ.",
+  "error.team.serverNameControlCharacters": "Hãy bỏ dấu xuống dòng và ký tự điều khiển khỏi tên máy chủ.",
   "error.team.usernameInvalid":
     "Tên người dùng phải dài từ 3 đến 32 ký tự gồm chữ cái, chữ số, dấu chấm, dấu gạch ngang hoặc dấu gạch dưới.",
   "error.team.passwordLength": "Mật khẩu phải dài từ 12 đến 256 ký tự.",
@@ -50,6 +56,10 @@ export const messages = {
   "error.team.agentNotFound": "Không tìm thấy agent.",
   "error.team.routeNotFound": "Không tìm thấy đường dẫn.",
   "error.team.requestFailed": "Yêu cầu thất bại.",
+  "error.team.browserPageNotOpened":
+    "Trình duyệt trên máy chủ không mở được trang này. Hãy đảm bảo địa chỉ hoạt động trên máy chủ.",
+  "error.team.browserProfileProxyFailed":
+    "Trang không mở được vì proxy của hồ sơ trình duyệt này không trả lời hoặc từ chối đăng nhập. Chủ sở hữu hoặc quản trị viên có thể kiểm tra proxy.",
   "error.team.tooManySignInAttempts": "Quá nhiều lần thử đăng nhập. Hãy thử lại sau.",
   "error.team.newAddressSignInLimit":
     "Địa chỉ email này chưa có tài khoản OpenBot, nên chỉ nhận được một vài mã đăng nhập. Hãy thử lại sau.",
@@ -69,6 +79,9 @@ export const messages = {
   "error.team.channelPictureUnsupported": "Kết nối này không hỗ trợ ảnh kênh.",
   "error.team.channelDeleteUnsupported": "Kết nối này không hỗ trợ xóa kênh.",
   "error.team.routineCheckScriptsUnsupported": "Kết nối này không hỗ trợ kịch bản kiểm tra tác vụ định kỳ.",
+  "error.team.routineEndTimesUnsupported": "Kết nối này không hỗ trợ giờ kết thúc của tác vụ định kỳ.",
+  "error.team.routineModelsUnsupported": "Kết nối này không hỗ trợ mô hình riêng cho tác vụ định kỳ.",
+  "error.team.threadModelsUnsupported": "Kết nối này không hỗ trợ mô hình riêng cho luồng.",
   "error.team.historyDeleteUnsupported": "Kết nối này không hỗ trợ xóa lịch sử.",
   "error.team.channelTaskCancelUnsupported": "Kết nối này không hỗ trợ hủy tác vụ trong kênh.",
   "error.team.membersCannotDeleteChannels": "Thành viên không thể xóa kênh.",
@@ -120,6 +133,7 @@ export const messages = {
   "error.team.contextCompactUnsupported": "Kết nối này không hỗ trợ rút gọn ngữ cảnh.",
   "error.team.messageDeleteUnsupported": "Kết nối này không hỗ trợ xóa tin nhắn.",
   "error.team.workspaceDirectoryUnsupported": "Kết nối này không hỗ trợ hiển thị thư mục.",
+  "error.team.spreadsheetCellsUnsupported": "Kết nối này không hỗ trợ sửa bảng tính.",
   "error.team.conversationFileSearchUnsupported": "Kết nối này không hỗ trợ tìm kiếm tệp.",
   "error.team.threadMessageSearchUnsupported": "Kết nối này không hỗ trợ tìm kiếm luồng phụ.",
   "error.team.sideQuestionUnsupported": "Kết nối này không hỗ trợ câu hỏi phụ.",
@@ -158,7 +172,11 @@ export const messages = {
   "error.team.hostKeyRotationUnsupported": "Kết nối này không hỗ trợ thay đổi khóa máy chủ.",
   "error.team.localServersUnsupported": "Kết nối này không hỗ trợ danh sách máy chủ trên máy tính này.",
   "error.team.routineResultsUnsupported": "Kết nối này không hỗ trợ đích gửi kết quả của tác vụ định kỳ.",
+  "error.team.agentSkillLimitUnsupported": "Kết nối này không hỗ trợ giới hạn kỹ năng của agent.",
+  "error.team.newAgentSkillsUnsupported": "Kết nối này không hỗ trợ kỹ năng cho agent mới.",
   "error.team.agentMemoryLimitUnsupported": "Kết nối này không hỗ trợ giới hạn bộ nhớ agent.",
+  "error.team.retentionUnsupported": "Kết nối này không hỗ trợ cài đặt lưu giữ dữ liệu.",
+  "error.team.agentMemoryArchiveUnsupported": "Máy chủ này không lưu trữ được ghi nhớ. Hãy cập nhật máy chủ.",
   "error.team.agentFoldersUnsupported": "Kết nối này không hỗ trợ thư mục agent.",
   "error.team.channelFoldersUnsupported": "Kết nối này không hỗ trợ thư mục kênh.",
   "error.team.folderUnavailable": "Thư mục này không khả dụng trên máy tính host.",
@@ -172,6 +190,7 @@ export const messages = {
     "Kết nối này không hỗ trợ kích thước rút gọn ngữ cảnh cho nhà cung cấp này.",
   "error.team.cacheExpiryCompactionUnsupported":
     "Kết nối này không hỗ trợ rút gọn ngữ cảnh trước khi bộ nhớ đệm hết hạn.",
+  "error.team.appStudioUnsupported": "Kết nối này không hỗ trợ cài đặt App Studio.",
   "error.team.backgroundCompactionUnsupported": "Kết nối này không hỗ trợ nén ngữ cảnh nền.",
   "error.team.promptSuggestionsUnsupported": "Kết nối này không hỗ trợ gợi ý tin nhắn tiếp theo.",
   "error.team.mediaApprovalCreditsUnsupported": "Kết nối này không hỗ trợ hạn mức tín dụng cần phê duyệt.",

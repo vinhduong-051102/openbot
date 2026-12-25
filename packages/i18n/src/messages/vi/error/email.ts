@@ -7,6 +7,8 @@ export const messages = {
   "error.email.auth": "Máy chủ thư không chấp nhận tên người dùng và mật khẩu này.",
   "error.email.appPassword":
     "Nhà cung cấp này cần mật khẩu ứng dụng chứ không phải mật khẩu thông thường của bạn. Hãy tạo mật khẩu ứng dụng trong cài đặt tài khoản rồi dùng tại đây.",
+  "error.email.appPasswordRefused":
+    "Nhà cung cấp không chấp nhận tên người dùng hoặc mật khẩu ứng dụng. Hãy kiểm tra cả hai: mật khẩu thông thường không dùng được, và tên người dùng trong phần cài đặt máy chủ có thể khác địa chỉ email của bạn.",
   "error.email.oauthOnly":
     "Nhà cung cấp này chỉ chấp nhận đăng nhập riêng chứ không dùng mật khẩu. OpenBot hiện chưa thể kết nối tới nhà cung cấp này.",
   "error.email.network": "OpenBot không thể kết nối tới máy chủ thư. Hãy kiểm tra tên máy chủ, cổng và kết nối mạng.",

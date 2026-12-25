@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { defaultFollowUpPreferences } from "@openbot/contracts/follow-up-preferences";
 import { type AgentSummary, type ConversationMessage, SIGNED_OUT_CHANNEL_MEMBER_ID } from "@openbot/contracts/ipc";
+import { type AttentionLevel, isFollowUpControls } from "@openbot/contracts/team-protocol/follow-up-controls-v1";
 import {
   defaultFollowUpSettings,
   FOLLOW_UP_LIMITS,
@@ -13,29 +14,43 @@ import {
 import { createFormat, translateFor } from "@openbot/i18n";
 import { mobileTranslateFor } from "@openbot/i18n/mobile";
 import { sourceText } from "@openbot/i18n/source";
+import { redactText } from "@openbot/logging";
 import {
+  followUpClearBatches,
   followUpCoverage,
   followUpDueText,
+  followUpEventRows,
   followUpHours,
   followUpInstant,
   followUpLocalDate,
+  followUpMailboxes,
   followUpMove,
   followUpOverview,
   followUpRows,
   followUpScope,
+  followUpSourceStatus,
   followUpSummary,
   followUpTopics,
   followUpTopicTime,
   movedFollowUp,
+  settingsWithSources,
   snoozeUntil,
   withFollowUpTopic,
 } from "@openbot/team-client/follow-ups";
 import { Effect } from "effect";
+import { proactivityToolSchema, runProactivityTool } from "../src/backend/agent/proactivity-tools";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { DAY, HOUR, iso, MINUTE } from "../src/backend/follow-ups/policy";
+import type { ProactivityActivity } from "../src/backend/follow-ups/activity";
+import type { CalendarCheck } from "../src/backend/follow-ups/calendar";
+import { DAY, FollowUpChangeError, HOUR, iso, MINUTE } from "../src/backend/follow-ups/policy";
 import type { ReviewInput, ReviewResult } from "../src/backend/follow-ups/review";
 import { FollowUps } from "../src/backend/follow-ups/service";
-import type { MailCheck, PullCheck } from "../src/backend/follow-ups/sources";
+import {
+  followUpMemberActive,
+  type MailCheck,
+  type PullCheck,
+  reviewSchedule,
+} from "../src/backend/follow-ups/sources";
 import { FollowUpStore } from "../src/backend/follow-ups/store";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
@@ -71,7 +86,8 @@ const localMember = "local-user:account-sam";
 let linkedMember: string | null = null;
 const other = "sam";
 const failures: string[] = [];
-let now = Date.parse("2027-01-04T07:00:00.000Z");
+const removed: string[] = [];
+let now = Date.parse("2027-01-04T06:59:00.000Z");
 let serial = 0;
 let permitted = true;
 let ownerActive = true;
@@ -80,18 +96,25 @@ let chatSenders: string[] = [];
 let mailbox = true;
 let mailFails = false;
 let mail: MailCheck = { kind: "pending", text: "Can you send a quote?" };
+const messagesByUid = new Map<number, MailCheck>();
 let pull: PullCheck = { kind: "failed", sha: "a".repeat(40) };
 let githubCalls = 0;
+let githubWithheld = false;
 let checkPull: ((number: number) => Effect.Effect<PullCheck, unknown>) | undefined;
 let reviewHook: (input: ReviewInput) => void = () => {};
 let reviewResult: (input: ReviewInput) => ReviewResult | undefined = () => undefined;
 let due: string | null = "2027-01-04T11:00";
 let failing = false;
+let soleViewer = false;
+let calendarAccounts: { id: string; name: string; ready: boolean }[] | null = [];
+let calendarAgents: string[] | null = null;
+let calendarCheck: CalendarCheck | null = { kind: "events", events: [] };
+const calendarReads: { calendarId: string; from: string; to: string }[] = [];
 const secret = "synthetic-private-value";
-const redact = (value: string) => value.replaceAll(secret, "[redacted]");
+const redact = (value: string) => redactText(value.replaceAll(secret, "[redacted]"));
 const promise = "I will send the quote by 11:00 today.";
 
-function open(storage = database, local = true, chatQueue?: MailboxStore) {
+function open(storage = database, local = true, chatQueue?: MailboxStore, active?: (member: string) => boolean) {
   const service = new FollowUps({
     database: storage,
     agents: () => agents,
@@ -103,19 +126,37 @@ function open(storage = database, local = true, chatQueue?: MailboxStore) {
     redact,
     arm: () => {},
     failed: () => failures.push("internal"),
+    removedUnreadable: (entries) => removed.push(...entries.map(({ list, position }) => `${list}[${position}]`)),
     sources: {
-      active: (member) =>
-        (member === owner && ownerActive) ||
-        member === other ||
-        member === SIGNED_OUT_CHANNEL_MEMBER_ID ||
-        (member === localMember && !linkedMember),
+      active:
+        active ??
+        ((member) =>
+          (member === owner && ownerActive) ||
+          member === other ||
+          member === SIGNED_OUT_CHANNEL_MEMBER_ID ||
+          (member === localMember && !linkedMember)),
       memberAccountId: (member) => (member === linkedMember ? "account-sam" : null),
       canStart: () => local,
       canChat: () => permitted,
+      soleViewer: () => soleViewer,
       canUseConnectors: (member) => member === owner,
-      mailboxes: () => (mailbox ? [{ id: "sales", address: "sales@example.test" }] : []),
+      calendars: () => calendarAccounts,
+      allowsCalendar: (_, agentId) => calendarAgents?.includes(agentId) ?? true,
+      readCalendar: (calendarId, from, to) => {
+        calendarReads.push({ calendarId, from: iso(from), to: iso(to) });
+        return calendarCheck ? Effect.succeed(calendarCheck) : Effect.fail("unavailable");
+      },
+      mailboxes: () =>
+        mailbox
+          ? [
+              { id: "sales", address: "sales@example.test" },
+              { id: "savings", address: "savings@example.test" },
+              { id: "support", address: "support@example.test" },
+            ]
+          : [],
       githubAvailable: () => true,
-      readMail: () => (mailFails ? Effect.fail("unavailable") : Effect.succeed(mail)),
+      allowsGitHub: () => !githubWithheld,
+      readMail: ({ uid }) => (mailFails ? Effect.fail("unavailable") : Effect.succeed(messagesByUid.get(uid) ?? mail)),
       readPull: (repo, number) => {
         assert.equal(repo, "example/project");
         if (checkPull) return checkPull(number);
@@ -200,6 +241,48 @@ const alerts = () => events.filter(({ event }) => event.alert).length;
 try {
   await runCauseEffect(database.initialize());
   database.replaceAgents("roster", agents, "agents.created");
+  const english = translateFor("en");
+  const display = createFormat("en");
+  const statusLine = (at = now + 8 * MINUTE) =>
+    followUpSourceStatus(
+      { id: "local", name: "Local", online: true, snapshot: snapshot(), failed: false },
+      english,
+      display,
+      at,
+    );
+  assert.equal(statusLine(), english("followUps.readyForMessages"));
+  append("¿Cuál es la capital de Italia?");
+  append("世界で一番高い山は？");
+  await fire(MINUTE);
+  assert.equal(snapshot().pending, 0);
+  assert.equal(requests.length, 0);
+  pass("Simple questions in a new chat use no background review");
+  assert.equal(statusLine(now), "Just checked · Nothing for today.");
+  assert.equal(statusLine(), "Last check 8 minutes ago · Nothing for today.");
+  const boxes = snapshot().mailboxes;
+  assert.equal(boxes.length, 3);
+  assert.equal(new Set(boxes.map((box) => box.address)).size, 3);
+  assert.ok(boxes.every((box) => !box.address.includes("@") && redactText(box.address) === box.address));
+  const oldHost = {
+    ...snapshot(),
+    mailboxes: boxes.map((box) => ({ ...box, address: redactText("sales@example.test") })),
+  };
+  assert.equal(
+    followUpSourceStatus(
+      { id: "old", name: "Old host", online: true, snapshot: { ...oldHost, issue: "budget" }, failed: false },
+      english,
+      display,
+      now,
+    ),
+    english("followUps.budget"),
+  );
+  const labels = followUpMailboxes(oldHost, english, display);
+  assert.equal(new Set(labels.map(({ name }) => name)).size, 3);
+  assert.deepEqual(
+    followUpMailboxes({ ...oldHost, mailboxes: oldHost.mailboxes.toReversed() }, english, display).toReversed(),
+    labels,
+  );
+  pass("Masked mailboxes remain distinct on current and older hosts. The status shows the age of the last real check");
   append("First automatic check");
   assert.equal(snapshot().pending, 1);
   assert.equal(snapshot().settings.agentIds, null);
@@ -229,6 +312,12 @@ try {
   service.completed("ada", [original]);
   append("Invent a date.");
   assert.equal(snapshot().pending, 2);
+  const waiting = [{ id: "local", name: "Local", online: true, snapshot: snapshot(), failed: false }];
+  assert.equal(followUpSummary(waiting, "following").pending, 2);
+  assert.equal(followUpSummary(waiting, "history").pending, 0);
+  assert.equal(followUpSummary(waiting, "history").next, followUpSummary(waiting).next);
+  assert.equal(statusLine(), "Messages for your agent to check · 2");
+  pass("Messages that wait for a check name the agent, and History does not count them");
   assert.equal(snapshot(other).items.length, 0);
   assert.equal(service.nextDueAt(), iso(now + MINUTE));
   await fire();
@@ -263,8 +352,10 @@ try {
   assert.equal(snapshot().items[0]?.dueAt, "2027-01-04T11:00:00.000Z");
   await fire(HOUR);
   assert.deepEqual(snapshot().today, [id]);
-  assert.equal(alerts(), 1);
-  pass("Restart, quiet hours, content-free alerts, daily limit and snooze without moving the deadline");
+  assert.equal(alerts(), 2);
+  await fire();
+  assert.equal(alerts(), 2);
+  pass("A requested snooze ends with one more private alert. The deadline stays the same");
   service.change(owner, { kind: "item", id, action: "pin" });
   assert.equal(snapshot().items[0]?.pinned, true);
   service.change(owner, { kind: "item", id, action: "unpin" });
@@ -362,6 +453,30 @@ try {
   assert.equal(snapshot().items.filter((item) => item.source === "email").length, 1);
   reviewHook = () => {};
   pass("A reply sent while the model works prevents a stale draft");
+  const beforeRetry = requests.length;
+  mail = { kind: "pending", text: "Could you send the delivery dates?" };
+  reviewHook = () => {
+    mailFails = true;
+  };
+  const dates = { ...arrival, uid: 5, at: iso(now), messageId: "dates@example.test" };
+  service.arrived([dates]);
+  await fire(MINUTE);
+  assert.equal(snapshot().issue, "mail");
+  assert.equal(snapshot().pending, 1);
+  assert.equal(statusLine(), english("followUps.mailIssue"));
+  assert.equal(requests.length, beforeRetry + 1);
+  service = open();
+  service.arrived([dates]);
+  reviewHook = () => {};
+  mailFails = false;
+  spare = false;
+  await fire(HOUR);
+  spare = true;
+  assert.equal(requests.length, beforeRetry + 1);
+  assert.equal(snapshot().pending, 0);
+  assert.equal(snapshot().items.filter((item) => item.source === "email").length, 2);
+  assert.ok(!JSON.stringify(snapshot()).includes(secret));
+  pass("After a restart, a failed mail check reuses the redacted review only after it verifies the message again");
   mailbox = false;
   service.reconcile();
   assert.equal(snapshot().settings.mailboxId, null);
@@ -382,8 +497,15 @@ try {
   service.status(owner, { ...personal, revision: 4 });
   assert.equal(snapshot().watches.length, 1);
   pass("Pausing replies also pauses linked GitHub checks without removing them");
-  pull = { kind: "pending" };
+  githubWithheld = true;
   await fire();
+  assert.equal(githubCalls, 1);
+  assert.equal(snapshot().watches.length, 1);
+  assert.equal(new FollowUpStore(database).read(owner)?.watches[0]?.lastFailure, null);
+  githubWithheld = false;
+  pass("An agent without GitHub keeps its linked pull requests, and the checks start again with its access");
+  pull = { kind: "pending" };
+  await fire(HOUR);
   assert.equal(githubCalls, 2);
   assert.equal(snapshot().items.find((item) => item.source === "github")?.state, "open");
   pull = { kind: "clear" };
@@ -449,18 +571,31 @@ try {
   assert.equal(snapshot().issue, null);
   pass("Other agents can work during a retry. The failed plan and its completion stay in order");
   now += DAY;
-  for (let n = 0; n < FOLLOW_UP_LIMITS.dailyReviews + 1; n++) {
-    append(`Check task number ${n}`);
+  const morning = requests.length;
+  for (let n = 0; n < 16; n++) {
+    append(`I will finish task R-${100 + n}.`);
     await fire(MINUTE);
   }
-  assert.equal(snapshot().issue, "budget");
+  assert.equal(requests.length, morning + 16);
+  assert.equal(snapshot().issue, null);
   assert.equal(snapshot().reviewsToday, FOLLOW_UP_LIMITS.dailyReviews);
   assert.equal(snapshot().today.length, 3);
-  assert.equal(snapshot().pending, 1);
-  await fire(DAY);
-  assert.equal(snapshot().reviewsToday, 1);
   assert.equal(snapshot().pending, 0);
-  pass("Three items in Today and automatic daily review limits");
+  assert.ok(snapshot().items.some((item) => item.evidence.includes("R-115")));
+  service = open();
+  const afternoon = append("I will send the updated contract by 16:00 today.", owner, "lee");
+  await fire(MINUTE);
+  assert.equal(requests.length, morning + 17);
+  assert.ok(snapshot().items.some((item) => item.messageId === afternoon.id));
+  assert.equal(snapshot().pending, 0);
+  assert.equal(snapshot().issue, null);
+  await fire(DAY);
+  assert.equal(snapshot().reviewsToday, 0);
+  assert.equal(requests.length, morning + 17);
+  assert.equal(snapshot().pending, 0);
+  pass(
+    "Seventeen checks on two agents finish the same day across a restart. Old clients can read the result. No midnight replay",
+  );
   database.deleteThreadHistory({ agentId: "ada", threadId: "main-ada" });
   service.reconcile();
   assert.ok(!snapshot().items.some((item) => item.agentId === "ada"));
@@ -717,7 +852,8 @@ try {
       ["north"],
     );
     pass("An alert for an unavailable server stays empty until the user chooses all servers or the server returns");
-    assert.equal(followUpSummary(all()).used, 2);
+    assert.equal(followUpSummary(all()).active, 2);
+    assert.equal(followUpSummary(all()).pending, 0);
     const topics = () => followUpTopics(all(), fresh, now);
     assert.equal(topics().count, 2);
     assert.equal(followUpTopics(all().slice(1), fresh, now).count, 1);
@@ -900,7 +1036,7 @@ try {
     assert.equal(north.list(owner).reviewsToday, 1);
     assert.equal(north.list(owner).settings.focus, "");
     assert.equal(north.list(owner).included, false);
-    pass("Topic changes and deletion keep the daily review limit and reject old source settings");
+    pass("Topic changes and deletion preserve the legacy counter and reject old source settings");
     north.status(owner, { ...resume, revision: 5, topics: ["commitment", "waiting"] });
     const scopes = north.list(owner);
     mailbox = true;
@@ -1122,14 +1258,14 @@ try {
     assert.equal(overview().rows[0]?.serverId, "south");
     north.serverStatus(owner, { revision: north.list(owner).revision, included: true });
     assert.equal(overview().rows[0]?.serverId, "north");
-    assert.equal(followUpCoverage(all(), t, format), "All");
+    assert.equal(followUpCoverage(all(), t, format), "2 of 2");
     assert.equal(
       followUpCoverage(
         all().map((entry) => ({ ...entry, online: entry.id !== "north" })),
         t,
         format,
       ),
-      null,
+      "1 of 2",
     );
     assert.equal(followUpHours(fresh, format), null);
     assert.equal(followUpHours({ ...fresh, alerts: true }, format), "09:00 – 19:00");
@@ -1275,15 +1411,10 @@ try {
     const first = list().items[0];
     assert.ok(first);
     assert.equal(first.dueAt, `${thursday}:00.000Z`);
-    const proactivityNote = south.chatGuidance("ada", "main-ada", owner, "Book the crew.");
-    assert.ok(proactivityNote?.startsWith("OpenBot Proactivity is on") && !proactivityNote.includes("\n"));
-    assert.equal(south.chatGuidance("ada", "main-ada", other, "Book the crew."), proactivityNote);
-    assert.ok(!south.chatGuidance("ada", "main-ada", owner, "ok"));
-    const planGuidance = (...input: Parameters<typeof south.chatGuidance>) =>
-      south
-        .chatGuidance(...input)
-        ?.replace(proactivityNote ?? "", "")
-        .trim() || null;
+    const planGuidance = (...input: Parameters<typeof south.chatGuidance>) => south.chatGuidance(...input);
+    assert.ok(planGuidance("ada", "main-ada", owner, quote)?.startsWith("OpenBot Proactivity is on"));
+    assert.equal(planGuidance("ada", "main-ada", owner, "ok"), null);
+    assert.equal(planGuidance("ada", "main-ada", other, "Book the crew."), null);
     assert.ok(!planGuidance("ada", "main-ada", owner, "Book the crew."));
     const related = "Can we shorten the quote for Maya?";
     const help = planGuidance("ada", "main-ada", owner, related);
@@ -1378,6 +1509,8 @@ try {
     assert.ok(replyToEarlier()?.includes("one next step"));
     pass("An earlier deadline stays private while the topic is off. Resume restores its source and undo history");
     assert.equal(alerts(), startAlerts);
+    assert.equal(planGuidance("ada", "main-ada", owner, "What day comes after Thursday?"), null);
+    assert.equal(planGuidance("ada", "main-ada", owner, "¿Cuál es la capital de Italia?"), null);
     assert.ok(planGuidance("ada", "main-ada", owner, "Book the crew."));
     assert.ok(!planGuidance("ada", "main-ada", other, "Book the crew."));
     assert.ok(!planGuidance("ada", "other-chat", owner, "Book the crew."));
@@ -2187,8 +2320,1308 @@ try {
     assert.equal(alerts(), beforeMail + 1);
     assert.deepEqual(failures, []);
     pass("A timed email alert waits until the mailbox confirms that the reply is still due");
+    mailFails = true;
+    await processAfter(HOUR);
+    assert.equal(host.list(owner).issue, "mail");
+    const dismissed = host.change(owner, { kind: "item", id: reply.id, action: "dismiss" });
+    assert.equal(dismissed.issue, null);
+    host.change(owner, { kind: "item", id: reply.id, action: "reopen" });
+    mailFails = false;
+    mail = { kind: "answered" };
+    await processAfter(HOUR);
+    assert.equal(host.list(owner).items.find((item) => item.id === reply.id)?.state, "done");
+    assert.equal(open(parkedDb).list(owner).issue, null);
+    mail = { kind: "pending", text: "Can you send a quote?" };
+    pass("A verified answer clears a previous mail failure after restart");
+    now = Date.parse("2036-01-07T09:00:00Z");
+    reset({ alerts: true, github: false, mailboxId: "sales", mailAgentId: "ada" });
+    const waitingForLeo = "I'm waiting for Leo to reply about invoice R-952 by 14:00 today.";
+    const startWait = (id: string, draft = "Hi Leo, any news on invoice R-952?", agent = "ada") => {
+      reviewResult = () => ({
+        items: [
+          {
+            source: 0,
+            topic: "waiting",
+            title: "Check invoice R-952",
+            reason: "Waiting for Leo.",
+            evidence: waitingForLeo,
+            due: `${iso(now).slice(0, 10)}T14:00`,
+            dateQuote: "14:00 today",
+            draft,
+            replaces: null,
+            wait: { person: "Leo", subject: "R-952", kind: "reply" },
+          },
+        ],
+        resolved: [],
+      });
+      say(id, waitingForLeo, agent);
+    };
+    startWait("wait-busy");
+    await processAfter(MINUTE);
+    const pendingReply = host.list(owner).items[0];
+    assert.ok(pendingReply?.dueAt);
+    assert.equal(pendingReply.draft, null);
+    reviewResult = () => ({ items: [], resolved: [] });
+    const beforeQuestion = requests.length;
+    say("unrelated", "What is the capital of Italy?", "ada");
+    await processAfter(MINUTE);
+    assert.equal(requests.length, beforeQuestion);
+    say("other-project", "I will prepare invoice R-953.", "ada");
+    await processAfter(MINUTE);
+    assert.equal(requests.length, beforeQuestion + 1);
+    assert.deepEqual(requests.at(-1)?.open, []);
+    pass("An unrelated question uses no review. A new invoice keeps the other invoice out of the model request");
+    for (let i = 2; i < 16; i++) {
+      say(`capacity-${i}`, `I will finish task X-${100 + i}.`, "lee");
+      await processAfter(MINUTE);
+    }
+    assert.equal(requests.length, beforeQuestion + 15);
+    assert.equal(host.list(owner).pending, 0);
+    const reviewsBeforeReply = requests.length;
+    const alertsBeforeReply = alerts();
+    spare = false;
+    host.change(owner, { kind: "snooze", id: pendingReply.id, until: iso(now + HOUR) });
+    messagesByUid.set(101, { kind: "pending", text: "Sam\nStorage\nThere are 6 units left." });
+    messagesByUid.set(102, {
+      kind: "pending",
+      text: "Leo\nRe: R-952\nI will check.",
+      sentSubject: "Invoice R-952",
+      sentName: "Leo Bell",
+      sender: "leo@example.test",
+      recipients: ["leo@example.test"],
+      receivedAt: iso(now),
+    });
+    const arrivals = [101, 102].map((uid) => ({ ...arrival, uid, messageId: `${uid}@example.test`, at: iso(now) }));
+    host.arrived(arrivals);
+    await processAfter(0);
+    await processAfter(0);
+    assert.equal(host.list(owner).items[0]?.reason, "Leo replied about “R-952”.");
+    assert.equal(host.list(owner).items[0]?.draft, null);
+    assert.equal(host.list(owner).pending, 1);
+    assert.equal(alerts(), alertsBeforeReply);
+    host.change(owner, { kind: "item", id: pendingReply.id, action: "unsnooze" });
+    await processAfter(0);
+    assert.equal(alerts(), alertsBeforeReply + 1);
+    host.arrived(arrivals);
+    await processAfter(6 * HOUR);
+    assert.equal(alerts(), alertsBeforeReply + 1);
+    assert.equal(requests.length, reviewsBeforeReply);
+    pass("A busy provider and an unrelated email cannot block a verified reply. End snooze delivers one private alert");
+    now = Date.parse("2036-01-08T09:00:00Z");
+    spare = true;
+    reset({ alerts: true, github: false, mailboxId: "sales", mailAgentId: "ada" });
+    startWait("wait-disconnect");
+    await processAfter(MINUTE);
+    assert.ok(parked.read(owner)?.items[0]?.wait);
+    host.removeMailbox("sales");
+    assert.equal(parked.read(owner)?.items[0]?.wait, undefined);
+    assert.equal(host.wantsMail("sales"), false);
+    changeSources({ mailboxId: "sales", mailAgentId: "ada" });
+    assert.equal(parked.read(owner)?.items[0]?.wait, undefined);
+    await processAfter(6 * HOUR);
+    assert.equal(host.list(owner).items[0]?.draft, null);
+    assert.deepEqual(failures, []);
+    pass("Removing email deletes the private reply check. Reconnecting cannot restart it");
+    now = Date.parse("2036-01-09T09:00:00Z");
+    reset({ alerts: true, github: false, mailboxId: "sales", mailAgentId: "lee" });
+    const longDraft = "Hi Leo, please reply to a@b.de. ".padEnd(FOLLOW_UP_LIMITS.draft, "X");
+    assert.ok(redact(longDraft).length > FOLLOW_UP_LIMITS.draft);
+    startWait("wait-hidden", longDraft, "lee");
+    await processAfter(MINUTE);
+    assert.equal(parked.read(owner)?.items[0]?.wait?.draft, redact(longDraft).slice(0, FOLLOW_UP_LIMITS.draft));
+    hideLee(true);
+    assert.equal(host.list(owner).settings.mailboxId, null);
+    changeSources({ startHour: 10 });
+    hideLee(false);
+    assert.equal(host.list(owner).settings.mailboxId, "sales");
+    assert.equal(parked.read(owner)?.items[0]?.wait?.mailboxId, "sales");
+    await processAfter(6 * HOUR);
+    const restoredWait = open(parkedDb).list(owner);
+    assert.ok(isFollowUpSnapshot(restoredWait));
+    assert.equal(restoredWait.items[0]?.draft, redact(longDraft).slice(0, FOLLOW_UP_LIMITS.draft));
+    pass(
+      "Changing alert hours while the agent is hidden keeps its reply check. A long redacted draft survives restart",
+    );
+    reset({ alerts: false, mailboxId: "sales", mailAgentId: "ada" });
+    const emptyResult = () => ({ items: [], resolved: [] });
+    reviewResult = emptyResult;
+    const quietStart = requests.length;
+    say("quiet-a", "Here is an interesting color.", "ada");
+    await processAfter(MINUTE);
+    say("quiet-b", "The sample looks fine.", "ada");
+    await processAfter(MINUTE);
+    assert.equal(requests.length, quietStart + 2);
+    say("quiet-c", "The spare copy is blue.", "ada");
+    say("quiet-d", "The other copy is green.", "ada");
+    assert.equal(host.nextDueAt(), iso(now + 15 * MINUTE));
+    say("quiet-lee", "Notes from the workshop.", "lee");
+    await processAfter(MINUTE);
+    assert.equal(requests.at(-1)?.agent.id, "lee");
+    assert.equal(host.list(owner).pending, 2);
+    await processAfter(14 * MINUTE);
+    assert.deepEqual(
+      requests.at(-1)?.sources.map(({ signal }) => signal.messageId),
+      ["quiet-c", "quiet-d"],
+    );
+    assert.equal(requests.length, quietStart + 4);
+    say("quiet-e", "Here is another color.", "ada");
+    const delayedAt = iso(now + HOUR);
+    assert.equal(open(parkedDb).nextDueAt(), delayedAt);
+    host.arrived([{ ...arrival, at: iso(now), uid: 121, messageId: "different-source" }]);
+    await processAfter(MINUTE);
+    assert.equal(requests.at(-1)?.sources[0]?.signal.mail?.uid, 121);
+    assert.equal(host.nextDueAt(), delayedAt);
+    pass("Quiet chats group messages across restart. Another agent and the same agent's mailbox keep their own timing");
+    const urgentText = "明日の14:00までに見積書を提出する予定です。";
+    say("urgent-ada", urgentText, "ada");
+    assert.equal(host.nextDueAt(), iso(now + MINUTE));
+    reviewResult = () => undefined;
+    await processAfter(MINUTE);
+    assert.deepEqual(
+      requests.at(-1)?.sources.map(({ signal }) => signal.messageId),
+      ["quiet-e", "urgent-ada"],
+    );
+    assert.ok(host.list(owner).items.some((item) => item.evidence === urgentText));
+    say("quick-again", "There is a new color.", "ada");
+    assert.equal(host.nextDueAt(), iso(now + MINUTE));
+    await processAfter(MINUTE);
+    pass("A Japanese deadline brings the whole chat forward. A useful review restores the normal delay");
+    now += 7 * DAY;
+    reset({ alerts: false, mailboxId: null, mailAgentId: null });
+    reviewResult = emptyResult;
+    say("pace-first", "Another blue sample.", "ada");
+    await processAfter(MINUTE);
+    say("pace-second", "The chair is blue.", "ada");
+    await processAfter(MINUTE);
+    say("pace-third", "The cushions are gray.", "ada");
+    const beforeManual = requests.length;
+    await processAfter(MINUTE);
+    assert.equal(requests.length, beforeManual);
+    host.change(owner, { kind: "review" });
+    await processAfter(0);
+    assert.equal(requests.length, beforeManual + 1);
+    assert.equal(host.list(owner).pending, 0);
+    await processAfter(7 * HOUR);
+    assert.equal(requests.length, beforeManual + 1);
+    say("pace-later", "The box is gray too.", "ada");
+    assert.equal(host.nextDueAt(), iso(now + MINUTE));
+    await processAfter(MINUTE);
+    pass("Check now skips collection. Idle time makes no requests and restores the normal delay");
+    reset({ alerts: false, mailboxId: "sales", mailAgentId: "ada" });
+    say("held-chat", "I will call the studio by noon.", "ada");
+    say("held-failure", "I will call the bank by noon.", "lee");
+    host.arrived([{ ...arrival, at: iso(now), uid: 122, messageId: "held-mail" }]);
+    const held = parked.read(owner);
+    assert.ok(held);
+    const midnight = iso(now + 8 * HOUR);
+    const providerRetry = iso(now + HOUR);
+    const day = followUpLocalDate(iso(now), held.settings.timezone).slice(0, 10);
+    parked.write(
+      owner,
+      {
+        ...held,
+        day,
+        reviews: 12,
+        issue: "budget",
+        reviewAt: midnight,
+        pending: held.pending.map(({ collectUntil, priority, ...signal }) => ({
+          ...signal,
+          ...(signal.agentId === "lee"
+            ? { retryAt: providerRetry, attempts: 1 }
+            : signal.mail
+              ? { retryAt: midnight }
+              : {}),
+        })),
+      },
+      midnight,
+    );
+    const upgraded = open(parkedDb);
+    assert.equal(upgraded.nextDueAt(), midnight);
+    upgraded.resumeLimitedReviews();
+    assert.equal(upgraded.nextDueAt(), iso(now));
+    const beforeUpgrade = requests.length;
+    for (let n = 0; n < 2; n++) await runCauseEffect(upgraded.processDue(new Date(now), () => true));
+    assert.equal(requests.length, beforeUpgrade + 2);
+    assert.ok(requests.slice(beforeUpgrade).every((input) => input.agent.id === "ada"));
+    assert.equal(upgraded.list(owner).issue, null);
+    assert.ok(isFollowUpSnapshot(upgraded.list(owner)));
+    assert.equal(parked.read(owner)?.reviews, 14);
+    assert.equal(upgraded.nextDueAt(), providerRetry);
+    upgraded.resumeLimitedReviews();
+    assert.equal(upgraded.nextDueAt(), providerRetry);
+    await processAfter(HOUR);
+    assert.equal(requests.length, beforeUpgrade + 3);
+    assert.equal(requests.at(-1)?.agent.id, "lee");
+    assert.equal(upgraded.list(owner).pending, 0);
+    pass("Upgrading releases the old midnight hold on chat and mail without bypassing a real provider retry");
+    reset({ alerts: false, mailboxId: null, mailAgentId: null });
+    const beforeBurst = requests.length;
+    for (let i = 0; i < 20; i++) {
+      const text = i === 9 ? "I cancelled order K-565." : `Order K-565. Version ${i}.`;
+      say(`burst-${i}`, text, "lee");
+    }
+    await processAfter(MINUTE);
+    const burst = requests.at(-1)?.sources.map(({ signal }) => signal.messageId);
+    assert.ok(burst && burst.length <= 7 && burst.includes("burst-9"));
+    assert.equal(burst[0], "burst-0");
+    assert.equal(burst.at(-1), "burst-19");
+    assert.equal(host.list(owner).pending, 0);
+    assert.equal(requests.length, beforeBurst + 1);
+    for (let i = 0; i < 17; i++) say(`distinct-${i}`, `I will send order K-${100 + i}.`, "ada");
+    await processAfter(MINUTE);
+    await processAfter(MINUTE);
+    const reviewed = requests
+      .slice(beforeBurst + 1)
+      .flatMap(({ sources }) => sources.map(({ signal }) => signal.messageId));
+    assert.deepEqual(
+      reviewed,
+      Array.from({ length: 17 }, (_, i) => `distinct-${i}`),
+    );
+    assert.equal(host.list(owner).pending, 0);
+    assert.equal(requests.length, beforeBurst + 3);
+    pass(
+      "Twenty updates about one order take one review and keep its cancellation. Seventeen separate orders all get checked",
+    );
+    const changedDeadline = "Correction to order K-566. Delivery is due at 15:00 on Friday.";
+    say("original-date", "Order K-566 is due on Monday.", "lee");
+    say("correct-date", changedDeadline, "lee");
+    for (let i = 0; i < 10; i++) say(`version-${i}`, `Order K-566. Version ${i}.`, "lee");
+    await processAfter(MINUTE);
+    const corrected = requests.at(-1)?.sources;
+    assert.equal(corrected?.[1]?.text, changedDeadline);
+    assert.equal(corrected?.at(-1)?.signal.messageId, "version-9");
+    assert.equal(host.list(owner).pending, 0);
+    pass("A deadline correction between versions of one order reaches the review in sequence");
+    now = Date.parse("2036-03-03T09:50:00Z");
+    reset({ mailboxId: null, mailAgentId: null });
+    host.status(owner, { ...defaultFollowUpPreferences("UTC"), revision: 1, alerts: true, startHour: 8, endHour: 20 });
+    reviewResult = () => undefined;
+    due = `${iso(now).slice(0, 10)}T11:00`;
+    say("morning-quote", promise, "ada");
+    await processAfter(MINUTE);
+    const reminder = host.list(owner).items[0];
+    assert.ok(reminder?.dueAt);
+    const alertAt = iso(now + 9 * MINUTE);
+    assert.equal(Date.parse(reminder.dueAt) - HOUR, Date.parse(alertAt));
+    const beforeReminder = alerts();
+    due = null;
+    reviewResult = emptyResult;
+    say("quiet-note-one", "The sample looks fine.", "ada");
+    await processAfter(MINUTE);
+    say("quiet-note-two", "The other copy is green.", "ada");
+    await processAfter(MINUTE);
+    say("quiet-note-three", "The spare copy is blue.", "ada");
+    assert.equal(parked.read(owner)?.reviewAt, alertAt);
+    await processAfter(Date.parse(alertAt) - now);
+    assert.equal(host.list(owner).pending, 0);
+    assert.equal(alerts(), beforeReminder + 1);
+    pass("A routine chat review finishes in time for a pending reminder after quiet reviews");
+    reviewResult = () => undefined;
+    now = Date.parse("2036-03-05T09:49:00Z");
+    reset({ alerts: true, mailboxId: null, mailAgentId: null });
+    for (const id of ["A-100", "B-200", "C-300"]) say(id, `I will send order ${id}.`, "lee");
+    await processAfter(MINUTE);
+    const pins = host.list(owner).items.map((item) => item.id);
+    assert.equal(pins.length, 3);
+    for (const id of pins) host.change(owner, { kind: "item", id, action: "pin" });
+    due = `${iso(now).slice(0, 10)}T11:00`;
+    say("pinned-quote", promise, "ada");
+    await processAfter(MINUTE);
+    const quoteId = host.list(owner).items.find((item) => item.messageId === "pinned-quote")?.id;
+    assert.ok(quoteId);
+    assert.ok(!host.list(owner).today.includes(quoteId));
+    const beforePrivate = alerts();
+    await processAfter(9 * MINUTE);
+    assert.equal(alerts(), beforePrivate + 1);
+    assert.equal(host.list(owner).today.length, 3);
+    assert.ok(host.list(owner).today.includes(quoteId));
+    await processAfter(HOUR + MINUTE);
+    assert.deepEqual(new Set(host.list(owner).today), new Set(pins));
+    pass("Today shows the new private alert with three pins and restores all three pins after one hour");
   } finally {
     parkedDb.close();
+  }
+  const controlsDb = new OpenBotDatabase(mkdtempSync(join(output, "controls-")));
+  try {
+    await runCauseEffect(controlsDb.initialize());
+    const lee = agents[1];
+    assert.ok(lee);
+    controlsDb.replaceAgents("roster", agents, "agents.created");
+    let host = open(controlsDb);
+    const stored = new FollowUpStore(controlsDb);
+    now = Date.parse("2036-04-07T08:00:00.000Z");
+    permitted = true;
+    ownerActive = true;
+    spare = true;
+    mailbox = true;
+    failing = false;
+    mailFails = false;
+    due = null;
+    chatSenders = [];
+    reviewHook = () => {};
+    reviewResult = () => undefined;
+    messagesByUid.clear();
+    const settle = async (ms = 0) => {
+      now += ms;
+      for (let round = 0; round < 20; round++) {
+        const next = host.nextDueAt();
+        if (!next || Date.parse(next) > now) return;
+        await runCauseEffect(host.processDue(new Date(now), () => true));
+      }
+      assert.fail("The background check does not come to rest");
+    };
+    const advanceTo = async (time: string) => {
+      const end = Date.parse(time);
+      for (let round = 0; round < 200; round++) {
+        const next = host.nextDueAt();
+        if (!next || Date.parse(next) >= end) return settle(end - now);
+        await settle(Math.max(0, Date.parse(next) - now));
+      }
+      assert.fail("The background check does not reach the time");
+    };
+    const say = (
+      id: string,
+      text: string,
+      agentId = "ada",
+      member = owner,
+      extra: Partial<ConversationMessage> = {},
+    ) => {
+      const message: ConversationMessage = {
+        id,
+        author: "user",
+        source: "user",
+        status: "completed",
+        createdAt: iso(now),
+        text,
+        senderMember: { id: member, name: member },
+        ...extra,
+      };
+      controlsDb.appendConversationMessage({
+        agentId,
+        threadId: `main-${agentId}`,
+        message,
+        activeTurnId: null,
+        eventType: "message.created",
+      });
+      return message;
+    };
+    const ask = (id: string, text: string, agentId = "ada", member = owner) =>
+      host.completed(agentId, [say(id, text, agentId, member)]);
+    const update = (patch: Partial<FollowUpSettings>, member = owner) => {
+      const { revision, settings } = host.list(member);
+      return host.change(member, {
+        kind: "settings",
+        revision,
+        recent: false,
+        settings: { ...settings, ...patch },
+      });
+    };
+    const reset = (time: string, member = owner) => {
+      now = Date.parse(time);
+      host.change(member, { kind: "forget", revision: host.list(member).revision });
+      update({ enabled: true, agentIds: null, alerts: true }, member);
+    };
+    const controls = (member = owner) => {
+      const value = host.controls(member);
+      assert.ok(isFollowUpControls(value));
+      return value;
+    };
+    const choose = (
+      mailboxes: { mailboxId: string; agentId: string }[],
+      chosen: { calendarId: string; agentId: string }[] = [],
+      member = owner,
+    ) => {
+      const { revision } = controls(member);
+      return host.controls(member, { kind: "sources", revision, mailboxes, calendars: chosen });
+    };
+    const attention = (level: AttentionLevel) =>
+      host.controls(owner, { kind: "attention", revision: controls().revision, attention: level });
+    const hideLee = (hidden: boolean) => {
+      agents[1] = hidden ? { ...lee, hiddenAt: iso(now) } : lee;
+      host.reconcile();
+    };
+    const alertsTo = (member = owner) => events.filter((entry) => entry.owner === member && entry.event.alert).length;
+    const code = (expected: "invalid" | "stale") => (error: unknown) =>
+      error instanceof FollowUpChangeError && error.code === expected;
+
+    const google = { calendarId: "google", agentId: "ada" };
+    const meeting = {
+      id: "event-quote",
+      title: "Quote review https://example.test/private",
+      startAt: "2036-04-08T14:00:00.000Z",
+      people: ["Kai", "Maya"],
+    };
+    calendarAccounts = [
+      { id: "google", name: "Google Calendar", ready: true },
+      { id: "outlook", name: "Outlook Calendar", ready: false },
+    ];
+    calendarCheck = {
+      kind: "events",
+      events: [meeting, { ...meeting, id: "event-later", startAt: "2036-04-11T14:00:00.000Z" }],
+    };
+    reset("2036-04-07T08:00:00.000Z");
+    const reviewsBefore = requests.length;
+    assert.deepEqual(controls().calendarAccounts, [{ id: "google", name: "Google Calendar", agentIds: null }]);
+    assert.deepEqual(controls(other).calendarAccounts, []);
+    assert.throws(() => choose([], [google], other), code("invalid"));
+    assert.throws(() => choose([], [{ calendarId: "missing", agentId: "ada" }]), code("invalid"));
+    choose([], [google]);
+    assert.deepEqual(controls().calendars, [google]);
+    await settle();
+    const [event] = controls().events;
+    assert.ok(event);
+    assert.deepEqual(controls().events, [
+      {
+        id: event.id,
+        agentId: "ada",
+        title: "Quote review",
+        reason: sourceText("status.agent.followUpsMeetingReason", { people: "Kai, Maya" }),
+        startAt: meeting.startAt,
+        state: "open",
+        snoozedUntil: null,
+      },
+    ]);
+    assert.deepEqual(calendarReads.at(-1), {
+      calendarId: "google",
+      from: iso(now),
+      to: "2036-04-09T08:00:00.000Z",
+    });
+    const released = host.list(owner);
+    assert.ok(isFollowUpSnapshot(released));
+    assert.equal(released.items.length, 0);
+    assert.equal(released.today.length, 0);
+    assert.deepEqual(controls(other).events, []);
+    const beforeMeeting = alertsTo();
+    await advanceTo("2036-04-08T09:59:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting);
+    await advanceTo("2036-04-08T10:00:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting + 1);
+    assert.equal(alertsTo(other), 0);
+    assert.equal(requests.length, reviewsBefore);
+    pass(
+      "A calendar gives the meetings of the next two days without a model review. One private alert comes four hours before the start, and v1 lists stay free of events",
+    );
+
+    calendarCheck = { kind: "events", events: [{ ...meeting, startAt: "2036-04-08T18:00:00.000Z" }] };
+    await advanceTo("2036-04-08T13:59:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting + 1);
+    assert.deepEqual(
+      controls().events.map(({ id, startAt, state }) => ({ id, startAt, state })),
+      [{ id: event.id, startAt: "2036-04-08T18:00:00.000Z", state: "open" }],
+    );
+    await advanceTo("2036-04-08T14:00:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting + 2);
+    host.change(owner, { kind: "snooze", id: event.id, until: "2036-04-08T17:30:00.000Z" });
+    await advanceTo("2036-04-08T16:30:00.000Z");
+    assert.equal(controls().events[0]?.snoozedUntil, "2036-04-08T17:30:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting + 2);
+    await advanceTo("2036-04-08T17:30:00.000Z");
+    assert.equal(alertsTo(), beforeMeeting + 3);
+    pass("A moved meeting keeps its identity and gets an alert for the new time. A snooze stays after a new check");
+
+    const early = { ...meeting, id: "event-early", startAt: "2036-04-10T17:00:00.000Z" };
+    reset("2036-04-09T08:00:00.000Z");
+    calendarCheck = { kind: "events", events: [early] };
+    choose([], [google]);
+    await settle();
+    const earlyId = controls().events[0]?.id;
+    assert.ok(earlyId);
+    host.change(owner, { kind: "snooze", id: earlyId, until: "2036-04-10T16:00:00.000Z" });
+    calendarCheck = { kind: "events", events: [{ ...early, startAt: "2036-04-10T14:00:00.000Z" }] };
+    const beforeEarly = alertsTo();
+    await advanceTo("2036-04-10T11:00:00.000Z");
+    assert.equal(controls().events[0]?.id, earlyId);
+    assert.equal(controls().events[0]?.snoozedUntil, null);
+    assert.equal(alertsTo(), beforeEarly + 1);
+    pass("A meeting that moves before the end of its snooze still gets an alert before the start");
+
+    reset("2036-04-14T08:00:00.000Z");
+    calendarCheck = { kind: "events", events: [{ ...meeting, startAt: "2036-04-15T14:00:00.000Z" }] };
+    choose([], [google]);
+    await settle();
+    const doneId = controls().events[0]?.id;
+    assert.ok(doneId);
+    host.change(owner, { kind: "item", id: doneId, action: "done" });
+    calendarCheck = { kind: "events", events: [{ ...meeting, startAt: "2036-04-17T10:00:00.000Z" }] };
+    const beforeDone = alertsTo();
+    await advanceTo("2036-04-16T18:00:00.000Z");
+    assert.deepEqual(
+      controls().events.map(({ id, startAt, state }) => ({ id, startAt, state })),
+      [{ id: doneId, startAt: "2036-04-17T10:00:00.000Z", state: "done" }],
+    );
+    await advanceTo("2036-04-17T10:01:00.000Z");
+    assert.equal(alertsTo(), beforeDone);
+    calendarCheck = { kind: "events", events: [] };
+    await advanceTo("2036-04-18T10:01:00.000Z");
+    assert.deepEqual(controls().events, []);
+    pass("A finished meeting stays finished after it moves. It leaves the list one day after the new start");
+
+    reset("2036-04-21T08:00:00.000Z");
+    const open1 = { ...meeting, startAt: "2036-04-21T12:30:00.000Z" };
+    const open2 = { ...meeting, id: "event-cancelled", title: "Cancelled call", startAt: "2036-04-22T12:00:00.000Z" };
+    calendarCheck = { kind: "events", events: [open1, open2] };
+    choose([], [google]);
+    await settle();
+    const [first] = controls().events;
+    assert.ok(first);
+    assert.equal(controls().events.length, 2);
+    const stamp = stored.read(owner)?.items.find(({ item }) => item.id === first.id)?.item.updatedAt;
+    assert.ok(stamp);
+    for (const dueAt of ["2036-04-22", null, "2036-04-22T09:00:00.000Z"])
+      assert.throws(
+        () => host.change(owner, { kind: "edit", id: first.id, title: "Changed", dueAt, updatedAt: stamp }),
+        code("invalid"),
+      );
+    assert.equal(controls().events.length, 2);
+    calendarCheck = { kind: "events", events: [open1] };
+    await settle(2 * HOUR);
+    assert.deepEqual(
+      controls().events.map(({ id }) => id),
+      [first.id],
+    );
+    calendarCheck = { kind: "access" };
+    await settle(2 * HOUR);
+    assert.equal(controls().calendarIssue, "access");
+    assert.equal(controls().events.length, 1);
+    calendarCheck = null;
+    await settle(2 * HOUR);
+    assert.equal(controls().calendarIssue, "connection");
+    assert.equal(controls().events.length, 1);
+    calendarCheck = { kind: "events", events: [] };
+    await settle(2 * HOUR);
+    assert.equal(controls().calendarIssue, null);
+    assert.equal(controls().events[0]?.id, first.id);
+    calendarAgents = ["lee"];
+    const readsBefore = calendarReads.length;
+    await settle(2 * HOUR);
+    assert.equal(calendarReads.length, readsBefore);
+    assert.equal(controls().calendarIssue, "access");
+    assert.deepEqual(controls().calendars, [google]);
+    assert.deepEqual(controls().calendarAccounts, [{ id: "google", name: "Google Calendar", agentIds: ["lee"] }]);
+    choose([{ mailboxId: "sales", agentId: "ada" }], [google]);
+    choose([]);
+    assert.throws(() => choose([], [google]), code("invalid"));
+    calendarAgents = [];
+    assert.deepEqual(controls().calendarAccounts, []);
+    calendarAgents = null;
+    choose([], [google]);
+    await settle();
+    assert.equal(calendarReads.length, readsBefore + 1);
+    assert.equal(controls().calendarIssue, null);
+    pass(
+      "An agent without access to the calendar app does not read it. A saved calendar stays until the user removes it",
+    );
+
+    now = Date.parse("2036-04-22T08:00:00.000Z");
+    calendarCheck = { kind: "events", events: [open2] };
+    await settle();
+    const group = () => ({
+      id: "home",
+      name: "Home",
+      online: true,
+      failed: false,
+      snapshot: host.list(owner),
+      controls: controls(),
+    });
+    const call = controls().events.find(({ title }) => title === "Cancelled call");
+    assert.ok(call);
+    assert.deepEqual(followUpClearBatches([group()], "all", now), [{ serverId: "home", ids: [call.id] }]);
+    assert.equal(followUpEventRows([group()], now).length, 1);
+    assert.deepEqual(followUpClearBatches([group()], "all", Date.parse(open2.startAt)), []);
+    const clearedCall = host.controls(owner, { kind: "clear", ids: [call.id], action: "done" }).cleared;
+    assert.ok(clearedCall);
+    const movedStart = "2036-04-22T16:00:00.000Z";
+    calendarCheck = { kind: "events", events: [{ ...open2, startAt: movedStart }] };
+    await settle(2 * HOUR);
+    host.controls(owner, { kind: "restore", at: clearedCall.at });
+    const restoredCall = controls().events.find(({ id }) => id === call.id);
+    assert.deepEqual([restoredCall?.startAt, restoredCall?.state], [movedStart, "open"]);
+    pass("Clear counts only the meetings that the list shows. Undo keeps the new time of a meeting that moved");
+
+    const beforeFull = stored.read(owner);
+    const shownCall = beforeFull?.items.find(({ item }) => item.id === call.id);
+    assert.ok(beforeFull && shownCall);
+    const { calendar: _calendar, ...closedEntry } = shownCall;
+    const closedCount = FOLLOW_UP_LIMITS.items - beforeFull.items.length;
+    const closedItems = Array.from({ length: closedCount }, (_, index) => ({
+      ...closedEntry,
+      item: {
+        ...shownCall.item,
+        id: `closed-${index}`,
+        source: "chat" as const,
+        messageId: say(`closed-${index}`, `Closed task ${index}.`).id,
+        title: `Closed task ${index}`,
+        evidence: `Closed task ${index}.`,
+        state: "done" as const,
+        dueAt: null,
+        updatedAt: iso(now - index * MINUTE),
+      },
+    }));
+    stored.write(owner, { ...beforeFull, items: [...beforeFull.items, ...closedItems] }, iso(now));
+    const lateMeeting = { ...meeting, id: "event-late", title: "Late call", startAt: "2036-04-22T18:00:00.000Z" };
+    calendarCheck = { kind: "events", events: [{ ...open2, startAt: movedStart }, lateMeeting] };
+    await settle(2 * HOUR);
+    assert.deepEqual(
+      controls().events.flatMap(({ title, state }) => (state === "open" ? [title] : [])),
+      ["Cancelled call", "Late call"],
+    );
+    const afterFull = stored.read(owner)?.items ?? [];
+    assert.equal(afterFull.length, FOLLOW_UP_LIMITS.items);
+    assert.ok(beforeFull.items.every(({ item }) => afterFull.some((entry) => entry.item.id === item.id)));
+    assert.deepEqual(
+      closedItems
+        .filter(({ item }) => !afterFull.some((entry) => entry.item.id === item.id))
+        .map(({ item }) => item.id),
+      [`closed-${closedCount - 1}`],
+    );
+    pass("A full list drops its oldest closed item for a new meeting and keeps every meeting");
+
+    calendarAccounts = null;
+    assert.deepEqual(controls().calendars, [google]);
+    calendarAccounts = [];
+    assert.deepEqual(controls().calendars, []);
+    assert.deepEqual(controls().events, []);
+    pass(
+      "A cancelled meeting leaves the list and a started one stays. Access and connection problems keep the meetings, and only a removed account deletes them",
+    );
+
+    reset("2036-04-28T08:00:00.000Z");
+    host.change(other, { kind: "forget", revision: host.list(other).revision });
+    update({ enabled: true, agentIds: null, alerts: false }, other);
+    ask("falcon-task", "I will deliver the security report for project Falcon.");
+    ask("falcon-other", "I will present the security report for project Falcon.", "ada", other);
+    ask("garden-task", "I will water the garden plants.");
+    ask("falcon-lee", "I will print posters of the security report for project Falcon.", "lee");
+    await advanceTo("2036-04-28T10:00:00.000Z");
+    const openOf = (member = owner) =>
+      host
+        .list(member)
+        .items.filter((item) => item.state === "open")
+        .map((item) => item.messageId)
+        .sort();
+    assert.deepEqual(openOf(), ["falcon-lee", "falcon-task", "garden-task"]);
+    assert.deepEqual(openOf(other), ["falcon-other"]);
+    const result = "The security report for project Falcon is delivered.";
+    reviewResult = ({ sources, open: known }) => {
+      if (!sources[0]?.signal.result) return undefined;
+      const target = known.find((item) => /Falcon/u.test(item.title));
+      return {
+        items: [
+          {
+            source: 0,
+            evidence: result,
+            title: "Invented work from a result",
+            reason: "Reason",
+            draft: null,
+            due: null,
+            dateQuote: null,
+            topic: "commitment",
+            replaces: null,
+          },
+        ],
+        resolved: target ? [{ id: target.id, source: 0, evidence: result, outcome, match: "security report" }] : [],
+      };
+    };
+    let outcome: "done" | "dismissed" = "dismissed";
+    const deliver = (id: string, text: string, extra: Partial<ConversationMessage> = {}) =>
+      host.delivered("ada", [
+        say(id, text, "ada", owner, { author: "assistant", source: "agent", senderMember: undefined, ...extra }),
+      ]);
+    const beforeResults = requests.length;
+    deliver("weather-result", "The weather is sunny in Lisbon.");
+    deliver("failed-result", result, { status: "failed" });
+    deliver("tool-result", result, { itemType: "commandExecution" });
+    await settle(5 * MINUTE);
+    assert.equal(requests.length, beforeResults);
+    deliver("dismiss-result", result);
+    assert.equal(host.list(owner).pending, 0);
+    const delivered = stored.read(owner)?.pending.find((signal) => signal.result);
+    assert.ok(delivered);
+    const later = iso(now + HOUR - 1);
+    const failedChat = { ...delivered, messageId: "failed-chat", result: undefined, retryAt: iso(now + HOUR) };
+    assert.deepEqual(reviewSchedule([failedChat, delivered], later).available, [delivered]);
+    await settle(MINUTE);
+    assert.equal(requests.length, beforeResults + 2);
+    assert.deepEqual(openOf(), ["falcon-lee", "falcon-task", "garden-task"]);
+    assert.deepEqual(openOf(other), ["falcon-other"]);
+    outcome = "done";
+    deliver("done-result", result);
+    await settle(MINUTE);
+    assert.deepEqual(openOf(), ["falcon-lee", "garden-task"]);
+    assert.deepEqual(openOf(other), []);
+    assert.ok([owner, other].every((id) => !host.list(id).items.some((item) => item.title.startsWith("Invented"))));
+    const afterResults = requests.length;
+    deliver("late-result", result);
+    await settle(5 * MINUTE);
+    assert.equal(requests.length, afterResults);
+    reviewResult = () => undefined;
+    pass(
+      "A delivered agent result closes only the matching open work of that agent, for each member. It cannot dismiss work or add new work",
+    );
+
+    const day = "2036-05-05";
+    const quote = (name: string, time = `${day} 15:00`) => `I will send quote ${name} by ${time}.`;
+    reset(`${day}T08:00:00.000Z`);
+    due = `${day}T15:00`;
+    ask("normal", quote("N-100"));
+    let sentBefore = alertsTo();
+    await advanceTo(`${day}T10:59:00.000Z`);
+    assert.equal(alertsTo(), sentBefore);
+    await advanceTo(`${day}T11:00:00.000Z`);
+    assert.equal(alertsTo(), sentBefore + 1);
+
+    reset("2036-05-06T08:00:00.000Z");
+    const beforeAttention = controls().revision;
+    attention("off");
+    assert.throws(
+      () => host.controls(owner, { kind: "attention", revision: beforeAttention, attention: "high" }),
+      code("stale"),
+    );
+    assert.equal(controls().attention, "off");
+    due = "2036-05-06T15:00";
+    ask("off", quote("F-100", "2036-05-06 15:00"));
+    sentBefore = alertsTo();
+    await advanceTo("2036-05-06T15:01:00.000Z");
+    assert.equal(alertsTo(), sentBefore);
+    assert.equal(host.list(owner).items.length, 1);
+    assert.equal(host.list(owner).settings.alerts, true);
+    host = open(controlsDb);
+    assert.equal(controls().attention, "off");
+
+    reset("2036-05-07T07:30:00.000Z");
+    assert.equal(controls().attention, "normal");
+    attention("low");
+    due = "2036-05-07T15:00";
+    for (let index = 1; index <= 5; index++) ask(`low-${index}`, quote(`L-${index}00`, "2036-05-07 15:00"));
+    sentBefore = alertsTo();
+    await advanceTo("2036-05-07T08:59:00.000Z");
+    assert.equal(host.list(owner).items.length, 5);
+    assert.equal(alertsTo(), sentBefore);
+    await advanceTo("2036-05-07T09:00:00.000Z");
+    assert.equal(alertsTo(), sentBefore + 1);
+    assert.equal(stored.read(owner)?.items.filter((entry) => entry.notified).length, 5);
+    await advanceTo("2036-05-07T09:30:00.000Z");
+    due = "2036-05-07T16:00";
+    ask("low-urgent", quote("U-100", "2036-05-07 16:00"));
+    await advanceTo("2036-05-07T11:59:00.000Z");
+    assert.equal(alertsTo(), sentBefore + 1);
+    await advanceTo("2036-05-07T12:00:00.000Z");
+    assert.equal(alertsTo(), sentBefore + 2);
+
+    for (const level of ["normal", "high"] as const) {
+      const date = level === "normal" ? "2036-05-12" : "2036-05-13";
+      reset(`${date}T08:00:00.000Z`);
+      attention(level);
+      due = date;
+      ask(`${level}-date`, `I will send quote D-100 today.`);
+      sentBefore = alertsTo();
+      await advanceTo(`${date}T09:59:00.000Z`);
+      assert.equal(host.list(owner).items[0]?.dueAt, date);
+      assert.equal(alertsTo(), sentBefore);
+      await advanceTo(`${date}T10:00:00.000Z`);
+      assert.equal(alertsTo(), sentBefore + (level === "high" ? 1 : 0));
+      await advanceTo(`${date}T18:59:00.000Z`);
+      assert.equal(alertsTo(), sentBefore + (level === "high" ? 1 : 0));
+    }
+    due = null;
+    pass(
+      "Off gives no alerts. Low gives one morning digest and alerts for work that cannot wait. Normal keeps its time. High also alerts for a date without a time",
+    );
+
+    reset("2036-05-19T08:00:00.000Z");
+    const boxes = [
+      { mailboxId: "sales", agentId: "ada" },
+      { mailboxId: "support", agentId: "lee" },
+    ];
+    const old = controls().revision;
+    choose(boxes);
+    assert.throws(
+      () => host.controls(owner, { kind: "sources", revision: old, mailboxes: [], calendars: [] }),
+      code("stale"),
+    );
+    assert.throws(() => choose([{ mailboxId: "missing", agentId: "ada" }]), code("invalid"));
+    assert.throws(() => choose([{ mailboxId: "sales", agentId: "missing" }]), code("invalid"));
+    assert.throws(() => choose(boxes, [], other), code("invalid"));
+    assert.deepEqual(controls().mailboxes, boxes);
+    assert.equal(host.list(owner).settings.mailboxId, "sales");
+    assert.deepEqual(
+      ["sales", "support", "savings"].map((id) => host.wantsMail(id)),
+      [true, true, false],
+    );
+    const arrive = (accountId: string, uid: number, text: string) => {
+      messagesByUid.set(uid, { kind: "pending", text });
+      host.arrived([
+        { accountId, folderPath: "INBOX", uid, messageId: `<${uid}@example.test>`, at: iso(now), automatic: null },
+      ]);
+    };
+    arrive("sales", 501, "Can you send the sales quote?");
+    arrive("support", 502, "Can you check the support ticket?");
+    arrive("savings", 503, "Can you read the savings plan?");
+    await advanceTo("2036-05-19T20:00:00.000Z");
+    assert.deepEqual(
+      host
+        .list(owner)
+        .items.map(({ agentId, evidence }) => ({ agentId, evidence }))
+        .sort((a, b) => a.agentId.localeCompare(b.agentId)),
+      [
+        { agentId: "ada", evidence: "Can you send the sales quote?" },
+        { agentId: "lee", evidence: "Can you check the support ticket?" },
+      ],
+    );
+    hideLee(true);
+    assert.deepEqual(controls().mailboxes, [boxes[0]]);
+    choose([{ mailboxId: "savings", agentId: "ada" }]);
+    hideLee(false);
+    assert.deepEqual(controls().mailboxes, [{ mailboxId: "savings", agentId: "ada" }, boxes[1]]);
+    host = open(controlsDb);
+    assert.equal(controls().mailboxes.length, 2);
+    pass("Each chosen mailbox gets reviews by its own agent. The source of an away agent stays saved and comes back");
+
+    choose(boxes);
+    const onlyLee = settingsWithSources(
+      { ...host.list(owner).settings, agentIds: ["lee"] },
+      { mailboxes: boxes, calendars: [] },
+    );
+    assert.deepEqual([onlyLee.mailboxId, onlyLee.mailAgentId], ["support", "lee"]);
+    update(onlyLee);
+    assert.deepEqual(controls().mailboxes, [boxes[1]]);
+    pass("Removing the agent of the first mailbox gives no other agent access to that mailbox");
+
+    const waitForLeo = "I'm waiting for Leo to reply about invoice R-952 by 14:00 today.";
+    const support = { mailboxId: "support", agentId: "ada" };
+    const adaBoxes = [{ mailboxId: "sales", agentId: "ada" }, support];
+    const startWait = async (id: string) => {
+      ask(id, waitForLeo);
+      await settle(10 * MINUTE);
+      const entry = stored.read(owner)?.items.find(({ item, wait }) => item.state === "open" && wait);
+      assert.equal(entry?.wait?.mailboxId, "sales");
+      return entry.item.id;
+    };
+    reviewResult = ({ sources }) =>
+      sources[0]?.text === waitForLeo
+        ? {
+            items: [
+              {
+                source: 0,
+                topic: "waiting",
+                title: "Check invoice R-952",
+                reason: "Waiting for Leo.",
+                evidence: waitForLeo,
+                due: `${iso(now).slice(0, 10)}T14:00`,
+                dateQuote: "14:00 today",
+                draft: "Hi Leo, any news on invoice R-952?",
+                replaces: null,
+                wait: { person: "Leo", subject: "R-952", kind: "reply" },
+              },
+            ],
+            resolved: [],
+          }
+        : undefined;
+    reset("2036-05-21T09:00:00.000Z");
+    choose(adaBoxes);
+    const clearedWaitId = await startWait("wait-cleared");
+    const clearedWait = host.controls(owner, { kind: "clear", ids: [clearedWaitId], action: "done" }).cleared;
+    assert.ok(clearedWait);
+    choose([support]);
+    host.controls(owner, { kind: "restore", at: clearedWait.at });
+    const restoredItem = stored.read(owner)?.items.find(({ item }) => item.id === clearedWaitId);
+    assert.deepEqual([restoredItem?.item.state, restoredItem?.wait], ["open", undefined]);
+    pass("Undo does not start a reply check on a mailbox that the user removed after the clear");
+
+    reset("2036-05-22T09:00:00.000Z");
+    choose(adaBoxes);
+    const answeredId = await startWait("wait-second-box");
+    messagesByUid.set(506, {
+      kind: "pending",
+      text: "Leo\nRe: R-952\nI will check.",
+      sentSubject: "Invoice R-952",
+      sentName: "Leo Bell",
+      sender: "leo@example.test",
+      recipients: ["leo@example.test"],
+      receivedAt: iso(now),
+    });
+    host.arrived([
+      {
+        accountId: "support",
+        folderPath: "INBOX",
+        uid: 506,
+        messageId: "<506@example.test>",
+        at: iso(now),
+        automatic: null,
+      },
+    ]);
+    await settle();
+    assert.equal(host.list(owner).items.find(({ id }) => id === answeredId)?.reason, "Leo replied about “R-952”.");
+    reviewResult = () => undefined;
+    pass("A reply that arrives in another chosen mailbox of the same agent ends the wait");
+
+    reset("2036-05-23T08:00:00.000Z");
+    calendarAccounts = [{ id: "google", name: "Google Calendar", ready: true }];
+    calendarCheck = { kind: "events", events: [{ ...meeting, startAt: "2036-05-24T14:00:00.000Z" }] };
+    update({ topics: ["waiting", "goal"] });
+    choose(boxes, [google]);
+    await settle();
+    assert.equal(controls().events.length, 1);
+    arrive("sales", 504, "Can you send another sales quote?");
+    assert.notEqual(stored.read(owner)?.pending[0]?.priority, true);
+    pass("An open meeting does not make an unrelated email urgent");
+
+    arrive("support", 505, "Can you check another ticket?");
+    assert.equal(stored.read(owner)?.pending.length, 2);
+    update({ focus: "Sales work" });
+    assert.equal(stored.read(owner)?.pending.length, 2);
+    update({ mailboxId: null, mailAgentId: null });
+    assert.deepEqual(controls().mailboxes, []);
+    assert.equal(stored.read(owner)?.pending.length, 0);
+    assert.equal(host.wantsMail("support"), false);
+    choose(boxes);
+    host.removeMailbox("support");
+    assert.deepEqual(controls().mailboxes, [boxes[0]]);
+    choose(boxes);
+    host.removeMailbox("sales");
+    assert.deepEqual(controls().mailboxes, [boxes[1]]);
+    pass(
+      "A settings change keeps the mail that waits for a review. An older client that clears the mailbox also stops the other ones. A removed account stops only its own checks",
+    );
+
+    reset("2036-05-26T08:00:00.000Z");
+    for (const id of ["one", "two", "three"]) ask(`clear-${id}`, `I will send order ${id}.`);
+    await advanceTo("2036-05-26T10:00:00.000Z");
+    const itemId = (id: string) => {
+      const found = host.list(owner).items.find((item) => item.messageId === `clear-${id}`);
+      assert.ok(found);
+      return found.id;
+    };
+    const stateOf = (id: string) => host.list(owner).items.find((item) => item.id === itemId(id));
+    const chosen = [itemId("one"), itemId("two")];
+    host.change(owner, { kind: "item", id: itemId("one"), action: "pin" });
+    assert.throws(() => host.controls(other, { kind: "clear", ids: chosen, action: "done" }), code("stale"));
+    assert.equal(stateOf("one")?.state, "open");
+    const cleared = host.controls(owner, { kind: "clear", ids: chosen, action: "dismiss" }).cleared;
+    assert.deepEqual(cleared, { count: 2, at: iso(now) });
+    assert.deepEqual(
+      ["one", "two", "three"].map((id) => stateOf(id)?.state),
+      ["dismissed", "dismissed", "open"],
+    );
+    assert.throws(() => host.controls(owner, { kind: "clear", ids: chosen, action: "done" }), code("stale"));
+    assert.throws(() => host.controls(owner, { kind: "restore", at: iso(now - 1) }), code("stale"));
+    assert.throws(() => host.controls(other, { kind: "restore", at: iso(now) }), code("stale"));
+    host.change(owner, { kind: "item", id: itemId("two"), action: "reopen" });
+    host.change(owner, { kind: "item", id: itemId("two"), action: "done" });
+    assert.equal(controls().cleared?.count, 1);
+    assert.equal(host.controls(owner, { kind: "restore", at: iso(now) }).cleared, null);
+    assert.equal(stateOf("one")?.state, "open");
+    assert.equal(stateOf("one")?.pinned, true);
+    assert.equal(stateOf("two")?.state, "done");
+    host.controls(owner, { kind: "clear", ids: [itemId("three")], action: "done" });
+    await advanceTo("2036-05-27T09:59:00.000Z");
+    assert.equal(controls().cleared?.count, 1);
+    await advanceTo("2036-05-27T10:01:00.000Z");
+    assert.equal(controls().cleared, null);
+    assert.equal(stateOf("three")?.state, "done");
+    pass("One undo restores cleared work with its pin for one day. It keeps later changes, and members stay separate");
+
+    reset("2036-06-02T08:00:00.000Z");
+    for (const id of ["four", "five", "six"]) ask(`tool-${id}`, `I will send order ${id}.`);
+    ask("tool-lee", "I will send the invoice.", "lee");
+    await advanceTo("2036-06-02T10:00:00.000Z");
+    const tool = (args: unknown, agentId = "ada") => {
+      const response = runProactivityTool(host, proactivityToolSchema.parse(args), {
+        memberId: owner,
+        agentId,
+        agentName: (id) => id.toUpperCase(),
+      });
+      return {
+        success: response.success,
+        text: response.contentItems.map((part) => (part.type === "inputText" ? part.text : "")).join(""),
+      };
+    };
+    const shared = tool({ action: "list" });
+    assert.equal(shared.success, false);
+    assert.ok(!shared.text.includes("order"));
+    soleViewer = true;
+    const toolId = (id: string) => {
+      const found = host.list(owner).items.find((item) => item.messageId === `tool-${id}`);
+      assert.ok(found);
+      return found.id;
+    };
+    const listed = tool({ action: "list" });
+    assert.equal(listed.success, true);
+    for (const id of ["four", "five", "six"]) assert.ok(listed.text.includes(toolId(id)));
+    assert.ok(!listed.text.includes(toolId("lee")));
+    assert.ok(!listed.text.includes(secret));
+    assert.ok(tool({ action: "list" }, "lee").text.includes(toolId("lee")));
+    assert.equal(tool({ action: "done", ids: [toolId("four"), toolId("lee")] }).success, false);
+    assert.equal(tool({ action: "snooze", ids: [toolId("four")] }).success, false);
+    assert.equal(tool({ action: "snooze", ids: [toolId("four")], until: "2020-01-01T09:00" }).success, false);
+    assert.equal(tool({ action: "done" }).success, false);
+    assert.ok(host.list(owner).items.every((item) => item.state === "open" && !item.snoozedUntil));
+    assert.equal(tool({ action: "done", ids: [toolId("four"), toolId("five")] }).success, true);
+    assert.equal(tool({ action: "snooze", ids: [toolId("six")], until: "2036-06-03T09:00" }).success, true);
+    assert.equal(controls().cleared?.count, 2);
+    assert.deepEqual(
+      ["four", "five", "six", "lee"].map((id) => {
+        const item = host.list(owner).items.find((entry) => entry.id === toolId(id));
+        return [item?.state, item?.snoozedUntil];
+      }),
+      [
+        ["done", null],
+        ["done", null],
+        ["open", "2036-06-03T09:00:00.000Z"],
+        ["open", null],
+      ],
+    );
+    assert.equal(proactivityToolSchema.safeParse({ action: "list", memberId: other }).success, false);
+    update({ enabled: false });
+    assert.equal(tool({ action: "list" }).success, false);
+    pass(
+      "The proactivity_items tool lists and changes only the work of its agent in a private chat. It refuses shared chats, past times and unknown items",
+    );
+    const seen: { memberId: string; activity: ProactivityActivity }[] = [];
+    const stop = host.observe((memberId, activity) => seen.push({ memberId, activity }));
+    update({ enabled: true });
+    host.change(owner, { kind: "item", id: toolId("lee"), action: "dismiss" });
+    host.change(owner, { kind: "item", id: toolId("lee"), action: "reopen" });
+    host.controls(owner, { kind: "attention", attention: "low", revision: host.controls(owner).revision });
+    const emptied = host.controls(owner, { kind: "clear", ids: [toolId("lee")], action: "done" }).cleared;
+    assert.ok(emptied);
+    host.controls(owner, { kind: "restore", at: emptied.at });
+    update({ enabled: false });
+    stop();
+    host.change(owner, { kind: "item", id: toolId("lee"), action: "dismiss" });
+    assert.deepEqual(
+      seen.map(({ activity }) => [activity.action, activity.attention ?? activity.itemCount ?? activity.source]),
+      [
+        ["on", undefined],
+        ["dismiss", "chat"],
+        ["reopen", "chat"],
+        ["attention", "low"],
+        ["clear", 1],
+        ["restore", undefined],
+        ["off", undefined],
+      ],
+    );
+    assert.ok(seen.every(({ memberId }) => memberId === owner));
+    const reviewed = host.list(owner).items.find((entry) => entry.id === toolId("lee"));
+    assert.ok(reviewed);
+    const reported = JSON.stringify(seen.map(({ activity }) => activity));
+    assert.ok(
+      [reviewed.id, reviewed.title, reviewed.reason, reviewed.evidence, reviewed.agentId].every(
+        (text) => !reported.includes(text),
+      ),
+    );
+    pass("Proactivity activity names only the action, source, topic, level and count, never the item text or its IDs");
+  } finally {
+    controlsDb.close();
+  }
+  const damagedDb = new OpenBotDatabase(mkdtempSync(join(output, "damaged-")));
+  try {
+    await runCauseEffect(damagedDb.initialize());
+    damagedDb.replaceAgents("roster", agents, "agents.created");
+    now = Date.parse("2036-05-05T08:00:00.000Z");
+    permitted = true;
+    ownerActive = true;
+    spare = true;
+    failing = false;
+    due = null;
+    reviewHook = () => {};
+    reviewResult = () => undefined;
+    let host = open(damagedDb);
+    const ask = async (id: string, text: string) => {
+      const message: ConversationMessage = {
+        id,
+        author: "user",
+        source: "user",
+        status: "completed",
+        createdAt: iso(now),
+        text,
+        senderMember: { id: owner, name: owner },
+      };
+      damagedDb.appendConversationMessage({
+        agentId: "ada",
+        threadId: "main-ada",
+        message,
+        activeTurnId: null,
+        eventType: "message.created",
+      });
+      host.completed("ada", [message]);
+      for (let round = 0; round < 5 && host.list(owner).pending; round++) {
+        now += HOUR;
+        await runCauseEffect(host.processDue(new Date(now), () => true));
+      }
+    };
+    const row = (member = owner) =>
+      damagedDb.connection
+        .prepare("SELECT state_json, next_due_at FROM proactive_follow_ups WHERE member_id = ?")
+        .get(member);
+    const saved = (member = owner) => JSON.parse(String(row(member)?.state_json));
+    const damage = (state: unknown, member = owner) =>
+      damagedDb.connection
+        .prepare("UPDATE proactive_follow_ups SET state_json = ? WHERE member_id = ?")
+        .run(JSON.stringify(state), member);
+    const personal = { ...defaultFollowUpPreferences("Asia/Shanghai"), revision: 6 };
+    host.status(owner, personal);
+    await ask("damaged-1", "I will send the first quote to Sam.");
+    await ask("damaged-2", "I will call the printer about posters.");
+    await ask("damaged-3", "I will book the train to Berlin.");
+    const before = saved();
+    assert.equal(before.items.length, 3);
+    const [first, second, third] = before.items;
+    const shortDate = { ...second, item: { ...second.item, updatedAt: "2036-05-05T04:40:00Z" } };
+    const { messageId: _messageId, ...incompleteItem } = third.item;
+    const incomplete = { item: { ...incompleteItem, evidence: null }, mail: null, notified: false };
+    const brokenPost = { agentId: "ada", at: 5 };
+    damage({
+      ...before,
+      items: [first, shortDate, incomplete],
+      posts: [brokenPost],
+      cleared: { at: iso(now), items: [{ entry: incomplete, updatedAt: iso(now) }] },
+    });
+    failures.length = 0;
+    removed.length = 0;
+    host = open(damagedDb);
+    assert.equal(host.status(owner, { ...personal, revision: 7 }).ready, true);
+    assert.equal(host.serverStatus(owner).included, true);
+    assert.deepEqual(
+      host.list(owner).items.map((item) => item.id),
+      [first.item.id],
+    );
+    assert.equal(host.list(owner).preferences?.revision, 7);
+    assert.deepEqual(removed, ["items[1]", "items[2]", "posts[0]", "cleared.items[0]"]);
+    assert.equal(host.controls(owner).cleared, null);
+    assert.ok(!String(row()?.state_json).includes(third.item.title));
+    await ask("damaged-4", "I will order new business cards.");
+    assert.equal(host.list(owner).items.length, 2);
+    const pull = {
+      agentId: "ada",
+      messageId: "damaged-1",
+      at: iso(now),
+      repo: "example/project",
+      number: 14,
+      nextCheck: iso(now),
+      lastFailure: null,
+    };
+    const damagedUndo = { ...first, previous: { item: shortDate.item, notified: false } };
+    const current = saved();
+    const stored = new FollowUpStore(damagedDb, (entries) =>
+      removed.push(...entries.map(({ list, position }) => `${list}[${position}]`)),
+    );
+    damage({
+      ...current,
+      items: current.items.with(1, damagedUndo),
+      unwatched: [{ pull, items: [first, incomplete], at: iso(now) }],
+      cleared: { at: iso(now), items: [{ entry: damagedUndo, updatedAt: iso(now) }] },
+    });
+    const repaired = stored.read(owner);
+    assert.deepEqual(
+      repaired?.items.map(({ item, previous }) => [item.id, previous]),
+      current.items.map(({ item }: { item: { id: string } }) => [item.id, undefined]),
+    );
+    assert.deepEqual(
+      repaired?.unwatched?.map((entry) => [entry.pull.number, entry.items.map(({ item }) => item.id)]),
+      [[14, [first.item.id]]],
+    );
+    assert.deepEqual(
+      repaired?.cleared?.items.map(({ entry }) => entry.item.id),
+      [first.item.id],
+    );
+    assert.deepEqual(removed.splice(4), ["items[1]", "unwatched[0]", "cleared.items[0]"]);
+    host = open(damagedDb);
+    assert.equal(host.list(owner).items.length, 2);
+    assert.equal(removed.length, 4);
+    assert.deepEqual(failures, []);
+    pass("Only the unreadable parts of saved items are removed, one time, and every other item and action still works");
+
+    host.status(owner, { ...personal, revision: 8 });
+    host.status(other, { ...personal, revision: 1 });
+    const unusable = { ...saved(), settings: { enabled: "yes" } };
+    damage(unusable);
+    damagedDb.connection
+      .prepare("UPDATE proactive_follow_ups SET next_due_at = ? WHERE member_id = ?")
+      .run(iso(now - MINUTE), owner);
+    failures.length = 0;
+    await runCauseEffect(host.processDue(new Date(now), () => true));
+    assert.equal(row()?.next_due_at, iso(now + HOUR));
+    assert.deepEqual(saved(), unusable);
+    assert.deepEqual(failures, ["internal"]);
+    assert.throws(() => host.list(owner));
+    assert.equal(host.serverStatus(other).included, true);
+    pass("A record with unreadable settings waits one hour for its next check and stays unchanged");
+  } finally {
+    damagedDb.close();
+  }
+  const accountlessDb = new OpenBotDatabase(mkdtempSync(join(output, "accountless-")));
+  try {
+    await runCauseEffect(accountlessDb.initialize());
+    accountlessDb.replaceAgents("roster", agents, "agents.created");
+    now = Date.parse("2037-05-05T08:00:00.000Z");
+    failures.length = 0;
+    const guestId = SIGNED_OUT_CHANNEL_MEMBER_ID;
+    const hostRule = (actorId: string, accountlessServer: boolean) => (member: string) =>
+      followUpMemberActive(member, actorId, member === owner ? { disabled: false } : null, accountlessServer);
+    const say = (server: FollowUps, id: string, text: string, sender?: string) => {
+      const message: ConversationMessage = {
+        id,
+        author: "user",
+        source: "user",
+        status: "completed",
+        createdAt: iso(now),
+        text,
+        ...(sender ? { senderMember: { id: sender, name: sender } } : {}),
+      };
+      accountlessDb.appendConversationMessage({
+        agentId: "ada",
+        threadId: "main-ada",
+        message,
+        activeTurnId: null,
+        eventType: "message.created",
+      });
+      server.completed("ada", [message]);
+    };
+    const check = async (server: FollowUps) => {
+      const before = requests.length;
+      for (let round = 0; round < 3; round++) {
+        now += HOUR;
+        await runCauseEffect(server.processDue(new Date(now), () => true));
+      }
+      return requests.slice(before).flatMap((request) => request.sources.map(({ signal }) => signal.messageId));
+    };
+    const savedGuest = () => new FollowUpStore(accountlessDb).read(guestId);
+
+    const signedIn = open(accountlessDb, true, undefined, hostRule(owner, false));
+    say(signedIn, "signed-in-script", "I will send the signed-in report today.");
+    assert.deepEqual(await check(signedIn), []);
+    assert.equal(savedGuest(), null);
+
+    const signedOut = open(accountlessDb, true, undefined, hostRule(guestId, false));
+    say(signedOut, "guest-1", "I will send the guest report today.");
+    assert.deepEqual(await check(signedOut), ["guest-1"]);
+    say(signedOut, "guest-2", "I will call the printer about posters.");
+    assert.deepEqual(
+      savedGuest()?.pending.map(({ messageId }) => messageId),
+      ["guest-2"],
+    );
+
+    const extra = open(accountlessDb, true, undefined, hostRule(guestId, true));
+    extra.reconcile();
+    say(extra, "script-1", "I will book the train to Berlin.");
+    assert.equal(extra.chatGuidance("ada", "main-ada", undefined, "I will send the quote by 17:00 today."), null);
+    assert.deepEqual(await check(extra), []);
+    assert.deepEqual(
+      savedGuest()?.pending.map(({ messageId }) => messageId),
+      ["guest-2"],
+    );
+    assert.equal(savedGuest()?.items.length, 1);
+    say(extra, "owner-1", "I will order new business cards.", owner);
+    assert.deepEqual(await check(extra), ["owner-1"]);
+    assert.deepEqual(
+      extra.list(owner).items.map(({ messageId }) => messageId),
+      ["owner-1"],
+    );
+    assert.deepEqual(failures, []);
+    pass("A server with no account reviews only messages from its members. A signed-out desktop keeps its own reviews");
+  } finally {
+    accountlessDb.close();
   }
   writeFileSync(
     join(output, "report.json"),

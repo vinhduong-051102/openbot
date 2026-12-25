@@ -4,6 +4,9 @@ import type { messages as source } from "../../en/status/agent";
 export const messages = {
   "status.agent.followUpsFailedTitle": "Sửa các kiểm tra trên {pull}",
   "status.agent.followUpsFailedReason": "Một kiểm tra GitHub đã thất bại ở commit mới nhất.",
+  "status.agent.followUpsMeetingReason": "Với {people}",
+  "status.agent.mcpAppSignInPage":
+    "{name} trên ChatGPT yêu cầu bạn đăng nhập lại. [Kết nối lại trên ChatGPT]({url}), rồi chọn Tiếp tục.",
   "status.agent.mcpSignInPage":
     "{name} yêu cầu bạn đăng nhập trên `{address}`. [Đăng nhập]({url}), sau đó chọn Tiếp tục.",
   "status.agent.mcpSignInPageDoneDetail": "Agent sẽ thử lại yêu cầu.",
@@ -11,6 +14,14 @@ export const messages = {
   "status.agent.mcpSignInPageDeclineDetail": "Yêu cầu sẽ dừng lại.",
   "status.agent.mcpToolApproval": "Dùng ứng dụng {app}: {tool}",
   "status.agent.elicitationMoreOptions": "Lựa chọn khác: {options}. Để chọn một mục, hãy nhập mục đó làm câu trả lời.",
+  "status.agent.mcpConsentAllowOnce": "Cho phép 1 lần",
+  "status.agent.mcpConsentAllowOnceDetail": "Cho phép yêu cầu {name} này.",
+  "status.agent.mcpConsentAllowAlways": "Luôn cho phép",
+  "status.agent.mcpConsentAllowAlwaysDetail": "Ghi nhớ quyền này cho các yêu cầu {name} sau này.",
+  "status.agent.mcpConsentAllowAlwaysToolDetail":
+    "Không hỏi lại với công cụ này. Các công cụ {name} khác vẫn có thể hỏi.",
+  "status.agent.mcpConsentDecline": "Không cho phép",
+  "status.agent.mcpConsentDeclineDetail": "Tiếp tục chặn quyền truy cập.",
   "status.agent.planApprovalHeader": "Phê duyệt kế hoạch",
   "status.agent.planApprovalEmpty": "Agent chưa viết kế hoạch.",
   "status.agent.planApprovalDetail":
@@ -23,12 +34,25 @@ export const messages = {
   "status.agent.contextCleared": "Đã xóa ngữ cảnh. Đoạn chat mới bắt đầu từ đây.",
   "status.agent.instructionsChanged": "Đã cập nhật chỉ dẫn",
   "status.agent.modelSwitchedForLimit": "Đã chạm hạn mức sử dụng. Đã chuyển sang {model}.",
+  "status.agent.modelSwitchedForLimitStartedWork":
+    "Đã đạt hạn mức sử dụng sau khi công việc bắt đầu, nên việc được làm tiếp bằng {model}, mô hình khả dụng đầu tiên theo thứ tự dự phòng.",
+  "status.agent.modelSwitchedForLowUsage": "{previous} chỉ còn {percent}% hạn mức trở xuống. Đã chuyển sang {model}.",
+  "status.agent.modelReturnedWithoutBackup": "Không có mô hình dự phòng nào sẵn sàng. Đã chuyển lại {model}.",
   "status.agent.modelReturnedAfterLimit": "Hết giới hạn sử dụng. Đã chuyển lại về {model}.",
   "status.agent.modelTriedAfterLimit":
     "Đã chuyển lại sang {model} để thử lại. Nhà cung cấp không cho biết hạn mức sử dụng đã hết hay chưa.",
   "status.agent.routineSkippedRunOpen": "Đã bỏ qua: lần chạy trước chưa hoàn tất",
+  "status.agent.routineSkippedRunQueued": "Đã bỏ qua: lần chạy trước vẫn đang chờ trong hàng đợi",
+  "status.agent.routineSkippedRunWaitsOtherWork": "Đã bỏ qua: lần chạy trước đang chờ agent làm xong việc khác",
+  "status.agent.routineSkippedRunWaitsUsageLimit": "Đã bỏ qua: lần chạy trước đang chờ hạn mức sử dụng đặt lại",
+  "status.agent.routineSkippedRunWaitsSignIn": "Đã bỏ qua: lần chạy trước đang chờ đăng nhập vào nhà cung cấp",
+  "status.agent.routineSkippedRunWaitsComputer":
+    "Đã bỏ qua: lần chạy trước đang chờ máy tính chạy OpenBot có chỗ trống",
+  "status.agent.routineSkippedRunWaitsProvider": "Đã bỏ qua: lần chạy trước đang chờ nhà cung cấp khởi động",
   "status.agent.routineSkippedUsageLimit": "Đã bỏ qua: đã chạm hạn mức sử dụng",
+  "status.agent.routineSkippedNotRunning": "Đã bỏ qua: OpenBot không chạy",
   "status.agent.modelSwitchedForError": "Lỗi nhà cung cấp. Đã chuyển sang {model}.",
+  "status.agent.modelSwitchedForNoAnswer": "{previous} kết thúc lượt mà không có câu trả lời. Đã chuyển sang {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} đã hết tín dụng. Đã chuyển sang {model}. Để dùng lại, hãy nạp thêm tín dụng rồi chọn lại mô hình.",
   "status.agent.modelSwitchedForNoLicense":
@@ -63,8 +87,13 @@ export const messages = {
   "status.agent.screenCaptureWindow": "Chụp cửa sổ {name} và gửi ảnh tới mô hình của agent.",
   "status.agent.screenCaptureRegion":
     "Chụp vùng màn hình tại tọa độ {x}, {y}, kích thước {width} × {height} điểm và gửi ảnh tới mô hình của agent.",
-  "status.agent.vaultCardFill":
-    "Điền thẻ đã lưu {card} trên {site}. Sau khi bạn phê duyệt, các agent có thể tự điền thẻ này trên trang đó mà không cần hỏi lại. Bạn có thể gỡ trang trong Cài đặt máy chủ > Kho bảo mật.",
+  "status.agent.vaultCardPayment":
+    "Thanh toán {amount} cho {site} bằng thẻ đã lưu {card}: {item}. Sau khi bạn duyệt, các agent có thể dùng thẻ này trên trang web này trong giới hạn của thẻ. Bạn có thể gỡ trang web trong Cài đặt máy chủ > Kho bảo mật.",
+  "status.agent.vaultCardFillNoAmount":
+    "Điền thẻ đã lưu {card} trên {site}. Trang không hiện số tiền. Sau khi bạn duyệt, các agent có thể dùng thẻ này trên trang web này trong giới hạn của thẻ. Bạn có thể gỡ trang web trong Cài đặt máy chủ > Kho bảo mật.",
+  "status.agent.vaultCardUsed": "Đã điền thẻ {card} trên {site} cho {amount}: {item}",
+  "status.agent.solveSecurityCheck":
+    "Cho phép agent này giải các bước kiểm tra bảo mật (CAPTCHA) của {site}. Sau khi bạn cho phép, agent cũng làm việc này trong các tác vụ và tác vụ định kỳ sau. Để ngừng, hãy xóa ghi nhớ về {site} trong cài đặt của agent. Từ chối nếu bạn muốn tự giải bước kiểm tra này.",
   "status.agent.reportProblem":
     "Báo cáo này sẽ tạo một issue công khai trên GitHub kèm phiên bản ứng dụng và hệ điều hành của bạn. Tên của bạn sẽ không hiển thị.",
   "status.agent.reportPhoneProblem":
@@ -84,6 +113,10 @@ export const messages = {
     "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Bạn đã làm gì ngay trước khi gặp vấn đề? Hãy trả lời tại đây để bổ sung chi tiết.",
   "status.agent.feedbackSurface":
     "Bộ phận hỗ trợ OpenBot hỏi về issue #{issue}. Vấn đề này xảy ra trên ứng dụng máy tính, trên web hay trên điện thoại của bạn? Hãy trả lời tại đây để bổ sung chi tiết.",
+  "status.agent.feedbackKnown": "Đã gửi tới đội ngũ OpenBot: {title}\nĐã có người báo cáo",
+  "status.agent.feedbackKnownIssue": "Đã gửi tới đội ngũ OpenBot: {title}\nĐang được theo dõi ở vấn đề #{issue}",
+  "status.agent.feedbackDone": "Đã gửi tới đội ngũ OpenBot: {title}\nĐã xong",
+  "status.agent.feedbackDoneVersion": "Đã gửi tới đội ngũ OpenBot: {title}\nĐã xong trong OpenBot {version}",
   "status.agent.feedbackSent": "Đã gửi tới nhóm OpenBot: {title}",
   "status.agent.feedbackWithdrawn": "Đã gỡ khỏi GitHub: {title}",
   "status.agent.feedbackWithdrawCommand": "Gỡ báo cáo #{issue} khỏi GitHub",
@@ -123,6 +156,11 @@ export const messages = {
   "status.agent.customProviderKeptKey": "khóa đã lưu (giữ nguyên)",
   "status.agent.testCustomProvider":
     "Gửi khóa API {apiKey} tới {baseUrl} để đọc danh sách mô hình. OpenBot không gửi tin nhắn chat nào và không lưu gì.",
+  "status.agent.deleteAgentsWithProviderHistory":
+    "Xóa {agents} cùng các đoạn chat, tệp và lịch sử tại nhà cung cấp. Codex chỉ lưu trữ các đoạn chat, và một phần lịch sử của nhà cung cấp có thể vẫn còn. Bạn không thể hoàn tác.",
+  "status.agent.skillReplaceEdits":
+    "Thay kỹ năng {skill} bằng v{version}? Những chỉnh sửa của bạn trong {files} sẽ bị mất.",
+  "status.agent.skillRemoveEdits": "Gỡ kỹ năng {skill}? Những chỉnh sửa của bạn trong {files} sẽ bị mất.",
   "status.agent.vaultCardFillFrames": "Các trường thẻ nằm trong khung nhúng từ {origins}.",
   "status.agent.linkCardFill":
     "Điền thẻ Link dùng một lần {card} trên {site}. Bạn đã phê duyệt khoản thanh toán này trong Link cho {merchant}.",
@@ -147,6 +185,93 @@ export const messages = {
   "status.agent.nearSummaryUnfreeze": "Các agent có thể thanh toán lại từ ví này theo quy tắc của bạn.",
   "status.agent.screenCaptureProgress": "Đang yêu cầu chụp màn hình…",
   "status.agent.screenCaptureReviewing": "Đang xem ảnh chụp màn hình…",
+  "status.agent.meetDisabled":
+    "Google Meet không khả dụng trên máy host này. Hãy bật Meet hoặc cập nhật máy host để dùng lệnh này.",
+  "status.agent.meetThreadLive": "Bạn có thể đóng thẻ. Hãy chờ cuộc họp kết thúc để lưu trữ hoặc xóa luồng.",
+  "status.agent.meetWorkInterrupted": "Yêu cầu Google Meet {id} bị gián đoạn: {text}",
+  "status.agent.meetWorkRetried": "Đã tiếp tục yêu cầu Google Meet {id}.",
+  "status.agent.meetRetryUnavailable": "Yêu cầu này không còn khả dụng. Hãy kiểm tra cuộc họp đang diễn ra.",
+  "status.agent.meetRetryNote":
+    "Kết nối đã làm dừng yêu cầu này. Hãy chọn Thử lại trong bản chép lời trực tiếp để thử lại.",
+  "status.agent.meetChatRequest": "Tin nhắn trong Google Meet từ {speaker}: {text}",
+  "status.agent.meetSummary": "**Tóm tắt cuộc họp**",
+  "status.agent.meetDecisions": "**Quyết định**",
+  "status.agent.meetActions": "**Việc cần làm**",
+  "status.agent.meetAssignment": "{task}: {owner} · {deadline}",
+  "status.agent.meetUnassigned": "Chưa giao cho ai",
+  "status.agent.meetNoDeadline": "Chưa đặt hạn chót",
+  "status.agent.meetOpenQuestions": "**Câu hỏi còn bỏ ngỏ**",
+  "status.agent.meetNoSummary": "Tôi không tạo được bản tóm tắt. Đây là các đoạn trích từ bản chép lời.",
+  "status.agent.meetSummaryUnavailable": "Tôi không tạo được bản tóm tắt cho cuộc họp này.",
+  "status.agent.meetPartialSummary": "Các ghi chú này chỉ bao gồm một phần cuộc gọi.",
+  "status.agent.meetWorkStopped": "Tác vụ cuộc họp đã dừng. Bản chép lời vẫn tiếp tục.",
+  "status.agent.meetThread": "Luồng công việc Google Meet {id}",
+  "status.agent.meetThreadTitle": "Google Meet · {time} UTC",
+  "status.agent.meetRequest": "Nghe trong Google Meet từ {speaker}: {text}",
+  "status.agent.meetSpeaker": "Một người tham gia",
+  "status.agent.meetResearching": "Tôi đang tìm trong các nguồn công khai…",
+  "status.agent.meetReadingSources": "Tôi đang xem các kết quả tìm kiếm…",
+  "status.agent.meetMakingSheet": "Tôi đang tạo bảng tính…",
+  "status.agent.meetWritingDocument": "Tôi đang viết tài liệu…",
+  "status.agent.meetSearchClarify": "Hãy nói rõ các từ khóa công khai cần tìm trong yêu cầu của bạn.",
+  "status.agent.meetSearchNotConnected":
+    "Tôi không tìm kiếm web được. Tìm kiếm web trong cuộc gọi cần ChatGPT. Hãy kết nối hoặc bật ChatGPT trong Cài đặt máy chủ → Nhà cung cấp.",
+  "status.agent.meetSearchUsageLimit":
+    "Tôi không tìm kiếm web được. Tài khoản ChatGPT đã đạt hạn mức sử dụng. Hãy hỏi lại tôi sau khi hạn mức đặt lại.",
+  "status.agent.meetSearchBusy":
+    "Tôi không tìm kiếm web được. Có quá nhiều lượt tìm kiếm đang chạy. Hãy hỏi lại tôi sau một phút.",
+  "status.agent.meetSearchFailed":
+    "Việc tìm kiếm web chưa hoàn tất. Hãy hỏi lại tôi. Nếu vẫn thất bại, hãy kiểm tra ChatGPT trong Cài đặt máy chủ → Nhà cung cấp.",
+  "status.agent.meetSources": "Kết quả tìm công khai cho “{query}”\n{text}",
+  "status.agent.meetFile": "Tệp Google Meet {id} ({mode}): {name}",
+  "status.agent.meetFileSaved": "Tôi đã lưu {name} trong luồng cuộc họp của OpenBot.",
+  "status.agent.meetFileLimit": "Tôi đã đạt giới hạn 12 tệp cho cuộc gọi này.",
+  "status.agent.meetFileKept": "Đã giữ riêng tư tệp Google Meet {id}.",
+  "status.agent.meetFilePublished": "Đã công bố tệp Google Meet {id}.",
+  "status.agent.meetFileShared": "Đã chia sẻ tệp Google Meet {id}.",
+  "status.agent.meetJoining": "Đang tham gia Google Meet với tên {guest}. Dùng /meet leave để hủy.",
+  "status.agent.meetStepCamera": "Đang chuẩn bị camera ảnh đại diện.",
+  "status.agent.meetStepOpen": "Đang mở cuộc họp.",
+  "status.agent.meetStepName": "Đang nhập tên khách {guest}.",
+  "status.agent.meetStepRequest": "Đang xin vào Google Meet với tên {guest}.",
+  "status.agent.meetStepAdmit": "Đã xin tham gia. Hãy cho {guest} vào trong Google Meet.",
+  "status.agent.meetFormTimeout":
+    "Google Meet không hiện biểu mẫu khách trong 45 giây. Hãy kiểm tra xem cuộc họp có cho phép khách không.",
+  "status.agent.meetRequestTimeout": "Google Meet không xác nhận yêu cầu tham gia của {guest}.",
+  "status.agent.meetGap": "Không chuyển được một số lời nói thành văn bản.",
+  "status.agent.meetGuestBlocked":
+    "Google Meet không cho {guest} xin tham gia. Google có thể chặn những khách mà họ cho là tự động.",
+  "status.agent.meetAdmitTimeout": "Không ai cho {guest} vào trong 3 phút.",
+  "status.agent.meetModel": "Mô hình chép lời Google Meet: {modelId}",
+  "status.agent.meetModelFallback": "Mô hình giọng nói đã chọn không khả dụng. Cuộc gọi này đang dùng Parakeet cục bộ.",
+  "status.agent.meetModelUnavailable":
+    "Mô hình giọng nói này không khả dụng. Hãy kiểm tra các mô hình và khóa nhà cung cấp trong cài đặt Giọng nói.",
+  "status.agent.meetJoined":
+    "Đã kết nối với Google Meet. Hãy nói “OpenBot” hoặc tên agent trước câu hỏi để nhận câu trả lời trong chat của Meet. Dùng /meet leave để dừng.",
+  "status.agent.meetLeaving": "Đang rời Google Meet…",
+  "status.agent.meetEnded": "Bản chép lời Google Meet đã kết thúc.",
+  "status.agent.meetDeclined":
+    "Google Meet từ chối cho khách vào. Hãy nhờ người chủ trì cho phép khách trước khi bạn thử lại.",
+  "status.agent.meetFailed": "Google Meet đã dừng. Hãy kiểm tra liên kết, quyền của khách và mô hình giọng nói cục bộ.",
+  "status.agent.meetNotStarted": "Cuộc gọi Google Meet chưa bắt đầu. Hãy thử lại sau vài phút.",
+  "status.agent.meetStoppedAt": "Google Meet đã dừng ở bước này: {detail}",
+  "status.agent.meetStoppedWaiting": "Google Meet đã dừng khi {guest} đang chờ tham gia.",
+  "status.agent.meetInterrupted": "OpenBot đã khởi động lại trong cuộc gọi này. Hãy kết nối lại để tham gia tiếp.",
+  "status.agent.meetMissing": "Cuộc gọi này không khả dụng. Hãy gửi lại liên kết Google Meet.",
+  "status.agent.meetUsage":
+    "Hãy gửi riêng một liên kết Google Meet hoặc đặt sau /meet. Dùng /meet leave để dừng hoặc /meet reconnect để tham gia lại.",
+  "status.agent.meetBusy": "Một agent đã có cuộc gọi đang diễn ra. Trước tiên, hãy gửi /meet leave trong đoạn chat đó.",
+  "status.agent.meetSwitching": "Đang chuyển sang {target}…",
+  "status.agent.meetUpdating": "Tôi sẽ dùng nội dung bạn đã sửa…",
+  "status.agent.meetCancelled": "Tôi đã hủy yêu cầu đó.",
+  "status.agent.meetReviewing": "Đang đọc ghi chú cuộc họp…",
+  "status.agent.meetThinking": "Tôi đang xử lý câu hỏi của bạn…",
+  "status.agent.meetSending": "Đang gửi câu trả lời tới Meet…",
+  "status.agent.meetListening": "Đang nghe cuộc họp",
+  "status.agent.meetPosted": "Đã gửi trong chat Google Meet: {text}",
+  "status.agent.meetReplyFailed":
+    "Tôi không trả lời được trong chat Google Meet. Hãy kiểm tra quyền chat và mô hình của agent.",
+  "status.agent.meetUnavailable": "Bạn không thể bắt đầu cuộc gọi từ đoạn chat này.",
   "status.agent.browserOpening": "Đang mở trang web…",
   "status.agent.browserReading": "Đang đọc trang web…",
   "status.agent.browserClicking": "Đang nhấp trên trang web…",
@@ -161,6 +286,7 @@ export const messages = {
   "status.agent.skillUsing": "Đang dùng kỹ năng {name}…",
   "status.agent.backdropSetting": "Đang đổi phông nền…",
   "status.agent.dashboardUpdating": "Đang cập nhật Bảng điều khiển…",
+  "status.agent.followUpsUpdating": "Đang kiểm tra Chủ động…",
   "status.agent.widgetUpdating": "Đang cập nhật widget Màn hình chính…",
   "status.agent.skillReading": "Đang đọc kỹ năng…",
   "status.agent.toolStepFailed": "Một bước công cụ bị lỗi; đang xem kết quả và quyết định hướng thử tiếp theo…",
@@ -204,7 +330,9 @@ export const messages = {
   "status.agent.mcpToolCall": "Chạy công cụ {tool} của máy chủ MCP {name}.",
   "status.agent.mcpSignInRequested":
     "Máy chủ MCP {name} cần đăng nhập. Hãy đăng nhập từ Kho tiện ích, Ứng dụng, {name}.",
+  "status.agent.teammateAnswered": "{name} đã trả lời câu hỏi này.",
   "status.agent.uiBlockClosedByMessage": "Đã đóng do có tin nhắn mới",
+  "status.agent.emailClosedByMessage": "Email chưa được gửi. Đã đóng vì có tin nhắn mới.",
   "status.agent.vaultAdded": "Đã lưu vào Kho bảo mật: {name}",
   "status.agent.vaultUpdated": "Đã cập nhật trong Kho bảo mật: {name}",
   "status.agent.vaultDeleted": "Đã xóa khỏi Kho bảo mật: {name}",
@@ -251,6 +379,9 @@ export const messages = {
   "status.agent.compactionContinues": "Kết nối bị ngắt trong lúc agent rút gọn ngữ cảnh. Agent đang tiếp tục.",
   "status.agent.providerExitContinues": "Agent đã dừng trước khi trả lời xong. Agent đang tiếp tục.",
   "status.agent.branchTitle": "Đoạn chat tách nhánh",
+  "status.agent.archiveThreads.title": { other: "Lưu trữ {count} luồng đã xong?" },
+  "status.agent.archiveThreads.archive": "Lưu trữ",
+  "status.agent.archiveThreads.stillOpen": "Vẫn mở vì đang được dùng lại: {threads}",
   "status.agent.gmailSend.title": "Gửi email này?",
   "status.agent.gmailSend.from": "Từ",
   "status.agent.gmailSend.to": "Đến",
@@ -260,6 +391,9 @@ export const messages = {
   "status.agent.gmailSend.attachments": "Tệp đính kèm",
   "status.agent.gmailSend.noSubject": "(không có tiêu đề)",
   "status.agent.gmailSend.bodyCut": "Email còn dài hơn. Mở thư nháp trong Gmail để đọc toàn bộ.",
+  "status.agent.outlookSend.bodyCut": "Email còn dài hơn. Hãy mở thư nháp trong Outlook để đọc toàn bộ.",
+  "status.agent.gmailSend.redirectedLinks":
+    "Gmail đã đổi các liên kết bên dưới thành liên kết chuyển hướng của Google. Người nhận sẽ thấy liên kết chuyển hướng. Để gửi liên kết gốc, đừng gửi email này mà hãy sửa thư nháp trong Gmail.",
   "status.agent.gmailSend.textVersion": "Ứng dụng email chỉ hiển thị văn bản thuần sẽ hiển thị phiên bản này:",
   "status.agent.gmailSend.send": "Gửi email",
   "status.agent.gmailSend.cancel": "Không gửi",
@@ -270,4 +404,7 @@ export const messages = {
     "Tôi đã hoàn tất thao tác trực tiếp trên trình duyệt ở tab {tabId}. Hãy chụp lại trạng thái mới và tiếp tục.",
   "status.agent.takeoverLateCancelled":
     "Tôi đã hủy thao tác trực tiếp trên trình duyệt ở tab {tabId}. Đừng thử lại cho tới khi tôi yêu cầu.",
+  "status.agent.questionLateSkipped": "Tôi đã bỏ qua câu hỏi này.",
+  "status.agent.channelAssignedTo": "Đã giao cho {name}.",
+  "status.agent.channelContinuedWith": "Tiếp tục việc đang làm với {name}.",
 } as const satisfies PartialTranslation<typeof source>;

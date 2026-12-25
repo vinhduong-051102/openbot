@@ -1,5 +1,5 @@
 import type { MessagingConnectionState } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import { sourceTranslateFor } from "@openbot/i18n/source-languages";
 import { createOpenBotLogger } from "@openbot/logging";
 import { jidNormalizedUser, proto, type WAMessage } from "@openbot/whatsapp/baileys";
 import { Effect } from "effect";
@@ -32,6 +32,7 @@ const STATES: Record<WhatsAppSessionState, MessagingConnectionState | null> = {
   logged_out: "invalid_token",
   replaced: "error",
   unreachable: "reconnecting",
+  declined: "reconnecting",
   stopped: null,
 };
 
@@ -175,7 +176,11 @@ export class WhatsAppTransport implements MessagingTransport {
     }
     if (live) store.journal({ dedupKey, payload: encodeJournal(message), receivedAt: Date.now() });
     if (event.isGroup)
-      store.putPost(event.message.platformMessageId, { chatJid: event.chatJid, threadKey: event.message.threadKey });
+      store.putPost(event.message.platformMessageId, {
+        chatJid: event.chatJid,
+        threadKey: event.message.threadKey,
+        ...(message.key.participant ? { participant: message.key.participant } : {}),
+      });
     if (live) this.#queue(event.message, dedupKey);
     else this.#hand(event.message, dedupKey);
   }
@@ -183,7 +188,7 @@ export class WhatsAppTransport implements MessagingTransport {
   #queue(message: InboundMessage, dedupKey: string): void {
     const key = `${message.platformChannelId}:${message.threadKey}:${message.authorId}`;
     const pending = this.#pending.get(key);
-    const textOnly = message.files.length === 0 && !message.replyTo;
+    const textOnly = message.files.length === 0 && !message.replyTo && message.quotedMessageId === undefined;
     if (pending && textOnly) {
       clearTimeout(pending.timer);
       pending.followers.push(dedupKey);
@@ -192,6 +197,7 @@ export class WhatsAppTransport implements MessagingTransport {
         text: `${pending.message.text}\n${message.text}`,
         mentionedUserIds: [...new Set([...pending.message.mentionedUserIds, ...message.mentionedUserIds])],
         requiresLink: pending.message.requiresLink && message.requiresLink,
+        ...(message.mentioned ? { mentioned: true } : {}),
         platformMessageId: message.platformMessageId,
         target: message.target,
       };
@@ -241,14 +247,18 @@ export class WhatsAppTransport implements MessagingTransport {
     if (!request?.created) return;
     await Effect.runPromise(
       this.#handle.session
-        .send(event.chatJid, { text: sourceText("status.messaging.whatsappPairingCode", { code: request.code }) })
+        .send(event.chatJid, {
+          text: sourceTranslateFor(this.#runtime.policy.locale())("status.messaging.whatsappPairingCode", {
+            code: request.code,
+          }),
+        })
         .pipe(Effect.catch(() => Effect.void)),
     );
   }
 
   #tell(chatJid: string, key: "status.messaging.whatsappOtherOpenBot" | "status.messaging.whatsappPaused") {
     return Effect.runPromise(
-      this.#handle.session.send(chatJid, { text: sourceText(key) }).pipe(
+      this.#handle.session.send(chatJid, { text: sourceTranslateFor(this.#runtime.policy.locale())(key) }).pipe(
         Effect.as(true),
         Effect.catch(() => Effect.succeed(false)),
       ),

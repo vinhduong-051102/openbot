@@ -48,6 +48,7 @@ export const messages = {
   "server.mcp.keyHint":
     "Sao chép khóa ngay bây giờ. Dùng nó làm bearer token cho URL này. Bạn sẽ không thấy lại được nữa.",
   "server.mcp.remoteKey": "Dùng địa chỉ HTTPS công khai cho khóa này",
+  "server.mcp.relayHint": "Yêu cầu và phản hồi đi qua OpenBot. OpenBot không lưu chúng.",
   "server.mcp.config": "Cấu hình ứng dụng",
   "server.mcp.link": "Lời mời dùng một lần",
   "server.mcp.private": "Sao chép ngay bây giờ. Giữ bí mật và chỉ chia sẻ cho người nhận đã định.",
@@ -96,6 +97,7 @@ export const messages = {
   "server.connection.panelsFailed": "Không thể tải một số bảng trong không gian làm việc. Hãy thử lại.",
   "server.connection.retry": "Thử lại",
   "server.connection.manage": "Mở cài đặt",
+  "server.connection.switchAccount": "Đổi tài khoản",
   "server.connection.restored": "Đã khôi phục kết nối tới {name}",
   "server.connection.details": "Chi tiết",
   "server.status.steps": "Các bước kết nối",
@@ -441,6 +443,10 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "Hiển thị trang CRM cho chủ sở hữu và quản trị viên, cho phép agent đọc dữ liệu CRM và đồng bộ Stripe. Khi tắt đi, dữ liệu vẫn được giữ lại.",
+  "server.settings.appStudio": "App Studio",
+  "server.settings.appStudioDescription":
+    "Hiện App Studio cho mọi thành viên của máy chủ này. Họ có thể tạo ứng dụng bằng cách chat. Khi bạn tắt, các ứng dụng vẫn được giữ. Thành viên trên máy tính khác sẽ thấy thay đổi khi kết nối lại.",
+  "server.settings.appStudioLoadFailed": "Không thể tải cài đặt App Studio của máy chủ này.",
   "server.settings.backgroundCompaction": "Nén ngữ cảnh nền",
   "server.settings.backgroundCompactionDescription":
     "Agent Claude và Pi chuẩn bị việc nén ngữ cảnh trong khi làm việc, nên cuộc trò chuyện dài không phải chờ. Mỗi lần nén được chuẩn bị là thêm một lần gọi mô hình.",
@@ -593,6 +599,9 @@ export const messages = {
   "server.settings.memoryReviewOff": "Tắt",
   "server.settings.memoryReviewTurns": { other: "Sau mỗi {count} lượt" },
   "server.settings.memoryReviewLoadFailed": "Không thể tải cài đặt rà soát bộ nhớ.",
+  "server.settings.skillLimit": "Số kỹ năng mỗi agent",
+  "server.settings.skillLimitDescription": "Mỗi agent trên máy chủ này có thể có bao nhiêu kỹ năng.",
+  "server.settings.skillLimitLoadFailed": "Không thể tải giới hạn kỹ năng của máy chủ này.",
   "server.settings.skillLearning": "Học kỹ năng",
   "server.settings.skillLearningDescription":
     "Cho phép các agent trên máy chủ này lưu những gì học được thành kỹ năng hay không.",
@@ -612,6 +621,7 @@ export const messages = {
     "Các thay đổi về thành viên, vai trò và quyền truy cập agent của máy chủ này, xếp từ mới nhất. Máy host lưu 500 thay đổi gần nhất.",
   "server.settings.remoteOnline": "Máy host đang trực tuyến. Chủ sở hữu quản lý trạng thái công bố.",
   "server.settings.remoteOffline": "Máy host đang ngoại tuyến. Chủ sở hữu quản lý trạng thái công bố.",
+  "server.settings.thisComputerPublication": "OpenBot công bố các máy chủ trên máy tính này khi bạn đang đăng nhập.",
   "server.settings.reachable": "Có thể truy cập trực tuyến. Chỉ người được mời mới có thể đăng nhập.",
   "server.settings.notReachable":
     "Không thể truy cập trực tuyến. Các thành viên và lời mời hiện có vẫn được giữ nguyên.",
@@ -629,14 +639,24 @@ export const messages = {
   "server.settings.hostKeyChanged": "Thay đổi gần nhất",
   "server.settings.hostKeyChangedDescription": "{date}. Cả khóa cũ và khóa mới đều đã ký xác nhận thay đổi này.",
   "server.settings.hostKeyOwnerOnly": "Chỉ chủ sở hữu mới có thể đổi khóa máy chủ.",
+  "server.settings.newServerTitle": "Biến thành máy chủ mới",
+  "server.settings.newServerDescription":
+    "Dùng tùy chọn này khi máy tính này được sao chép từ máy tính khác, ví dụ bằng Migration Assistant, và hai máy không thấy máy chủ của nhau.",
+  "server.settings.newServerAction": "Tạo máy chủ mới",
+  "server.settings.newServerConfirmTitle": "Biến máy tính này thành máy chủ mới?",
+  "server.settings.newServerConfirmDescription":
+    "Máy tính này nhận danh tính máy chủ mới. Các agent, đoạn chat và tệp vẫn ở đây. Máy chủ cũ vẫn ở máy tính kia cùng thành viên, lời mời, tín dụng, trang web đã công bố, liên kết webhook, liên kết tới máy chủ khác và các kết nối Slack, Discord, Telegram. Trên máy chủ mới, bạn cần mời người, công bố trang web và kết nối lại các máy chủ cùng ứng dụng chat.",
+  "server.settings.newServerDone": "Máy tính này giờ là một máy chủ mới",
   "server.settings.removeTitle": "Gỡ máy chủ",
   "server.settings.removeDescription":
     "Gỡ máy chủ này khỏi dịch vụ tài khoản đối với tất cả thành viên. Dùng tùy chọn này khi máy tính của máy chủ không còn sử dụng nữa.",
   "server.settings.removeConfirmTitle": "Gỡ {name}?",
   "server.settings.removeConfirmDescription":
-    "Thao tác này sẽ gỡ máy chủ khỏi dịch vụ tài khoản đối với tất cả thành viên và chấm dứt quyền truy cập từ xa. Tệp và đoạn chat trên máy tính đó vẫn nguyên vẹn. Để dùng lại, hãy đăng ký lại từ máy tính đó.",
+    "Thao tác này gỡ máy chủ khỏi tài khoản của bạn trên mọi thiết bị và với mọi thành viên, đồng thời chấm dứt quyền truy cập từ xa. Tệp và đoạn chat trên máy tính đó vẫn nguyên vẹn. Để dùng lại, hãy bật Công bố máy chủ này trong Cài đặt máy chủ > Thành viên của ứng dụng OpenBot trên máy tính đó. Nếu máy tính đó không có cửa sổ OpenBot, hãy chạy openbot mobile-connect tại đó. Các thành viên khác cần lời mời mới.",
   "server.settings.removing": "Đang gỡ…",
   "server.settings.removedTitle": "Đã gỡ {name}",
+  "server.settings.removedDescription":
+    "Để dùng lại, hãy bật Công bố máy chủ này trong Cài đặt máy chủ > Thành viên của ứng dụng OpenBot trên máy tính đó. Nếu máy tính đó không có cửa sổ OpenBot, hãy chạy openbot mobile-connect tại đó.",
   "server.settings.leaveTitle": "Rời máy chủ",
   "server.settings.leaveDescription":
     "Gỡ máy chủ này khỏi danh sách máy chủ của bạn. Máy chủ và các thành viên khác vẫn giữ nguyên.",
@@ -766,6 +786,16 @@ export const messages = {
   "server.invite.full": {
     other: "Máy chủ này đã đạt tối đa {count} thành viên. Hãy gỡ một thành viên để mời người mới.",
   },
+  "server.invite.planFull": {
+    other:
+      "Gói của máy chủ này cho phép {count} thành viên, tính cả chủ sở hữu. Để mời thêm người, hãy đổi gói trong Thanh toán.",
+  },
+  "server.invite.planFullAskOwner": {
+    other:
+      "Gói của máy chủ này cho phép {count} thành viên, tính cả chủ sở hữu. Để mời thêm người, hãy nhờ chủ sở hữu đổi gói.",
+  },
+  "server.invite.planFullLicense":
+    "Giấy phép của bạn không còn chỗ trống, nên một người mới cũng sẽ thêm 1 người dùng vào giấy phép.",
   "server.invite.qrLabel": "Mã QR lời mời",
   "server.invite.qrDescription": "Quét mã này trong OpenBot Mobile để tham gia máy chủ này.",
   "server.invite.accepted": "Đã chấp nhận lời mời",
@@ -911,6 +941,8 @@ export const messages = {
   "server.update.dialog.downloadPreparing": "Đang chuẩn bị tải xuống…",
   "server.update.dialog.downloadRunning": "{progress} · Các agent vẫn tiếp tục hoạt động.",
   "server.update.dialog.downloadDone": "Đã tải xuống.",
+  "server.update.dialog.downloadFailed":
+    "Lần tải xuống gần nhất thất bại. Nếu vẫn thất bại, hãy liên hệ quản trị viên máy host.",
   "server.update.dialog.restartStep": "Khởi động lại {name}",
   "server.update.dialog.restartPending": "Thành viên sẽ mất kết nối trong khoảng một phút.",
   "server.update.dialog.restartWaiting": "Đang chờ {reasons} hoàn tất.",

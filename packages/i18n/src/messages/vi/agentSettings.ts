@@ -45,6 +45,7 @@ export const messages = {
   "agentSettings.folders.inFolder": "{folder} nằm trong {parent} đã được thêm từ trước",
   "agentSettings.folders.protected":
     "Bạn không thể thêm {folder}: thư mục này chứa dữ liệu OpenBot hoặc tệp của các agent khác",
+  "agentSettings.folders.wholeDrive": "{folder} là cả một ổ đĩa. Hãy thêm một thư mục trong ổ đó",
   "agentSettings.folders.missing": "{folder} không phải là thư mục trên máy tính này",
   "agentSettings.folders.limit": { other: "Bạn chỉ có thể thêm tối đa {count} thư mục" },
   "agentSettings.folders.browse.places": "Đi tới",
@@ -77,8 +78,13 @@ export const messages = {
   "agentSettings.backupModels.intro":
     "Khi {model} chạm giới hạn sử dụng trước khi {name} bắt đầu viết, {name} sẽ hỏi bạn muốn dùng mô hình nào.",
   "agentSettings.backupModels.introAutomatic":
-    "Khi {model} chạm giới hạn sử dụng, {name} sẽ chuyển sang mô hình khả dụng đầu tiên theo thứ tự. {name} cũng sẽ chuyển đổi khi {model} gặp lỗi từ nhà cung cấp trước khi {name} bắt đầu viết.",
+    "Khi {model} chạm hạn mức sử dụng hoặc giới hạn chi tiêu, {name} sẽ chuyển sang mô hình khả dụng đầu tiên theo thứ tự. {name} cũng có thể chuyển khi {model} gặp lỗi từ nhà cung cấp.",
+  "agentSettings.backupModels.introLowUsage":
+    "Khi {model} còn {percent} hạn mức sử dụng trở xuống, {name} bắt đầu tin nhắn tiếp theo bằng mô hình khả dụng đầu tiên theo thứ tự. Sau khi hạn mức đặt lại, {name} quay về {model}. {name} cũng có thể chuyển khi {model} gặp lỗi từ nhà cung cấp.",
   "agentSettings.backupModels.ask": "Hỏi trước khi chuyển đổi",
+  "agentSettings.backupModels.switchAt": "Chuyển khi còn",
+  "agentSettings.backupModels.switchAtLimit": "Khi hết hạn mức",
+  "agentSettings.backupModels.switchAtPercent": "còn {percent}",
   "agentSettings.backupModels.order": "Thứ tự",
   "agentSettings.backupModels.listLabel": "Các mô hình dự phòng theo thứ tự",
   "agentSettings.backupModels.position": "Mô hình dự phòng {position}",
@@ -179,15 +185,14 @@ export const messages = {
     "{provider} không thể điều hướng lượt đang chạy. Tin nhắn gửi trong lúc agent đang xử lý sẽ chờ trong hàng đợi.",
   "agentSettings.notificationLevel.title": "Thông báo cho tôi",
   "agentSettings.notificationLevel.server": "Mặc định máy chủ ({level})",
-  "agentSettings.notificationLevel.note":
-    "Lựa chọn này chỉ dành cho bạn và áp dụng trên mọi thiết bị. Khi máy chủ bị tắt tiếng hoặc đặt thành Không nhận gì, agent này cũng sẽ im lặng.",
+  "agentSettings.notificationLevel.note": "Lựa chọn này chỉ dành cho bạn và áp dụng trên mọi thiết bị của bạn.",
   "agentSettings.newChat.title": "Đoạn chat mới",
   "agentSettings.newChat.description":
-    "Agent bắt đầu lại từ đầu và vẫn có thể tra cứu đoạn chat này khi cần. Thiết lập của agent được giữ nguyên.",
+    "Agent bắt đầu lại từ đầu trong đoạn chat chính và vẫn có thể tra cứu các tin nhắn cũ khi cần. Các luồng phụ và thiết lập của agent được giữ nguyên.",
   "agentSettings.newChat.button": "Bắt đầu",
   "agentSettings.newChat.confirmTitle": "Bắt đầu đoạn chat mới với {name}?",
   "agentSettings.newChat.confirmDescription":
-    "Agent bắt đầu lại từ đầu và vẫn có thể tra cứu đoạn chat này khi cần. Các tin nhắn cũ vẫn hiển thị phía trên đường phân cách. Chỉ dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Agent bắt đầu lại từ đầu trong đoạn chat chính và vẫn có thể tra cứu các tin nhắn cũ khi cần. Các tin nhắn vẫn hiển thị phía trên đường phân cách. Luồng phụ, chỉ dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi.",
   "agentSettings.newChat.confirm": "Bắt đầu đoạn chat mới",
   "agentSettings.newChat.failed": "Không thể bắt đầu đoạn chat mới.",
   "agentSettings.newChat.busy":
@@ -215,7 +220,7 @@ export const messages = {
   "agentSettings.fullAccess.askConfirm": "Dùng Hỏi trước",
   "agentSettings.links.usage": "Mức sử dụng",
   "agentSettings.links.apps": "Ứng dụng",
-  "agentSettings.links.appsScope": "Tất cả agent",
+  "agentSettings.links.appsCount": { other: "{used}/{count} ứng dụng" },
   "agentSettings.links.memories": "Ghi nhớ",
   "agentSettings.links.memoriesCount": { other: "Đã lưu {count}" },
   "agentSettings.links.skills": "Kỹ năng",
@@ -230,7 +235,10 @@ export const messages = {
   "agentSettings.checkIn.failed": "Không đổi được việc kiểm tra định kỳ. Hãy thử lại.",
   "agentSettings.runtime.workspaceNote":
     "Chế độ Chỉ trong workspace giới hạn thao tác ghi trong không gian làm việc của agent này, thư mục dùng chung và các thư mục tạm. Thao tác đọc và kết nối mạng vẫn khả dụng.",
-  "agentSettings.runtime.workspaceEnforcedCommand": "Lệnh cần ghi dữ liệu ra bên ngoài sẽ hỏi bạn trước.",
+  "agentSettings.runtime.workspaceNoteClaude":
+    "Chế độ Chỉ trong workspace chỉ cho ghi vào không gian làm việc của agent này, thư mục dùng chung và các thư mục tạm. Agent vẫn đọc được, nhưng lệnh không thể kết nối trực tiếp tới máy tính khác, ví dụ bằng ssh hoặc tới cơ sở dữ liệu. Để dùng các kết nối này, hãy chọn Toàn quyền.",
+  "agentSettings.runtime.workspaceEnforcedCommand":
+    "Lệnh cần ghi dữ liệu ra bên ngoài, hoặc cần GPU trên máy Mac, sẽ hỏi bạn trước. Nếu bạn đồng ý, chỉ lệnh đó chạy bên ngoài sandbox.",
   "agentSettings.runtime.workspaceEnforcedClaude":
     "Thao tác sửa tệp bên ngoài sẽ hỏi bạn trước. Lệnh không thể ghi ra bên ngoài.",
   "agentSettings.runtime.workspaceUnlimited":
@@ -242,7 +250,7 @@ export const messages = {
     "Cho phép các tập lệnh trên máy host gửi tin nhắn, chạy tác vụ định kỳ, trả lời câu hỏi và chấp nhận hoặc từ chối yêu cầu phê duyệt",
   "agentSettings.agentNewChat.title": "Agent tự mở đoạn chat mới",
   "agentSettings.agentNewChat.description":
-    "Cho phép agent bắt đầu đoạn chat mới khi đoạn chat hiện tại quá dài. Agent sẽ lưu lại ghi chú trước.",
+    "Cho phép agent bắt đầu đoạn chat mới khi đoạn chat hiện tại quá dài. Agent sẽ lưu lại ghi chú trước. Các agent khác cũng có thể bắt đầu đoạn chat mới cho agent này.",
   "agentSettings.quickAcknowledgement.title": "Hiện kế hoạch trước các tác vụ dài",
   "agentSettings.quickAcknowledgement.description":
     "Trước khi thực hiện tác vụ dài, agent sẽ hiển thị kế hoạch của mình.",
@@ -257,12 +265,30 @@ export const messages = {
   "agentSettings.memorySource.openbot": "OpenBot",
   "agentSettings.memorySource.off": "Tắt",
   "agentSettings.memorySource.account": "Tài khoản {name}",
+  "agentSettings.memorySource.server": "Máy chủ {name}",
   "agentSettings.memorySource.signedIn": "Đã đăng nhập",
+  "agentSettings.memorySource.connected": "Đã kết nối",
   "agentSettings.memorySource.signIn": "Đăng nhập",
   "agentSettings.memorySource.signingIn": "Đang đăng nhập",
+  "agentSettings.memorySource.connect": "Kết nối",
+  "agentSettings.memorySource.connecting": "Đang kết nối",
+  "agentSettings.memorySource.cloud": "Đám mây",
+  "agentSettings.memorySource.localServer": "Máy chủ cục bộ",
   "agentSettings.memorySource.signInTitle": "Đăng nhập {name} cho {agent}",
   "agentSettings.memorySource.signInDescription":
     "{agent} lưu và tìm ký ức trong tài khoản {name} của bạn. Mỗi agent dùng phiên đăng nhập riêng. Các ký ức OpenBot đã lưu vẫn được giữ.",
+  "agentSettings.memorySource.localTitle": "Kết nối {name} cho {agent}",
+  "agentSettings.memorySource.localDescription":
+    "{agent} lưu và tìm ghi nhớ trên máy chủ {name} của bạn. Các ghi nhớ OpenBot đã lưu vẫn được giữ.",
+  "agentSettings.memorySource.serverAddress": "Địa chỉ máy chủ",
+  "agentSettings.memorySource.apiKey": "Khoá API (không bắt buộc)",
+  "agentSettings.memorySource.apiKeyPlaceholder": "Để trống nếu không cần",
+  "agentSettings.memorySource.apiKeySavedPlaceholder": "Đã lưu. Để trống để giữ nguyên",
+  "agentSettings.memorySource.removeApiKey": "Gỡ khóa API đã lưu",
+  "agentSettings.memorySource.bank": "Ngân hàng ghi nhớ (không bắt buộc)",
+  "agentSettings.memorySource.bankPlaceholder": "Mặc định cho agent này",
+  "agentSettings.memorySource.urlInvalid": "Hãy nhập địa chỉ máy chủ http:// hoặc https://.",
+  "agentSettings.memorySource.bankInvalid": "Hãy nhập tên ngân hàng ghi nhớ ngắn hơn.",
   "agentSettings.memorySource.readFailed": "Không đọc được cài đặt bộ nhớ.",
   "agentSettings.browserProfile.label": "Hồ sơ trình duyệt",
   "agentSettings.browserProfile.shared": "Dùng chung",

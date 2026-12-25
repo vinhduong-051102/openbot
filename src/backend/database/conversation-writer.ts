@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
 import type { ConversationMessage, ConversationSnapshot, ImageGenerationInfo } from "@openbot/contracts/ipc";
-import { mergeImageGenerationInfo } from "@openbot/contracts/ipc";
+import {
+  mergeImageGenerationInfo,
+  ROUTINE_QUIET_ANSWER_ITEM_TYPE,
+  ROUTINE_REPORTED_ANSWER_ITEM_TYPE,
+} from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { perfTimed } from "../perf-probe-hooks";
 import type { AgentRoster } from "./agent-roster";
-import { recordUsageMessage } from "./agent-usage";
+import { recordThreadUsageMessage } from "./agent-usage";
 import { type DatabaseCore, deleteReceiptsOf, deleteThreadAttachments } from "./database-core";
 import {
   databaseRow,
@@ -17,6 +21,7 @@ import {
 } from "./database-rows";
 import {
   isDeletedThreadMessage,
+  moveReadCursorsBeforeRemoval,
   recordDeletedThreadHistory,
   recordDeletedThreadMessage,
   withoutDeletedMessages,
@@ -126,7 +131,7 @@ export class ConversationWriter {
           VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)
         `);
         snapshot.messages.forEach((message, ordinal) => {
-          recordUsageMessage(db, agent.id, message, agent.provider, agent.model);
+          recordThreadUsageMessage(db, agent, snapshot.threadId, message);
           upsert.run(
             snapshot.threadId,
             message.id,
@@ -277,7 +282,7 @@ export class ConversationWriter {
             );
         }
         refreshChangedOrder(db, threadId, orderBefore, [message.id]);
-        recordUsageMessage(db, agent.id, message, agent.provider, agent.model);
+        recordThreadUsageMessage(db, agent, threadId, message);
         this.#core
           .statement(
             `UPDATE projection_threads
@@ -345,7 +350,7 @@ export class ConversationWriter {
             sequence,
           );
         refreshChangedOrder(db, input.threadId, new Map(), [input.message.id]);
-        recordUsageMessage(db, agent.id, input.message, agent.provider, agent.model);
+        recordThreadUsageMessage(db, agent, input.threadId, input.message);
         for (const attachment of input.message.attachments ?? []) {
           this.#core
             .statement(
@@ -431,6 +436,7 @@ export class ConversationWriter {
     detail?: unknown;
     commandId?: string;
     deletedMessageIds?: readonly string[];
+    scrubEvents?: boolean;
   }): number {
     const deletedMessageIds = input.deletedMessageIds ?? [];
     const removedMessageIds = [...new Set([...(input.removedMessageIds ?? []), ...deletedMessageIds])];
@@ -532,7 +538,7 @@ export class ConversationWriter {
             JSON.stringify(message),
             sequence,
           );
-          recordUsageMessage(db, agent.id, message, agent.provider, agent.model);
+          recordThreadUsageMessage(db, agent, input.threadId, message);
           deleteAttachments.run(`${input.threadId}:${message.id}`);
           for (const attachment of message.attachments ?? []) {
             insertAttachment.run(
@@ -549,8 +555,10 @@ export class ConversationWriter {
           "DELETE FROM projection_thread_messages WHERE thread_id = ? AND message_id = ?",
         );
         const deletedAt = new Date().toISOString();
-        for (const messageId of deletedMessageIds) recordDeletedThreadMessage(db, input.threadId, messageId, deletedAt);
+        for (const messageId of deletedMessageIds)
+          recordDeletedThreadMessage(db, input.threadId, messageId, deletedAt, input.scrubEvents);
         for (const messageId of removedMessageIds) {
+          if (!pendingDeletions.has(messageId)) moveReadCursorsBeforeRemoval(db, input.threadId, messageId);
           deleteAttachments.run(`${input.threadId}:${messageId}`);
           deleteMessage.run(input.threadId, messageId);
         }
@@ -596,13 +604,7 @@ export class ConversationWriter {
             .run(status, new Date().toISOString(), sequence, input.threadId, input.detail.turnId);
         }
         if (input.eventType === "turn.interrupted-by-restart") {
-          this.#core
-            .statement(
-              `UPDATE projection_turns
-             SET status = 'interrupted', completed_at = COALESCE(completed_at, ?), last_event_sequence = ?
-             WHERE thread_id = ? AND status = 'running'`,
-            )
-            .run(new Date().toISOString(), sequence, input.threadId);
+          this.#interruptOpenTurns(input.threadId, sequence);
         }
         this.#core
           .statement(`
@@ -780,7 +782,7 @@ export class ConversationWriter {
             sequence,
           );
         refreshChangedOrder(db, input.threadId, orderBefore, [message.id]);
-        recordUsageMessage(db, agent.id, message, agent.provider, agent.model);
+        recordThreadUsageMessage(db, agent, input.threadId, message);
         for (const attachment of message.attachments ?? []) {
           this.#core
             .statement(
@@ -830,6 +832,15 @@ export class ConversationWriter {
     return result.revision;
   }
 
+  #interruptOpenTurns(threadId: string, sequence: number): void {
+    const statement = this.#core.statement(`
+      UPDATE projection_turns
+      SET last_event_sequence = $sequence, completed_at = COALESCE(completed_at, $now), status = 'interrupted'
+      WHERE status = 'running' AND thread_id = $thread
+    `);
+    statement.run({ thread: threadId, sequence, now: new Date().toISOString() });
+  }
+
   #threadRevision(threadId: string): number {
     const revision = databaseRow(
       this.#core.connection
@@ -848,7 +859,7 @@ export function activityTurnId(eventType: string, detail: unknown, activeTurnId:
   return isTurnEndEvent(eventType) && isDynamicRecord(detail) && isString(detail.turnId) ? detail.turnId : activeTurnId;
 }
 
-export function keptUnsavedImage(
+function keptUnsavedImage(
   existing: ConversationMessage,
   imported: ConversationMessage,
   imageGeneration: ImageGenerationInfo | undefined,
@@ -861,11 +872,13 @@ export function keptUnsavedImage(
   )
     return {};
   const stored = existing.imageGeneration;
+  const providerFailure =
+    existing.status === "failed" && imported.status === "failed" ? imageGeneration?.error : undefined;
   return {
     status: existing.status,
     ...(stored?.error === undefined
       ? {}
-      : { imageGeneration: { ...(imageGeneration ?? stored), error: stored.error } }),
+      : { imageGeneration: { ...(imageGeneration ?? stored), error: providerFailure ?? stored.error } }),
   };
 }
 
@@ -898,7 +911,10 @@ function nextOrdinal(core: DatabaseCore, threadId: string): number {
   return next ? requiredNumberColumn(next, "ordinal") : 0;
 }
 
-function mergeImportedMessage(existing: ConversationMessage, imported: ConversationMessage): ConversationMessage {
+export function mergeImportedMessage(
+  existing: ConversationMessage,
+  imported: ConversationMessage,
+): ConversationMessage {
   const attachments = mergeValues(existing.attachments, imported.attachments, (attachment) => attachment.id);
   const reactions = mergeValues(existing.reactions, imported.reactions, (reaction) => JSON.stringify(reaction));
   const turnId = existing.turnId ?? imported.turnId;
@@ -906,6 +922,9 @@ function mergeImportedMessage(existing: ConversationMessage, imported: Conversat
   return {
     ...existing,
     ...imported,
+    ...(existing.itemType === ROUTINE_REPORTED_ANSWER_ITEM_TYPE || existing.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE
+      ? { itemType: existing.itemType }
+      : {}),
     id: existing.id,
     author: existing.author,
     createdAt: existing.createdAt,
@@ -920,9 +939,9 @@ function mergeImportedMessage(existing: ConversationMessage, imported: Conversat
   };
 }
 
-function mergeLiveMessage(existing: ConversationMessage, updated: ConversationMessage): ConversationMessage {
+export function mergeLiveMessage(existing: ConversationMessage, updated: ConversationMessage): ConversationMessage {
   const turnId = updated.turnId ?? existing.turnId;
-  return {
+  const merged: ConversationMessage = {
     ...existing,
     ...updated,
     id: existing.id,
@@ -930,6 +949,8 @@ function mergeLiveMessage(existing: ConversationMessage, updated: ConversationMe
     createdAt: updated.delivery ? updated.createdAt : existing.createdAt,
     ...(turnId === undefined ? {} : { turnId }),
   };
+  if (updated.delivery && !updated.steered) delete merged.steered;
+  return merged;
 }
 
 function mergeValues<T>(

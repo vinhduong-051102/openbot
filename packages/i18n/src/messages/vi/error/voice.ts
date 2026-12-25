@@ -78,6 +78,10 @@ export const messages = {
   "error.voice.server.tooLarge": "Phản hồi từ {host} quá lớn.",
   "error.voice.server.modelUnsupported":
     "{host} không thể chuyển giọng nói thành văn bản bằng {model}. Trong Cài đặt → Giọng nói, hãy chọn mô hình đọc chính tả khác cho máy chủ giọng nói.",
+  "error.voice.server.speechModelUnsupported":
+    "{host} không đọc to câu trả lời được bằng {model}. Trong Cài đặt → Giọng nói, hãy chọn mô hình đọc câu trả lời khác cho máy chủ giọng nói.",
+  "error.voice.server.noModels":
+    "{host} không có mô hình nào để đọc chính tả hoặc đọc câu trả lời. Hãy kiểm tra địa chỉ.",
   "error.voice.host.preparing": "Máy chủ đang tải xuống mô hình nhận dạng giọng nói. Hãy thử lại sau vài phút.",
   "error.voice.host.notSetUp":
     "Nhận dạng giọng nói chưa được thiết lập trên máy chủ này. Hãy nhờ chủ sở hữu thiết lập trong Cài đặt → Giọng nói.",

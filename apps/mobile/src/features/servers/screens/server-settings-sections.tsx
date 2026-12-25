@@ -7,7 +7,9 @@ import { View } from "react-native";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { confirmOwner } from "@/features/app-lock/model/app-lock";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
+import { useEmailEntry } from "@/features/email/hooks/use-email-access";
 import { hostedServerCalls } from "@/features/servers/api/hosted-servers";
+import { MeetModelMenu } from "@/features/servers/components/meet-model-menu";
 import { ServerAgentDefaultsSections } from "@/features/servers/components/server-agent-defaults-sections";
 import {
   ServerBrowsingMemoryRow,
@@ -17,6 +19,7 @@ import {
   ServerPersonalityRow,
   ServerRemoteChatContentRow,
   ServerSkillLearningRow,
+  ServerSkillLimitRow,
 } from "@/features/servers/components/server-learning-rows";
 import { ServerSharedInstructionsRow } from "@/features/servers/components/server-shared-instructions";
 import {
@@ -57,6 +60,7 @@ import {
   Download,
   Earth,
   Fingerprint,
+  FlaskConical,
   HardDrive,
   KeyRound,
   LayoutGrid,
@@ -117,7 +121,8 @@ interface LinkRowProps {
     | "/server-settings/vault"
     | "/server-settings/storage"
     | "/server-settings/import"
-    | "/server-settings/transfer";
+    | "/server-settings/transfer"
+    | "/server-settings/experimental";
   serverId: string;
   trailing?: ReactNode;
   availableOffline?: boolean;
@@ -215,6 +220,22 @@ export function ServerDataSections({ serverId }: { serverId: string }) {
         />
       </SettingsSection>
     </>
+  );
+}
+
+export function ServerExperimentalSection({ serverId }: { serverId: string }) {
+  const { t } = useText();
+  const emailShown = useEmailEntry(serverId) !== "hidden";
+  if (!emailShown) return null;
+  return (
+    <SettingsSection title={t("mobile.server.settings.experimentalSection")}>
+      <LinkRow
+        label={t("mobile.server.route.experimental")}
+        icon={FlaskConical}
+        pathname="/server-settings/experimental"
+        serverId={serverId}
+      />
+    </SettingsSection>
   );
 }
 
@@ -333,11 +354,13 @@ export function permitsAgentSettings(checks: ServerChecks, serverId: string): bo
     checks.canManageServerSharedInstructions(serverId) ||
     checks.canManageAgentMemoryLimit(serverId) ||
     checks.canManageMemoryReview(serverId) ||
+    checks.canManageAgentSkillLimit(serverId) ||
     checks.canManageSkillLearning(serverId) ||
     checks.canManageBrowsingMemory(serverId) ||
     checks.canManageRemoteChatContent(serverId) ||
     checks.canManageMediaApprovalCredits(serverId) ||
     checks.canManageServerVoiceModel(serverId) ||
+    checks.canManageMeetModel(serverId) ||
     checks.canManageAgentDefaults(serverId)
   );
 }
@@ -432,6 +455,7 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
   const sharedInstructions = useServerFlag(serverId, "canManageServerSharedInstructions");
   const memoryLimit = useServerFlag(serverId, "canManageAgentMemoryLimit");
   const memoryReview = useServerFlag(serverId, "canManageMemoryReview");
+  const skillLimit = useServerFlag(serverId, "canManageAgentSkillLimit");
   const skillLearning = useServerFlag(serverId, "canManageSkillLearning");
   const browsingMemory = useServerFlag(serverId, "canManageBrowsingMemory");
   const remoteChatContent = useServerFlag(serverId, "canManageRemoteChatContent");
@@ -451,6 +475,7 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
     [
       memoryLimit ? <ServerMemoryLimitRow key="memoryLimit" serverId={serverId} /> : null,
       memoryReview ? <ServerMemoryReviewRow key="memoryReview" serverId={serverId} /> : null,
+      skillLimit ? <ServerSkillLimitRow key="skillLimit" serverId={serverId} /> : null,
       skillLearning ? <ServerSkillLearningRow key="skillLearning" serverId={serverId} /> : null,
       browsingMemory ? <ServerBrowsingMemoryRow key="browsingMemory" serverId={serverId} /> : null,
     ],
@@ -466,6 +491,7 @@ export function ServerAgentsSection({ serverId }: { serverId: string }) {
         const [first] = shown;
         return first ? <SettingsSection key={first.key}>{shown}</SettingsSection> : null;
       })}
+      <MeetModelMenu serverId={serverId} callId={null} />
       <ServerAgentDefaultsSections serverId={serverId} />
     </>
   );

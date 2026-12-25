@@ -72,6 +72,8 @@ export const messages = {
   "import.review.selected": "Đã chọn {selected}/{total}",
   "import.review.importItem": "Nhập {name}",
   "import.review.importing": "Đang nhập…",
+  "import.review.waitForResult":
+    "Các agent có thể xuất hiện trước khi OpenBot nhập xong tệp, kỹ năng, ghi nhớ và kênh. Hãy chờ kết quả. Đừng bắt đầu nhập lại.",
   "import.review.channelNeedsMember": "Hãy chọn ít nhất một agent thuộc kênh này để nhập kênh.",
   "import.review.channelWithout": "Nhập mà không có {names}.",
   "import.review.nameExists": "Đã có agent tên {name}. Quá trình nhập sẽ tạo thêm một agent nữa.",
@@ -102,6 +104,8 @@ export const messages = {
   "import.source.grokNote": "Trên đám mây. Một agent xuất dữ liệu ở đó sẽ tạo tệp .zip.",
   "import.source.transfer": "Máy tính OpenBot khác",
   "import.source.transferNote": "Dùng tính năng Chuyển dữ liệu để chuyển cả agent lẫn cài đặt cùng lúc.",
+  "import.hermes.waitForResult":
+    "Các agent có thể xuất hiện trước khi OpenBot nhập xong kỹ năng và ghi nhớ. Hãy chờ kết quả. Đừng bắt đầu nhập lại.",
   "import.hermes.reading": "Đang đọc các hồ sơ Hermes…",
   "import.hermes.readFailed": "Không thể đọc thư mục Hermes",
   "import.hermes.notFound": "Không có hồ sơ Hermes nào trên máy tính này",

@@ -15,14 +15,13 @@ import {
   FolderPlus,
   Layers,
   Palette,
-  Pencil,
   SlidersHorizontal,
   Trash2,
 } from "@openbot/ui";
 import { Dynamic } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { useText } from "../../text";
-import { SidebarSectionEditor } from "./SidebarSectionEditor";
+import { SidebarSectionAction, SidebarSectionEditor } from "./SidebarSectionEditor";
 import { useSidebarScope } from "./sidebar-scope";
 import { sidebarSectionColorToken, sidebarSectionIconComponent } from "./sidebar-section-styles";
 
@@ -50,7 +49,6 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
     sectionUnreadCount,
     sidebarClickIsSuppressed,
     startCreateSection,
-    startRenameSection,
     startSectionDragging,
     stopSidebarDragging,
     visibleSectionIds,
@@ -164,10 +162,7 @@ export function SidebarSectionHeader(headerProps: { sectionId: string; name: str
                     <Palette class="agent-context-icon size-4" aria-hidden="true" />
                     <span>{t("sidebar.group.edit")}</span>
                   </ContextMenu.Item>
-                  <ContextMenu.Item onSelectAfterClose={() => startRenameSection(headerProps.sectionId)}>
-                    <Pencil class="agent-context-icon size-4" aria-hidden="true" />
-                    <span>{t("common.rename")}</span>
-                  </ContextMenu.Item>
+                  <SidebarSectionAction kind="rename" sectionId={headerProps.sectionId} />
                   <Show when={foldersSupported()}>
                     <ContextMenu.Item disabled={!canHoldFolder()} onSelectAfterClose={createInside}>
                       <FolderPlus class="agent-context-icon size-4" aria-hidden="true" />

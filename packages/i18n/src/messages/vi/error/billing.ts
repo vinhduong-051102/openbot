@@ -49,6 +49,7 @@ export const messages = {
   "error.billing.mediaBusy": "Hệ thống tạo hiện đang bận. Hãy thử lại sau giây lát.",
   "error.billing.mediaJobNotFound": "Không tìm thấy lượt tạo này.",
   "error.billing.mediaResultUnavailable": "Kết quả của lượt tạo này hiện chưa khả dụng. Hãy thử lại sau.",
+  "error.billing.mediaResultInvalid": "Mô hình trả về một tệp không phải ảnh hay video. Hãy thử mô hình khác.",
   "error.billing.mediaSignInRequired": "Hãy đăng nhập hoặc dùng một máy chủ để tạo bằng tín dụng.",
   "error.billing.licenseOneUser": "Giấy phép này dành cho 1 người dùng. Hãy đổi sang gói Nhóm để thêm người dùng.",
   "error.billing.licensePlanChange": "Giấy phép này không thể đổi sang gói đó. Hãy hủy giấy phép và mua gói mới.",

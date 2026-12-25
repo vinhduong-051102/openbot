@@ -1,13 +1,5 @@
 import type { ModelProfile } from "@openbot/contracts/ipc";
-import {
-  Button,
-  Layers,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openbot/ui";
+import { Button, Layers, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openbot/ui";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 

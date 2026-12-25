@@ -9,6 +9,9 @@ export const messages = {
   "error.remote.controlSessionNotFound": "Không tìm thấy phiên điều khiển từ xa.",
   "error.remote.controlNotAllowed": "Chủ sở hữu máy tính này không cho phép vai trò của bạn điều khiển máy.",
   "error.remote.controlDeclined": "Người dùng tại máy tính này không cho phép điều khiển từ xa.",
+  "error.remote.controlAskUnavailable":
+    "Máy chủ này không có cửa sổ để hiện câu hỏi nên không thể hỏi trước khi điều khiển từ xa.",
+  "error.remote.controlAskLocalOnly": "Chỉ người dùng tại máy tính này mới có thể tắt câu hỏi này.",
   "error.remote.testRuntimeUpdate": "Cập nhật runtime màn hình từ xa trên macOS để chạy bài kiểm tra này.",
   "error.remote.testOtherSessions": "Kết thúc các phiên màn hình từ xa khác trước khi bắt đầu kiểm tra.",
   "error.remote.testPermissions":
@@ -74,6 +77,8 @@ export const messages = {
   "error.remote.inviteAcceptedOtherHost": "Dịch vụ tài khoản đã chấp nhận một máy host khác.",
   "error.remote.inviteIdentityChanged": "Danh tính máy host trong lời mời đã thay đổi trong lúc chấp nhận.",
   "error.remote.localServerRemove": "Không thể gỡ máy chủ cục bộ.",
+  "error.remote.localServerTrashFailed":
+    "OpenBot không chuyển được các tệp của máy chủ này vào thùng rác. Hãy đóng các chương trình đang dùng những tệp này, hoặc khởi động lại máy tính, rồi thử lại.",
   "error.remote.desktopSetupHostUpdate": "Hãy cập nhật OpenBot trên máy host để kiểm tra thiết lập màn hình từ xa.",
   "error.remote.desktopTestHostUpdate": "Hãy cập nhật OpenBot trên máy host để chạy thử thiết lập màn hình từ xa.",
   "error.remote.viewerProxyUnavailable": "Proxy trình xem từ xa cục bộ không khả dụng.",
@@ -174,12 +179,15 @@ export const messages = {
   "error.remote.attachmentBusy": "Hãy đợi tệp đính kèm hiện tại xử lý xong.",
   "error.remote.attachmentChanged": "Tệp đã thay đổi hoặc không khả dụng. Hãy chọn lại tệp.",
   "error.remote.uploadTimeout": "Tải lên tệp đính kèm đã quá thời gian chờ.",
+  "error.remote.uploadStopped": "Việc tải lên đã dừng. Hãy kiểm tra kết nối rồi thử lại.",
   "error.remote.hostSessionActive": "Máy host đã có một phiên từ xa đang hoạt động.",
   "error.remote.tooManyConnections": "Có quá nhiều kết nối từ xa đang hoạt động.",
   "error.remote.serverRequestFailed": "Yêu cầu máy chủ thất bại.",
   "error.remote.sessionNotActive": "Phiên từ xa không hoạt động.",
   "error.remote.accountSessionEnded": "Phiên tài khoản đã kết thúc.",
   "error.remote.hostOffline": "Máy host đang ngoại tuyến.",
+  "error.remote.ownerSignedOutHere":
+    "Máy chủ này nằm trên máy tính này. Nó chỉ chạy khi tài khoản chủ sở hữu đang đăng nhập OpenBot tại đây. Hãy đăng nhập bằng tài khoản chủ sở hữu để mở.",
   "error.remote.sessionEnded": "Phiên từ xa đã kết thúc.",
   "error.remote.ticketInvalidOrExpired": "Vé kết nối từ xa không hợp lệ hoặc đã hết hạn.",
   "error.remote.signalInvalidMessage": "Signal trả về thông điệp không hợp lệ.",
@@ -225,6 +233,8 @@ export const messages = {
   "error.remote.hostRefused": "Máy host đã từ chối yêu cầu ({status}).",
   "error.remote.formUnavailable": "Biểu mẫu này không còn khả dụng.",
   "error.remote.hostedServerRemoval": "Hãy dùng mục Thanh toán để xóa máy chủ do OpenBot lưu trữ.",
+  "error.remote.hostInUseElsewhere":
+    "Một bản OpenBot khác đang dùng máy chủ này. Hãy thoát OpenBot trên máy tính kia, hoặc thử lại sau 10 phút.",
   "error.remote.hostRemoved": "Chủ sở hữu đã gỡ máy chủ này khỏi tài khoản.",
   "error.remote.ownerTransferSelf": "Bạn đã là chủ sở hữu máy chủ này. Hãy nhập email của chủ sở hữu mới.",
   "error.remote.ownerTransferHosted": "Máy chủ do OpenBot lưu trữ không thể đổi chủ sở hữu.",
@@ -237,6 +247,8 @@ export const messages = {
   "error.remote.serverNotLoaded": "OpenBot không thể tải máy chủ. Hãy thử lại.",
   "error.remote.localServerNotStarted":
     "Máy chủ trên máy tính này chưa khởi động được. Hãy thử lại. Nếu vẫn không khởi động, hãy khởi động lại OpenBot trên máy tính này.",
+  "error.remote.localServerDatabaseDamaged":
+    "Dữ liệu của máy chủ này bị hỏng nên máy chủ không khởi động được. OpenBot không thay đổi hay xóa dữ liệu. Các máy chủ khác của bạn vẫn hoạt động. Hãy chọn Trợ giúp > Báo cáo sự cố để được hỗ trợ.",
   "error.remote.restoreConflict":
     "Một số tệp máy chủ bị thiếu hoặc đã thay đổi. OpenBot không thể khôi phục máy chủ một cách an toàn.",
   "error.remote.localServerShared":

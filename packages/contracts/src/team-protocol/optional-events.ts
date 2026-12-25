@@ -1,13 +1,21 @@
+import type { RoutineReportTarget } from "../ipc-agent-events";
 import { type AgentAccessEvent, agentAccessEvent } from "./agent-access-v1";
 import { type AgentColorsEvent, agentColorsEvent } from "./agent-colors-v1";
 import { type AgentHiddenEvent, agentHiddenEvent } from "./agent-hidden-v1";
 import { type AgentNotificationLevelsEvent, agentNotificationLevelsEvent } from "./agent-notification-levels-v1";
 import { type AgentSessionSettingsEvent, agentSessionSettingsEvent } from "./agent-session-settings-v1";
+import {
+  type AgentTaskConversationChangeEvent,
+  agentTaskConversationChangeEvent,
+  splitAgentTaskConversationChange,
+} from "./agent-task-conversation-changes-v1";
+import { type AgentTaskStepEvent, agentTaskStepEvent } from "./agent-task-steps-v1";
 import { withAgentTaskEventUiBlocks } from "./agent-task-ui-blocks-v1";
 import { type AgentTasksEvent, agentTasksEvent } from "./agent-tasks-v1";
 import { type AgentThreadReadsEvent, agentThreadReadsEvent } from "./agent-thread-reads-events-v1";
 import { type AgentThreadRequestsEvent, agentThreadRequestsEvent } from "./agent-thread-requests-events-v1";
 import { type AgentVoicesEvent, agentVoicesEvent } from "./agent-voices-v1";
+import { type AgentWaitsInvalidatedEvent, agentWaitsInvalidatedEvent } from "./agent-waits-events-v1";
 import { type BrowserElementNotesEvent, browserElementNotesEvent } from "./browser-element-notes-v1";
 import { type BrowserHttpSignInEvent, browserHttpSignInEvent } from "./browser-http-sign-in-v1";
 import { type BrowserPageStateEvent, browserPageStateEvent } from "./browser-page-state-v1";
@@ -49,6 +57,7 @@ import { type PromptSuggestionEvent, promptSuggestionEvent } from "./prompt-sugg
 import { type ProviderAccountsEvent, providerAccountsEvent } from "./provider-accounts-events-v1";
 import { type QuietTurnCompletedEvent, quietTurnEvent } from "./quiet-turn-v1";
 import { type RemoteChatContentEvent, remoteChatContentEvent } from "./remote-chat-content-v1";
+import { routineCardTaskEvent, withRoutineCardThreadEvent } from "./routine-cards-v1";
 import { type RoutineFlowsEvent, routineFlowsEvent } from "./routine-flows-v1";
 import {
   type RoutineThreadTurnCompletedEvent,
@@ -87,6 +96,9 @@ export type OptionalTeamEvent =
   | BrowserProfilesEvent
   | BrowserUserControlEvent
   | AgentTasksEvent
+  | AgentTaskConversationChangeEvent
+  | AgentTaskStepEvent
+  | AgentWaitsInvalidatedEvent
   | ChannelEvent
   | DashboardEvent
   | DashboardPagesEvent
@@ -110,7 +122,7 @@ export type OptionalTeamEvent =
   | SkillsEvent
   | QuietTurnCompletedEvent
   | UserAnswerTurnCompletedEvent
-  | RoutineThreadTurnCompletedEvent
+  | (RoutineThreadTurnCompletedEvent & { routineReport?: RoutineReportTarget })
   | RoutineFlowsEvent
   | UsageCreditsEvent
   | VaultEvent
@@ -124,12 +136,19 @@ export type OptionalTeamEvent =
   | EmailTemplatesEvent;
 
 export interface OptionalTeamEventOptions {
+  routineCards?: boolean;
   agentTaskUiBlocks?: boolean;
   promptMultiSelect?: boolean;
   deltaItemType?: boolean;
 }
 
 export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOptions): OptionalTeamEvent | null {
+  const changed = splitAgentTaskConversationChange(value);
+  if (changed) {
+    const conversation = optionalTeamEvent(changed.conversation, options);
+    if (conversation?.type !== "agent-task-conversation") throw new Error("Invalid agent task conversation change.");
+    return agentTaskConversationChangeEvent(conversation, changed.change);
+  }
   const event =
     agentAccessEvent(value) ??
     agentColorsEvent(value) ??
@@ -148,7 +167,9 @@ export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOpt
     browserPermissionsEvent(value) ??
     browserProfilesEvent(value) ??
     browserUserControlEvent(value) ??
-    agentTasksEvent(value) ??
+    (options?.routineCards ? routineCardTaskEvent(value) : agentTasksEvent(value)) ??
+    agentTaskStepEvent(value) ??
+    agentWaitsInvalidatedEvent(value) ??
     channelEvent(value) ??
     dashboardEvent(value) ??
     dashboardPagesEvent(value) ??
@@ -186,7 +207,9 @@ export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOpt
     emailEvent(value) ??
     emailSyncEvent(value) ??
     emailTemplatesEvent(value);
-  const withBlocks = event && options?.agentTaskUiBlocks ? withAgentTaskEventUiBlocks(event, value) : event;
+  const withThreads = event && options?.routineCards ? withRoutineCardThreadEvent(event, value) : event;
+  const withBlocks =
+    withThreads && options?.agentTaskUiBlocks ? withAgentTaskEventUiBlocks(withThreads, value) : withThreads;
   const withMultiSelect =
     withBlocks && options?.promptMultiSelect ? withAgentTaskEventPromptMultiSelect(withBlocks, value) : withBlocks;
   return withMultiSelect && options?.deltaItemType
@@ -197,7 +220,11 @@ export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOpt
 export function optionalTeamEventToCurrent(event: OptionalTeamEvent) {
   if (event.type === "sidebar-folders-changed")
     return { type: "sidebar-layout-changed" as const, layout: event.layout };
-  if (event.type === "routine-thread-turn-completed") return routineThreadTurnToCurrent(event);
+  if (event.type === "routine-thread-turn-completed") {
+    const current = routineThreadTurnToCurrent(event);
+    if (event.routineReport) current.turn.routineReport = event.routineReport;
+    return current;
+  }
   if (event.type === "user-answer-turn-completed") return userAnswerTurnToCurrent(event);
   return event.type === "quiet-turn-completed"
     ? { ...event, type: "turn-completed" as const, quiet: true as const }

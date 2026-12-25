@@ -9,8 +9,7 @@ export const messages = {
   "mcp.connect.getKey": "Lấy khóa",
   "mcp.connect.useKey": "Dùng khóa API thay thế",
   "mcp.connect.useSignIn": "Đăng nhập thay thế",
-  "mcp.connect.keyDescription":
-    "Dán thông tin xác thực từ tài khoản {name} của bạn. OpenBot dùng nó để kết nối và lưu giữ trên {host}.",
+  "mcp.connect.keyDescription": "Dán thông tin xác thực của {name}. OpenBot dùng nó để kết nối và lưu giữ trên {host}.",
   "mcp.connect.thisComputer": "máy tính này",
   "mcp.connect.noCredentialDescription":
     "{name} không yêu cầu thông tin xác thực. OpenBot kết nối một lần để xem các công cụ được cung cấp.",
@@ -30,6 +29,7 @@ export const messages = {
   "mcp.signIn.pageDescription": "Trang này đang mở trong trình duyệt trên {host}. Hãy đăng nhập tại đây.",
   "mcp.signIn.copyHint": "Nếu trang không tải được, hãy sao chép liên kết và mở trong trình duyệt khác.",
   "mcp.signIn.copyLink": "Sao chép liên kết",
+  "mcp.signIn.otherDevice": "Bạn đã đăng nhập trên thiết bị khác?",
   "mcp.signIn.pasteHint":
     "Nếu bạn đăng nhập trên thiết bị khác, hãy sao chép địa chỉ mà trình duyệt trên thiết bị đó hiển thị ở bước cuối và dán vào đây.",
   "mcp.test.connected": { other: "Đã kết nối · {count} công cụ" },
@@ -49,7 +49,7 @@ export const messages = {
   "mcp.status.didNotStart": "Chưa khởi chạy",
   "mcp.status.unreachable": "Không thể kết nối",
   "mcp.server.providerLimitNote":
-    "Chỉ Claude và Codex: máy chủ có thư mục làm việc sẽ không được cấp cho các nhà cung cấp khác.",
+    "Một số nhà cung cấp không nhận máy chủ này vì không khởi động được máy chủ trong một thư mục làm việc.",
   "mcp.server.runtimeDownloading":
     "Đang tải xuống runtime dùng để khởi chạy máy chủ STDIO. Máy chủ có thể chưa khởi chạy cho đến khi tải xong.",
   "mcp.server.runtimeDownloadingProgress":
@@ -87,7 +87,7 @@ export const messages = {
   "mcp.panel.removePassthroughVariable": "Gỡ biến chuyển tiếp {position}",
   "mcp.panel.workingDirectory": "Thư mục làm việc",
   "mcp.panel.workingDirectoryDescription":
-    "Các agent Claude, Codex và bước kiểm tra kết nối sẽ khởi chạy máy chủ tại đây. Để trống nếu muốn cấp máy chủ này cho mọi nhà cung cấp: các nhà cung cấp khác không đặt được thư mục nên sẽ bỏ qua máy chủ có chỉ định thư mục.",
+    "Các agent và bước kiểm tra kết nối sẽ khởi động máy chủ tại đây. Để trống nếu muốn cấp máy chủ này cho mọi nhà cung cấp: một số nhà cung cấp không đặt được thư mục nên sẽ bỏ qua máy chủ có chỉ định thư mục.",
   "mcp.panel.endpointTitle": "Endpoint",
   "mcp.panel.endpointDescription": "Mọi nhà cung cấp đều có thể dùng máy chủ MCP qua HTTP.",
   "mcp.panel.serverUrl": "URL máy chủ",
@@ -105,14 +105,22 @@ export const messages = {
   "mcp.panel.notTested": "Chưa kiểm tra.",
   "mcp.panel.signIn": "Đăng nhập",
   "mcp.panel.signOut": "Đăng xuất",
+  "mcp.panel.alreadySignedIn": "OpenBot đã đăng nhập vào {name}. Để đăng nhập lại, hãy chọn Đăng xuất rồi Đăng nhập.",
   "mcp.panel.cancelSignIn": "Hủy đăng nhập",
   "mcp.panel.useAddress": "Dùng địa chỉ này",
   "mcp.panel.signInTo": "Đăng nhập vào {name}",
   "mcp.panel.noSignInNeeded": "{name} không cần đăng nhập và có thể hoạt động ngay.",
+  "mcp.panel.signInAppNeeded":
+    "Máy chủ đăng nhập không thể đăng ký OpenBot làm ứng dụng. Để đăng nhập, hãy thêm ứng dụng đăng nhập trong mục Ứng dụng đăng nhập.",
+  "mcp.panel.signInAppNeededTools": {
+    other:
+      "Máy chủ có phản hồi và có {count} công cụ. Máy chủ đăng nhập của nó không thể đăng ký OpenBot làm ứng dụng. Để đăng nhập, hãy thêm ứng dụng đăng nhập trong mục Ứng dụng đăng nhập.",
+  },
   "mcp.panel.signInWaiting": {
     other: "Hoàn tất đăng nhập trong trình duyệt của bạn. OpenBot ngừng chờ sau {count} phút.",
   },
   "mcp.panel.signInWaitingOn": { other: "Đang mở trang đăng nhập trên {host}. OpenBot ngừng chờ sau {count} phút." },
+  "mcp.panel.addSignInApp": "Thêm ứng dụng đăng nhập",
   "mcp.panel.appTitle": "Ứng dụng đăng nhập",
   "mcp.panel.appDescription":
     "Dùng ứng dụng OAuth bạn đã đăng ký với nhà cung cấp máy chủ. OpenBot sẽ dùng ứng dụng này khi máy chủ không thể tự đăng ký OpenBot. Để trống để OpenBot tự đăng ký.",
@@ -153,4 +161,22 @@ export const messages = {
   "mcp.signIn.relaySend": "Gửi",
   "mcp.panel.callbackUrlRelayed":
     "Trang đăng nhập mở trong trình duyệt của bạn và OpenBot trên máy tính sẽ gửi phiên đăng nhập tới {host}. Hãy thêm chính xác URL này vào danh sách URL chuyển hướng được phép của ứng dụng.",
+  "mcp.installLink.title": "Thêm máy chủ MCP từ liên kết",
+  "mcp.installLink.refusedTitle": "OpenBot không thể dùng liên kết MCP này",
+  "mcp.installLink.description":
+    "Một ứng dụng bên ngoài OpenBot đã gửi liên kết này. OpenBot điền sẵn biểu mẫu và không lưu gì cho đến khi bạn kiểm tra các giá trị rồi chọn Lưu.",
+  "mcp.installLink.noServer":
+    "Bạn không thể thêm máy chủ MCP trên các máy chủ OpenBot của mình. Hãy nhờ quản trị viên của máy chủ cấp quyền.",
+  "mcp.installLink.server": "Máy chủ cần thêm vào",
+  "mcp.installLink.noticeTitle": "Các giá trị này lấy từ một liên kết",
+  "mcp.installLink.notice":
+    "Một ứng dụng bên ngoài OpenBot đã gửi tên và địa chỉ này. Hãy kiểm tra trước khi lưu. Chỉ thêm những máy chủ bạn tin cậy.",
+  "mcp.installLink.refused.config": "Liên kết bị hỏng hoặc không đầy đủ.",
+  "mcp.installLink.refused.name": "Tên trong liên kết bị thiếu, quá dài hoặc OpenBot đã dùng tên đó.",
+  "mcp.installLink.refused.stdio":
+    "Liên kết yêu cầu OpenBot chạy một lệnh. OpenBot chỉ thêm máy chủ MCP qua HTTP từ liên kết.",
+  "mcp.installLink.refused.transport": "Máy chủ dùng SSE. OpenBot chỉ kết nối tới máy chủ MCP Streamable HTTP.",
+  "mcp.installLink.refused.credentials":
+    "Liên kết chứa header hoặc biến môi trường. OpenBot không nhận khóa từ liên kết. Máy chủ phải dùng cách đăng nhập.",
+  "mcp.installLink.refused.url": "Địa chỉ máy chủ trong liên kết không phải địa chỉ http hoặc https hợp lệ.",
 } as const satisfies PartialTranslation<typeof source>;

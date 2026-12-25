@@ -39,7 +39,11 @@ const APPS_ROWS =
   "Writes Apps D1 rows from host rows. Before write mode, read the host rows first, then write the ids to Apps D1.";
 
 export const HOST_D1_KEPT_STATEMENTS: readonly HostD1KeptStatement[] = [
-  { key: "src/server/auth-event-push.ts#statement:14c2da4a20d3", reason: AUTH_EVENTS },
+  {
+    key: "src/server/auth-event-push.ts#statement:14c2da4a20d3",
+    reason: AUTH_EVENTS,
+    writeModeTest: ACCOUNT_REVOKE_SWEEP_TEST,
+  },
   {
     key: "src/server/auth-event-push.ts#batch:5cb8e056bd8b",
     reason: ACCOUNT_REVOKE,
@@ -62,7 +66,7 @@ export const HOST_D1_KEPT_STATEMENTS: readonly HostD1KeptStatement[] = [
     writeModeTest: MOBILE_REVOKE_ORDER_TEST,
   },
   {
-    key: "src/server/d1-auth-repository.ts#batch:93c2ffa9163d",
+    key: "src/server/d1-auth-repository.ts#batch:c55bfc2924c9",
     reason: CLOSE_ACCOUNT,
     writeModeTest: MOBILE_REVOKE_ORDER_TEST,
   },
@@ -117,7 +121,7 @@ export const HOST_D1_KEPT_STATEMENTS: readonly HostD1KeptStatement[] = [
     writeModeTest: TRUTH_COPY_TEST,
   },
   {
-    key: "src/server/hosted-server-service.ts#batch:6c966d45d35e",
+    key: "src/server/hosted-server-service.ts#batch:819834fae364",
     reason: MAIN_GUARD,
     writeModeTest: MAIN_GUARD_TEST,
   },

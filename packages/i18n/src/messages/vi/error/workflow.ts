@@ -36,6 +36,9 @@ export const messages = {
     "Một bước trước bước này đã thất bại hoặc bị dừng ở lần chạy trước. Hãy chạy lại bước đó trước.",
   "error.workflow.checkInvalid": "Điều kiện kiểm tra của bước này không hợp lệ. Hãy sửa lại rồi chạy lại bước.",
   "error.workflow.modelFailed": "Mô hình không thể trả lời. Hãy chạy lại bước.",
+  "error.workflow.modelNoAnswer":
+    "Mô hình không đưa ra câu trả lời dùng được. Hãy chọn mô hình khác, hoặc chạy lại bước này.",
+  "error.workflow.modelStopped": "Mô hình đã dừng trước khi trả lời. Hãy chạy lại bước này, hoặc chọn mô hình khác.",
   "error.workflow.modelTimedOut":
     "Mô hình không trả lời kịp thời. Hãy chọn mức suy luận thấp hơn hoặc mô hình nhanh hơn cho bước này, rồi chạy lại.",
   "error.workflow.modelToolUse":
@@ -45,6 +48,8 @@ export const messages = {
   "error.workflow.modelImageType":
     "Bước mô hình chỉ đọc được ảnh PNG, JPEG, GIF và WebP. Hãy kết nối ảnh thuộc một trong các định dạng này.",
   "error.workflow.modelUnavailable": "Mô hình của bước này không khả dụng. Hãy chọn mô hình khác cho bước này.",
+  "error.workflow.providerNoSteps":
+    "{provider} không chạy được các bước của quy trình. Hãy chọn mô hình của nhà cung cấp khác cho bước này.",
   "error.workflow.providerBusy": "Nhà cung cấp đang bận. Hãy đợi vài phút rồi chạy lại bước.",
   "error.workflow.providerOffline":
     "OpenBot không thể kết nối tới nhà cung cấp. Hãy kiểm tra kết nối mạng rồi chạy lại bước.",
@@ -157,6 +162,8 @@ export const messages = {
     "Mô hình Higgsfield này cần gói cước Higgsfield. Hãy đăng ký gói tại higgsfield.ai/pricing hoặc chọn mô hình khác.",
   "error.workflow.higgsfieldBlocked":
     "Higgsfield không tạo tệp vì bộ kiểm duyệt nội dung đã chặn. Hãy sửa prompt hoặc hình ảnh đầu vào, rồi chạy lại bước.",
+  "error.workflow.higgsfieldFramesWithReferences":
+    "Mô hình Higgsfield này không dùng được khung hình đầu hoặc cuối cùng lúc với tư liệu tham khảo. Hãy gỡ khung hình hoặc tư liệu tham khảo, rồi chạy lại bước này.",
   "error.workflow.higgsfieldFailed": "Higgsfield không thể tạo tệp: {reason}",
   "error.workflow.higgsfieldTimeout":
     "Higgsfield không hoàn tất tệp kịp thời. Hãy kiểm tra lịch sử trên higgsfield.ai trước khi chạy lại bước.",

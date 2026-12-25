@@ -10,7 +10,13 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
 import type { DynamicToolCallParams } from "../protocol";
-import { agentReasoningEffort, requestedRuntime, requestedToolModel, requireRunnableChange } from "./model-tools";
+import {
+  agentReasoningEffort,
+  type HiddenModels,
+  requestedRuntime,
+  requestedToolModel,
+  requireRunnableChange,
+} from "./model-tools";
 import type { OpenBotToolRouterHooks } from "./openbot-tool-router";
 import {
   profileToolErrorMessage,
@@ -50,11 +56,13 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       OpenBotToolRouterHooks,
       | "listAgents"
       | "listModels"
+      | "hiddenModels"
       | "agentModels"
       | "poolModel"
       | "providerAccounts"
       | "providerStatuses"
       | "getModelProfile"
+      | "customEndpoints"
       | "updateAgent"
       | "redactMcp"
     >,
@@ -62,6 +70,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
     const { agentIds, provider, model, reasoningEffort, modelProfileId, access, computerUse, notifications } =
       updateAgentsToolSchema.parse(params.arguments, { reportInput: true });
     const runtimeRequest = { provider, model, reasoningEffort };
+    const hiddenModels: HiddenModels = (id) => hooks.hiddenModels?.(id);
     if (
       [provider, model, reasoningEffort, modelProfileId, access, computerUse, notifications].every(
         (value) => value === undefined,
@@ -79,7 +88,13 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       const accountOnly = AGENT_PROVIDERS.flatMap((id) =>
         (hooks.providerAccounts(id) ?? []).flatMap((account) => account.models ?? []),
       );
-      requestedToolModel(runtimeRequest, [...hooks.listModels(), ...accountOnly], hooks.providerStatuses());
+      requestedToolModel(
+        runtimeRequest,
+        [...hooks.listModels(), ...accountOnly],
+        hooks.providerStatuses(),
+        hiddenModels,
+        () => hooks.customEndpoints(),
+      );
     }
     const failed = (agentId: string, message: string): AgentResult => ({ agentId, ok: false, error: message });
     const failure = (agentId: string, cause: unknown) =>
@@ -105,7 +120,14 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
         const poolModel = model === undefined ? undefined : hooks.poolModel?.(ownProvider, model);
         const statuses = hooks.providerStatuses();
         const runtime = yield* toolStep(() =>
-          requestedRuntime(target, runtimeRequest, poolModel ? [...models, poolModel] : models, statuses),
+          requestedRuntime(
+            target,
+            runtimeRequest,
+            poolModel ? [...models, poolModel] : models,
+            statuses,
+            hiddenModels,
+            () => hooks.customEndpoints(),
+          ),
         );
         yield* toolStep(() => requireRunnableChange(target, runtime, statuses));
         const updated = yield* hooks.updateAgent(

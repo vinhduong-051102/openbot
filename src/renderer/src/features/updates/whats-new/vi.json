@@ -1,5 +1,286 @@
 [
   {
+    "version": "0.96.3",
+    "date": "2026-12-24",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.3 để dùng các tính năng và bản sửa lỗi mới của máy chủ."],
+    "groups": [
+      {
+        "type": "changed",
+        "items": ["Tệp mà agent đính kèm vào câu trả lời giờ hiện bên dưới văn bản. Trước đây, chúng hiện ở phía trên."]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Ảnh trong đoạn chat, ảnh agent và logo máy chủ hiện lại sau khi OpenBot khởi động. Trước đây, chúng có thể bị thiếu cho đến khi cửa sổ tải lại.",
+          "Tin nhắn bạn gửi đúng lúc một agent Claude làm xong giờ sẽ nhận được câu trả lời. Trước đây, tin nhắn có thể hiện là đã gửi mà không có câu trả lời.",
+          "Agent lại đọc được Apple Calendar trên máy Mac có nhiều lịch. macOS hỏi một lần xem OpenBot có được dùng lịch của bạn không: hãy cho phép toàn quyền truy cập.",
+          "Agent nhập đúng giá trị vào các trường ngày, giờ và màu trên trang web. Trước đây, agent có thể nhập sai ngày rồi làm tiếp."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.2",
+    "date": "2026-12-24",
+    "notices": [
+      "Hãy cập nhật máy chủ đã tham gia lên 0.96.2 để dùng các tính năng và bản sửa lỗi mới của máy chủ.",
+      "Hãy đăng nhập Mistral thêm một lần nữa trên mỗi máy Mac chạy agent Mistral. Sau đó, các agent ở chế độ \"Chỉ trong workspace\" sẽ giữ được phiên đăng nhập.",
+      "Thư mục của một kênh giờ chỉ áp dụng trong kênh đó. Nếu agent cũng cần thư mục này trong đoạn chat riêng, hãy thêm thư mục trong cài đặt của agent > Thư mục."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Lưu trữ các luồng cũ của agent chỉ trong một bước. Mở danh sách luồng và chọn \"Lưu trữ các luồng đã xong\". Hoàn tác sẽ mở lại chúng.",
+          "Tự động thêm một kỹ năng vào mỗi agent mới. Trong Kho tiện ích, mở một kỹ năng, chọn \"Thêm vào agent\" và bật \"Thêm cả vào agent mới\".",
+          "Đặt ngôn ngữ nhận dạng giọng nói trên máy chủ đã tham gia. Mở Cài đặt máy chủ > Mặc định của agent > Nhận dạng giọng nói."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Các đoạn chat dài phản hồi nhanh hơn khi bạn gõ và khi có tin nhắn đến. Lần khởi động đầu tiên sau bản cập nhật này có thể lâu hơn vài giây.",
+          "Agent có thể mở trang trong Chrome của chính bạn khi bạn yêu cầu trong ứng dụng. Tiện ích mở rộng OpenBot phải được kết nối và bật \"Chia sẻ thẻ trình duyệt\"."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Tệp vượt giới hạn đính kèm giờ hiện thành thẻ đỏ trong ô nhập tin nhắn. Trước đây, OpenBot có thể gửi tin nhắn của bạn mà thiếu tệp đó.",
+          "Nút Dừng hiện ngay khi agent bắt đầu làm việc trở lại. Trước đây, việc này có thể mất tới 30 giây.",
+          "Khi bạn thay khóa API hoặc mật khẩu cho một agent, giá trị mới được giữ lại. Trước đây, giá trị cũ có thể quay trở lại.",
+          "Agent ChatGPT vẫn làm việc tiếp sau khi mô hình từ chối một ảnh.",
+          "OpenBot giữ lại những lời cuối của bạn khi bạn kết thúc cuộc trò chuyện bằng giọng nói.",
+          "\"Làm mới mức sử dụng\" lấy số liệu mới từ nhà cung cấp. Trước đây, nó có thể hiện cùng một số liệu trong tối đa 4 phút.",
+          "Trên máy Mac, lệnh của agent có thể xin quyền dùng camera. Máy Mac hỏi bạn một lần."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.1",
+    "date": "2026-12-24",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dùng luồng trong kênh. Chọn \"Luồng mới\" trong menu kênh. Các agent có thể làm việc trong nhiều luồng cùng lúc và mỗi luồng giữ tin nhắn riêng.",
+          "Xem những gì agent lưu trong bảng. Mở Bảng dữ liệu từ mục Thêm ở thanh bên trái để tìm kiếm, sắp xếp và lọc bản ghi, hoặc xuất ra tệp CSV.",
+          "Chọn mô hình cho từng tác vụ định kỳ của agent. Mở tác vụ định kỳ và dùng mục Mô hình.",
+          "Bắt đầu cuộc trò chuyện bằng giọng nói trong một luồng. Nút giọng nói nằm trong ô nhập tin nhắn của luồng sau tin nhắn đầu tiên.",
+          "Chạy bước agent của quy trình trong luồng riêng. Chọn bước đó và nhấn \"Chạy trong luồng riêng\". Khi đó bạn vẫn nhắn được cho agent trong đoạn chat chính trong lúc bước đang chạy.",
+          "Xóa các tệp đã tải xuống của một nhà cung cấp trên máy chủ đã tham gia để giải phóng dung lượng. Tắt nhà cung cấp trong Cài đặt máy chủ > Nhà cung cấp, rồi chọn \"Xóa\"."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Các đoạn chat dài và kênh đông việc chạy nhanh hơn. OpenBot cũng dùng ít bộ nhớ hơn.",
+          "Muse giờ có tên là Muse Code, đúng tên mà Meta dùng. Khi bạn kết nối, OpenBot cho biết bạn cần gói hoặc khóa Meta nào.",
+          "Cuộc trò chuyện bằng giọng nói của đoạn chat chính kết thúc khi bạn mở một luồng thay vào chỗ đó. Trước đây, OpenBot vẫn tiếp tục gửi lời nói của bạn tới đoạn chat chính."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Cửa sổ OpenBot không còn dừng và tải lại liên tục. Lỗi này có thể xảy ra từ phiên bản 0.93.0.",
+          "Trên máy Mac, OpenBot không còn bị treo khi agent chọn một mục trong danh sách trên trang web.",
+          "Khi tin nhắn không gửi được, nút X chuyển văn bản và tệp của tin nhắn về lại ô nhập. Trước đây, chúng bị xóa.",
+          "Agent cũng tìm được các phần cũ hơn của đoạn chat dài. Trước đây, agent có thể nói rằng bạn chưa từng bàn về một chủ đề.",
+          "Máy chủ kết nối lại khoảng một phút sau khi có internet trở lại. Trước đây, việc này có thể mất 10 phút.",
+          "Trong cuộc gọi thoại trực tiếp Gemini, bạn nghe được toàn bộ câu trả lời khi agent làm xong việc. Trước đây, bạn có thể chỉ nghe được câu trả lời dang dở.",
+          "Chủ sở hữu có thể chọn ai được điều khiển máy tính của từng máy chủ. Mở Cài đặt máy chủ > Màn hình từ xa."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.0",
+    "date": "2026-12-24",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Tự tạo ứng dụng hoặc trò chơi trong App Studio. Hãy nói điều bạn muốn, chơi thử ngay và chia sẻ bằng một liên kết. App Studio đang ở giai đoạn thử nghiệm.",
+          "Đặt giới hạn cho mỗi lần thanh toán và mỗi ngày với thẻ đã lưu trong Cài đặt máy chủ > Kho bảo mật. Khi đó agent thanh toán trên các trang web đã duyệt mà không hỏi, trong các giới hạn này.",
+          "Cho Chủ động kiểm tra lịch của bạn. Kết nối Google Calendar hoặc Outlook Calendar trong Ứng dụng, rồi bật \"Kiểm tra các cuộc họp trong lịch\" trong Cài đặt > Chủ động > Nguồn.",
+          "Chọn agent nào được dùng GitHub. Mở Kho tiện ích > Ứng dụng > GitHub > Agent.",
+          "Tự động dọn dữ liệu cũ. Bật \"Tự động dọn dẹp\" trong Cài đặt máy chủ > Lưu trữ. Tính năng này tắt cho đến khi bạn bật.",
+          "Kết thúc cuộc trò chuyện bằng giọng nói bằng chính lời nói. Hãy nói \"bye\" hoặc \"hang up\"."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Thẻ đã lưu không có giới hạn giờ sẽ hỏi bạn trước mỗi lần thanh toán. Trước đây, agent có thể dùng lại thẻ trên trang web đã duyệt mà không hỏi.",
+          "Khi bạn xóa một agent, OpenBot cũng xóa lịch sử chat mà Claude, Pi và OpenCode lưu cho agent đó.",
+          "OpenBot khởi động nhanh hơn và có hiệu ứng khởi động mới. Bạn có thể tắt hiệu ứng trong Cài đặt > Giao diện.",
+          "Các thẻ trong đoạn chat có chung một thiết kế. Thẻ đã trả lời thu gọn thành một dòng ngắn kèm câu trả lời của bạn.",
+          "Agent có thể tải tệp lớn hơn 100 MB lên trang web trong trình duyệt, chẳng hạn một video dài."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Trên máy Mac sắp hết bộ nhớ, tin nhắn mới gửi agent giờ sẽ chờ trong hàng đợi. Trước đây, các agent có thể dùng hết bộ nhớ cho đến khi máy Mac bị treo.",
+          "Lần chạy tác vụ định kỳ không còn bị mất khi cơ sở dữ liệu OpenBot đang bận.",
+          "Đoạn chat OpenCode không còn báo lỗi ở mọi tin nhắn sau khi nhà cung cấp mô hình từ chối một tin nhắn.",
+          "Một nhà cung cấp tùy chỉnh bị hỏng không còn làm ẩn mọi nhà cung cấp tùy chỉnh khác của bạn.",
+          "Khi bạn chọn \"Từ chối\" trên thẻ phê duyệt, agent không còn tự bắt đầu lại.",
+          "Bạn có thể tải tệp của mình lên trang web trong trình duyệt của máy chủ.",
+          "Mã đăng nhập qua email giờ có hiệu lực 60 phút. Trước đây, mã hết hiệu lực sau 10 phút."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.95.0",
+    "date": "2026-12-22",
+    "notices": [
+      "Hãy cập nhật máy chủ đã tham gia lên 0.95.0 để dùng các tính năng và bản sửa lỗi mới của máy chủ.",
+      "Các agent Claude của bạn có thể dừng sau bản cập nhật này nếu phiên đăng nhập Claude đã hết hạn và chúng đang dùng khóa API bạn đã lưu. Để tiếp tục, hãy mở Cài đặt máy chủ > Nhà cung cấp > Claude và chọn \"Đăng nhập lại\"."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Đặt mô hình và mức suy luận của mọi agent trên một trang. Mở Cài đặt máy chủ > Mặc định của agent > Mô hình và mức suy luận. \"Hoàn tác\" sẽ đưa các mô hình cũ trở lại.",
+          "Thiết lập OpenBot trên máy tính mới qua một đoạn chat ngắn. Dùng gói AI của bạn hoặc một mô hình miễn phí, chọn việc bạn cần làm và nhận ba agent phù hợp.",
+          "Cho agent tự giải CAPTCHA của một trang web. OpenBot hỏi bạn trước và bạn có thể ngừng việc này trong cài đặt của agent.",
+          "Xem ổ đĩa máy chủ đã đầy đến đâu ngay trên thanh trang. Nhấn vào biểu tượng ổ đĩa để mở Cài đặt máy chủ > Lưu trữ.",
+          "Kết nối Paper Cloud trong Kho tiện ích. Bạn đăng nhập bằng trình duyệt và không cần Paper Desktop."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Agent Claude mới dùng Claude Sonnet 5.6. Các agent bạn đang có vẫn giữ mô hình của mình.",
+          "Claude Opus 5.6 và Claude Sonnet 5.6 bắt đầu ở mức suy luận Trung bình. Agent đã đặt mức suy luận sẽ giữ nguyên mức đó.",
+          "OpenBot dùng ít CPU hơn khi bạn không sử dụng và giảm khoảng 70 MB bộ nhớ."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "OpenBot không còn tự đóng ngay sau mỗi lần khởi động khi đoạn chat Codex hoặc Claude có một lượt rất lớn.",
+          "Kênh mở lại được khi ứng dụng không đọc được một tin nhắn trong đó. Trước đây, một tin nhắn như vậy còn có thể làm dừng mọi agent sau khi khởi động lại.",
+          "Agent không còn dùng khóa API Anthropic của bạn mà không cảnh báo khi phiên đăng nhập Claude hết hạn.",
+          "Tệp video hoặc âm thanh trong đoạn chat vẫn phát tiếp trong lúc agent làm việc.",
+          "Tác vụ định kỳ đã tạm dừng không còn bắt đầu các lần chạy đang chờ trong hàng đợi.",
+          "/compact và các lệnh kỹ năng của bạn hoạt động trở lại trong đoạn chat Claude Code.",
+          "Đọc chính tả không còn làm mất bản ghi âm khi chép lời thất bại. Nhấn \"Thử lại\" để dùng lại chính bản ghi đó.",
+          "Tiện ích mở rộng Chrome hiện thẻ khi agent xin bạn phê duyệt. Bạn có thể cho phép hoặc từ chối ngay trong bảng bên."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.94.1",
+    "date": "2026-12-22",
+    "notices": [],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dừng việc chạy nền của agent Claude. Nhấn \"Dừng việc chạy nền\" ở dòng cho biết agent đang chờ việc đó. Agent vẫn giữ đoạn chat.",
+          "Xem tiến độ và thời gian còn lại khi bạn xuất một máy chủ đã tham gia trong Cài đặt máy chủ > Chuyển dữ liệu.",
+          "Viết và gửi tin nhắn trong lúc mô hình giọng nói đang tải xuống. Bạn cũng có thể hủy nhập bằng giọng nói."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Agent hiện chi phí và chờ bạn đồng ý trước khi dùng tín dụng của bạn trong ứng dụng đã kết nối, chẳng hạn Higgsfield. Đây không phải là giới hạn chi tiêu.",
+          "Excalidraw không còn trong danh mục Ứng dụng. Agent giờ vẽ sơ đồ mà bạn xem được ngay trong đoạn chat. Nếu bạn đã cài Excalidraw, ứng dụng vẫn nằm trong danh sách của bạn.",
+          "Quy trình Telegram có nội dung ở mục \"Nội dung chứa\" giờ cũng khởi chạy từ đoạn chat trực tiếp với bot."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Trang Lịch không còn làm ứng dụng dừng khi máy chủ có nhiều lần chạy tác vụ định kỳ.",
+          "Tệp trong bản nháp không còn biến mất khi cửa sổ tải lại hoặc ứng dụng khởi động lại.",
+          "Máy chủ thuê không còn khởi động lại liên tục khi agent để lại các tệp tạm lớn.",
+          "Việc chuyển dữ liệu và gửi tệp đính kèm lớn tới máy chủ đã tham gia sẽ tiếp tục từ chỗ dừng khi có kết nối trở lại.",
+          "Các ứng dụng đã kết nối như Gmail, Google Drive và Linear giờ hoạt động được trên mạng chậm.",
+          "Biểu mẫu đăng nhập, thẻ hoặc liên hệ do agent gửi vẫn mở khi bạn viết tin nhắn mới.",
+          "Tin nhắn trong đoạn chat không còn nhảy khi các tin nhắn cũ hơn được tải.",
+          "OpenBot dùng ít CPU và GPU hơn nhiều khi không hoạt động."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.94.0",
+    "date": "2026-12-21",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.94.0 để dùng các tính năng và bản sửa lỗi mới của máy chủ."],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Dùng OpenBot bằng tiếng Indonesia. Chọn Bahasa Indonesia ở mục Ngôn ngữ trong Cài đặt.",
+          "Một agent có thể bắt đầu đoạn chat mới cho agent khác. Bật \"Agent tự mở đoạn chat mới\" trong cài đặt của agent kia."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Các lần chạy tác vụ định kỳ trong đoạn chat gọn hơn. Mỗi lần chạy hiện một dòng và chỉ lần chạy lỗi mới hiện lý do bên dưới.",
+          "Một trang trong đoạn chat không còn thành hình nền chỉ với một lần nhấn. Nhấn \"Thêm thao tác\" trên trang, rồi chọn \"Đặt làm hình nền\"."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "OpenBot khởi động lại được khi có lịch sử tin nhắn rất lớn. Bước kiểm tra cơ sở dữ liệu lúc khởi động cũng nhanh hơn nhiều trên ổ đĩa chậm.",
+          "Lịch lớn không còn làm chậm máy chủ.",
+          "Đoạn chat không còn dừng mãi ở \"Đang suy nghĩ…\" sau khi agent đã làm xong việc.",
+          "Claude nén đoạn chat đúng ở kích thước bạn đặt trong \"Nén gọn đoạn chat ở mức\". Biến môi trường không còn thay thế kích thước đó.",
+          "Mức sử dụng tính cả phần việc của các agent con Codex và Claude.",
+          "Việc chuyển dữ liệu dừng và báo lỗi khi máy chủ không trả lời. Trước đây, thanh tiến độ có thể đứng yên ở cùng một phần trăm tới 40 phút."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.93.0",
+    "date": "2026-12-21",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.93.0 để dùng các tính năng mới của máy chủ."],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Đọc to văn bản đã chọn. Bật trong Cài đặt > Bàn phím, chọn văn bản trong một ứng dụng rồi nhấn biểu tượng loa.",
+          "Agent có thể tham gia cuộc gọi Google Meet. Agent trả lời câu hỏi bằng lời nói, rồi lưu bản chép lời và bản tóm tắt trong một luồng cuộc họp.",
+          "Sửa các ô của tệp Excel trong bảng bên của đoạn chat.",
+          "Đặt giờ kết thúc cho tác vụ định kỳ. Tác vụ dừng vào giờ đó, hoặc khi agent nhận được câu trả lời đang chờ.",
+          "Ghi nhớ của agent có kho lưu trữ. Khi agent có quá nhiều ghi nhớ, agent sẽ lưu trữ ghi nhớ ít dùng nhất. Bạn có thể khôi phục trong Cài đặt > Ghi nhớ.",
+          "Thêm Outlook Mail và Outlook Calendar từ Kho tiện ích, và nhiều tài khoản OpenCode trong Cài đặt > Nhà cung cấp."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Bạn có thể trò chuyện trong lúc agent chạy tác vụ định kỳ. Mỗi lần chạy có luồng riêng.",
+          "Luồng không có hoạt động trong 14 ngày sẽ chuyển vào mục Đã lưu trữ. Bạn có thể khôi phục bất cứ lúc nào.",
+          "Agent có Điều khiển máy tính dùng được các hồ sơ Chrome bạn đã đăng nhập. Để ngừng việc này, hãy tắt \"Dùng hồ sơ trình duyệt đã đăng nhập\" trong Cài đặt > Điều khiển máy tính.",
+          "OpenBot nâng cấp Kimi CLI 1.x mà nó đã cài lên Kimi Code 2.x. Các đoạn chat vẫn được giữ. Bạn có thể cần đăng nhập lại."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Câu trả lời dài được lưu nhanh hơn và ứng dụng ít bị khựng hơn khi bạn có lịch sử dài.",
+          "Thư viện mở nhanh hơn nhiều.",
+          "Nút Dừng cũng kết thúc các lệnh do lượt Codex đã dừng khởi chạy.",
+          "Ứng dụng kết nối lại ổn định hơn khi dịch vụ tài khoản chậm hoặc token truy cập hết hạn."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.85.0",
     "date": "2026-12-05",
     "notices": [

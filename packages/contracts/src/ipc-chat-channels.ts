@@ -20,7 +20,21 @@ export const CHANNEL_TASK_CANCEL_CAPABILITY = "channel-task-cancel-v1";
 export const SIGNED_OUT_CHANNEL_MEMBER_ID = "local";
 export const CHANNEL_PARALLEL_LIMIT = 5;
 export const CHANNEL_PARALLEL_LIMIT_MAX = 20;
+export const CHANNEL_PARALLEL_LIMIT_CAPABILITY = "channel-parallel-limit-v1";
+// The 0.92.3 server advertises the limit field but only accepts it in a channel save.
+export const CHANNEL_PARALLEL_LIMIT_COMMAND_CAPABILITY = "channel-parallel-limit-command-v1";
 export const CHANNEL_ASSIGNMENT_LIMIT = 8;
+export const CHANNEL_ASSIGNMENT_LIMIT_MAX = 64;
+export const CHANNEL_ASSIGNMENT_LIMIT_CHOICES = [8, 16, 32, CHANNEL_ASSIGNMENT_LIMIT_MAX];
+export const CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY = "channel-assignment-limit-v1";
+
+export function isChannelAssignmentLimit(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= CHANNEL_ASSIGNMENT_LIMIT_MAX;
+}
+
+export function channelAssignmentLimit(channel: { assignmentLimit?: number }): number {
+  return channel.assignmentLimit ?? CHANNEL_ASSIGNMENT_LIMIT;
+}
 export const CHANNEL_ASSIGNMENT_LIMIT_ERROR =
   "The automatic assignment limit was reached. Continue or reassign this task.";
 
@@ -109,12 +123,37 @@ export function withBrowserMember<T extends ChannelDraft>(channel: T): T {
 
 export interface Channel extends ChannelDraft {
   retryRule?: ChannelRetryRule;
+  assignmentLimit?: number;
   id: string;
   archived: boolean;
   revision: number;
   createdAt: string;
   imageUrl?: string | null;
   folders?: string[];
+  parentChannelId?: string;
+}
+
+export interface ChannelSideThread {
+  id: string;
+  parentChannelId: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  unreadCount: number;
+  activeTasks: number;
+  openTasks: number;
+  lastMessage: ChannelPreview | null;
+  threads: ChannelThread[];
+}
+
+export type ChannelThreadCommand =
+  | { type: "create"; operationId: string; threadId: string; channelId: string; title: string }
+  | { type: "rename"; operationId: string; threadId: string; title: string }
+  | { type: "archive" | "restore" | "delete"; operationId: string; threadId: string };
+
+export function channelThreadTitle(value: string): string {
+  return withinUnits(value.replaceAll(/\s+/g, " ").trim(), INPUT_LIMITS.agentName).trim();
 }
 
 export interface SetChannelImageInput {
@@ -207,7 +246,11 @@ export type ChannelTaskWait =
       folderName?: string;
       holderAgentId?: string;
     }
-  | { taskId: string; agentId: string; reason: "agent-working" };
+  | { taskId: string; agentId: string; reason: "agent-working" }
+  | { taskId: string; agentId: string; reason: "queue-held"; hold?: ChannelQueueHold };
+
+export const CHANNEL_QUEUE_HOLDS = ["task-limit", "agent-restarting", "server-busy", "agent-busy", "one-turn"] as const;
+export type ChannelQueueHold = (typeof CHANNEL_QUEUE_HOLDS)[number];
 
 export interface ChannelPage {
   channel: Channel;
@@ -223,6 +266,8 @@ export interface ChannelPage {
 
 export type ChannelCommand =
   | { type: "set-retry"; operationId: string; channelId: string; rule: ChannelRetryRule }
+  | { type: "set-parallel-limit"; operationId: string; channelId: string; limit: number }
+  | { type: "set-assignment-limit"; operationId: string; channelId: string; limit: number }
   | { type: "retry-now" | "pause-retry"; operationId: string; channelId: string; taskId: string; revision: number }
   | {
       type: "save";
@@ -260,6 +305,23 @@ export type ChannelCommand =
     }
   | { type: "read"; operationId: string; channelId: string; throughSequence: number };
 
+export function channelParallelLimitCommand(
+  channel: Channel,
+  limit: number,
+  operationId: string,
+  supportsCommand: boolean,
+): ChannelCommand {
+  const { id: channelId, name, title, instructions, members, leadAgentId } = channel;
+  if (supportsCommand) return { type: "set-parallel-limit", operationId, channelId, limit };
+  return {
+    type: "save",
+    operationId,
+    channelId,
+    update: true,
+    draft: { name, title, instructions, members, leadAgentId, parallelLimit: limit },
+  };
+}
+
 export interface ChannelReadInput {
   channelId: string;
   beforeSequence?: number | undefined;
@@ -273,7 +335,7 @@ export function normalizeChannelDraft(value: unknown): DynamicRecord | undefined
 }
 
 function normalizeSavedChannel(value: unknown): DynamicRecord | undefined {
-  const channel = readableParallelLimit(readableLead(readableBrowser(normalizeChannelDraft(value))));
+  const channel = readableText(readableParallelLimit(readableLead(readableBrowser(normalizeChannelDraft(value)))));
   if (!channel || channel.icon === undefined || channel.icon === null || isChannelIcon(channel.icon)) return channel;
   const { icon: _unreadable, ...rest } = channel;
   return rest;
@@ -283,6 +345,19 @@ function readableParallelLimit(channel: DynamicRecord | undefined): DynamicRecor
   if (!channel || channel.parallelLimit === undefined || isChannelParallelLimit(channel.parallelLimit)) return channel;
   const { parallelLimit: _unreadable, ...rest } = channel;
   return rest;
+}
+
+function readableText(channel: DynamicRecord | undefined): DynamicRecord | undefined {
+  if (!channel || !isString(channel.name) || !isString(channel.title)) return channel;
+  const name = withinUnits(channel.name, INPUT_LIMITS.agentName);
+  const title = withinUnits(channel.title, INPUT_LIMITS.agentTitle);
+  return name === channel.name && title === channel.title ? channel : { ...channel, name, title };
+}
+
+function withinUnits(value: string, limit: number): string {
+  if (value.length <= limit) return value;
+  const last = value.charCodeAt(limit - 1);
+  return value.slice(0, last >= 0xd800 && last <= 0xdbff ? limit - 1 : limit);
 }
 
 function readableLead(channel: DynamicRecord | undefined): DynamicRecord | undefined {
@@ -385,11 +460,13 @@ export function isChannel(value: unknown): value is Channel {
     isChannelDraft(value, INPUT_LIMITS.storedChannelInstructions) &&
     isIdentifier(value.id) &&
     (value.retryRule === undefined || isChannelRetryRule(value.retryRule)) &&
+    (value.assignmentLimit === undefined || isChannelAssignmentLimit(value.assignmentLimit)) &&
     typeof value.archived === "boolean" &&
     sequence(value.revision) &&
     isBoundedString(value.createdAt, 80) &&
     (value.imageUrl === undefined || value.imageUrl === null || isBoundedString(value.imageUrl, 2048)) &&
-    (value.folders === undefined || isChannelFolderPaths(value.folders))
+    (value.folders === undefined || isChannelFolderPaths(value.folders)) &&
+    (value.parentChannelId === undefined || isIdentifier(value.parentChannelId))
   );
 }
 
@@ -569,6 +646,7 @@ export function decodeChannelPage(value: unknown): ChannelPage {
 function isChannelTaskWait(value: unknown): value is ChannelTaskWait {
   if (!isDynamicRecord(value) || !isIdentifier(value.taskId) || !isIdentifier(value.agentId)) return false;
   if (value.reason === "agent-working") return true;
+  if (value.reason === "queue-held") return value.hold === undefined || isOneOf(CHANNEL_QUEUE_HOLDS, value.hold);
   if (value.reason === "channel-full")
     return (
       value.workingAgentIds === undefined ||
@@ -636,6 +714,46 @@ function isChannelPreview(value: unknown): value is ChannelPreview {
   );
 }
 
+function isChannelSideThread(value: unknown): value is ChannelSideThread {
+  return (
+    isDynamicRecord(value) &&
+    isIdentifier(value.id) &&
+    isIdentifier(value.parentChannelId) &&
+    isBoundedString(value.title, INPUT_LIMITS.agentName) &&
+    typeof value.archived === "boolean" &&
+    isBoundedString(value.createdAt, 80) &&
+    isBoundedString(value.updatedAt, 80) &&
+    sequence(value.unreadCount) &&
+    sequence(value.activeTasks) &&
+    sequence(value.openTasks) &&
+    (value.lastMessage === null || isChannelPreview(value.lastMessage)) &&
+    Array.isArray(value.threads) &&
+    value.threads.every(isChannelThread)
+  );
+}
+
+export function decodeChannelSideThreads(value: unknown): ChannelSideThread[] {
+  if (!Array.isArray(value) || !value.every(isChannelSideThread)) throw new Error("Invalid channel threads response.");
+  return value;
+}
+
+export function decodeChannelSideThreadList(value: unknown): ChannelSideThread[] {
+  if (!isDynamicRecord(value)) throw new Error("Invalid channel threads response.");
+  return decodeChannelSideThreads(value.threads);
+}
+
+export function parseChannelThreadCommand(value: unknown): ChannelThreadCommand {
+  if (!isDynamicRecord(value) || !isIdentifier(value.operationId) || !isIdentifier(value.threadId))
+    throw new Error("Invalid channel thread command.");
+  const { operationId, threadId, type } = value;
+  if (type === "archive" || type === "restore" || type === "delete") return { type, operationId, threadId };
+  const title = isString(value.title) ? channelThreadTitle(value.title) : "";
+  if (!title) throw new Error("Give the thread a short title.");
+  if (type === "rename") return { type, operationId, threadId, title };
+  if (type !== "create" || !isIdentifier(value.channelId)) throw new Error("Invalid channel thread command.");
+  return { type, operationId, threadId, channelId: value.channelId, title };
+}
+
 export function parseChannelRead(value: unknown): ChannelReadInput {
   if (
     !isDynamicRecord(value) ||
@@ -653,6 +771,10 @@ export function parseChannelCommand(value: unknown): ChannelCommand {
   const common = { operationId: value.operationId, channelId: value.channelId };
   if (value.type === "set-retry" && isChannelRetryRule(value.rule))
     return { ...common, type: value.type, rule: value.rule };
+  if (value.type === "set-parallel-limit" && isChannelParallelLimit(value.limit))
+    return { ...common, type: value.type, limit: value.limit };
+  if (value.type === "set-assignment-limit" && isChannelAssignmentLimit(value.limit))
+    return { ...common, type: value.type, limit: value.limit };
   if (
     (value.type === "retry-now" || value.type === "pause-retry") &&
     isIdentifier(value.taskId) &&

@@ -135,19 +135,27 @@ export function SettingsDialogShell(props: SettingsDialogShellProps) {
     setCanScrollDown(scrollElement.scrollTop + scrollElement.clientHeight < scrollElement.scrollHeight - 1);
   }
 
+  function observeScrollContent(): void {
+    if (!scrollElement?.isConnected || !scrollResizeObserver) return;
+    scrollResizeObserver.disconnect();
+    scrollResizeObserver.observe(scrollElement);
+    // Adding a model tier changes the panel height, but not the viewport height.
+    for (const child of Array.from(scrollElement.children)) scrollResizeObserver.observe(child);
+    updateScrollFades();
+  }
+
   function registerScrollElement(element: HTMLDivElement): void {
     scrollResizeObserver?.disconnect();
     scrollElement = element;
     scrollResizeObserver = new ResizeObserver(updateScrollFades);
-    scrollResizeObserver.observe(element);
-    queueMicrotask(updateScrollFades);
+    queueMicrotask(observeScrollContent);
   }
 
   createEffect(
     () => props.contentKey,
     () => {
       if (scrollElement) scrollElement.scrollTop = 0;
-      queueMicrotask(updateScrollFades);
+      queueMicrotask(observeScrollContent);
     },
   );
 

@@ -4,8 +4,20 @@ import type { messages as source } from "../../en/error/mcp";
 export const messages = {
   "error.mcp.managementFailed":
     "OpenBot không cập nhật được quyền truy cập MCP. Hãy kiểm tra tên kết nối, quyền và giới hạn, rồi thử lại.",
+  "error.mcp.publicAddressUnavailable": "Địa chỉ HTTPS công khai chưa sẵn sàng. Hãy thử lại sau một phút.",
+  "error.mcp.linkOwner":
+    "Không thể liên kết các máy chủ này. Hãy kiểm tra xem cả hai có được công bố cho cùng một tài khoản chủ sở hữu không.",
+  "error.mcp.linkCheckFailed": "OpenBot không kiểm tra được tài khoản của các máy chủ. Hãy thử lại sau.",
   "error.mcp.linkUnavailable":
     "Máy chủ này không liên kết được với máy chủ khác. Hãy đăng nó lên tài khoản của bạn trước.",
+  "error.mcp.linkCallNotSent":
+    "Lệnh gọi chưa chạy vì máy chủ này không kết nối được với máy chủ đã liên kết. Bạn có thể thử lại an toàn. Nếu tình trạng này kéo dài, hãy kiểm tra xem máy chủ kia có trực tuyến không và “Liên kết máy chủ” có còn hiện là đã liên kết không.",
+  "error.mcp.linkCallUnconfirmed":
+    "Không nhận được câu trả lời của máy chủ đã liên kết. Có thể thao tác đã hoàn tất. Hãy kiểm tra kết quả trước. Nếu thao tác chưa chạy, hãy gọi lại với cùng requestId.",
+  "error.mcp.linkCallUnlinked":
+    "Lệnh gọi chưa chạy vì máy chủ kia không còn liên kết với máy chủ này. Một người có thể bật lại liên kết trong “Liên kết máy chủ”.",
+  "error.mcp.linkDataTooLarge":
+    "Yêu cầu hoặc câu trả lời quá lớn đối với liên kết máy chủ. Hãy gửi hoặc đọc ít dữ liệu hơn trong mỗi lần gọi. Nếu lệnh gọi có thay đổi dữ liệu, hãy kiểm tra kết quả trước.",
   "error.mcp.redirectByName": "Không thể truy cập địa chỉ này theo tên.",
   "error.mcp.redirectNotSignIn": "Địa chỉ này không thuộc phiên đăng nhập.",
   "error.mcp.redirectRefused": "Đăng nhập bị từ chối. Hãy quay lại OpenBot và thử lại.",

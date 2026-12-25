@@ -3,6 +3,8 @@ import type { messages as source } from "../en/channel";
 
 export const messages = {
   "channel.retry.backupModel": "Mô hình dự phòng",
+  "channel.parallel.default": "{count} (mặc định)",
+  "channel.handoffs.label": "Số lần chuyển việc mỗi yêu cầu",
   "channel.retry.when": "Agent không phản hồi",
   "channel.retry.wait": "Chờ tôi",
   "channel.retry.backup": "Thử lại, sau đó dùng mô hình dự phòng",
@@ -32,10 +34,10 @@ export const messages = {
   "channel.stoppedTask.label": "Tác vụ đã dừng của {name}",
   "channel.stoppedTask.reassignLabel": "Giao lại tác vụ đã dừng của {name}",
   "channel.stoppedTask.cancel": "Hủy tác vụ",
-  "channel.stoppedTask.assignmentLoop":
-    "{names} đã chuyển qua lại tác vụ này quá nhiều lần. Hệ thống đã dừng để tránh lặp vô hạn.",
-  "channel.stoppedTask.assignmentLoopMembers":
-    "Các thành viên đã chuyển qua lại tác vụ này quá nhiều lần. Hệ thống đã dừng để tránh lặp vô hạn.",
+  "channel.stoppedTask.handoffs": { other: "Đã dừng sau {count} lần chuyển việc" },
+  "channel.stoppedTask.continueLonger": "Cho chạy lâu hơn",
+  "channel.stoppedTask.handoffMenu": "Số lần chuyển việc trước khi kênh này dừng",
+  "channel.stoppedTask.handoffsNow": { other: "Kênh này giờ sẽ dừng sau {count} lần chuyển việc." },
   "channel.conversation.noMembers": "Thêm agent trong cài đặt kênh để bắt đầu làm việc.",
   "channel.conversation.waitFull": "Đang chờ - {name} sẽ bắt đầu khi một tác vụ đang chạy kết thúc",
   "channel.conversation.waitPlace": "Đang chờ - {name} sẽ bắt đầu khi có chỗ trống. Đang làm việc: {working}",
@@ -46,6 +48,10 @@ export const messages = {
   "channel.conversation.waitLimitReset": "Đang chờ - {name} đã chạm hạn mức sử dụng đến {reset}",
   "channel.conversation.askSomeoneElse": "Nhờ agent khác",
   "channel.conversation.waitWork": "Đang chờ - {name} sẽ bắt đầu khi xong việc hiện tại",
+  "channel.conversation.waitStart": "Đang chờ: {name} chưa bắt đầu",
+  "channel.conversation.waitRestart": "Đang chờ: {name} sẽ bắt đầu sau khi khởi động lại xong",
+  "channel.conversation.waitServerBusy": "Đang chờ: {name} sẽ bắt đầu khi máy tính này chạy được thêm luồng",
+  "channel.conversation.waitOneTurn": "Đang chờ: nhà cung cấp của {name} chỉ chạy mỗi lần một lượt",
   "channel.conversation.waitingCount": { one: "{count} đang chờ", other: "{count} đang chờ" },
   "channel.conversation.waitReasonHere": "Đang chờ hoàn thành tác vụ khác",
   "channel.conversation.waitReasonElsewhere": "Đang làm việc trong {channel}",
@@ -54,6 +60,10 @@ export const messages = {
   "channel.conversation.waitReasonFolder": "{holder} dùng thư mục {folder} trước",
   "channel.conversation.waitReasonBrowser": "{holder} dùng trình duyệt trước",
   "channel.conversation.waitReasonWork": "Bắt đầu khi công việc hiện tại kết thúc",
+  "channel.conversation.waitReasonStart": "Chưa bắt đầu",
+  "channel.conversation.waitReasonRestart": "Bắt đầu sau khi khởi động lại xong",
+  "channel.conversation.waitReasonServerBusy": "Bắt đầu khi máy tính này chạy được thêm luồng",
+  "channel.conversation.waitReasonOneTurn": "Nhà cung cấp chỉ chạy mỗi lần một lượt",
   "channel.conversation.waitReasonLimit": "Đã đạt giới hạn sử dụng",
   "channel.conversation.waitReasonLimitReset": "Đã đạt giới hạn sử dụng đến {reset}",
   "channel.conversation.workingNow": "Đang làm việc: {names}",
@@ -97,6 +107,7 @@ export const messages = {
   "channel.settings.compact.description":
     "Các thành viên giữ bản tóm tắt ngắn về phiên trong kênh và dùng ít token hơn.",
   "channel.settings.compact.failed": "Không thể nén ngữ cảnh của kênh.",
+  "channel.settings.compact.started": "Đã bắt đầu nén. Các thành viên đang rút ngắn ngữ cảnh kênh của mình trong nền.",
   "channel.settings.deleteHistory.title": "Xóa lịch sử",
   "channel.settings.deleteHistory.description":
     "Tin nhắn bị xóa và các thành viên quên chúng. Thiết lập kênh được giữ nguyên.",

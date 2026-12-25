@@ -38,8 +38,14 @@ export const messages = {
   "mobile.car.voice.sending": "Đang gửi",
   "mobile.car.voice.unavailable": "Trò chuyện bằng giọng nói chưa được thiết lập trong OpenBot.",
   "mobile.car.voice.needsVoiceMatch":
-    "Để trò chuyện trên xe, hãy bật “{setting}” trên điện thoại của bạn trong Cài đặt > {section} > {page}.",
-  "mobile.car.voice.needsVoiceMatchShort": "Hãy bật “{setting}” trên điện thoại của bạn",
+    "Để trò chuyện trên xe, hãy mở OpenBot trên điện thoại và bật “{setting}” trong Cài đặt > {section} > {page}.",
+  "mobile.car.voice.needsVoiceMatchShort": "Hãy bật “{setting}” trong OpenBot trên điện thoại",
+  "mobile.car.voice.needsReplyVoice":
+    "Hãy chọn giọng trả lời trong OpenBot trên điện thoại: Cài đặt > {section} > {setting}.",
+  "mobile.car.voice.needsReplyVoiceShort": "Hãy chọn giọng trả lời trong OpenBot trên điện thoại",
+  "mobile.car.voice.needsVoiceModel":
+    "Hãy tải mô hình giọng nói trong OpenBot trên điện thoại: Cài đặt > {section} > {setting}.",
+  "mobile.car.voice.needsVoiceModelShort": "Hãy tải mô hình giọng nói trong OpenBot trên điện thoại",
   "mobile.car.voice.ok": "OK",
   "mobile.car.action.mute": "Tắt tiếng",
   "mobile.car.action.unmute": "Bật tiếng",

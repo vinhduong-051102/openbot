@@ -13,6 +13,9 @@ export const messages = {
   "dashboard.card.chartUnavailable": "Không thể hiển thị biểu đồ.",
   "dashboard.card.autoUpdate": "Tự động cập nhật",
   "dashboard.card.autoUpdateFailed": "Lần cập nhật tự động gần nhất đã thất bại",
+  "dashboard.table.previous": "Trang trước",
+  "dashboard.table.next": "Trang sau",
+  "dashboard.table.range": "{first}–{last} / {total}",
   "dashboard.stat.up": "Tăng",
   "dashboard.stat.down": "Giảm",
   "dashboard.stat.flat": "Không đổi",
@@ -116,10 +119,10 @@ export const messages = {
   "dashboard.doc.prompt.ask": "Về trang Bảng điều khiển “{title}” (ID trang {id}): {request}",
   "dashboard.doc.prompt.comments":
     "Thay đổi trang Bảng điều khiển “{title}” (ID trang {id}) theo các bình luận sau:\n\n{comments}",
-  "dashboard.doc.prompt.comment": "Ở phần này:\n\n{block}\n\nBình luận: {comment}",
-  "dashboard.doc.prompt.commentQuote":
-    "Ở phần này:\n\n{block}\n\nVề đoạn văn bản này: “{quote}”\n\nBình luận: {comment}",
-  "dashboard.doc.prompt.choice": "Ở phần này:\n\n{block}\n\nLựa chọn: {choice} (hành động {action})",
+  "dashboard.doc.prompt.part": "Trong phần này:\n\n{block}\n\n{notes}",
+  "dashboard.doc.prompt.comment": "Bình luận: {comment}",
+  "dashboard.doc.prompt.commentQuote": "Về đoạn văn bản này: “{quote}”\n\nBình luận: {comment}",
+  "dashboard.doc.prompt.choice": "Lựa chọn: {choice} (hành động {action})",
   "dashboard.doc.prompt.notes":
     "Trên trang Bảng điều khiển “{title}” (ID trang {id}), hãy thực hiện theo các lựa chọn và bình luận sau. Sau đó viết lại trang để hiển thị kết quả:\n\n{notes}",
   "dashboard.doc.prompt.request": "Về toàn bộ trang: {request}",

@@ -33,7 +33,7 @@ import { OwnChatColorTrigger } from "@openbot/ui/features/settings/ChatColorSett
 import { LanguageSelect } from "@openbot/ui/features/settings/LanguageSelect";
 import { NotificationMatrix, NotificationScopeTitle } from "@openbot/ui/features/settings/NotificationMatrix";
 import { NotificationRules } from "@openbot/ui/features/settings/NotificationRules";
-import { SendShortcutSelect } from "@openbot/ui/features/settings/SendShortcutSelect";
+import { SendShortcutRow } from "@openbot/ui/features/settings/SendShortcutSelect";
 import { SettingsDialogShell, type SettingsPagePlacement } from "@openbot/ui/features/settings/SettingsDialogShell";
 import { SettingsProfileTab } from "@openbot/ui/features/settings/SettingsProfileTab";
 import { SidebarChatOrderSelect } from "@openbot/ui/features/settings/SidebarChatOrderSelect";
@@ -43,6 +43,7 @@ import { TalkKeyRecorder } from "@openbot/ui/features/settings/TalkKeyRecorder";
 import { TextStyleRows } from "@openbot/ui/features/settings/TextStyleRows";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { setShowAcpNotes, useShowAcpNotes } from "../../acp-notes-preference";
 import { readActionSoundChoice, setActionSoundChoice } from "../../action-sounds";
 import { setShowAgentSteps, useShowAgentSteps } from "../../agent-steps-preference";
 import { setChatBubbleStyle, useChatBubbleStyle } from "../../chat-bubble-style-preference";
@@ -50,11 +51,13 @@ import { setCompactMessageActions, useCompactMessageActions } from "../../compac
 import { playSoundChoice, readTaskSound, setTaskSound } from "../../completion-sound";
 import { webReportsEnabled } from "../../error-reports";
 import { useLayout } from "../../layout";
+import { linkSourceShown, setLinkSourceShown } from "../../link-source-preference";
 import { currentDevicePlatform, setSendShortcutMode, useSendShortcutMode } from "../../send-shortcut-preference";
 import { setTextStyle, useTextStyle } from "../../text-style-preference";
 import { setVoiceTalkKey, useVoiceTalkKey } from "../conversation/voice-talk-key";
 import { ChatBackdropSetting } from "../settings/ChatBackdropSetting";
 import { type LiveVoiceAccountChoice, LiveVoiceAccountRow } from "../settings/LiveVoiceAccountRow";
+import { LiveVoiceModelRow } from "../settings/LiveVoiceModelRow";
 import { MotionSwitches } from "../settings/MotionSwitches";
 import { createProfileActivityStore } from "../settings/profile-activity-store";
 import { renderProfileShareImage } from "../settings/profile-share-image";
@@ -63,7 +66,14 @@ import type { UsagePort } from "../usage/usage-port";
 import type { WebAccountCalls } from "./web-account";
 import { sendWebAnalyticsChoice, setWebAnalyticsEnabled } from "./web-analytics";
 import { setWebChatBackground, useWebChatBackground } from "./web-chat-background";
-import { setWebGeminiLive, setWebLiveVoice, useWebGeminiLive, useWebLiveVoice } from "./web-live-voice";
+import {
+  setWebGeminiLive,
+  setWebLiveModel,
+  setWebLiveVoice,
+  useWebGeminiLive,
+  useWebLiveVoice,
+  webLiveModel,
+} from "./web-live-voice";
 import type { WebNotificationSettings } from "./web-notification-settings";
 
 const TABS = ["profile", "preferences", "proactivity", "keyboard", "referral"] as const;
@@ -139,9 +149,10 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
     () => props.usage,
   );
   const [taskSound, setTaskSoundChoice] = createSignal(readTaskSound());
-  const sendShortcutMode = useSendShortcutMode();
+  const shortcut = useSendShortcutMode();
   const layout = useLayout();
   const showAgentSteps = useShowAgentSteps();
+  const showAcpNotes = useShowAcpNotes();
   const compactMessageActions = useCompactMessageActions();
   const bubbleStyle = useChatBubbleStyle();
   const chatBackground = useWebChatBackground();
@@ -290,7 +301,7 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
         <Show when={props.followUpSettings}>
           {(settings) => (
             <Tabs.Content value="proactivity" class="settings-modal-tab-panel" data-tab="proactivity">
-              <FollowUpSettingsPanel settings={settings()} />
+              <FollowUpSettingsPanel settings={settings()} selectMount={modalElement} />
             </Tabs.Content>
           )}
         </Show>
@@ -306,20 +317,12 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
         <Tabs.Content value="preferences" class="settings-modal-tab-panel" data-tab="preferences">
           <SettingsSection title={t("settings.appBehavior.title")}>
             <ItemGroup class="settings-modal-card">
-              <Item class="settings-modal-row">
-                <ItemContent>
-                  <ItemTitle>{t("settings.sendShortcut.title")}</ItemTitle>
-                  <ItemDescription>{t("settings.sendShortcut.description")}</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <SendShortcutSelect
-                    value={sendShortcutMode()}
-                    onChange={(mode) => setSendShortcutMode(mode)}
-                    devicePlatform={currentDevicePlatform()}
-                    {...(modalElement ? { mount: modalElement } : {})}
-                  />
-                </ItemActions>
-              </Item>
+              <SendShortcutRow
+                value={shortcut()}
+                devicePlatform={currentDevicePlatform()}
+                mount={modalElement}
+                onChange={setSendShortcutMode}
+              />
               <Item class="settings-modal-row">
                 <ItemContent>
                   <ItemTitle>{t("sidebar.order.title")}</ItemTitle>
@@ -340,10 +343,22 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                 description={t("settings.showAgentSteps.description")}
               />
               <SwitchField
+                checked={showAcpNotes()}
+                onChange={setShowAcpNotes}
+                label={t("settings.showAcpNotes.title")}
+                description={t("settings.showAcpNotes.description")}
+              />
+              <SwitchField
                 checked={compactMessageActions()}
                 onChange={(checked) => setCompactMessageActions(checked)}
                 label={t("settings.compactMessageActions.title")}
                 description={t("settings.compactMessageActions.description")}
+              />
+              <SwitchField
+                checked={linkSourceShown()}
+                onChange={setLinkSourceShown}
+                label={t("settings.linkSource.title")}
+                description={t("settings.linkSource.description")}
               />
               <Item class="settings-modal-row">
                 <ItemContent>
@@ -446,6 +461,12 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                 onChange={(checked) => setWebLiveVoice(checked)}
                 label={t("settings.voice.speech.codexLive.title")}
                 description={t("settings.voice.speech.codexLive.serverDescription")}
+              />
+              <LiveVoiceModelRow
+                model={webLiveModel()}
+                disabled={!webLiveVoice()}
+                selectMount={modalElement}
+                onChange={setWebLiveModel}
               />
               <Show when={props.liveVoiceAccount}>
                 {(choice) => (

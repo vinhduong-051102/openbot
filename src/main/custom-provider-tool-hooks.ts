@@ -55,13 +55,13 @@ export function createCustomProviderToolHooks({
             notFound: false,
           }),
       }).pipe(
-        Effect.flatMap((baseUrl) => detection.discoverModels({ ...input, baseUrl })),
+        Effect.flatMap((baseUrl) => detection.discoverModels({ ...input, baseUrl }, { listOnly: true })),
         Effect.mapError((error) =>
           error instanceof CustomProviderProbeFailed
             ? error
             : new CustomProviderProbeFailed({
                 message: error.message,
-                notFound: error._tag === "ModelServerRejected" && error.status === 404,
+                notFound: error._tag === "ModelListNotFound",
               }),
         ),
       ),

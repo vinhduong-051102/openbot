@@ -14,6 +14,7 @@ export const messages = {
   "error.auth.hostCredentialUnavailable":
     "Thông tin xác thực của máy host từ xa không khả dụng. Hãy đăng ký lại máy host.",
   "error.auth.codeNotVerified": "Không thể xác minh mã đăng nhập.",
+  "error.auth.earlierCodeExpired": "Mã này đã hết hạn. Hãy dùng mã trong email mới nhất.",
   "error.auth.serviceError": "Dịch vụ tài khoản trả về lỗi.",
   "error.auth.serviceUnreachable": "OpenBot không thể kết nối tới dịch vụ tài khoản. Hãy kiểm tra kết nối rồi thử lại.",
   "error.auth.serviceTimeout": "Dịch vụ tài khoản không phản hồi kịp thời. Hãy thử lại.",
@@ -46,4 +47,6 @@ export const messages = {
   "error.auth.companySignInProviderUnreachable": "Nhà cung cấp đăng nhập doanh nghiệp không phản hồi.",
   "error.auth.companySignInDomainTaken": "Một trong các tên miền này đã đăng nhập thông qua một máy chủ khác.",
   "error.auth.companySignInNoServer": "Hãy khởi động máy chủ này trước khi thiết lập đăng nhập doanh nghiệp.",
+  "error.auth.browserExtensionNotListed":
+    "OpenBot không nhận ra tiện ích mở rộng này. Hãy nhấn Hủy và cài OpenBot từ Chrome Web Store. Chỉ dùng mã qua email nếu bạn lấy tiện ích này từ kho GitHub của OpenBot.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -16,6 +16,8 @@ import {
   WORKFLOW_RUN_SOURCES,
 } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isFunction, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { ATTENTION_LEVELS } from "@openbot/contracts/team-protocol/follow-up-controls-v1";
+import { FOLLOW_UP_LIMITS, FOLLOW_UP_TOPICS } from "@openbot/contracts/team-protocol/follow-ups-v1";
 import { normalizeEmailAddress } from "@openbot/contracts/validation";
 import {
   ANALYTICS_GENERATIONS,
@@ -37,19 +39,32 @@ import type { TurnTiming } from "../backend/agent/turn-lifecycle";
 import type { AgentContextCompactionReport } from "../backend/agent-service";
 import type { BrowserSiteVisit } from "../backend/browser-host";
 import type { TurnModelUsage } from "../backend/database/agent-usage";
+import { PROACTIVITY_ACTIONS, PROACTIVITY_SOURCES, type ProactivityActivity } from "../backend/follow-ups/activity";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";
 import { PROVIDER_AUTH_KINDS, type ProviderAuthKind } from "./analytics-provider-auth";
 import type { WebhookDeliveryReport } from "./host-events-service";
-import { isProfileFrame, isProfileStack } from "./main-loop-profile";
+import {
+  isProfileFrame,
+  isProfileStack,
+  isRendererProfileFrame,
+  isRendererProfileStack,
+  type MainLoopProfileSummary,
+} from "./main-loop-profile";
 import {
   isSignalHomeName,
   REMOTE_CONNECT_PHASES,
   type RemoteConnectPhase,
   type RemoteConnectSummary,
 } from "./remote-connect-trace";
-import type { MainLoopStallProfile } from "./resource-monitor";
-import { localDay, RESOURCE_ENUMS, RESOURCE_PROPERTY_NAMES, type ResourceProperties } from "./resource-summary";
+import type { MainLoopStallProfile, RendererStallProfile, WindowGone } from "./resource-monitor";
+import {
+  GONE_REASONS,
+  localDay,
+  RESOURCE_ENUMS,
+  RESOURCE_PROPERTY_NAMES,
+  type ResourceProperties,
+} from "./resource-summary";
 import { UNCLEAN_EXIT_ENUMS, type UncleanExitProperties } from "./run-marker";
 import { SERVICE_STEP_PROPERTY_NAMES, SERVICE_STEPS, START_KINDS, type StartupProperties } from "./startup-timing";
 
@@ -128,6 +143,7 @@ const SESSION_STARTS = [
   "resumed",
   "routine-session",
   "configuration-change",
+  "held-session",
   "missing-session",
   "retired-session",
   "provider-switch",
@@ -253,6 +269,7 @@ type HostEventName =
   | "system_routine_run"
   | "system_workflow_run"
   | "system_credit_media"
+  | "system_proactivity"
   | "system_context_compaction"
   | "system_webhook_delivery"
   | "system_inventory"
@@ -260,6 +277,8 @@ type HostEventName =
   | "system_startup"
   | "system_unclean_exit"
   | "system_main_loop_profile"
+  | "system_renderer_profile"
+  | "system_window_gone"
   | "system_remote_connect"
   | "system_telemetry_disabled"
   | "hosted_site_action";
@@ -335,6 +354,11 @@ const AGENT_PROPERTY_NAMES = ["provider", "model", "reasoning_effort", "agent_so
 type ProfileTopIndex = 1 | 2 | 3 | 4 | 5;
 type ProfileTopPropertyName = `top_${ProfileTopIndex}_${"frame" | "self_pct" | "stack"}`;
 const PROFILE_TOP_INDEXES = [1, 2, 3, 4, 5] as const satisfies readonly ProfileTopIndex[];
+const PROFILE_TOP_PROPERTY_NAMES = PROFILE_TOP_INDEXES.flatMap((index): ProfileTopPropertyName[] => [
+  `top_${index}_frame`,
+  `top_${index}_self_pct`,
+  `top_${index}_stack`,
+]);
 const MAIN_LOOP_PROFILE_PROPERTY_NAMES = [
   "stall_ms",
   "phase",
@@ -342,13 +366,18 @@ const MAIN_LOOP_PROFILE_PROPERTY_NAMES = [
   "host_kind",
   "profiled_ms",
   "busy_pct",
-  ...PROFILE_TOP_INDEXES.flatMap((index): ProfileTopPropertyName[] => [
-    `top_${index}_frame`,
-    `top_${index}_self_pct`,
-    `top_${index}_stack`,
-  ]),
+  ...PROFILE_TOP_PROPERTY_NAMES,
+] as const;
+const RENDERER_PROFILE_PROPERTY_NAMES = [
+  "long_tasks",
+  "main_window",
+  "host_kind",
+  "profiled_ms",
+  "busy_pct",
+  ...PROFILE_TOP_PROPERTY_NAMES,
 ] as const;
 const MAX_PROFILE_MS = 60 * 60_000;
+const MAX_RENDERER_PROFILE_LONG_TASKS = 10_000;
 
 const HOST_ALLOWLIST = {
   system_turn_started: [...AGENT_PROPERTY_NAMES, "origin"],
@@ -449,6 +478,7 @@ const HOST_ALLOWLIST = {
     "test",
     "skipped_count",
   ],
+  system_proactivity: ["action", "source", "topic", "attention", "item_count"],
   system_workflow_run: [
     "status",
     "source",
@@ -484,6 +514,8 @@ const HOST_ALLOWLIST = {
     "host_kind",
   ],
   system_main_loop_profile: MAIN_LOOP_PROFILE_PROPERTY_NAMES,
+  system_renderer_profile: RENDERER_PROFILE_PROPERTY_NAMES,
+  system_window_gone: ["reason", "host_kind"],
   system_remote_connect: [
     "outcome",
     "connection",
@@ -762,14 +794,26 @@ export class HostAnalytics {
       profiled_ms: Math.min(profile.profiledMs, MAX_PROFILE_MS),
       busy_pct: profile.busyPct,
     };
-    for (const index of PROFILE_TOP_INDEXES) {
-      const entry = profile.top[index - 1];
-      if (!entry) break;
-      properties[`top_${index}_frame`] = entry.frame;
-      properties[`top_${index}_self_pct`] = entry.selfPct;
-      properties[`top_${index}_stack`] = entry.stack;
-    }
+    addProfileTop(properties, profile.top);
     this.#track("system_main_loop_profile", properties);
+  }
+
+  handleRendererProfile(profile: RendererStallProfile): void {
+    if (this.#closed) return;
+    const properties: HostProperties = {
+      long_tasks: Math.min(profile.longTasks, MAX_RENDERER_PROFILE_LONG_TASKS),
+      main_window: profile.mainWindow,
+      host_kind: profile.hostKind,
+      profiled_ms: Math.min(profile.profiledMs, MAX_PROFILE_MS),
+      busy_pct: profile.busyPct,
+    };
+    addProfileTop(properties, profile.top);
+    this.#track("system_renderer_profile", properties);
+  }
+
+  handleWindowGone({ reason, hostKind }: WindowGone): void {
+    if (this.#closed) return;
+    this.#track("system_window_gone", { reason, host_kind: hostKind });
   }
 
   handleRemoteConnect(summary: RemoteConnectSummary): void {
@@ -912,6 +956,17 @@ export class HostAnalytics {
       },
       turn?.owner,
     );
+  }
+
+  handleProactivity(activity: ProactivityActivity): void {
+    if (!this.#client) return;
+    this.#track("system_proactivity", {
+      action: activity.action,
+      ...optionalProperty("source", activity.source ?? null),
+      ...optionalProperty("topic", activity.topic ?? null),
+      ...optionalProperty("attention", activity.attention ?? null),
+      ...optionalProperty("item_count", activity.itemCount ?? null),
+    });
   }
 
   handleWebhookDelivery(report: WebhookDeliveryReport): void {
@@ -1498,6 +1553,18 @@ function sanitizeHostProperty(name: HostEventName, key: string, value: unknown):
     if (key.endsWith("_stack")) return isProfileStack(value) ? value : undefined;
     return isNumber(value) && value >= 0 && value <= 100 ? value : undefined;
   }
+  if (name === "system_renderer_profile") {
+    if (key === "host_kind") return isOneOf(RESOURCE_ENUMS.host_kind, value) ? value : undefined;
+    if (key === "main_window") return isBoolean(value) ? value : undefined;
+    if (key === "long_tasks") return boundedCount(value, MAX_RENDERER_PROFILE_LONG_TASKS);
+    if (key === "profiled_ms") return boundedCount(value, MAX_PROFILE_MS);
+    if (key.endsWith("_frame")) return isRendererProfileFrame(value) ? value : undefined;
+    if (key.endsWith("_stack")) return isRendererProfileStack(value) ? value : undefined;
+    return isNumber(value) && value >= 0 && value <= 100 ? value : undefined;
+  }
+  if (name === "system_window_gone") {
+    return isOneOf(key === "reason" ? GONE_REASONS : RESOURCE_ENUMS.host_kind, value) ? value : undefined;
+  }
   if (name === "system_unclean_exit") {
     if (key === "phase" || key === "uptime_class" || key === "host_kind") {
       const allowed: readonly string[] = UNCLEAN_EXIT_ENUMS[key];
@@ -1582,6 +1649,13 @@ function sanitizeHostProperty(name: HostEventName, key: string, value: unknown):
     if (key === "test") return isBoolean(value) ? value : undefined;
     return undefined;
   }
+  if (name === "system_proactivity") {
+    if (key === "action") return isOneOf(PROACTIVITY_ACTIONS, value) ? value : undefined;
+    if (key === "source") return isOneOf(PROACTIVITY_SOURCES, value) ? value : undefined;
+    if (key === "topic") return isOneOf(FOLLOW_UP_TOPICS, value) ? value : undefined;
+    if (key === "attention") return isOneOf(ATTENTION_LEVELS, value) ? value : undefined;
+    return boundedCount(value, FOLLOW_UP_LIMITS.items);
+  }
   if (name === "system_workflow_run") {
     if (key === "status") return isOneOf(["done", "failed", "stopped"] as const, value) ? value : undefined;
     if (key === "source") return isOneOf(WORKFLOW_RUN_SOURCES, value) ? value : undefined;
@@ -1663,6 +1737,16 @@ function isHomeNetwork(domain: string): boolean {
 
 function optionalProperty(property: HostPropertyName, value: HostPropertyValue | null): HostProperties {
   return value === null ? {} : { [property]: value };
+}
+
+function addProfileTop(properties: HostProperties, top: MainLoopProfileSummary["top"]): void {
+  for (const index of PROFILE_TOP_INDEXES) {
+    const entry = top[index - 1];
+    if (!entry) break;
+    properties[`top_${index}_frame`] = entry.frame;
+    properties[`top_${index}_self_pct`] = entry.selfPct;
+    properties[`top_${index}_stack`] = entry.stack;
+  }
 }
 
 function boundedCount(value: unknown, max: number): number | undefined {

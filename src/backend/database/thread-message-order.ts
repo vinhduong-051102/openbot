@@ -13,15 +13,21 @@ const ROLE_RANK_SQL = `CASE
 
 const STEERED_SQL = "json_extract(message_json, '$.steered') IS 1";
 
-function refreshOrderSql(filter: string): string {
+type OrderScope = "thread" | "turn_id" | "message_id";
+
+function refreshOrderSql(scope: OrderScope): string {
+  const selection = scope === "thread" ? "thread_id = $thread" : `thread_id = $thread AND ${scope} = $key`;
   return `WITH ranked AS (
   SELECT message_id, created_at, ordinal, NULLIF(turn_id, '') AS turn, ${ROLE_RANK_SQL} AS role_rank,
-    ${STEERED_SQL} AS steered, item_type = 'question_prompt' AS question
-  FROM projection_thread_messages WHERE thread_id = $thread ${filter}
+    ${STEERED_SQL} AS steered, item_type = 'question_prompt' AS question,
+    json_extract(message_json, '$.exchange.direction') IS 'outgoing' AS outgoing
+  FROM projection_thread_messages WHERE ${selection}
 ), steers AS (
   SELECT *, role_rank = 0 AND created_at > CASE WHEN steered THEN MIN(created_at) OVER (PARTITION BY turn)
-    ELSE MIN(CASE WHEN question THEN created_at END) OVER (PARTITION BY turn) END AS late_steer
-  FROM ranked
+    ELSE asked_at END AS late_steer
+  FROM (
+    SELECT *, MIN(CASE WHEN question THEN created_at END) OVER (PARTITION BY turn) AS asked_at FROM ranked
+  )
 ), keyed AS (
   SELECT message_id,
     CASE WHEN turn IS NULL THEN created_at ELSE MIN(created_at) OVER turn_by_time END AS group_start,
@@ -29,6 +35,7 @@ function refreshOrderSql(filter: string): string {
     CASE WHEN turn IS NULL THEN 'message:' || message_id ELSE 'turn:' || turn END AS group_id,
     CASE WHEN turn IS NULL THEN 0
       WHEN SUM(role_rank = 0) OVER turn_by_time >= 2 OR SUM(late_steer) OVER turn_by_time >= 1 THEN 4
+      WHEN role_rank = 2 AND outgoing AND created_at >= asked_at THEN 3
       ELSE role_rank END AS turn_rank
   FROM steers
   WINDOW turn_by_time AS (PARTITION BY turn ORDER BY created_at, ordinal)
@@ -37,13 +44,13 @@ UPDATE projection_thread_messages AS message
 SET group_start = keyed.group_start, group_first = keyed.group_first,
   group_id = keyed.group_id, turn_rank = keyed.turn_rank
 FROM keyed
-WHERE message.thread_id = $thread AND message.message_id = keyed.message_id
+WHERE (message.thread_id, message.message_id) = ($thread, keyed.message_id)
   AND (message.group_start, message.group_first, message.group_id, message.turn_rank)
     IS NOT (keyed.group_start, keyed.group_first, keyed.group_id, keyed.turn_rank)`;
 }
 
 export function refreshThreadOrder(db: DatabaseSync, threadId: string): void {
-  db.prepare(refreshOrderSql("")).run({ thread: threadId });
+  cachedStatement(db, refreshOrderSql("thread")).run({ thread: threadId });
 }
 
 export interface MessageOrderInputs {
@@ -94,14 +101,13 @@ export function refreshChangedOrder(
     if (current?.turn) turns.add(current.turn);
     else if (current) singles.add(messageId);
   }
-  if (turns.size > 0) {
-    const refreshTurn = cachedStatement(db, refreshOrderSql("AND turn_id = $key"));
-    for (const turn of turns) refreshTurn.run({ thread: threadId, key: turn });
-  }
-  if (singles.size > 0) {
-    const refreshMessage = cachedStatement(db, refreshOrderSql("AND message_id = $key"));
-    for (const messageId of singles) refreshMessage.run({ thread: threadId, key: messageId });
-  }
+  const refresh = (scope: Exclude<OrderScope, "thread">, keys: ReadonlySet<string>) => {
+    if (!keys.size) return;
+    const statement = cachedStatement(db, refreshOrderSql(scope));
+    for (const key of keys) statement.run({ thread: threadId, key });
+  };
+  refresh("turn_id", turns);
+  refresh("message_id", singles);
 }
 
 const NEWEST_STORED_TIME_SQL = `SELECT MAX(created_at) AS created_at FROM projection_thread_messages

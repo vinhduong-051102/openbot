@@ -12,6 +12,8 @@ export const messages = {
   "computerUse.permission.accessibility.stillMissing":
     "Nếu công tắc đã bật, hãy xóa OpenBot khỏi Accessibility bằng nút −, rồi thêm lại.",
   "computerUse.permission.accessibility.pane": "Trợ năng",
+  "computerUse.permission.accessibility.newName":
+    "Trên macOS 27, Accessibility có tên là “System & App Protection Override”.",
   "computerUse.error.check": "OpenBot không thể kiểm tra Điều khiển máy tính.",
   "computerUse.error.openSettings": "OpenBot không thể mở Cài đặt hệ thống.",
   "computerUse.error.startDriver": "OpenBot không thể khởi động trình điều khiển cho Điều khiển máy tính.",
@@ -20,6 +22,9 @@ export const messages = {
   "computerUse.unavailable.title": "Điều khiển máy tính chưa khả dụng",
   "computerUse.permissions.title": "Quyền hạn hệ thống",
   "computerUse.permissions.description": "Quyền hạn do macOS quản lý.",
+  "computerUse.browserProfileAccess.title": "Dùng hồ sơ trình duyệt đã đăng nhập",
+  "computerUse.browserProfileAccess.description":
+    "Mọi agent có Điều khiển máy tính trên máy này có thể dùng gỡ lỗi từ xa để truy cập các tài khoản của bạn trong Chrome và các trình duyệt được hỗ trợ khác. Thay đổi cài đặt này sẽ khởi động lại Điều khiển máy tính.",
   "computerUse.ready.title": "Điều khiển máy tính đã sẵn sàng",
   "computerUse.ready.description":
     "OpenBot có thể nhìn thấy và tương tác với các ứng dụng trên máy tính này. Hệ thống không yêu cầu thêm quyền nào.",

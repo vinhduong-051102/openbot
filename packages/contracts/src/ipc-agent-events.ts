@@ -41,6 +41,7 @@ import { isSidebarPinsSnapshot, type SidebarPin } from "./ipc-sidebar-pins";
 import type { ServerNotificationLevel } from "./ipc-team-host";
 import { isTurnRetryOffer, isTurnRetryWait, type TurnRetryOffer, type TurnRetryWait } from "./ipc-turn-retry";
 import { isBoolean, isDynamicRecord, isNumber, isString } from "./runtime-values";
+import { type AgentTaskStepEvent, isAgentTaskStepEvent } from "./team-protocol/agent-task-steps-v1";
 import { isAgentThreadRequestsWithinLimits } from "./team-protocol/agent-thread-requests-events-v1";
 import type { AgentThreadRequests } from "./team-protocol/agent-thread-requests-v1";
 import type { FollowUpsEvent } from "./team-protocol/follow-ups-v1";
@@ -48,7 +49,8 @@ import { isModelSwitchErrorEvent, type ModelSwitchErrorEvent } from "./team-prot
 import { isProviderAccountsReload, type ProviderAccountsReload } from "./team-protocol/provider-accounts-events-v1";
 import { isWorkflowSpotEvent, type WorkflowSpotEvent } from "./team-protocol/workflow-presence-v1";
 
-export type AgentTurnOrigin = "user" | "routine" | "agent" | "unknown";
+const turnOrigins = ["user", "routine", "agent", "unknown"] as const;
+export type AgentTurnOrigin = (typeof turnOrigins)[number];
 
 export const AGENT_STEP_ACTIVITIES = [
   "searching",
@@ -66,8 +68,15 @@ export function agentStepActivity(value: string | undefined): AgentStepActivity 
   return AGENT_STEP_ACTIVITIES.find((activity) => activity === value) ?? null;
 }
 
-function isAgentTurnOrigin(value: unknown): value is AgentTurnOrigin {
-  return value === "user" || value === "routine" || value === "agent" || value === "unknown";
+export interface RoutineReportTarget {
+  threadId: string;
+  taskId: string | null;
+}
+
+export function isRoutineReportTarget(value: unknown): value is RoutineReportTarget {
+  return (
+    isDynamicRecord(value) && isIdentifier(value.threadId) && (value.taskId === null || isIdentifier(value.taskId))
+  );
 }
 
 export interface AgentTurnCompletedEvent {
@@ -80,6 +89,7 @@ export interface AgentTurnCompletedEvent {
   quiet?: true;
   continues?: true;
   answersUser?: true;
+  routineReport?: RoutineReportTarget;
 }
 
 export type AgentEvent =
@@ -144,6 +154,7 @@ export type AgentEvent =
   | { type: "queue-invalidated"; agentId: string }
   | { type: "queue-changed"; snapshot: QueueSnapshot }
   | { type: "waits-changed"; snapshot: AgentWaitsSnapshot }
+  | { type: "waits-invalidated"; agentId: string }
   | { type: "agent-tasks-changed"; snapshot: AgentTasksSnapshot }
   | { type: "agent-thread-reads-changed"; agentId: string }
   | { type: "agent-thread-requests-changed"; requests: AgentThreadRequests }
@@ -160,6 +171,7 @@ export type AgentEvent =
       revision: number;
       itemType?: string;
     }
+  | AgentTaskStepEvent
   | {
       type: "turn-progress";
       agentId: string;
@@ -353,6 +365,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
       return isQueueSnapshot(value.snapshot);
     case "waits-changed":
       return isAgentWaitsSnapshot(value.snapshot);
+    case "waits-invalidated":
+      return isIdentifier(value.agentId);
     case "agent-tasks-changed":
       return isAgentTasksSnapshot(value.snapshot);
     case "agent-thread-reads-changed":
@@ -373,6 +387,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
         isNumber(value.revision) &&
         (value.itemType === undefined || isBoundedString(value.itemType, INPUT_LIMITS.identifier))
       );
+    case "agent-task-step":
+      return isAgentTaskStepEvent(value);
     case "turn-progress":
       return (
         isIdentifier(value.agentId) &&
@@ -400,10 +416,11 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
         isString(value.agentId) &&
         isString(value.threadId) &&
         isString(value.turnId) &&
-        (value.origin === undefined || isAgentTurnOrigin(value.origin)) &&
+        (value.origin === undefined || turnOrigins.some((origin) => origin === value.origin)) &&
         (value.quiet === undefined || value.quiet === true) &&
         (value.continues === undefined || value.continues === true) &&
-        (value.answersUser === undefined || value.answersUser === true)
+        (value.answersUser === undefined || value.answersUser === true) &&
+        (value.routineReport === undefined || isRoutineReportTarget(value.routineReport))
       );
     case "prompt":
       return (

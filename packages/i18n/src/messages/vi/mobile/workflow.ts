@@ -146,6 +146,7 @@ export const messages = {
   "mobile.workflow.step.gone": "Bước này hiện không còn trong quy trình.",
   "mobile.workflow.step.agent": "Agent",
   "mobile.workflow.step.agentHint": "Agent thực hiện tác vụ với đầu ra của bước ngay trước nó.",
+  "mobile.workflow.step.runInThread": "Chạy trong luồng riêng",
   "mobile.workflow.step.noAgents": "Máy chủ này không có agent nào bạn dùng được.",
   "mobile.workflow.step.task": "Tác vụ",
   "mobile.workflow.step.model": "Mô hình",
@@ -238,6 +239,10 @@ export const messages = {
   "mobile.workflow.run.hideOutput": "Ẩn đầu ra",
   "mobile.workflow.run.answerYes": "Trả lời: có",
   "mobile.workflow.run.answerNo": "Trả lời: không",
+  "mobile.workflow.run.startWaitRetry": "{provider} chưa khởi động. OpenBot sẽ thử lại lúc {time}.",
+  "mobile.workflow.run.startWaitNotReady":
+    "{provider} chưa sẵn sàng. Bước này bắt đầu khi {provider} sẵn sàng. Để kiểm tra, hãy mở Nhà cung cấp trên máy tính chạy OpenBot.",
+  "mobile.workflow.run.inputShortened": "Dữ liệu đầu vào quá dài. Bước này không nhận được toàn bộ.",
   "mobile.workflow.run.approve": "Phê duyệt",
   "mobile.workflow.run.decline": "Từ chối",
   "mobile.workflow.run.retry": "Thử lại bước",
@@ -300,7 +305,7 @@ export const messages = {
   "mobile.workflow.github.event.issue.closed": "Đã đóng issue",
   "mobile.workflow.github.event.issue.labeled": "Đã gắn nhãn issue",
   "mobile.workflow.github.event.pr.opened": "Pull request đã mở",
-  "mobile.workflow.github.event.pr.updated": "Có commit mới",
+  "mobile.workflow.github.event.pr.updated": "Commit trong pull request",
   "mobile.workflow.github.event.pr.reviewRequested": "Có yêu cầu đánh giá",
   "mobile.workflow.github.event.pr.reviewSubmitted": "Đã gửi đánh giá",
   "mobile.workflow.github.event.pr.checksFailed": "Kiểm tra thất bại",
@@ -324,6 +329,8 @@ export const messages = {
   "mobile.workflow.github.alert.missing": "OpenBot không thể thấy {repository} trên GitHub.",
   "mobile.workflow.github.alert.readOnly": "OpenBot không thể thay đổi issue và pull request trong {repository}.",
   "mobile.workflow.github.alert.eventsOff": "GitHub chưa gửi sự kiện từ {repository}.",
+  "mobile.workflow.github.alert.notReceiving":
+    "Hiện OpenBot không nhận được sự kiện từ {repository}. Sự kiện mới sẽ không khởi chạy gì cho đến khi kết nối lại.",
   "mobile.workflow.github.alert.noEvent":
     "Trình kích hoạt không phải là sự kiện GitHub. Hãy chọn một kho mã và lấy số từ dữ liệu đầu vào.",
   "mobile.workflow.github.alert.pullRequestOnly":
@@ -420,6 +427,10 @@ export const messages = {
   "mobile.workflow.telegram.event.mention": "Được nhắc tới OpenBot",
   "mobile.workflow.telegram.text": "Văn bản chứa",
   "mobile.workflow.telegram.anyText": "Bất kỳ văn bản nào",
+  "mobile.workflow.telegram.directChatText":
+    "Trong đoạn chat trực tiếp với bot, tin nhắn có đoạn chữ này sẽ khởi chạy quy trình.",
+  "mobile.workflow.telegram.directChatNoText":
+    "Để khởi chạy quy trình từ đoạn chat trực tiếp với bot, hãy thêm đoạn chữ ở trên.",
   "mobile.workflow.telegram.on": "Trên",
   "mobile.workflow.telegram.sameMessage": "Cùng tin nhắn",
   "mobile.workflow.telegram.action": "Hành động",

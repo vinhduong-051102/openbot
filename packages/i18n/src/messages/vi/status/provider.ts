@@ -13,6 +13,10 @@ export const messages = {
     "Máy chủ {provider} đang bận hoặc gặp lỗi. Đang thử lại lần {attempt}/{maxAttempts}.",
   "status.provider.retryUnreachableAgain": "{provider} không kết nối được máy chủ của mình và đang thử lại.",
   "status.provider.retryServerErrorAgain": "Máy chủ {provider} đang bận hoặc gặp lỗi. {provider} đang thử lại.",
+  "status.provider.retryNow": "Đang thử lại {provider}…",
+  "status.provider.retryEmptyAnswer":
+    "Mô hình gửi cho {provider} một câu trả lời trống. Thử lại lần {attempt}/{maxAttempts}.",
+  "status.provider.retryEmptyAnswerAgain": "Mô hình gửi cho {provider} một câu trả lời trống. {provider} đang thử lại.",
   "status.provider.modelRetryUnreachable":
     "{provider} không thể kết nối tới nhà cung cấp mô hình. Đang thử lại: lần {attempt}.",
   "status.provider.modelRetryServerError":
@@ -46,6 +50,8 @@ export const messages = {
     "Claude đã trả lời ở tốc độ tiêu chuẩn. Claude Code không thể dùng chế độ nhanh ở lượt này.",
   "status.provider.claudeOwnApiKey":
     "Claude Code đang được cấu hình dùng khóa API Anthropic. Anthropic sẽ tính phí từng yêu cầu vào tín dụng API của khóa này thay vì gói Claude của bạn. Để dùng gói thuê bao, hãy gỡ khóa khỏi cài đặt Claude Code hoặc biến môi trường rồi khởi động lại OpenBot.",
+  "status.provider.codexAccountShared":
+    "Tài khoản {provider} này cũng được kết nối ở một hàng khác ({account}), nên cả hai hàng dùng chung hạn mức của gói. Để dùng tài khoản khác tại đây, hãy chọn Ngắt kết nối, đăng xuất khỏi chatgpt.com trong trình duyệt, rồi chọn Đăng nhập lại.",
   "status.provider.accountRemovesAfterTurn":
     "OpenBot sẽ gỡ tài khoản này khi các lượt đang chạy kết thúc. Sau đó các agent sẽ dùng những tài khoản khác.",
 } as const satisfies PartialTranslation<typeof source>;

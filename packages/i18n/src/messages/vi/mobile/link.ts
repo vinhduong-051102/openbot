@@ -54,4 +54,24 @@ export const messages = {
   "mobile.link.template.error.loadFailed": "Không thể đọc agent được chia sẻ. Hãy thử lại.",
   "mobile.link.template.error.unsupported":
     "Máy chủ này không thể thêm agent được chia sẻ. Hãy cập nhật OpenBot trên máy tính đang chạy máy chủ.",
+  "mobile.link.mcpInstall.signInTitle": "Đăng nhập để thêm máy chủ MCP này",
+  "mobile.link.mcpInstall.signInDescription":
+    "Hãy quét mã QR trong OpenBot trên máy tính của bạn. Sau đó bạn có thể xem lại máy chủ MCP trước khi thêm.",
+  "mobile.link.mcpInstall.description": "Một liên kết bên ngoài yêu cầu thêm máy chủ MCP {name} tại {url}.",
+  "mobile.link.mcpInstall.notSaved":
+    "OpenBot không lưu gì cho đến khi bạn kiểm tra chi tiết và chạm Thêm ở trang tiếp theo. Chỉ tiếp tục nếu bạn tin cậy liên kết này.",
+  "mobile.link.mcpInstall.server.title": "Thêm vào máy chủ",
+  "mobile.link.mcpInstall.server.footer": "Chỉ liệt kê các máy chủ mà bạn quản lý được máy chủ MCP.",
+  "mobile.link.mcpInstall.server.none":
+    "Bạn không thể thêm máy chủ MCP trên các máy chủ của mình. Hãy nhờ chủ sở hữu hoặc quản trị viên, hoặc cập nhật OpenBot trên máy chủ.",
+  "mobile.link.mcpInstall.refused.title": "Không thể thêm máy chủ MCP này",
+  "mobile.link.mcpInstall.refused.config": "Liên kết này bị hỏng hoặc có định dạng mà OpenBot không đọc được.",
+  "mobile.link.mcpInstall.refused.name": "Liên kết này không có tên máy chủ hợp lệ.",
+  "mobile.link.mcpInstall.refused.stdio":
+    "Liên kết này yêu cầu chạy một lệnh. Liên kết chỉ thêm được máy chủ MCP từ xa (HTTP). Để thêm lệnh, hãy thêm máy chủ thủ công trong cài đặt máy chủ.",
+  "mobile.link.mcpInstall.refused.transport":
+    "Liên kết này dùng kiểu truyền SSE. Liên kết chỉ thêm được máy chủ MCP dùng Streamable HTTP.",
+  "mobile.link.mcpInstall.refused.credentials":
+    "Liên kết này chứa header hoặc giá trị môi trường, ví dụ khóa. OpenBot không nhận chúng từ liên kết. Hãy thêm máy chủ thủ công.",
+  "mobile.link.mcpInstall.refused.url": "Liên kết này không có địa chỉ máy chủ http hoặc https hợp lệ.",
 } as const satisfies PartialTranslation<typeof source>;

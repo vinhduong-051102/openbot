@@ -1,10 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  MODEL_PROFILE_ENTRY_LIMIT,
-  type ModelProfileEntryInput,
-} from "@openbot/contracts/ipc";
+import { MODEL_PROFILE_ENTRY_LIMIT, type ModelProfileEntryInput } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 import { AgentStore } from "../agent-store";
@@ -145,8 +142,8 @@ describe("Model Profiles integration (persistence, multi-agent sync, routing lif
       );
 
       // Both agents resolve the updated profile immediately
-      const resolvedForA = profileStore1.get(agentStore1.get(agentA.id)!.modelProfileId!);
-      const resolvedForB = profileStore1.get(agentStore1.get(agentB.id)!.modelProfileId!);
+      const resolvedForA = profileStore1.get(agentStore1.get(agentA.id)?.modelProfileId ?? "");
+      const resolvedForB = profileStore1.get(agentStore1.get(agentB.id)?.modelProfileId ?? "");
       expect(resolvedForA?.name).toBe("Shared Coding Profile v2");
       expect(resolvedForB?.name).toBe("Shared Coding Profile v2");
       expect(resolvedForA?.entries[0]?.provider).toBe("antigravity");
@@ -192,9 +189,15 @@ describe("Model Profiles integration (persistence, multi-agent sync, routing lif
       }),
     );
 
-    const makeEntries = (claudeUsedPercent: number, claudeResetsAt: number | null, geminiUsedPercent = 20): ModelProfileEntryEvaluationInput[] => [
+    const [firstEntry, secondEntry] = profile.entries;
+    if (!firstEntry || !secondEntry) throw new Error("The profile must have two entries.");
+    const makeEntries = (
+      claudeUsedPercent: number,
+      claudeResetsAt: number | null,
+      geminiUsedPercent = 20,
+    ): ModelProfileEntryEvaluationInput[] => [
       {
-        entry: profile.entries[0]!,
+        entry: firstEntry,
         index: 0,
         reportsUsage: true,
         reading: {
@@ -207,7 +210,7 @@ describe("Model Profiles integration (persistence, multi-agent sync, routing lif
         providerFailed: false,
       },
       {
-        entry: profile.entries[1]!,
+        entry: secondEntry,
         index: 1,
         reportsUsage: true,
         reading: {

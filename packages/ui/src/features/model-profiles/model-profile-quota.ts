@@ -37,7 +37,7 @@ export interface ModelProfileEntryQuota {
   threshold?: number | undefined;
 }
 
-function windowRemainingPercent(window: AccountUsageWindow | null | undefined, nowMs: number): number | null {
+function windowRemainingPercent(window: AccountUsageWindow | null | undefined, nowMs: number) {
   if (!window) return null;
   if (window.resetsAt !== null && window.resetsAt * 1_000 <= nowMs) return 100;
   return usageRemainingPercent(window.usedPercent);

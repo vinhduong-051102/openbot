@@ -7,7 +7,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { markdownPreviewSource, markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
 import { sourceText } from "@openbot/i18n/source";
-import type { AgentMessage, AgentProfile } from "@openbot/ui/data";
+import type { AgentProfile } from "@openbot/ui/data";
 import { type AgentActivityLabel, nextAgentActivityLabel } from "@openbot/ui/features/conversation/AgentActivity";
 import {
   agentActivityExitDelay,
@@ -23,6 +23,7 @@ const UNNAMED_STEP_PROGRESS = sourceText("status.agent.toolStepWorking");
 const STEP_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
 const PROVIDER_SILENT_AFTER_MS = 60_000;
 const OFFLINE_SILENT_AFTER_MS = 30_000;
+const SLOW_START_AFTER_MS = 2_000;
 
 export interface RenderedAgentActivity {
   activityId: string;
@@ -43,10 +44,10 @@ export interface TurnRuntime {
 
 export interface ActivityStoreDeps {
   props: ConversationProps;
-  activeDeliveries: () => Array<{ id: string; turnId?: string | null }>;
-  shownMessages: () => readonly AgentMessage[];
+  activeDeliveries: () => Array<{ id: string; status?: string }>;
   agentActivityLabels: Map<string, { activityId: string; label: AgentActivityLabel }>;
   turnRuntimes: Map<string, TurnRuntime>;
+  providerName: () => string | undefined;
 }
 
 export function createActivityStore(deps: ActivityStoreDeps) {
@@ -81,27 +82,22 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     if (current?.agent?.id === agentId) return current.activityId;
     return `${agentId}:message:${streamingMessage.id}`;
   });
-  const turnOutputShown = () => {
-    if (deps.props.activityDetail?.trim()) return true;
-    const turnId = deps.activeDeliveries()[0]?.turnId ?? deps.props.activeTurnId;
-    if (!turnId) return false;
-    const rows = deps.shownMessages();
-    for (let index = rows.length - 1; index >= 0; index -= 1) {
-      const row = rows[index];
-      if (row?.turnId === turnId && row.author === "agent" && row.kind !== "thinking") return true;
-    }
-    return false;
+  const startingDeliveryId = createMemo(() => {
+    if (deps.props.activeTurnId) return null;
+    const delivery = deps.activeDeliveries()[0];
+    return delivery?.status === "starting" ? delivery.id : null;
+  });
+  const [slowStartDeliveryId, setSlowStartDeliveryId] = createSignal<string | null>(null);
+  createEffect(startingDeliveryId, (deliveryId) => {
+    setSlowStartDeliveryId(null);
+    if (!deliveryId) return;
+    const timer = window.setTimeout(() => setSlowStartDeliveryId(deliveryId), SLOW_START_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  });
+  const slowStartProvider = () => {
+    const deliveryId = startingDeliveryId();
+    return deliveryId !== null && slowStartDeliveryId() === deliveryId ? deps.providerName() : undefined;
   };
-  const activityOutput = createMemo<{ activityId: string | null; shown: boolean }>(
-    (previous) => {
-      const activityId = activeActivityId();
-      if (!activityId) return previous ?? { activityId: null, shown: false };
-      if (previous?.activityId === activityId && previous.shown) return previous;
-      return { activityId, shown: turnOutputShown() };
-    },
-    { lazy: true },
-  );
-  const activeTurnOutputShown = () => activityOutput().shown;
   const latestActiveCommentary = createMemo(() => {
     const activeTurnId = deps.props.activeTurnId;
     if (!activeTurnId) return null;
@@ -153,6 +149,8 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     if (deps.props.browserTakeover) return currentText().t("chat.activity.waitingForBrowser");
     const hold = heldByOwnChannelWork();
     if (hold) return currentText().t("chat.activity.workingIn", { channel: hold.channelName });
+    const startingProvider = slowStartProvider();
+    if (startingProvider) return currentText().t("chat.activity.startingProvider", { provider: startingProvider });
     if (reviewingUnnamedStep()) return null;
     const progress = deps.props.activityDetail?.trim();
     return latestActiveCommentary() ?? (progress ? currentText().sourceText(progress) : null);
@@ -173,13 +171,10 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     }
     const known = deps.turnRuntimes.get(key);
     if (known?.turnId === turnId) return known;
-    const runtime = untrack(() => ({
-      turnId,
-      provider: agent.provider,
-      model: agent.model,
-      reasoningEffort: agent.reasoningEffort,
-      providerAccountId: agent.providerAccountId,
-    }));
+    const runtime = untrack((): TurnRuntime => {
+      const { provider, providerAccountId, model, reasoningEffort } = agent;
+      return { turnId, provider, model, reasoningEffort, providerAccountId };
+    });
     deps.turnRuntimes.set(key, runtime);
     return runtime;
   });
@@ -311,12 +306,13 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     const agent = deps.props.agent;
     return state?.compaction?.status === "running" && state.agentId === agent?.id && state.threadId === agent?.threadId;
   };
-  const turnUpdate = () => {
+  const turnUpdate = createMemo(() => {
     const turnId = deps.props.activeTurnId;
     if (!turnId) return null;
     const parts: unknown[] = [
       turnId,
       deps.props.activityDetail,
+      deps.props.activityRunning,
       deps.props.turnStepLines?.[turnId]?.at(-1)?.id,
       compactionRunning(),
     ];
@@ -330,15 +326,15 @@ export function createActivityStore(deps: ActivityStoreDeps) {
         parts.push(subagent.id, subagent.status, subagent.steps.at(-1)?.id, subagent.steps.at(-1)?.text.length);
     }
     return parts.join("\u0000");
-  };
-  const [lastTurnUpdateAt, setLastTurnUpdateAt] = createSignal(Date.now());
-  createEffect(turnUpdate, () => {
-    setLastTurnUpdateAt(Date.now());
+  });
+  const lastTurnUpdateAt = createMemo(() => {
+    turnUpdate();
+    waitsForProvider();
+    return Date.now();
   });
   const [clock, setClock] = createSignal(Date.now());
   createEffect(waitsForProvider, (waiting) => {
     if (!waiting) return;
-    setLastTurnUpdateAt(Date.now());
     setClock(Date.now());
     const timer = window.setInterval(() => setClock(Date.now()), 1_000);
     return () => window.clearInterval(timer);
@@ -375,7 +371,6 @@ export function createActivityStore(deps: ActivityStoreDeps) {
     activeActivityDetail,
     activeStepActivity,
     thinkingAfterStep,
-    activeTurnOutputShown,
     agentActivity,
     activityLabel,
     runningTurnRuntime,

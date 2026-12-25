@@ -1,48 +1,46 @@
+import { isIdentifier } from "../ipc-bounded-values";
 import { isChannelParallelLimit } from "../ipc-chat-channels";
 import { isDynamicRecord } from "../runtime-values";
 import { CHANNEL_ROUTES } from "./channels-v1";
+import { teamRoutePathname } from "./route-pathname";
 import type { TeamProtocolV2Json } from "./webrtc-framing";
 
-export const CHANNEL_PARALLEL_LIMIT_CAPABILITY = "channel-parallel-limit-v1";
-
-function parallelLimit(value: unknown, draft: boolean): { [key: string]: TeamProtocolV2Json } {
-  if (!isDynamicRecord(value) || value.parallelLimit === undefined) return {};
-  if (draft && value.parallelLimit === null) return { parallelLimit: null };
-  if (!isChannelParallelLimit(value.parallelLimit)) throw new Error("Invalid channel parallel limit.");
-  return { parallelLimit: value.parallelLimit };
+function limit(value: unknown): number {
+  if (isChannelParallelLimit(value)) return value;
+  throw new Error("Invalid channel parallel limit.");
 }
 
-function withParallelLimit(projected: TeamProtocolV2Json, source: unknown, draft = false): TeamProtocolV2Json {
-  if (!isDynamicRecord(projected)) return projected;
-  return { ...projected, ...parallelLimit(source, draft) };
-}
-
-function pathname(path: string): string {
-  return new URL(path, "http://openbot.invalid").pathname;
+export function channelParallelLimitRequest(path: string, value: unknown): TeamProtocolV2Json | null {
+  if (teamRoutePathname(path) !== CHANNEL_ROUTES.command || !isDynamicRecord(value)) return null;
+  if (value.type !== "set-parallel-limit") return null;
+  const { operationId, channelId } = value;
+  if (!isIdentifier(channelId) || !isIdentifier(operationId))
+    throw new Error("Invalid channel parallel limit command.");
+  return { type: value.type, operationId, channelId, limit: limit(value.limit) };
 }
 
 export function withChannelDraftParallelLimit(
   path: string,
-  projected: TeamProtocolV2Json,
+  base: TeamProtocolV2Json,
   source: unknown,
 ): TeamProtocolV2Json {
-  if (pathname(path) !== CHANNEL_ROUTES.command || !isDynamicRecord(projected) || projected.type !== "save")
-    return projected;
-  if (!isDynamicRecord(source) || !isDynamicRecord(projected.draft)) return projected;
-  return { ...projected, draft: withParallelLimit(projected.draft, source.draft, true) };
+  if (teamRoutePathname(path) !== CHANNEL_ROUTES.command || !isDynamicRecord(base) || base.type !== "save") return base;
+  if (!isDynamicRecord(source) || !isDynamicRecord(source.draft) || !isDynamicRecord(base.draft)) return base;
+  const { parallelLimit } = source.draft;
+  if (parallelLimit === undefined) return base;
+  return { ...base, draft: { ...base.draft, parallelLimit: parallelLimit === null ? null : limit(parallelLimit) } };
 }
 
-export function withChannelParallelLimit(
-  path: string,
-  projected: TeamProtocolV2Json,
-  source: unknown,
-): TeamProtocolV2Json {
-  const route = pathname(path);
-  if (route === CHANNEL_ROUTES.command) return withParallelLimit(projected, source);
-  if (route === CHANNEL_ROUTES.read) {
-    if (!isDynamicRecord(projected) || !isDynamicRecord(source)) return projected;
-    return { ...projected, channel: withParallelLimit(projected.channel ?? null, source.channel) };
-  }
-  if (route !== CHANNEL_ROUTES.list || !Array.isArray(projected) || !Array.isArray(source)) return projected;
-  return projected.map((summary, index) => withParallelLimit(summary, source[index]));
+function channel(base: TeamProtocolV2Json, source: unknown): TeamProtocolV2Json {
+  if (!isDynamicRecord(base) || !isDynamicRecord(source) || source.parallelLimit === undefined) return base;
+  return { ...base, parallelLimit: limit(source.parallelLimit) };
+}
+
+export function withChannelParallelLimit(path: string, base: TeamProtocolV2Json, source: unknown): TeamProtocolV2Json {
+  const route = teamRoutePathname(path);
+  if (route === CHANNEL_ROUTES.command) return channel(base, source);
+  if (route === CHANNEL_ROUTES.list && Array.isArray(base) && Array.isArray(source))
+    return base.map((item, index) => channel(item, source[index]));
+  if (route !== CHANNEL_ROUTES.read || !isDynamicRecord(base) || !isDynamicRecord(source)) return base;
+  return { ...base, channel: channel(base.channel ?? null, source.channel) };
 }

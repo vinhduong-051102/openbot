@@ -66,6 +66,9 @@ export const messages = {
   "error.backend.browserSignInSitePrompt":
     "Trang web này yêu cầu tên người dùng và mật khẩu riêng. OpenBot không thể gửi kiểu đăng nhập đó từ máy tính này.",
   "error.backend.browserStopUnsupported": "Máy host từ xa này không thể dừng tải trang.",
+  "error.backend.browserSiteDataUnsupported": "Máy host từ xa này không thể xóa dữ liệu trang web.",
+  "error.backend.browserSiteDataUnavailable": "Thẻ này không hiển thị trang web nào nên không có dữ liệu để xóa.",
+  "error.backend.browserSiteDataMoved": "Thẻ này giờ hiển thị trang web khác nên chưa xóa gì. Hãy mở lại menu của thẻ.",
   "error.backend.browserLocationFailed": "Không thể đặt vị trí cho trang.",
   "error.backend.browserPermissionsUnsupported": "Máy host từ xa này không thể trả lời yêu cầu vị trí.",
   "error.backend.browserLocationRequired": "Hãy gửi vị trí thiết bị để cho phép yêu cầu.",
@@ -85,15 +88,34 @@ export const messages = {
     "Nhà cung cấp không thu gọn được đoạn chat này và đang thử lại. Tin nhắn mới trong đoạn chat sẽ chờ đến khi thu gọn xong. Nếu quá lâu chưa xong, OpenBot sẽ dừng thu gọn và gửi tin nhắn của bạn.",
   "error.backend.contextCompactionFailed":
     "Thu gọn đoạn chat này thất bại. Đoạn chat không thay đổi. Các tin nhắn đang chờ sẽ được gửi tới agent ngay.",
+  "error.backend.contextCompactionRefused":
+    "{provider} đã từ chối nén đoạn chat này. Đoạn chat không thay đổi. Các tin nhắn đang chờ sẽ được gửi tới agent ngay. Hãy chọn Nén ngay để thử lại, hoặc bắt đầu đoạn chat mới.",
+  "error.backend.contextCompactionRefusedStopped":
+    "{provider} đã từ chối nén đoạn chat này. Hai lần nén liên tiếp thất bại nên OpenBot ngừng tự động nén đoạn chat này. Hãy chọn Nén ngay để thử lại, hoặc bắt đầu đoạn chat mới.",
   "error.backend.contextCompactionTimedOut":
     "Thu gọn đoạn chat này quá thời gian chờ nên OpenBot đã dừng lại. Đoạn chat không thay đổi. Các tin nhắn đang chờ sẽ được gửi tới agent ngay.",
   "error.backend.providerModelAtCapacity":
     "Mô hình đang quá tải. Nhà cung cấp sẽ thử lại sau vài phút. Để tiếp tục ngay, hãy dừng lượt chạy này và chọn mô hình khác.",
+  "error.backend.providerModelRerouted":
+    "OpenAI đã trả lời bằng {toModel}, không phải {fromModel}. Cài đặt agent của bạn không thay đổi.",
+  "error.backend.providerModelReroutedCyber":
+    "OpenAI đã trả lời bằng {toModel}, không phải {fromModel}, vì đã gắn cờ tài khoản này do nghi có hoạt động mạng rủi ro cao. Để dùng lại mô hình đã chọn, hãy xác minh tài khoản với OpenAI.",
   "error.backend.providerRetrying":
     "Nhà cung cấp gặp lỗi với yêu cầu này {attempts} lần và đang thử lại. Nếu agent không tiếp tục, hãy dừng lượt chạy.",
+  "error.backend.providerRetryingNetwork":
+    "Nhà cung cấp đã xử lý lỗi yêu cầu này {attempts} lần và đang thử lại. Lần gần nhất, kết nối tới nhà cung cấp bị lỗi. Nếu agent không tiếp tục, hãy dừng lượt.",
+  "error.backend.providerRetryingTimeout":
+    "Nhà cung cấp đã xử lý lỗi yêu cầu này {attempts} lần và đang thử lại. Lần gần nhất, nhà cung cấp không trả lời kịp. Nếu agent không tiếp tục, hãy dừng lượt.",
+  "error.backend.providerRetryingRateLimited":
+    "Nhà cung cấp đã xử lý lỗi yêu cầu này {attempts} lần và đang thử lại. Hiện nhà cung cấp đang giới hạn số yêu cầu nên việc này có thể mất vài phút. Để tiếp tục ngay, hãy dừng lượt và chọn mô hình khác.",
+  "error.backend.providerRetryingServerError":
+    "Nhà cung cấp đã xử lý lỗi yêu cầu này {attempts} lần và đang thử lại. Lần gần nhất, máy chủ của nhà cung cấp bận hoặc gặp lỗi. Nếu agent không tiếp tục, hãy dừng lượt.",
+  "error.backend.providerRetryingSignIn":
+    "Nhà cung cấp đã xử lý lỗi yêu cầu này {attempts} lần và đang thử lại. Lần gần nhất, nhà cung cấp không chấp nhận phiên đăng nhập. Nếu agent không tiếp tục, hãy dừng lượt.",
   "error.backend.providerRetryingLargeContext":
     "Nhà cung cấp gặp lỗi với yêu cầu này {attempts} lần và đang thử lại. Đoạn chat này dùng {percent}% cửa sổ ngữ cảnh của mô hình. Nếu agent không tiếp tục, hãy dừng lượt chạy: khi đó OpenBot sẽ thu gọn đoạn chat trước tin nhắn tiếp theo.",
   "error.backend.sharedDataUnavailable": "Dữ liệu dùng chung hiện không khả dụng.",
+  "error.backend.sharedTableMissing": "Bảng này không còn tồn tại.",
   "error.backend.shuttingDown": "OpenBot đang tắt.",
   "error.backend.channelUnconfirmedStart":
     "Kênh có một phân công chưa xác nhận bắt đầu. Hãy kiểm tra kết quả trước khi xóa kênh.",
@@ -113,6 +135,12 @@ export const messages = {
     "Không có thành viên nào trong kênh này hỗ trợ thu gọn theo yêu cầu. Những thành viên có hỗ trợ sẽ tự động thu gọn ngữ cảnh khi gần đầy.",
   "error.backend.channelCompactProviderUnavailable":
     "Nhà cung cấp của các thành viên trong kênh hiện không hoạt động. Hãy làm mới nhà cung cấp rồi thu gọn lại kênh.",
+  "error.backend.channelCompactSessionUnavailable":
+    "Các thành viên không mở được cuộc trò chuyện kênh của mình để nén. Hãy gửi một tin nhắn trong kênh rồi nén lại.",
+  "error.backend.channelCompactStartFailed":
+    "Nhà cung cấp của các thành viên trong kênh chưa bắt đầu nén. Hãy nén kênh lại sau, hoặc bắt đầu cuộc trò chuyện mới.",
+  "error.backend.channelMemberCompactNotStarted":
+    "Agent này không nén được cuộc trò chuyện kênh của mình. Các thành viên khác trong kênh đã nén xong. Hãy nén kênh lại sau.",
   "error.backend.channelArchived": "Hãy khôi phục kênh này trước khi gửi tin nhắn hoặc thay đổi tác vụ.",
   "error.backend.channelArchiveRunning": "Hãy dừng công việc đang chạy trong kênh này rồi mới xóa.",
   "error.backend.channelReferenceUnavailable": "Tin nhắn kênh được tham chiếu không khả dụng.",
@@ -124,9 +152,13 @@ export const messages = {
   "error.backend.channelRoutingTooLong":
     "Yêu cầu này vượt quá giới hạn ngữ cảnh định tuyến. Hãy chọn một thành viên hoặc gửi yêu cầu ngắn hơn.",
   "error.backend.channelTaskMemberRequired": "Hãy chọn một thành viên cho tác vụ này.",
+  "error.backend.channelPromptBlocked":
+    "Codex đã chặn yêu cầu trước khi tác vụ bắt đầu. Hãy sửa yêu cầu hoặc giao lại tác vụ.",
   "error.backend.channelTaskStopped": "Đã dừng. Hãy tiếp tục hoặc giao lại tác vụ này.",
   "error.backend.channelSteerUnconfirmed":
     "Agent chưa xác nhận đã nhận tin nhắn mới của bạn. Hãy kiểm tra câu trả lời gần nhất của nó, rồi tiếp tục hoặc giao lại công việc này.",
+  "error.backend.channelTaskUnconfirmed":
+    "Lượt trước chưa có kết quả được xác nhận. Hãy kiểm tra công việc trước khi tiếp tục.",
   "error.backend.channelRoutingUnreadable":
     "Trưởng nhóm không thể định tuyến tin nhắn này. Hãy giao lại cho một thành viên.",
   "error.backend.channelRoutingFailed": "Định tuyến thất bại. Hãy chọn một thành viên hoặc thử lại.",
@@ -151,6 +183,8 @@ export const messages = {
     "Mô hình của trưởng nhóm đã đạt giới hạn sử dụng. Hãy chọn một thành viên hoặc chọn mô hình khác cho trưởng nhóm.",
   "error.backend.channelLeadBlocked":
     "Nhà cung cấp của trưởng nhóm đã chặn yêu cầu này. Hãy sửa lại yêu cầu hoặc chọn một thành viên.",
+  "error.backend.channelLeadSafetyBlocked":
+    "Mô hình của agent phụ trách đã chặn yêu cầu này vì quy tắc an toàn. Tin nhắn trước đó trong kênh cũng có thể là nguyên nhân. Để tiếp tục, hãy giao lại tác vụ này cho một thành viên. Hoặc chọn Hủy tác vụ, bắt đầu cuộc trò chuyện mới trong Cài đặt kênh, rồi gửi lại yêu cầu với cách diễn đạt khác.",
   "error.backend.channelLeadNoAnswer":
     "Mô hình của trưởng nhóm không đưa ra câu trả lời. Hãy thử lại hoặc chọn một thành viên.",
   "error.backend.channelLeadProviderError":
@@ -176,9 +210,14 @@ export const messages = {
   "error.backend.routineGone": "Tác vụ định kỳ này không còn tồn tại.",
   "error.backend.routineCheckScriptInvalid":
     "Tập lệnh kiểm tra phải là tên một tệp nằm trong thư mục scripts của agent.",
+  "error.backend.routineEndTimeInvalid": "Giờ kết thúc phải là ngày giờ hợp lệ.",
+  "error.backend.routineEndTimePassed": "Giờ kết thúc phải ở tương lai.",
   "error.backend.routineRunGone": "Lượt chạy tác vụ định kỳ này không còn tồn tại.",
+  "error.backend.routineProviderFailures":
+    "Yêu cầu tới nhà cung cấp đã thất bại trong ba lần chạy theo lịch gần nhất của “{name}”. Lịch vẫn đang hoạt động. Hãy kiểm tra lịch sử chạy và mô hình của agent.",
   "error.backend.routineRunFailedNoReason":
     "Lượt chạy dừng do lỗi nhưng không kèm nguyên nhân. Hãy mở lượt chạy để xem agent đã làm gì.",
+  "error.backend.routineRunNotStarted": "OpenBot không mở được thư mục của agent nên lần chạy này không bắt đầu.",
   "error.backend.turnNotStarted": "Nhà cung cấp chưa bắt đầu lượt chạy này.",
   "error.backend.turnStartUnconfirmed":
     "{provider} chưa xác nhận kịp thời việc bắt đầu tin nhắn này. OpenBot không gửi lại để tránh chạy lặp hai lần. OpenBot sẽ chờ tối đa 5 phút để agent bắt đầu.",
@@ -191,6 +230,10 @@ export const messages = {
   "error.backend.agentMemoryLimit": "Một agent có thể có tối đa {limit} ghi nhớ.",
   "error.backend.agentMemoryLimitReached":
     "Bạn đã dùng {saved}/{limit} ghi nhớ. Để lấy thêm chỗ trống, hãy cập nhật một ghi nhớ theo memoryId bằng nội dung gộp của hai ghi nhớ liên quan rồi xóa ghi nhớ còn lại, hoặc xóa một ghi nhớ không còn đúng nữa, sau đó thử lại.",
+  "error.backend.agentMemoryArchivesLeastUsed":
+    "Bạn có {saved}/{limit} ghi nhớ. Khi ghi nhớ này được lưu, ghi nhớ lâu nhất chưa dùng của bạn sẽ chuyển vào kho lưu trữ. search_memories cũng tìm được các ghi nhớ đã lưu trữ và khôi phục chúng.",
+  "error.backend.agentMemoryArchiveFull":
+    "Agent này có {limit} ghi nhớ và không ghi nhớ nào chuyển được vào kho lưu trữ. Hãy xóa hoặc lưu trữ một ghi nhớ trước.",
   "error.backend.agentMemoryLimitExceeded":
     "Bạn đang có {saved} ghi nhớ trong khi giới hạn là {limit}. Người dùng đã đặt giới hạn thấp hơn số ghi nhớ đã lưu. Đừng xóa ghi nhớ để lấy chỗ trống. Hãy báo cho người dùng rằng ghi nhớ này chưa được lưu.",
   "error.backend.channelHistoryArriving":
@@ -237,6 +280,9 @@ export const messages = {
   "error.backend.videoGenerationFailed": "Tạo video thất bại.",
   "error.backend.videoGenerationNoVideo": "Quá trình tạo video không trả về video nào.",
   "error.backend.videoGenerationInterrupted": "Quá trình tạo video bị gián đoạn.",
+  "error.backend.imageGenerationNoReason": "Nhà cung cấp không tạo ảnh và không cho biết lý do. Hãy thử lại.",
+  "error.backend.imageGenerationNoImage": "Việc tạo ảnh không trả về ảnh nào.",
+  "error.backend.imageGenerationInterrupted": "Tạo hình ảnh đã bị gián đoạn.",
   "error.backend.grokVideoNoQuota":
     "Tài khoản Grok của bạn không thể tạo video. Hãy dùng tín dụng để tạo video thay thế.",
   "error.backend.attachmentNotRegularFile": "Chỉ có thể đính kèm tệp thông thường: {name}",
@@ -270,6 +316,8 @@ export const messages = {
   "error.backend.interruptSharedWork":
     "Lượt chạy của agent này xử lý đồng thời tin nhắn của bạn cùng tin nhắn từ người dùng hoặc agent khác. Chỉ người dùng mới có thể dừng bằng nút Dừng agent trong đoạn chat của agent đó.",
   "error.backend.interruptStarting": "Agent này vẫn đang bắt đầu lượt chạy. Hãy thử lại sau khi lượt chạy bắt đầu.",
+  "error.backend.interruptStartingCancelled":
+    "Các yêu cầu đang chờ của bạn đã bị hủy. Lượt vẫn đang khởi động. Để dừng lượt, hãy thử lại sau khi lượt bắt đầu.",
   "error.backend.interruptNoSession": "OpenBot không thể ngắt agent này vì phiên của nhà cung cấp không khả dụng.",
   "error.backend.memoryTextRequired": "Cần nhập nội dung ghi nhớ.",
   "error.backend.memoryTextTooLong": "Nội dung ghi nhớ quá dài.",
@@ -291,6 +339,8 @@ export const messages = {
   "error.backend.agentWaitOwnChatOnly":
     "Chỉ mở trạng thái chờ trong đoạn chat riêng hoặc trong luồng phụ. Kênh hoặc cuộc trò chuyện nhắn tin không thể mở trạng thái chờ.",
   "error.backend.agentWaitNoteRequired": "Hãy viết ghi chú ngắn nêu rõ lý do chờ.",
+  "error.backend.agentWaitUnknownFields":
+    "{fields}: không phải là trường của openbot.await_event. Chỉ đưa note, và routineId nếu cần. OpenBot tự tạo waitId và trả về trong kết quả.",
   "error.backend.agentWaitRoutineGone": "Agent này không có tác vụ định kỳ nào mang ID này.",
   "error.backend.agentWaitNoRoutine":
     "Chỉ lượt chạy của một trong các tác vụ định kỳ của bạn mới đánh thức được trạng thái chờ, nhưng bạn chưa có tác vụ định kỳ nào. Hãy tạo bằng openbot.create_routine rồi mở trạng thái chờ.",
@@ -304,6 +354,8 @@ export const messages = {
   "error.backend.messagePinLimit":
     "Đoạn chat này đã có 50 tin nhắn được ghim. Hãy bỏ ghim một tin nhắn trước khi ghim thêm.",
   "error.backend.routineFlowHandoffFailed": "Tác vụ định kỳ không thể chuyển giao công việc sang agent này.",
+  "error.backend.routineFlowNoReport": "Agent trước đó kết thúc mà không có báo cáo nên agent này không bắt đầu.",
+  "error.backend.routineFlowEarlierAgentEnded": "Agent trước đó chưa làm xong việc nên agent này không bắt đầu.",
   "error.backend.mcpServerLimit": "OpenBot giữ tối đa {limit} máy chủ MCP.",
   "error.backend.mcpServerNameTaken": "Đã có máy chủ MCP tên {name}.",
   "error.backend.mcpServerInvalid": "OpenBot không thể lưu cấu hình máy chủ MCP này.",
@@ -316,6 +368,8 @@ export const messages = {
     "Máy chủ không chấp nhận đăng nhập. Hãy đăng nhập lại. Nếu sự cố vẫn tiếp diễn, hãy đảm bảo tài khoản của bạn cùng trang web hoặc khu vực với ứng dụng này.",
   "error.backend.mcpSignInAccountRefused":
     "Máy chủ đã từ chối tài khoản bạn dùng để đăng nhập. Hãy kiểm tra tài khoản này có thể dùng dịch vụ hay không. Để dùng tài khoản khác, hãy đăng xuất rồi đăng nhập lại.",
+  "error.backend.mcpSignInUnsavedAccountRefused":
+    "Máy chủ đã từ chối tài khoản này. Hãy kiểm tra xem tài khoản có quyền truy cập không, hoặc đổi tài khoản trong trình duyệt rồi thử lại.",
   "error.backend.mcpSignInClientRefused":
     "Máy chủ đăng nhập không chấp nhận OpenBot khi hoàn tất đăng nhập. Hãy đăng nhập lại: OpenBot sẽ đăng ký lại với máy chủ.",
   "error.backend.googleSignInNeedsAccount":
@@ -328,17 +382,25 @@ export const messages = {
     "{service} đã dừng: máy chủ này đã dùng hết hạn mức tín dụng hằng tháng cho các ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể thay đổi hạn mức trong Cài đặt máy chủ > Ứng dụng Google.",
   "error.backend.googleAppsNoCredits":
     "{service} đã dừng: máy chủ này không đủ tín dụng cho thêm lượt gọi ứng dụng Google. Chủ sở hữu hoặc quản trị viên có thể mua thêm tín dụng trong Cài đặt máy chủ > Ứng dụng Google.",
+  "error.backend.googleAppsBuyOnComputer":
+    "{service} đã dừng: máy chủ này đã dùng hết lượt gọi ứng dụng Google miễn phí trong tháng và không đủ tín dụng để gọi thêm. Lượt gọi miễn phí mới bắt đầu vào tháng sau. Trên máy tính, chủ sở hữu hoặc quản trị viên có thể mua tín dụng trong Cài đặt máy chủ > Ứng dụng Google.",
   "error.backend.googleAppsCreditsUnavailable":
     "OpenBot hiện không thể lấy tín dụng cho các lượt gọi {service}. Hãy thử lại sau.",
   "error.backend.googleAppsMonthlyLimit":
     "Máy chủ này không còn lượt gọi ứng dụng Google trả phí nào trong tháng này. Hãy nạp thêm tín dụng rồi thử lại.",
+  "error.backend.googleCalendarWithheld":
+    "Google đã từ chối yêu cầu này: một quy tắc bảo vệ dữ liệu của Google bảo vệ một hoặc nhiều lịch hay sự kiện trong đó. OpenBot không thể thay đổi quy tắc này. Để đọc sự kiện, hãy thử lại chỉ với lịch chính hoặc khoảng thời gian ngắn hơn.",
   "error.backend.mcpSignInAppRefused":
     "Máy chủ đăng nhập không chấp nhận ứng dụng đăng nhập của máy chủ này. Hãy kiểm tra client ID và client secret của ứng dụng đăng nhập, rồi đăng nhập lại.",
   "error.backend.mcpSignInAppSecretMissing":
     "Máy chủ đăng nhập cần client secret. Hãy nhập client secret vào ứng dụng đăng nhập của máy chủ này, rồi đăng nhập lại.",
   "error.backend.mcpCommandNotFound": "Không tìm thấy lệnh: {command}",
+  "error.backend.mcpPaperDesktopMissing":
+    "OpenBot không tìm thấy Paper. Hãy cài Paper Desktop trên máy tính chạy OpenBot. Khởi động Paper Desktop, mở một tệp, rồi kết nối lại. Hoặc kết nối ứng dụng Paper Cloud, ứng dụng này không cần Paper Desktop.",
   "error.backend.mcpProviderLimit":
     "Agent này chỉ có thể dùng một số lượng máy chủ MCP giới hạn. Để dùng máy chủ này, hãy tắt một máy chủ MCP mà agent không cần.",
+  "error.backend.mcpWorkingDirectoryConfined":
+    "Agent ở chế độ Chỉ trong workspace không thể khởi động máy chủ MCP trong một thư mục làm việc. Hãy xóa thư mục làm việc của máy chủ, hoặc chọn Toàn quyền trong cài đặt agent.",
   "error.backend.mcpRegistrationRefused":
     "Máy chủ đăng nhập chưa chấp nhận OpenBot làm ứng dụng. Nguyên nhân không phải do tài khoản của bạn. Hãy dùng cách kết nối khác, chẳng hạn máy chủ MCP cục bộ.",
   "error.backend.mcpRegistrationUnavailable":
@@ -354,26 +416,38 @@ export const messages = {
     "Máy chủ này yêu cầu bạn đăng nhập. Hãy chọn Đăng nhập để tiếp tục trong trình duyệt.",
   "error.backend.mcpSignInOnHost":
     "Máy chủ này yêu cầu đăng nhập. Hãy đăng nhập vào nó trong OpenBot trên máy tính host.",
+  "error.backend.mcpSignInRenewalUnreached":
+    "Hiện OpenBot không gia hạn được phiên đăng nhập vào máy chủ này vì dịch vụ đăng nhập không trả lời. Bạn vẫn đang đăng nhập. Hãy thử lại sau vài phút.",
   "error.backend.mcpSignInNeedsHttps":
     "Máy chủ này yêu cầu đăng nhập, và OpenBot chỉ đăng nhập qua https. Hãy đổi URL thành {url}.",
   "error.backend.mcpSignInOtherAddress":
     "Máy chủ này chỉ đăng nhập tại {url}. Hãy đổi URL thành địa chỉ này, rồi đăng nhập lại.",
   "error.backend.mcpSignInCancelled": "Đăng nhập đã bị huỷ.",
   "error.backend.mcpSignInTimedOut": "Đăng nhập chưa hoàn tất trong trình duyệt.",
+  "error.backend.mcpSignInReturnTaken":
+    "Một chương trình khác trên máy tính này chặn đường quay về từ trang đăng nhập. Hãy đóng các bản OpenBot khác, khởi động lại OpenBot, rồi đăng nhập lại. Bạn cũng có thể đăng nhập từ ứng dụng OpenBot trên điện thoại hoặc openbot.run/app.",
   "error.backend.mcpSignInRefused": "Trang đăng nhập đã từ chối truy cập. Hãy đăng nhập lại.",
   "error.backend.mcpSignInResponseTimedOut": "Phản hồi đăng nhập không đến kịp thời.",
   "error.backend.mcpSignInMetadataUnreadable":
     "OpenBot không thể đọc thông tin đăng nhập của máy chủ này. Hãy kiểm tra địa chỉ máy chủ và thử lại.",
   "error.backend.mcpSignInAnswerUnreadable":
     "Máy chủ đăng nhập gửi phản hồi mà OpenBot không đọc được. Nếu dịch vụ cấp cho bạn khoá API hoặc token, hãy thêm nó vào cài đặt của máy chủ này, rồi kiểm tra lại kết nối.",
+  "error.backend.mcpSignInMetadataInvalid":
+    "Máy chủ này gửi thông tin đăng nhập mà OpenBot không dùng được. Có thể máy chủ không biết địa chỉ của chính nó: trong ứng dụng chạy máy chủ, hãy đặt URL của máy chủ rồi đăng nhập lại. Hoặc nếu dịch vụ cung cấp khóa API hay token, hãy thêm vào mục Header rồi kiểm tra kết nối lại.",
   "error.backend.mcpServerExited":
     "Máy chủ đã dừng trước khi phản hồi. Hãy chạy lệnh trong terminal để xem lỗi của nó.",
   "error.backend.mcpServerExitedWithOutput": "Máy chủ đã dừng trước khi phản hồi. Nó đã ghi: {detail}",
+  "error.backend.mcpServerExitedWithCode":
+    "Máy chủ đã dừng với mã thoát {code} trước khi trả lời. Máy chủ ghi: {detail}",
+  "error.backend.mcpServerExitedSilentlyWithCode":
+    "Máy chủ đã dừng với mã thoát {code} trước khi trả lời và không ghi lỗi nào. OpenBot khởi động máy chủ với ít biến môi trường hơn terminal, và không ở thư mục của terminal. Nếu máy chủ cần một biến, chẳng hạn khóa API, hãy thêm tên biến vào Chuyển tiếp biến môi trường: khi đó máy chủ lấy giá trị từ máy tính chạy OpenBot. Nếu máy chủ đọc tệp từ một thư mục, hãy đặt Thư mục làm việc thành thư mục đó: khi đó chỉ agent Claude và Codex có máy chủ này.",
   "error.backend.mcpServerDownloadFailed":
     "Máy chủ không khởi động vì tải xuống thất bại. Hãy kiểm tra kết nối internet, rồi thử lại.",
   "error.backend.mcpServerFailedToStart": "Máy chủ không khởi động: {reason}",
   "error.backend.mcpServerProgramMissing":
     "OpenBot không thể khởi động máy chủ MCP {name} vì chương trình của nó chưa được cài trên máy tính đang chạy OpenBot. Hãy cài ứng dụng cung cấp {name} trên máy tính đó, hoặc tắt {name} trong Kho tiện ích, mục Ứng dụng.",
+  "error.backend.mcpServerToolNameUnsupported":
+    "{provider} không dùng được máy chủ MCP {name} vì không chấp nhận tên công cụ {tool}. Các nhà cung cấp khác vẫn dùng được {name}.",
   "error.backend.mcpServerToolSchemaUnsupported":
     "{provider} không thể dùng máy chủ MCP {name} vì công cụ {tool} của nó có định dạng đầu vào mà {provider} không hỗ trợ. Các agent {provider} vẫn hoạt động khi không có {name}. Agent của nhà cung cấp khác vẫn có thể dùng nó.",
   "error.backend.mcpServerToolCheckPending":
@@ -383,6 +457,8 @@ export const messages = {
   "error.backend.mcpServerStoppedDuringCall": "Máy chủ MCP đã dừng trước khi phản hồi lệnh gọi này.",
   "error.backend.mcpToolSchemaRefused":
     "Công cụ {tool} của nó có định dạng đầu vào mà nhà cung cấp này không đọc được. Agent của nhà cung cấp khác vẫn nhận được máy chủ.",
+  "error.backend.mcpServerToolFormatRefusedByModel":
+    "Mô hình của một agent OpenCode không đọc được định dạng đầu vào của công cụ {tool} từ {name}, nên agent làm việc mà không có {name} trong đoạn chat đó. Để dùng {name}, hãy chọn mô hình khác và bắt đầu đoạn chat mới.",
   "error.backend.mcpServerSignInForProvider":
     "{provider} không thể dùng máy chủ MCP {name} vì máy chủ yêu cầu đăng nhập. Hãy mở {name} trong Kho tiện ích, mục Ứng dụng, và chọn Đăng nhập.",
   "error.backend.mcpServerKeyForProvider":
@@ -391,6 +467,8 @@ export const messages = {
     "{provider} không thể khởi động máy chủ MCP {name}. Hãy mở {name} trong Kho tiện ích, mục Ứng dụng, và chọn Kiểm tra kết nối để xem nguyên nhân.",
   "error.backend.mcpServerFailedInProvider":
     "{provider} không thể khởi động máy chủ MCP {name}. Các công cụ của nó không khả dụng với {provider}. {provider} tự khởi động máy chủ nên kiểm tra kết nối trong OpenBot vẫn có thể đạt. Hãy bắt đầu cuộc trò chuyện mới để thử lại.",
+  "error.backend.mcpServerRateLimitedInProvider":
+    "{provider} không khởi động được máy chủ MCP {name} vì máy chủ nhận quá nhiều yêu cầu. Hãy chờ vài phút rồi bắt đầu đoạn chat mới để thử lại.",
   "error.backend.mcpServerTimedOutInProvider":
     "{provider} không thể khởi động máy chủ MCP {name} vì máy chủ không phản hồi kịp thời. Hãy bắt đầu cuộc trò chuyện mới để thử lại.",
   "error.backend.mcpServerUnavailableInProvider":
@@ -413,10 +491,16 @@ export const messages = {
     "Một máy chủ MCP yêu cầu một nội dung mà OpenBot không thể hiển thị nên OpenBot đã từ chối.",
   "error.backend.mcpOAuthProxyUnavailable":
     "OpenBot không thể khởi động kết nối đăng nhập cục bộ cho máy chủ này. Hãy khởi động lại OpenBot, rồi thử lại.",
+  "error.backend.mcpOAuthProxyBusy":
+    "OpenBot đang gửi các yêu cầu lớn khác tới máy chủ MCP. Hãy chờ chúng hoàn tất rồi gửi lại yêu cầu này.",
   "error.backend.mcpOAuthSignInNeeded":
     "Phiên đăng nhập vào máy chủ MCP này đã kết thúc. Người dùng phải đăng nhập lại vào nó trong OpenBot.",
+  "error.backend.mcpOAuthRenewalFailed":
+    "Hiện OpenBot không gia hạn được phiên đăng nhập vào máy chủ MCP này. Phiên đăng nhập vẫn được giữ và yêu cầu tiếp theo sẽ thử lại. Nếu lỗi vẫn tiếp diễn, người dùng có thể đăng xuất khỏi máy chủ trong OpenBot rồi đăng nhập lại.",
   "error.backend.mcpOAuthRequestRefused":
     "Máy chủ MCP đã từ chối yêu cầu này, nhưng phiên đăng nhập vào nó vẫn còn hiệu lực. Có thể tài khoản không dùng được công cụ này, hoặc đăng nhập chưa cấp đủ quyền truy cập cần thiết. Người dùng có thể xem gói và quyền truy cập của tài khoản tại dịch vụ, hoặc đăng nhập lại vào máy chủ trong OpenBot và cho phép mọi quyền truy cập mà nó yêu cầu.",
+  "error.backend.mcpOAuthRequestTooLarge":
+    "Yêu cầu này quá lớn để OpenBot gửi tới máy chủ MCP. OpenBot gửi tối đa {limit} MB trong một yêu cầu, và tệp trong yêu cầu lớn hơn tệp trên ổ đĩa khoảng một phần ba. Hãy báo người dùng dùng tệp nhỏ hơn, hoặc tải tệp lên trang web của dịch vụ.",
   "error.backend.mcpOAuthScopeNeeded":
     "Máy chủ MCP cần nhiều quyền truy cập hơn cho yêu cầu này so với đăng nhập hiện cấp. Phiên đăng nhập vẫn được giữ cho các công cụ khác. Người dùng phải đăng nhập lại vào máy chủ trong OpenBot và cho phép quyền truy cập mà nó yêu cầu.",
   "error.backend.mcpApprovalDeclined":
@@ -425,6 +509,10 @@ export const messages = {
     "Yêu cầu duyệt cho thao tác này đã đóng trước khi người dùng trả lời nên ứng dụng đã không thực hiện. Hãy hỏi người dùng trước khi thử lại.",
   "error.backend.mcpApprovalNobodyAnswers":
     "Ứng dụng này cần người dùng duyệt thao tác này, nhưng trong cuộc trò chuyện này không ai trả lời yêu cầu duyệt được, ví dụ cuộc trò chuyện qua ứng dụng nhắn tin, hoặc khi OpenBot không biết cuộc chat nào đã gọi. Ứng dụng đã không thực hiện. Hãy nhờ người dùng làm việc này trong một cuộc chat OpenBot hoặc ngay trong ứng dụng đó.",
+  "error.backend.googleItemsWithheld":
+    "Google đã giữ lại một hoặc nhiều mục trong kết quả này vì một quy tắc bảo vệ dữ liệu, và chưa có phê duyệt nào cho phép hiện chúng. Điều này không có nghĩa là không có gì khớp. Hãy báo người dùng rằng có mục bị thiếu. Đừng thử lại trừ khi người dùng yêu cầu. Trong đoạn chat OpenBot, Google có thể xin người dùng phê duyệt, nhưng vẫn có thể giữ lại các mục vì quy tắc của tổ chức. Người dùng có thể mở các mục đó trong ứng dụng Google.",
+  "error.backend.mcpOAuthScopeUnavailable":
+    "Máy chủ MCP cần nhiều quyền hơn cho yêu cầu này so với quyền mà đăng nhập Google của OpenBot có thể cấp. Phiên đăng nhập vẫn được giữ cho các công cụ khác, và đăng nhập lại không cấp được quyền này. Người dùng có thể thực hiện thao tác này ngay trong ứng dụng đó, ví dụ trên trang web của nó, hoặc lưu ứng dụng đăng nhập riêng cho máy chủ này trong OpenBot.",
   "error.backend.mcpApprovalUnavailable":
     "Ứng dụng này cần người dùng phê duyệt thao tác này, nhưng agent này chưa thể hiện phê duyệt. Chưa có gì thay đổi. Người dùng có thể làm thao tác này trong chính ứng dụng, ví dụ trên trang web của nó.",
   "error.backend.mcpServerUnreachable": "OpenBot không thể kết nối tới máy chủ. Hãy kiểm tra URL và mạng của bạn.",
@@ -434,6 +522,8 @@ export const messages = {
     "Không có máy chủ nào phản hồi tại {address} trên máy tính này. Hãy khởi động máy chủ, hoặc bật nó trong ứng dụng đang chạy nó, rồi thử lại.",
   "error.backend.mcpServerBlocked":
     "Máy tính này đã chặn kết nối tới máy chủ. Hãy kiểm tra tường lửa hoặc phần mềm bảo mật, rồi thử lại.",
+  "error.backend.mcpServerCookieCheck":
+    "Máy chủ này yêu cầu một bước kiểm tra trình duyệt có đặt cookie. OpenBot không giữ được cookie này nên không kết nối được. Hãy nhờ chủ máy chủ bỏ bước kiểm tra cho địa chỉ này, hoặc dùng địa chỉ khác.",
   "error.backend.mcpServerIncompatible":
     "Có phản hồi tại địa chỉ này nhưng không phải máy chủ MCP qua Streamable HTTP. Hãy kiểm tra URL và cập nhật ứng dụng đang chạy máy chủ.",
   "error.backend.mcpServerKeyNotAccepted": "Máy chủ không chấp nhận khoá API. Hãy kiểm tra khoá, rồi thử lại.",
@@ -475,7 +565,7 @@ export const messages = {
   "error.backend.dashboardPageContent":
     "Tiêu đề hoặc nội dung trang bị trống hoặc quá dài, hoặc nguồn hay tác vụ định kỳ của trang không hợp lệ.",
   "error.backend.dashboardPageMasked":
-    "OpenBot ẩn bí mật khi hiển thị trang, và sẽ ẩn một phần của văn bản này, ví dụ giá trị của trường tên key. Hãy đổi tên trường hoặc bỏ bí mật, rồi viết lại trang.",
+    "OpenBot ẩn bí mật khi hiển thị trang, và sẽ ẩn một phần của văn bản {field} ở dòng {line}, ký tự {column}. Một mật khẩu, mã PIN hoặc khóa đã lưu có thể là một phần của từ hay màu ở đó, hoặc một trường ở đó có tên giống bí mật, chẳng hạn key. Hãy đổi phần đó rồi viết lại trang.",
   "error.backend.workflowFolderLimit": "Một máy chủ có tối đa {limit} thư mục quy trình.",
   "error.backend.workflowFolderPlacementLimit": "Có quá nhiều quy trình trong các thư mục.",
   "error.backend.sectionNameDuplicate": "Tên mục không được trùng nhau.",
@@ -487,6 +577,9 @@ export const messages = {
   "error.backend.sharedPathIsFolder": "Đường dẫn chia sẻ là một thư mục, không phải tệp.",
   "error.backend.pathIsFolder":
     "Liên kết này trỏ tới một thư mục, không phải tệp. Hãy nhờ agent cung cấp liên kết tới một tệp trong thư mục.",
+  "error.backend.spreadsheetTooLarge": "Bảng tính này quá lớn để sửa tại đây. Hãy mở bằng ứng dụng khác.",
+  "error.backend.spreadsheetSheetMissing": "Trang tính này không còn trong bảng tính. Hãy mở lại tệp.",
+  "error.backend.spreadsheetEditFailed": "OpenBot không thể thay đổi bảng tính này.",
   "error.backend.sharedPathNotFile": "Đường dẫn chia sẻ không phải là tệp.",
   "error.backend.workspaceFileOutside": "Tệp không gian làm việc phải nằm trong không gian làm việc của agent.",
   "error.backend.workspacePathNotFile": "Đường dẫn không gian làm việc không phải là tệp.",
@@ -507,6 +600,8 @@ export const messages = {
   "error.backend.steerQueuedOnly": "Chỉ có thể điều hướng các tin nhắn đang trong hàng đợi.",
   "error.backend.promptInactive": "Prompt này không còn hiệu lực.",
   "error.backend.promptAnswerMismatch": "Câu trả lời cho prompt không khớp với câu hỏi đang hoạt động.",
+  "error.backend.promptChoiceOnly":
+    "Câu hỏi này chỉ nhận các lựa chọn trong danh sách. Hãy trả lời bằng một trong số đó.",
   "error.backend.uiBlockAnswerInvalid": "Câu trả lời này không phù hợp với khối của agent.",
   "error.backend.uiBlockActionNotAllowed": "Chỉ chủ sở hữu máy chủ hoặc quản trị viên mới có thể chọn hành động này.",
   "error.backend.approvalInactive": "Phê duyệt này không còn hiệu lực.",
@@ -560,6 +655,8 @@ export const messages = {
     "Máy tính mà hồ sơ này sử dụng chỉ mở các trang web công khai. Nó không mở địa chỉ trong mạng cục bộ nên trang không mở được.",
   "error.backend.browserCertificateUntrusted":
     "Chứng chỉ bảo mật của trang web này không đáng tin cậy nên trang không mở được.",
+  "error.backend.browserPageKeptOpen":
+    "Trang này vẫn mở vì có thay đổi chưa lưu. Hãy lưu lại, hoặc đóng thẻ để bỏ các thay đổi.",
   "error.backend.browserLowMemory":
     "Máy chủ này sắp thiếu bộ nhớ nên trình duyệt không thể mở thêm thẻ. Hãy đóng một thẻ, hoặc chờ các agent khác hoàn tất.",
   "error.backend.browserNoMemory":
@@ -588,8 +685,21 @@ export const messages = {
     "Trang đã chuyển tiêu điểm khỏi mục tiêu trước khi nhập. Chưa nhập gì cả. Hãy chụp lại ảnh chụp nhanh mới.",
   "error.backend.browserTypingFocusMovedWhileTyping":
     "Trang đã chuyển tiêu điểm trước khi nhập hết văn bản. Chỉ phần đầu của văn bản nằm trong ô. Hãy chụp lại ảnh chụp nhanh mới và kiểm tra ô trước khi nhập lại.",
+  "error.backend.browserScreenshotViewportCut":
+    "Ảnh chụp màn hình không hiện được toàn bộ khung nhìn giả lập vì khung trình duyệt đổi kích thước trong lúc chụp. Hãy chụp lại.",
   "error.backend.browserTypingSubmitSkipped":
     "Văn bản đã nằm trong ô, nhưng trang đã chuyển tiêu điểm nên phím Enter chưa được gửi. Đừng nhập lại văn bản. Hãy chụp lại ảnh chụp nhanh mới.",
+  "error.backend.browserTypingTargetHidden":
+    "Trường này đang ẩn nên chưa nhập gì. Hãy nhấn vào thành phần làm nó hiện ra, như hàng hoặc nút bao quanh, chụp trạng thái trang mới, rồi nhập lại.",
+  "error.backend.browserTypingTargetNotFocusable":
+    "Hiện trường này không nhận được tiêu điểm nên chưa nhập gì. Trường có thể đang bị tắt hoặc nằm sau một hộp thoại đang mở. Hãy chụp trạng thái trang mới.",
+  "error.backend.browserTypingValueRefused":
+    "Trường không chấp nhận văn bản và giữ nguyên giá trị. Hãy dùng định dạng {format}.",
+  "error.backend.browserTypingReadOnly": "Trường này chỉ đọc và giữ nguyên giá trị.",
+  "error.backend.browserTypingValueChanged":
+    "Trang đã thay đổi giá trị sau khi nhập. Hãy đọc giá trị của trường trước khi tiếp tục.",
+  "error.backend.browserTargetNoMatch":
+    "Không có phần tử nào khớp với {target}. Nếu phần tử đang ẩn, trước tiên hãy nhấn vào thành phần làm nó hiện ra.",
   "error.backend.mcpServerHttpCredentials":
     "Máy chủ phản hồi {status}. Hãy kiểm tra khoá API hoặc thông tin xác thực khác.",
   "error.backend.mcpServerHttpUrl":
@@ -607,6 +717,7 @@ export const messages = {
     "Hãy lưu máy chủ MCP này dưới dạng máy chủ URL trước khi thêm ứng dụng đăng nhập.",
   "error.backend.mcpSignInAppUnavailable": "Máy tính này không thể lưu giữ ứng dụng đăng nhập.",
   "error.backend.taskMoveRefused": "Chỉ tin nhắn bạn gửi riêng cho agent này mới có thể chạy như một tác vụ.",
+  "error.backend.archiveThreadsInUse": "Các luồng này đang được dùng lại nên vẫn mở.",
   "error.backend.taskNotFound": "Tác vụ này không khả dụng.",
   "error.backend.taskClosed": "Tác vụ này đã đóng. Hãy mở lại để gửi tin nhắn.",
   "error.backend.taskStillRunning": "Tác vụ này vẫn đang chạy. Hãy chờ đến khi nó dừng, rồi đóng.",
@@ -640,8 +751,11 @@ export const messages = {
   "error.backend.gmailDraftChanged":
     "Thư nháp đã thay đổi sau khi OpenBot hiển thị, nên chưa được gửi. Hãy nhờ agent hiển thị lại.",
   "error.backend.gmailSendFailed": "Gmail không gửi được thư nháp: {reason}",
+  "error.backend.outlookSendFailed": "Outlook chưa gửi thư nháp: {reason}",
   "error.backend.memorySourceSignedOut":
     "{name} chưa đăng nhập cho agent này. Hãy nhờ người dùng đăng nhập lại trong cài đặt của bạn.",
+  "error.backend.memorySourceUnavailable":
+    "{name} không khả dụng cho agent này. Hãy nhờ người dùng kết nối lại trong cài đặt của bạn.",
   "error.backend.webhookDomainInvalid": "Nhập tên miền, ví dụ hooks.example.com.",
   "error.backend.webhookDomainUnreachable":
     "OpenBot không kết nối được https://{domain}. Hãy kiểm tra bản ghi DNS và chứng chỉ TLS, rồi thử lại.",

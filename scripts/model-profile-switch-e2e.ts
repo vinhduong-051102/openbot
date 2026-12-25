@@ -15,7 +15,8 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/model-profile-switch
 const root = await mkdtemp(join(tmpdir(), "openbot-profile-switch-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const fakeCodex = join(root, "codex");
+const windows = process.platform === "win32";
+const fakeCodex = join(root, windows ? "codex.cmd" : "codex");
 const modelLog = join(root, "models.jsonl");
 
 process.env.HOME = home;
@@ -149,7 +150,12 @@ function turnModels(): string[] {
   }
 }
 
-await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+if (windows) {
+  await writeFile(join(root, "codex.js"), FAKE_CODEX);
+  await writeFile(fakeCodex, '@node "%~dp0codex.js" %*\r\n');
+} else {
+  await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
+}
 const database = new OpenBotDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
@@ -237,7 +243,7 @@ try {
   database.close();
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-  await rm(root, { recursive: true, force: true });
+  await rm(root, { recursive: true, force: true }).catch(() => undefined);
   process.stdout.write(`${report.passed ? "PASS" : "FAIL"} ${join(OUT, "report.json")}\n`);
   if (report.error) process.stdout.write(`${report.error}\n`);
 }

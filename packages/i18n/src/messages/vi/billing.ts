@@ -48,7 +48,8 @@ export const messages = {
   "billing.planChange.upgradeTitle": "Nâng cấp {name} lên {plan}",
   "billing.planChange.switchTitle": "Chuyển {name} sang {plan}",
   "billing.planChange.keepTitle": "Giữ {name} ở gói {plan}",
-  "billing.planChange.moveNote": "Máy chủ sẽ chuyển sang máy lớn hơn khi không có ai sử dụng và ngoại tuyến vài phút.",
+  "billing.planChange.moveNote":
+    "Máy chủ sẽ chuyển sang máy lớn hơn khi không có ai sử dụng. Thường máy chủ ngoại tuyến từ 5 đến 30 phút.",
   "billing.planChange.keepsUntil": "{name} giữ gói {plan} đến {date}.",
   "billing.planChange.keepDescription": "Đã hủy lịch chuyển sang {plan} vào {date}.",
   "billing.planChange.restOfPeriod": "{plan}, phần còn lại của kỳ này",
@@ -68,11 +69,11 @@ export const messages = {
   "billing.planChange.previewFailed": "Không thể tải giá. Hãy thử lại.",
   "billing.planChange.moveTitle": "Chuyển {name} sang máy {plan}",
   "billing.planChange.moveChoice":
-    "Chuyển ngay bây giờ hoặc để tự chuyển khi không có ai sử dụng. Máy chủ sẽ ngoại tuyến vài phút trong lúc chuyển.",
+    "Chuyển ngay bây giờ hoặc để tự chuyển khi không có ai sử dụng. Thường máy chủ ngoại tuyến từ 5 đến 30 phút.",
   "billing.planChange.moveNow": "Chuyển ngay",
   "billing.planChange.moveLater": "Để sau",
   "billing.planChange.movingDescription":
-    "Máy chủ sẽ ngoại tuyến vài phút. Bạn có thể đóng cửa sổ này, quá trình chuyển vẫn tiếp tục.",
+    "Thường máy chủ ngoại tuyến từ 5 đến 30 phút. Bạn có thể đóng cửa sổ này, quá trình chuyển vẫn tiếp tục.",
   "billing.planChange.moveWaiting": "Đang chờ bắt đầu chuyển",
   "billing.planChange.movedTitle": "{name} đang chạy trên máy {plan}",
   "billing.planChange.movedDescription": "Các agent, đoạn chat và tệp của bạn đã ở trên máy mới.",
@@ -85,14 +86,10 @@ export const messages = {
   "billing.storage.failed": "Không thể thêm dung lượng.",
   "billing.lifecycle.cancelRenewal": "Hủy gia hạn",
   "billing.lifecycle.cancelTitle": "Hủy gia hạn cho {name}?",
-  "billing.lifecycle.cancelDescription":
-    "Máy chủ này vẫn hoạt động đến hết kỳ đã thanh toán rồi dừng lại. Các agent, cuộc trò chuyện và tệp được giữ nguyên. Các máy chủ khác không bị ảnh hưởng.",
   "billing.lifecycle.resumeDescription":
     "Gia hạn tự động sẽ tiếp tục cho máy chủ này. Các agent, cuộc trò chuyện và tệp được giữ nguyên.",
   "billing.lifecycle.dataStays": "Đã tắt gia hạn. Dữ liệu của bạn vẫn được giữ khi gói kết thúc.",
   "billing.lifecycle.deleteServer": "Xóa máy chủ…",
-  "billing.lifecycle.planEndsLabel": "Gói kết thúc",
-  "billing.lifecycle.plansDescription": "Quản lý riêng từng máy chủ. Hủy gia hạn vẫn giữ lại dữ liệu.",
   "billing.lifecycle.actions": "Thao tác cho {name}",
   "billing.lifecycle.serverLabel": "Máy chủ",
   "billing.lifecycle.renewalLabel": "Lần gia hạn tới",
@@ -114,8 +111,6 @@ export const messages = {
   "billing.lifecycle.deleteTitle": "Xóa {name}?",
   "billing.lifecycle.saving": "Đang lưu…",
   "billing.lifecycle.failed": "Không thể xác nhận thay đổi. Hãy tải lại mục Thanh toán và thử lại.",
-  "billing.lifecycle.label": "Xem trước thiết kế · Chỉ thao tác mô phỏng",
-  "billing.lifecycle.reset": "Đặt lại xem trước",
   "billing.license.title": "Giấy phép",
   "billing.license.description": "Dành cho công việc tại doanh nghiệp. Không bao gồm máy chủ.",
   "billing.license.loadFailed": "Không thể tải giấy phép.",
@@ -276,6 +271,13 @@ export const messages = {
   "billing.license.invite.title": "Thêm người dùng vào giấy phép?",
   "billing.license.invite.description": "Lời mời này thêm 1 người dùng vào giấy phép của bạn: thêm {price}/tháng.",
   "billing.license.invite.confirm": "Thêm người dùng và mời",
+  "billing.license.invite.linkDescription":
+    "Để một người mới tham gia bằng liên kết này, hãy thêm 1 người dùng vào giấy phép: thêm {price} mỗi tháng.",
+  "billing.license.invite.linkOneUser":
+    "Giấy phép của bạn dành cho 1 người dùng. Để một người mới tham gia bằng liên kết này, hãy đổi sang gói Team cho {users} người dùng: thêm {price} mỗi tháng.",
+  "billing.license.invite.linkNote":
+    "Những người đang dùng máy chủ của bạn có thể tham gia bằng liên kết mà không tốn thêm phí. Khi giấy phép đã đủ người, người mới không thể tham gia bằng liên kết này.",
+  "billing.license.invite.linkOnly": "Chỉ tạo liên kết",
   "billing.license.invite.oneUser":
     "Giấy phép của bạn dành cho 1 người dùng. Lời mời này chuyển sang gói Team cho {users} người dùng: thêm {price}/tháng.",
   "billing.license.invite.confirmTeam": "Chuyển sang Team và mời",
@@ -297,6 +299,9 @@ export const messages = {
   "billing.details.businessMissing": "Nhập tên công ty và địa chỉ.",
   "billing.details.countryMissing": "Chọn quốc gia thanh toán của bạn.",
   "billing.details.saveFailed": "Không thể lưu thông tin thanh toán",
+  "billing.countryPrompt.title": "Trước khi bạn thanh toán",
+  "billing.countryPrompt.description":
+    "Hãy chọn quốc gia thanh toán của bạn. OpenBot cần thông tin này để tính VAT cho khoản thanh toán.",
   "billing.referral.split":
     "Bạn bè được giảm {percent} cho lần thanh toán đầu tiên. Bạn nhận {percent} từ mỗi lần thanh toán của họ dưới dạng tín dụng.",
   "billing.referral.split.friend": "Giảm {percent} lần thanh toán đầu cho bạn bè",
@@ -450,4 +455,24 @@ export const messages = {
   "billing.credits.explainer.next": "Tiếp",
   "billing.credits.explainer.gotIt": "Đã hiểu",
   "billing.credits.explainer.place": "OpenBot",
+  "billing.lifecycle.cancelUntil":
+    "Máy chủ hoạt động đến {date}, sau đó dừng. Các agent, cuộc trò chuyện và tệp vẫn được giữ.",
+  "billing.cancelReason.title": "Cho đội ngũ OpenBot biết lý do",
+  "billing.cancelReason.optional": "(không bắt buộc)",
+  "billing.cancelReason.price": "Giá quá cao",
+  "billing.cancelReason.priceQuestion": "Mức giá nào phù hợp với bạn?",
+  "billing.cancelReason.unused": "Tôi không dùng nhiều",
+  "billing.cancelReason.unusedQuestion": "Bạn định dùng cho việc gì?",
+  "billing.cancelReason.missing": "Thiếu tính năng tôi cần",
+  "billing.cancelReason.missingQuestion": "Bạn cần tính năng nào?",
+  "billing.cancelReason.quality": "Chạy chậm hoặc không tốt",
+  "billing.cancelReason.qualityQuestion": "Đã xảy ra vấn đề gì?",
+  "billing.cancelReason.complex": "Quá khó dùng",
+  "billing.cancelReason.complexQuestion": "Phần nào khó dùng?",
+  "billing.cancelReason.switched": "Tôi đã chuyển sang công cụ khác",
+  "billing.cancelReason.switchedQuestion": "Hiện bạn dùng công cụ nào?",
+  "billing.cancelReason.other": "Lý do khác",
+  "billing.cancelReason.otherQuestion": "Lý do là gì?",
+  "billing.cancelReason.thanks": "Đã hủy gia hạn. Cảm ơn bạn đã trả lời.",
+  "billing.cancelReason.cancelled": "Đã hủy gia hạn.",
 } as const satisfies PartialTranslation<typeof source>;

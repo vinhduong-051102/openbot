@@ -1,3 +1,4 @@
+import { type AppLanguage, isAppLanguage } from "./app-language";
 import type { AgentModelId, AgentReasoningEffort } from "./ipc-agent-identity";
 import type { AgentProviderId } from "./ipc-agent-status";
 import { isBoundedString, isIdentifier, isNullableBoundedString } from "./ipc-bounded-values";
@@ -8,6 +9,63 @@ export const MESSAGING_PLATFORMS = ["slack", "discord", "telegram", "whatsapp", 
 export type MessagingPlatform = (typeof MESSAGING_PLATFORMS)[number];
 export const CONNECTOR_MESSAGING_PLATFORMS = ["slack", "discord", "telegram"] as const;
 export type ConnectorMessagingPlatform = (typeof CONNECTOR_MESSAGING_PLATFORMS)[number];
+
+export const MESSAGING_STATUS_KEYS = [
+  "working",
+  "queued",
+  "busy",
+  "delegated",
+  "stopped",
+  "failed",
+  "noAnswer",
+] as const;
+export type MessagingStatusKey = (typeof MESSAGING_STATUS_KEYS)[number];
+export type MessagingStatusTexts = Record<MessagingStatusKey, string>;
+export const MESSAGING_STATUS_LIMIT = 240;
+
+export interface MessagingStatusInput {
+  platform: MessagingPlatform;
+  workspaceId: string;
+  texts?: Partial<MessagingStatusTexts>;
+}
+
+export interface MessagingStatusSettings {
+  texts: MessagingStatusTexts;
+  defaults: MessagingStatusTexts;
+}
+
+export function messagingStatusChanges(
+  saved: MessagingStatusTexts,
+  draft: MessagingStatusTexts,
+): Partial<MessagingStatusTexts> {
+  const changes: Partial<MessagingStatusTexts> = {};
+  for (const key of MESSAGING_STATUS_KEYS) if (saved[key] !== draft[key]) changes[key] = draft[key];
+  return changes;
+}
+
+export function isMessagingStatusPatch(value: unknown): value is Partial<MessagingStatusTexts> {
+  return (
+    isDynamicRecord(value) &&
+    Object.entries(value).every(
+      ([key, text]) =>
+        isOneOf(MESSAGING_STATUS_KEYS, key) && typeof text === "string" && text.length <= MESSAGING_STATUS_LIMIT,
+    )
+  );
+}
+
+export function isMessagingStatusTexts(value: unknown, limit = MESSAGING_STATUS_LIMIT): value is MessagingStatusTexts {
+  return (
+    isDynamicRecord(value) &&
+    Object.keys(value).length === MESSAGING_STATUS_KEYS.length &&
+    MESSAGING_STATUS_KEYS.every((key) => typeof value[key] === "string" && value[key].length <= limit)
+  );
+}
+
+export function decodeMessagingStatusSettings(value: unknown): MessagingStatusSettings {
+  if (!isDynamicRecord(value) || !isMessagingStatusTexts(value.texts) || !isMessagingStatusTexts(value.defaults, 1024))
+    throw new Error("Invalid messaging status settings.");
+  return { texts: value.texts, defaults: value.defaults };
+}
 
 export const MESSAGING_CONNECTION_STATES = [
   "connecting",
@@ -41,6 +99,12 @@ export const MESSAGING_LIMITS = {
   roleName: 100,
 } as const;
 
+export function cutMessagingName(name: string, maximum: number = MESSAGING_LIMITS.name): string {
+  if (name.length <= maximum) return name;
+  const cut = name.slice(0, maximum);
+  return /[\uD800-\uDBFF]$/u.test(cut) ? cut.slice(0, -1) : cut;
+}
+
 export interface MessagingConnection {
   workspaceId: string;
   platform: MessagingPlatform;
@@ -60,6 +124,10 @@ export interface MessagingOverview {
 
 export interface MessagingWorkspaceInput {
   workspaceId: string;
+}
+
+export interface DisconnectWhatsAppNumberInput extends MessagingWorkspaceInput {
+  keepOrchestrator?: boolean;
 }
 
 export interface SetMessagingEnabledInput {
@@ -103,6 +171,10 @@ export interface HostDiscordAccessInput {
 
 export type HostSetDiscordAccessInput = SetDiscordAccessInput;
 
+export interface FinishMessagingInstallInput {
+  link: string;
+}
+
 export type SlackOverview = MessagingOverview;
 export type SlackWorkspaceInput = MessagingWorkspaceInput;
 export type SetSlackEnabledInput = SetMessagingEnabledInput;
@@ -120,6 +192,12 @@ export interface ConnectTelegramChatInput {
 export interface MessagingConnectPage {
   url: string;
   nonce: string | null;
+}
+
+export interface MessagingInstallFinished {
+  platform: "slack" | "discord";
+  serverId: string | null;
+  accepted: boolean;
 }
 
 export interface HostMessagingPlatformInput {
@@ -210,6 +288,14 @@ export function isMessagingOverview(value: unknown): value is MessagingOverview 
   );
 }
 
+export function decodeMessagingInstallFinished(value: unknown): MessagingInstallFinished | null {
+  if (!isDynamicRecord(value)) return null;
+  const { platform, serverId, accepted } = value;
+  if (platform !== "slack" && platform !== "discord") return null;
+  if (serverId !== null && !isIdentifier(serverId)) return null;
+  return typeof accepted === "boolean" ? { platform, serverId, accepted } : null;
+}
+
 export function isAddMessagingOrchestratorResult(value: unknown): value is AddMessagingOrchestratorResult {
   return (
     isDynamicRecord(value) && isIdentifier(value.agentId) && (value.sectionId === null || isIdentifier(value.sectionId))
@@ -274,12 +360,14 @@ export interface WhatsAppAccount {
   ownNumber: boolean;
   workingMessage?: boolean;
   statusReactions?: boolean;
+  failureNotices?: WhatsAppFailureNotices;
   allowedSenders: WhatsAppSender[];
   pendingRequests: WhatsAppPairingRequest[];
 }
 
 export interface WhatsAppOverview extends MessagingOverview {
   accounts: WhatsAppAccount[];
+  keepsOrchestrator?: boolean;
 }
 
 export interface StartWhatsAppLinkInput {
@@ -293,7 +381,7 @@ export interface WhatsAppLinkState {
   qr: string | null;
   code: string | null;
   workspaceId: string | null;
-  error: "timeout" | "refused" | "busy" | "unavailable" | null;
+  error: "timeout" | "refused" | "busy" | "unavailable" | "declined" | null;
 }
 
 export interface WhatsAppGroup {
@@ -342,6 +430,25 @@ export interface SetWhatsAppStatusReactionsInput {
 
 export interface WhatsAppStatusReactionsList {
   numbers: { workspaceId: string; statusReactions: boolean }[];
+}
+
+export type WhatsAppFailureNotices = {
+  privateGroups: boolean;
+  language: AppLanguage;
+};
+
+export const DEFAULT_WHATSAPP_FAILURE_NOTICES: WhatsAppFailureNotices = {
+  privateGroups: false,
+  language: "system",
+};
+
+export interface SetWhatsAppFailureNoticesInput {
+  workspaceId: string;
+  failureNotices: Partial<WhatsAppFailureNotices>;
+}
+
+export interface WhatsAppFailureNoticesList {
+  numbers: { workspaceId: string; failureNotices: WhatsAppFailureNotices }[];
 }
 
 export interface SetWhatsAppSenderReadOnlyInput {
@@ -425,7 +532,7 @@ export function isWhatsAppSender(value: unknown): value is WhatsAppSender {
   );
 }
 
-function isWhatsAppPairingRequest(value: unknown): value is WhatsAppPairingRequest {
+export function isWhatsAppPairingRequest(value: unknown): value is WhatsAppPairingRequest {
   return (
     isDynamicRecord(value) &&
     typeof value.code === "string" &&
@@ -444,6 +551,7 @@ function isWhatsAppAccount(value: unknown): value is WhatsAppAccount {
     isBoolean(value.ownNumber) &&
     (value.workingMessage === undefined || isBoolean(value.workingMessage)) &&
     (value.statusReactions === undefined || isBoolean(value.statusReactions)) &&
+    (value.failureNotices === undefined || isWhatsAppFailureNotices(value.failureNotices)) &&
     Array.isArray(value.allowedSenders) &&
     value.allowedSenders.length <= MESSAGING_LIMITS.allowedSenders &&
     value.allowedSenders.every(isWhatsAppSender) &&
@@ -459,7 +567,8 @@ export function isWhatsAppOverview(value: unknown): value is WhatsAppOverview {
     isDynamicRecord(value) &&
     Array.isArray(value.accounts) &&
     value.accounts.length <= MESSAGING_LIMITS.connections &&
-    value.accounts.every(isWhatsAppAccount)
+    value.accounts.every(isWhatsAppAccount) &&
+    (value.keepsOrchestrator === undefined || isBoolean(value.keepsOrchestrator))
   );
 }
 
@@ -474,7 +583,7 @@ export function isWhatsAppLinkState(value: unknown): value is WhatsAppLinkState 
   );
 }
 
-const WHATSAPP_LINK_ERRORS = ["timeout", "refused", "busy", "unavailable"] as const;
+const WHATSAPP_LINK_ERRORS = ["timeout", "refused", "busy", "unavailable", "declined"] as const;
 
 export function decodeHostWhatsAppOverview(value: unknown): WhatsAppOverview {
   const overview = { ...decodeHostMessagingOverview(value), accounts: isDynamicRecord(value) ? value.accounts : null };
@@ -530,6 +639,57 @@ export function withWhatsAppStatusReactions(
     accounts: overview.accounts.map((account) => {
       const statusReactions = values.get(account.workspaceId);
       return statusReactions === undefined ? account : { ...account, statusReactions };
+    }),
+  };
+}
+
+export function isWhatsAppFailureNoticeUpdate(value: unknown): value is Partial<WhatsAppFailureNotices> {
+  return (
+    isDynamicRecord(value) &&
+    (value.privateGroups !== undefined || value.language !== undefined) &&
+    (value.privateGroups === undefined || isBoolean(value.privateGroups)) &&
+    (value.language === undefined || isAppLanguage(value.language))
+  );
+}
+
+function isWhatsAppFailureNotices(value: unknown): value is WhatsAppFailureNotices {
+  return isWhatsAppFailureNoticeUpdate(value) && value.privateGroups !== undefined && value.language !== undefined;
+}
+
+export function decodeHostWhatsAppFailureNotices(value: unknown): WhatsAppFailureNoticesList {
+  if (!isDynamicRecord(value) || !Array.isArray(value.numbers) || value.numbers.length > MESSAGING_LIMITS.connections)
+    throw new Error("Invalid WhatsApp failure notices response.");
+  return {
+    numbers: value.numbers.map((entry: unknown) => {
+      if (
+        !isDynamicRecord(entry) ||
+        !isIdentifier(entry.workspaceId) ||
+        !isWhatsAppFailureNotices(entry.failureNotices)
+      )
+        throw new Error("Invalid WhatsApp failure notices response.");
+      return { workspaceId: entry.workspaceId, failureNotices: entry.failureNotices };
+    }),
+  };
+}
+
+export function withWhatsAppSettings(
+  overview: WhatsAppOverview,
+  workingMessages: WhatsAppWorkingMessageList | null,
+  statusReactions: WhatsAppStatusReactionsList | null,
+  readOnly: WhatsAppReadOnlyList | null,
+  everyMessage: WhatsAppEveryMessageList | null,
+  notices: WhatsAppFailureNoticesList | null,
+): WhatsAppOverview {
+  const working = withWhatsAppWorkingMessages(overview, workingMessages);
+  const reactions = withWhatsAppStatusReactions(working, statusReactions);
+  const settings = withWhatsAppEveryMessage(withWhatsAppReadOnly(reactions, readOnly), everyMessage);
+  if (!notices) return settings;
+  const values = new Map(notices.numbers.map((entry) => [entry.workspaceId, entry.failureNotices]));
+  return {
+    ...settings,
+    accounts: settings.accounts.map((account) => {
+      const failureNotices = values.get(account.workspaceId);
+      return failureNotices ? { ...account, failureNotices } : account;
     }),
   };
 }

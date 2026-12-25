@@ -76,6 +76,11 @@ export const messages = {
   "workflow.node.place.choose": "Chọn kênh",
   "workflow.node.result.title": "Kết quả",
   "workflow.node.result.copy": "Sao chép kết quả",
+  "workflow.node.result.empty": "Không có kết quả",
+  "workflow.node.startWait.retry": "{provider} chưa khởi động. OpenBot sẽ thử lại lúc {time}.",
+  "workflow.node.startWait.notReady":
+    "{provider} chưa sẵn sàng. Bước này bắt đầu khi {provider} sẵn sàng. Để kiểm tra, hãy mở Nhà cung cấp trên máy tính chạy OpenBot.",
+  "workflow.node.result.inputShortened": "Dữ liệu đầu vào quá dài. Bước này không nhận được toàn bộ.",
   "workflow.node.result.yes": "Có",
   "workflow.node.result.no": "Không",
   "workflow.node.result.list": "Kết quả",
@@ -108,6 +113,7 @@ export const messages = {
   "workflow.agent.run": "Chạy bước",
   "workflow.agent.task": "Nhiệm vụ",
   "workflow.agent.taskPlaceholder": "Mô tả việc cần agent thực hiện",
+  "workflow.agent.runInThread": "Chạy trong luồng riêng",
   "workflow.agent.pill": "Agent: {name}",
   "workflow.agent.choose": "Chọn agent",
   "workflow.agent.removed": "Đã gỡ agent",
@@ -365,6 +371,9 @@ export const messages = {
   "workflow.telegram.event.mention": "Nhắc đến OpenBot",
   "workflow.telegram.text": "Nội dung chứa",
   "workflow.telegram.anyText": "Mọi nội dung",
+  "workflow.telegram.directChat": "Trò chuyện trực tiếp",
+  "workflow.telegram.directChatText": "Tin nhắn có đoạn chữ này sẽ khởi chạy",
+  "workflow.telegram.directChatNoText": "Thêm đoạn chữ để khởi chạy trong chat trực tiếp",
   "workflow.telegram.on": "Tại",
   "workflow.telegram.sameMessage": "Cùng tin nhắn",
   "workflow.telegram.action": "Hành động",
@@ -394,7 +403,7 @@ export const messages = {
   "workflow.github.event.issue.closed": "Đóng issue",
   "workflow.github.event.issue.labeled": "Gắn nhãn issue",
   "workflow.github.event.pr.opened": "Mở pull request",
-  "workflow.github.event.pr.updated": "Commit mới",
+  "workflow.github.event.pr.updated": "Commit trong pull request",
   "workflow.github.event.pr.reviewRequested": "Yêu cầu đánh giá",
   "workflow.github.event.pr.reviewSubmitted": "Đã gửi đánh giá",
   "workflow.github.event.pr.checksFailed": "Kiểm tra thất bại",
@@ -420,6 +429,8 @@ export const messages = {
   "workflow.github.alert.missing": "OpenBot không tìm thấy {repository} trên GitHub.",
   "workflow.github.alert.readOnly": "OpenBot không thể thay đổi issue và pull request trong {repository}.",
   "workflow.github.alert.eventsOff": "GitHub chưa gửi sự kiện từ {repository}.",
+  "workflow.github.alert.notReceiving":
+    "Hiện OpenBot không nhận được sự kiện từ {repository}. Sự kiện mới sẽ không khởi chạy gì cho đến khi kết nối lại.",
   "workflow.github.alert.noEvent":
     "Bộ kích hoạt không phải sự kiện GitHub. Hãy chọn kho mã nguồn và lấy số thứ tự từ đầu vào.",
   "workflow.github.alert.pullRequestOnly":

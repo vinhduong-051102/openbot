@@ -48,23 +48,25 @@ export const messages = {
   "status.messaging.telegramLinked":
     "OpenBot đã kết nối với đoạn chat này. Hãy nhắc tới {bot} hoặc trả lời tin nhắn của OpenBot để hỏi các agent.",
   "status.messaging.telegramNotLinked":
-    "OpenBot chưa kết nối với đoạn chat này. Để kết nối, hãy mở ứng dụng OpenBot, vào Kho tiện ích → Ứng dụng → Telegram rồi chọn Thêm vào nhóm hoặc Mở đoạn chat trực tiếp.",
+    "OpenBot chưa kết nối với đoạn chat này. Để kết nối, hãy mở ứng dụng OpenBot và vào Kho tiện ích → Ứng dụng → Telegram. Trên máy tính, trước tiên hãy chọn Kết nối Telegram, hoặc Liên kết đoạn chat nếu bạn đã có đoạn chat được liên kết. Sau đó chọn Thêm vào nhóm hoặc Mở chat trực tiếp.",
   "status.messaging.telegramLinkTaken":
     "Một tài khoản OpenBot khác đang kết nối với đoạn chat này. Để kết nối với OpenBot của bạn, trước tiên hãy ngắt kết nối ở tài khoản kia: Kho tiện ích → Ứng dụng → Telegram → Ngắt kết nối.",
   "status.messaging.telegramLinkLimit":
     "Máy chủ OpenBot này đã đạt số đoạn chat Telegram tối đa. Để kết nối đoạn chat này, hãy ngắt kết nối một đoạn chat khác trong OpenBot: Kho tiện ích → Ứng dụng → Telegram.",
   "status.messaging.telegramLinkExpired":
-    "Liên kết này đã hết hạn hoặc đã được sử dụng. Trong OpenBot, hãy vào Kho tiện ích → Ứng dụng → Telegram rồi chọn lại Mở đoạn chat trực tiếp hoặc Thêm vào nhóm.",
+    "Liên kết này đã hết hạn hoặc đã được sử dụng. Trong OpenBot, hãy vào Kho tiện ích → Ứng dụng → Telegram. Trên máy tính, trước tiên hãy chọn Kết nối Telegram, hoặc Liên kết đoạn chat nếu bạn đã có đoạn chat được liên kết. Sau đó chọn lại Mở chat trực tiếp hoặc Thêm vào nhóm.",
   "status.messaging.telegramLinkFailed":
-    "OpenBot không thể kết nối đoạn chat này. Hãy đợi vài phút, sau đó vào Kho tiện ích → Ứng dụng → Telegram trong OpenBot và chọn lại Thêm vào nhóm hoặc Mở đoạn chat trực tiếp.",
+    "OpenBot không thể kết nối đoạn chat này. Hãy đợi vài phút. Sau đó, trong OpenBot, vào Kho tiện ích → Ứng dụng → Telegram. Trên máy tính, trước tiên hãy chọn Kết nối Telegram, hoặc Liên kết đoạn chat nếu bạn đã có đoạn chat được liên kết. Tiếp theo, chọn lại Thêm vào nhóm hoặc Mở chat trực tiếp.",
   "status.messaging.telegramLinkRefusedGroup":
-    "OpenBot không thể kết nối nhóm này. Nguyên nhân có thể do liên kết đã hết hạn, máy chủ OpenBot đã đạt số đoạn chat tối đa hoặc một tài khoản OpenBot khác đang kết nối với nhóm. Trong OpenBot, hãy vào Kho tiện ích → Ứng dụng → Telegram và chọn lại Thêm vào nhóm.",
+    "OpenBot không thể kết nối nhóm này. Nguyên nhân có thể do liên kết đã hết hạn, máy chủ OpenBot đã đạt số đoạn chat tối đa hoặc một tài khoản OpenBot khác đang kết nối với nhóm. Trong OpenBot, hãy vào Kho tiện ích → Ứng dụng → Telegram. Trên máy tính, trước tiên hãy chọn Kết nối Telegram, hoặc Liên kết đoạn chat nếu bạn đã có đoạn chat được liên kết. Sau đó chọn lại Thêm vào nhóm.",
   "status.messaging.telegramOrchestratorName": "Điều phối viên Telegram",
   "status.messaging.telegramOrchestratorTitle": "Trả lời trên Telegram và trao đổi với cả nhóm",
+  "status.messaging.whatsappGroupFailed": "Tôi không hoàn tất được yêu cầu của bạn.",
   "status.messaging.whatsappNoAgent":
     "Chưa có agent nào trả lời tại đây. Hãy thêm Điều phối viên WhatsApp trong OpenBot.",
   "status.messaging.whatsappApprovalMenu": "Trả lời 1 để phê duyệt hoặc 2 để từ chối.",
   "status.messaging.whatsappStopMenu": "Trả lời stop để dừng.",
+  "status.messaging.whatsappQuotedMedia": "Tệp đính kèm",
   "status.messaging.whatsappPairingCode":
     "Số này chỉ trả lời những người được chủ sở hữu cho phép. Hãy gửi mã này cho chủ sở hữu: {code}",
   "status.messaging.whatsappPairingApproved": "Giờ bạn đã có thể gửi yêu cầu tới số này.",

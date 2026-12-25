@@ -2,6 +2,15 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/common";
 
 export const messages = {
+  "common.statusMessages.title": "Tin nhắn trạng thái",
+  "common.statusMessages.working": "Đang làm việc",
+  "common.statusMessages.queued": "Đang chờ",
+  "common.statusMessages.busy": "Hàng đợi đã đầy",
+  "common.statusMessages.delegated": "Đã giao cho đồng đội",
+  "common.statusMessages.stopped": "Đã dừng",
+  "common.statusMessages.failed": "Thất bại",
+  "common.statusMessages.noAnswer": "Không có câu trả lời bằng văn bản",
+  "common.statusMessages.hint": "Để trống một ô để dùng tin nhắn mặc định.",
   "common.cancel": "Hủy",
   "common.save": "Lưu",
   "common.close": "Đóng",
@@ -10,6 +19,9 @@ export const messages = {
   "common.edit": "Sửa",
   "common.rename": "Đổi tên",
   "common.retry": "Thử lại",
+  "common.refresh": "Làm mới",
+  "common.refreshed": "Đã làm mới",
+  "common.refreshFailed": "Làm mới thất bại",
   "common.copy": "Sao chép",
   "common.copied": "Đã chép",
   "common.done": "Xong",

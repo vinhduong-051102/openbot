@@ -45,6 +45,7 @@ export const messages = {
   "agentSettings.folders.inFolder": "{folder} klasörü, zaten eklenmiş olan {parent} klasörünün içinde",
   "agentSettings.folders.protected":
     "{folder} klasörü eklenemez: OpenBot verilerini veya diğer ajanların dosyalarını içeriyor",
+  "agentSettings.folders.wholeDrive": "{folder} bir sürücünün tamamı. İçindeki bir klasörü ekle",
   "agentSettings.folders.missing": "{folder} bu bilgisayarda bir klasör değil",
   "agentSettings.folders.limit": {
     one: "En fazla {count} klasör ekleyebilirsiniz",
@@ -86,8 +87,13 @@ export const messages = {
   "agentSettings.backupModels.intro":
     "{model}, {name} yazmaya başlamadan önce kullanım sınırına ulaşırsa {name} hangi modelin kullanılacağını size sorar.",
   "agentSettings.backupModels.introAutomatic":
-    "{model} kullanım veya harcama sınırına ulaşırsa {name} sıradaki ilk uygun modele geçer. {name} yazmaya başlamadan önce {model} bir sağlayıcı hatasıyla başarısız olursa da {name} geçiş yapar.",
+    "{model} kullanım veya harcama sınırına ulaşırsa {name} sıradaki ilk uygun modele geçer. {model} bir sağlayıcı hatasıyla başarısız olursa da {name} geçiş yapabilir.",
+  "agentSettings.backupModels.introLowUsage":
+    "{model} için bir kullanım sınırının en fazla {percent} kadarı kaldığında {name} sonraki mesaja sıradaki ilk uygun modelle başlar. Sıfırlamadan sonra {model} modeline döner. {model} bir sağlayıcı hatasıyla başarısız olursa da {name} geçiş yapabilir.",
   "agentSettings.backupModels.ask": "Değiştirmeden önce sor",
+  "agentSettings.backupModels.switchAt": "Geçiş zamanı",
+  "agentSettings.backupModels.switchAtLimit": "Sınırda",
+  "agentSettings.backupModels.switchAtPercent": "{percent} kaldı",
   "agentSettings.backupModels.order": "Sıra",
   "agentSettings.backupModels.listLabel": "Yedek modeller, sırayla",
   "agentSettings.backupModels.position": "Yedek model {position}",
@@ -187,15 +193,14 @@ export const messages = {
     "{provider} çalışan bir turu yönlendiremez. Çalışırken gönderilen mesajlar kuyrukta bekler.",
   "agentSettings.notificationLevel.title": "Bana bildir",
   "agentSettings.notificationLevel.server": "Sunucu varsayılanı ({level})",
-  "agentSettings.notificationLevel.note":
-    "Bu seçim yalnızca sizin için geçerlidir ve tüm cihazlarınızda uygulanır. Sunucu sessize alınmışsa veya “Hiçbir şey” seçiliyse bu ajan da sessiz kalır.",
+  "agentSettings.notificationLevel.note": "Bu seçim yalnızca sizin için geçerlidir ve tüm cihazlarınızda uygulanır.",
   "agentSettings.newChat.title": "Yeni sohbet",
   "agentSettings.newChat.description":
-    "Ajan sıfırdan başlar ve gerektiğinde bu sohbette arama yapabilir. Yapılandırması kalır.",
+    "Ajan ana sohbette sıfırdan başlar ve gerektiğinde eski mesajlarda arama yapabilir. Yan konular ve yapılandırması kalır.",
   "agentSettings.newChat.button": "Başla",
   "agentSettings.newChat.confirmTitle": "{name} ile yeni sohbet başlatılsın mı?",
   "agentSettings.newChat.confirmDescription":
-    "Ajan sıfırdan başlar ve gerektiğinde bu sohbete yine bakabilir. Mesajlar bir ayırıcının üstünde görünmeye devam eder. Talimatlar, model, araçlar, anılar, çalışma alanı ve tarayıcı değişmez.",
+    "Ajan ana sohbette sıfırdan başlar ve gerektiğinde eski mesajlara yine bakabilir. Mesajlar bir ayırıcının üstünde görünmeye devam eder. Yan konular, talimatlar, model, araçlar, anılar, çalışma alanı ve tarayıcı değişmez.",
   "agentSettings.newChat.confirm": "Yeni sohbete başla",
   "agentSettings.newChat.failed": "Yeni sohbet başlatılamadı.",
   "agentSettings.newChat.busy":
@@ -221,7 +226,7 @@ export const messages = {
   "agentSettings.fullAccess.askConfirm": "Önce sor",
   "agentSettings.links.usage": "Kullanım",
   "agentSettings.links.apps": "Uygulamalar",
-  "agentSettings.links.appsScope": "Tüm ajanlar",
+  "agentSettings.links.appsCount": { one: "{used}/{count} uygulama", other: "{used}/{count} uygulama" },
   "agentSettings.links.memories": "Anılar",
   "agentSettings.links.memoriesCount": { one: "{count} kayıtlı", other: "{count} kayıtlı" },
   "agentSettings.links.skills": "Beceriler",
@@ -239,7 +244,10 @@ export const messages = {
   "agentSettings.checkIn.failed": "Kontrol değiştirilemedi. Tekrar deneyin.",
   "agentSettings.runtime.workspaceNote":
     "Yalnızca çalışma alanı seçeneği, yazma işlemlerini bu ajanın çalışma alanı, paylaşılan klasör ve geçici klasörlerle sınırlar. Okuma ve ağ erişimi açık kalır.",
-  "agentSettings.runtime.workspaceEnforcedCommand": "Dışarıya yazması gereken bir komut önce size sorar.",
+  "agentSettings.runtime.workspaceNoteClaude":
+    "Yalnızca çalışma alanı, yazma işlemlerini bu ajanın çalışma alanı, paylaşılan klasör ve geçici klasörlerle sınırlar. Okuma kullanılabilir kalır, ancak komutlar diğer bilgisayarlara doğrudan bağlanamaz; örneğin ssh ile veya bir veritabanına. Bu bağlantılar için Tam erişim'i seçin.",
+  "agentSettings.runtime.workspaceEnforcedCommand":
+    "Dışarıya yazması gereken veya Mac'te GPU'ya ihtiyaç duyan bir komut önce size sorar. Kabul ederseniz yalnızca o komut korumalı alanın dışında çalışır.",
   "agentSettings.runtime.workspaceEnforcedClaude":
     "Dışarıdaki bir dosya düzenlemesi önce size sorar. Bir komut dışarıya yazamaz.",
   "agentSettings.runtime.workspaceUnlimited":
@@ -251,7 +259,7 @@ export const messages = {
     "Ana makinedeki betiklerin mesaj göndermesine, rutin çalıştırmasına, soruları yanıtlamasına ve onayları kabul veya reddetmesine izin ver",
   "agentSettings.agentNewChat.title": "Ajan yeni sohbetler başlatır",
   "agentSettings.agentNewChat.description":
-    "Sohbeti uzadığında ajanın yeni bir sohbet başlatmasına izin verir. Önce notlarını kaydeder.",
+    "Sohbeti uzadığında ajanın yeni bir sohbet başlatmasına izin verir. Önce notlarını kaydeder. Diğer ajanlar da onun için yeni bir sohbet başlatabilir.",
   "agentSettings.quickAcknowledgement.title": "Uzun görevlerden önce planı göster",
   "agentSettings.quickAcknowledgement.description": "Uzun bir görevden önce ajan planını gösterir.",
   "agentSettings.emailSendWithoutAsking.title": "E-postaları sormadan gönder",
@@ -265,12 +273,30 @@ export const messages = {
   "agentSettings.memorySource.openbot": "OpenBot",
   "agentSettings.memorySource.off": "Kapalı",
   "agentSettings.memorySource.account": "{name} hesabı",
+  "agentSettings.memorySource.server": "{name} sunucusu",
   "agentSettings.memorySource.signedIn": "Oturum açık",
+  "agentSettings.memorySource.connected": "Bağlı",
   "agentSettings.memorySource.signIn": "Oturum aç",
   "agentSettings.memorySource.signingIn": "Oturum açılıyor",
+  "agentSettings.memorySource.connect": "Bağlan",
+  "agentSettings.memorySource.connecting": "Bağlanıyor",
+  "agentSettings.memorySource.cloud": "Bulut",
+  "agentSettings.memorySource.localServer": "Yerel sunucu",
   "agentSettings.memorySource.signInTitle": "{agent} için {name} oturumu aç",
   "agentSettings.memorySource.signInDescription":
     "{agent}, belleklerini {name} hesabınıza kaydeder ve orada bulur. Her ajan kendi oturumunu kullanır. OpenBot'un kaydettiği bellekler kalır.",
+  "agentSettings.memorySource.localTitle": "{agent} için {name} bağla",
+  "agentSettings.memorySource.localDescription":
+    "{agent}, belleklerini {name} sunucunuza kaydeder ve orada bulur. OpenBot'un kaydettiği bellekler kalır.",
+  "agentSettings.memorySource.serverAddress": "Sunucu adresi",
+  "agentSettings.memorySource.apiKey": "API anahtarı (isteğe bağlı)",
+  "agentSettings.memorySource.apiKeyPlaceholder": "Gerekmiyorsa boş bırakın",
+  "agentSettings.memorySource.apiKeySavedPlaceholder": "Kayıtlı — korumak için boş bırakın",
+  "agentSettings.memorySource.removeApiKey": "Kayıtlı API anahtarını kaldır",
+  "agentSettings.memorySource.bank": "Bellek bankası (isteğe bağlı)",
+  "agentSettings.memorySource.bankPlaceholder": "Bu ajan için varsayılan",
+  "agentSettings.memorySource.urlInvalid": "Bir http:// veya https:// sunucu adresi girin.",
+  "agentSettings.memorySource.bankInvalid": "Daha kısa bir bellek bankası adı girin.",
   "agentSettings.memorySource.readFailed": "Bellek ayarı okunamadı.",
   "agentSettings.browserProfile.label": "Tarayıcı profili",
   "agentSettings.browserProfile.shared": "Paylaşılan",

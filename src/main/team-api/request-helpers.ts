@@ -5,6 +5,8 @@ import {
   AGENT_WELCOME_ITEM_TYPE,
   type AgentAccessLevel,
   agentAccessRank,
+  CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY,
+  CHANNEL_PARALLEL_LIMIT_CAPABILITY,
   CHANNEL_RESUME_ITEM_TYPE,
   CHANNEL_TASK_RETRY_CAPABILITY,
   type ConversationMessage,
@@ -17,6 +19,7 @@ import {
   conversationMessageSender,
   DASHBOARD_PAGE_EVENT_ITEM_TYPE_PREFIX,
   HOSTED_SITE_EVENT_ITEM_TYPE_PREFIX,
+  type InstalledSkill,
   isAgentModel,
   isAgentProvider,
   isAvatarHue,
@@ -33,13 +36,14 @@ import {
   SETTING_LINK_ITEM_TYPE_PREFIX,
   type TeamMemberSummary,
   type UpdateAgentInput,
+  USAGE_READING_ITEM_TYPE,
 } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { agentFirstRequest } from "@openbot/contracts/team-protocol/agent-first-request-v1";
 import { teamProtocolCapabilityLimit } from "@openbot/contracts/team-protocol/capability-limits";
 import {
   CHANNEL_BROWSER_CAPABILITY,
   CHANNEL_ISOLATION_CAPABILITY,
-  CHANNEL_PARALLEL_LIMIT_CAPABILITY,
   CHANNEL_PICTURE_CAPABILITY,
   expandTeamCapabilitiesV10,
   isTeamCurrentCapability,
@@ -55,6 +59,11 @@ import { ROUTINE_QUIET_ANSWERS_CAPABILITY } from "@openbot/contracts/team-protoc
 import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { teamSideRouteCodec } from "@openbot/contracts/team-protocol/side-routes";
 import {
+  SKILL_LONG_LISTS_CAPABILITY,
+  SKILLS_PER_FOLDER_WITHOUT_LONG_LISTS,
+} from "@openbot/contracts/team-protocol/skill-long-lists-v1";
+import { USAGE_READING_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/usage-reading-markers-v1";
+import {
   TEAM_CAPABILITIES_HEADER,
   TEAM_PROTOCOL_V1,
   TEAM_PROTOCOL_VERSION_HEADER,
@@ -68,12 +77,24 @@ import {
   type TeamCapabilitiesV10,
 } from "@openbot/contracts/team-protocol/v10";
 import { sourceText } from "@openbot/i18n/source";
+import { firstSkills, firstSkillsOfEachFolder, skillsWithinBytes } from "../../backend/skill-list-limit";
 import { readBodyWithin } from "../http-body";
 import { HttpError } from "./http-error";
 import type { TeamApiRequestContext } from "./request-context";
 
 export const JSON_LIMIT = 1024 * 1024;
 export const WEBRTC_FRAME_BODY_BUDGET = Math.floor(TEAM_PROTOCOL_V2_MAX_JSON_FRAME_BYTES * 0.75);
+
+export function skillListForPeer(
+  skills: readonly InstalledSkill[],
+  capabilities: ReadonlySet<string>,
+  rows = skills.length,
+): InstalledSkill[] {
+  const shown = capabilities.has(SKILL_LONG_LISTS_CAPABILITY)
+    ? skills
+    : firstSkillsOfEachFolder(skills, SKILLS_PER_FOLDER_WITHOUT_LONG_LISTS);
+  return skillsWithinBytes(firstSkills(shown, rows), WEBRTC_FRAME_BODY_BUDGET);
+}
 
 const CUT_TEXT_BYTES = 256 * 1024;
 
@@ -209,6 +230,7 @@ export function markerExclusionsForCapabilities(capabilities: ReadonlySet<string
   excludeSettingLinks?: boolean;
   excludeDashboardPageEvents?: boolean;
   excludeCustomWidgetEvents?: boolean;
+  excludeUsageReadings?: boolean;
 } {
   return {
     excludeRoutineEvents: !capabilities.has("routine-event-markers"),
@@ -218,11 +240,13 @@ export function markerExclusionsForCapabilities(capabilities: ReadonlySet<string
     excludeSettingLinks: !capabilities.has(SETTING_LINK_MARKERS_CAPABILITY),
     excludeDashboardPageEvents: !capabilities.has(DASHBOARD_PAGES_CAPABILITY),
     excludeCustomWidgetEvents: !capabilities.has(CUSTOM_WIDGETS_CAPABILITY),
+    excludeUsageReadings: !capabilities.has(USAGE_READING_MARKERS_CAPABILITY),
   };
 }
 
 export function markerSupported(itemType: string | undefined, capabilities: ReadonlySet<string>): boolean {
   if (itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE) return capabilities.has(ROUTINE_QUIET_ANSWERS_CAPABILITY);
+  if (itemType === USAGE_READING_ITEM_TYPE) return capabilities.has(USAGE_READING_MARKERS_CAPABILITY);
   if (itemType === AGENT_WELCOME_ITEM_TYPE || itemType === CHANNEL_RESUME_ITEM_TYPE) return false;
   if (itemType?.startsWith(ROUTINE_EVENT_ITEM_TYPE_PREFIX)) return capabilities.has("routine-event-markers");
   if (itemType?.startsWith(MARKETPLACE_SUGGESTION_ITEM_TYPE_PREFIX)) return capabilities.has("routine-event-markers");
@@ -277,10 +301,25 @@ export function requireOwner(member: TeamMemberSummary): void {
   if (member.role !== "owner") throw new HttpError(403, sourceText("error.team.ownerRequired"));
 }
 
-export function requireListedAgent(agents: { listAgents(): readonly { id: string }[] }, agentId: string): void {
-  if (!agents.listAgents().some((agent) => agent.id === agentId)) {
-    throw new HttpError(404, sourceText("error.team.agentNotFound"));
+export interface AgentListing {
+  listAgents(): ReadonlyArray<{ id: string }>;
+}
+
+export function requireListedAgent(directory: AgentListing, agentId: string): void {
+  for (const entry of directory.listAgents()) {
+    if (entry.id === agentId) return;
   }
+  throw new HttpError(404, sourceText("error.team.agentNotFound"));
+}
+
+export async function readListedAgentBody(
+  request: IncomingMessage,
+  directory: AgentListing,
+  agentId: string,
+): Promise<DynamicRecord> {
+  const body = await readJson(request);
+  requireListedAgent(directory, agentId);
+  return body;
 }
 
 export function requireVisibleBodyAgent(body: DynamicRecord, hiddenAgentIds: ReadonlySet<string>): void {
@@ -339,6 +378,7 @@ export async function readJson(request: IncomingMessage): Promise<DynamicRecord>
         channelBrowser: capabilities.has(CHANNEL_BROWSER_CAPABILITY),
         channelParallelLimit: capabilities.has(CHANNEL_PARALLEL_LIMIT_CAPABILITY),
         channelTaskRetry: capabilities.has(CHANNEL_TASK_RETRY_CAPABILITY),
+        channelAssignmentLimit: capabilities.has(CHANNEL_ASSIGNMENT_LIMIT_CAPABILITY),
         providerManyAccounts: capabilities.has(PROVIDER_MANY_ACCOUNTS_CAPABILITY),
         providerManyAccountsV2: capabilities.has(PROVIDER_MANY_ACCOUNTS_V2_CAPABILITY),
       });
@@ -550,10 +590,12 @@ export function agentCreate(value: DynamicRecord): CreateAgentInput {
     avatarSeed: value.avatarSeed,
     avatarHue,
     initialMessage: requiredCreateText(value.initialMessage, "initialMessage", INPUT_LIMITS.messageText),
+    ...agentFirstRequest(value),
     ...(value.provider === undefined ? {} : { provider: value.provider }),
     ...(value.model === undefined ? {} : { model: value.model }),
     ...(value.reasoningEffort === undefined ? {} : { reasoningEffort: value.reasoningEffort }),
     ...(isString(value.operationId) ? { operationId: value.operationId } : {}),
+    ...(value.quietStart === true ? { quietStart: true } : {}),
   };
 }
 

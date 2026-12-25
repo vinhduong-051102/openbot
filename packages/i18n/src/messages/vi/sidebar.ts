@@ -48,6 +48,7 @@ export const messages = {
   "sidebar.topbar.forward": "Tiến tới",
   "sidebar.topbar.forwardTo": "Tiến tới {name}",
   "sidebar.empty.noAgents": "Chưa có agent nào",
+  "sidebar.empty.notConnected": "Chưa kết nối",
   "sidebar.empty.firstAgent": "Tạo agent đầu tiên của bạn",
   "sidebar.section.layoutUnsupported": "Máy chủ này không hỗ trợ thay đổi bố cục thanh bên.",
   "sidebar.section.actions": "Thao tác thư mục",
@@ -190,6 +191,8 @@ export const messages = {
   "sidebar.delete.title": "Xóa {name}?",
   "sidebar.delete.agentDescription":
     "Thao tác này sẽ gỡ agent và cuộc trò chuyện OpenBot của nó khỏi ứng dụng. Hàng đợi, bộ nhớ, tác vụ định kỳ và không gian làm việc của agent sẽ bị xóa. Lịch sử được lưu riêng bởi nhà cung cấp CLI đã kết nối sẽ không bị xóa.",
+  "sidebar.delete.agentDescriptionWithProviderHistory":
+    "Thao tác này gỡ agent và cuộc trò chuyện OpenBot của agent khỏi ứng dụng. Hàng đợi, ghi nhớ, tác vụ định kỳ và không gian làm việc của agent sẽ bị xóa. Lịch sử các đoạn chat của agent trong CLI nhà cung cấp đã kết nối cũng bị xóa. Codex chỉ lưu trữ các đoạn chat, và một phần lịch sử của nhà cung cấp có thể vẫn còn.",
   "sidebar.delete.channelDescription":
     "Thao tác này sẽ dừng kênh. Lịch sử kênh vẫn được giữ trong mục Kênh đã xóa chỉ để xem trước. Bạn có thể khôi phục kênh từ đó. Các agent thành viên vẫn được giữ lại.",
   "sidebar.delete.sectionDescription":

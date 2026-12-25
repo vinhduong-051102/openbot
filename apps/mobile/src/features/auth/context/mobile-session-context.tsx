@@ -43,9 +43,12 @@ import { deleteSavedComposerDrafts, openAccountComposerDrafts } from "@/features
 import { deleteHealthAlwaysAllowed } from "@/features/chat/model/health-always-allowed";
 import { deleteLocationAlwaysAllowed } from "@/features/chat/model/location-always-allowed";
 import { deleteSideQuestions } from "@/features/chat/model/side-questions";
+import { clearSkillSuggestionPresses } from "@/features/chat/model/skill-suggestion-presses";
+import { deleteDashboardViews } from "@/features/dashboard/model/dashboard-selection";
 import { clearPushNotificationInbox } from "@/features/push-notifications/push-notification-inbox";
 import { perfMarks } from "@/features/screen-metrics/perf-marks";
 import { deleteMcpSignInReturns } from "@/features/servers/model/mcp-sign-in-returns";
+import { deleteSavedPlanLimits } from "@/features/servers/model/plan-limits-file";
 import { deleteAgentBackdrops } from "@/features/settings/model/chat-backdrop";
 import { deleteAgentAvatars } from "@/features/workspace/model/agent-avatar-cache";
 import { type QueryScope, queryKeys } from "@/features/workspace/model/query-keys";
@@ -106,14 +109,20 @@ function workspaceCacheReady(session: MobileSession): Promise<void> {
 
 function deletePhoneCopy() {
   void deleteWorkspaceCaches();
-  clearPushNotificationInbox();
-  deleteAgentBackdrops();
-  deleteAgentAvatars();
-  deleteChatMedia();
-  deleteLocationAlwaysAllowed();
-  deleteHealthAlwaysAllowed();
-  deleteSignalHomes();
-  deleteMcpSignInReturns();
+  for (const clear of [
+    clearPushNotificationInbox,
+    deleteAgentBackdrops,
+    deleteAgentAvatars,
+    deleteChatMedia,
+    deleteLocationAlwaysAllowed,
+    deleteHealthAlwaysAllowed,
+    deleteSignalHomes,
+    deleteMcpSignInReturns,
+    deleteSavedPlanLimits,
+    deleteDashboardViews,
+    clearSkillSuggestionPresses,
+  ])
+    clear();
   clearStateLayer();
   deleteSavedComposerDrafts();
 }
@@ -295,15 +304,15 @@ export function MobileSessionProvider({ children }: PropsWithChildren) {
     if (foreground) accountLive.current?.resume();
     else accountLive.current?.suspend();
     if (foreground) void retryMobileSessionRevocations();
-    if (foreground) void queryClient.invalidateQueries({ queryKey: queryKeys.extensionSignIn() });
+    if (foreground) void queryClient.refetchQueries({ queryKey: queryKeys.extensionSignIn(), stale: true });
   }, [foreground]);
 
   const signOut = useCallback(async () => {
     const current = sessionRef.current;
     if (!current) return;
     await mobileAnalytics.operation("account_sign_out", {}, () => logoutMobileSession(current));
-    deleteAgentAvatars();
     if (sessionRef.current && sameCredential(sessionRef.current, current)) setCurrentSession(null);
+    else deleteAgentAvatars();
   }, [setCurrentSession]);
 
   const updateProfile = useCallback(

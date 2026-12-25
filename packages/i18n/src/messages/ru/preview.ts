@@ -7,7 +7,7 @@ export const messages = {
   "preview.panel.copy": "Копировать текст файла",
   "preview.panel.openExternally": "Открыть файл в другом приложении",
   "preview.panel.download": "Загрузить файл",
-  "preview.panel.reveal": "Показать в Finder",
+  "preview.panel.reveal": "Показать в папке",
   "preview.panel.transfer.title": "Загрузка с сервера",
   "preview.panel.transfer.speed": "{size}/с",
   "preview.panel.transfer.timeLeft": "осталось {time}",
@@ -29,6 +29,9 @@ export const messages = {
   "preview.spreadsheet.tooLarge":
     "Эта таблица слишком большая для просмотра. Откройте или скачайте файл, чтобы увидеть её целиком.",
   "preview.spreadsheet.truncated": "Предпросмотр ограничен первыми {rows} строками и {columns} столбцами.",
+  "preview.spreadsheet.editCell": "Изменить ячейку {cell}",
+  "preview.spreadsheet.readCellFailed": "Не удалось прочитать эту ячейку.",
+  "preview.spreadsheet.saveCellFailed": "Не удалось сохранить эту ячейку.",
   "preview.document.readFailed": "Не удалось прочитать этот документ.",
   "preview.document.empty": "В этом документе нет текста для показа.",
   "preview.document.truncated": "Просмотр ограничен первой частью документа.",

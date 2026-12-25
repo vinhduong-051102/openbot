@@ -20,6 +20,10 @@ function clip(text: string, limit: number): string {
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
 }
 
+export function capturedNote(text: string): string {
+  return `note: ${clip(redactText(text).trim(), STEP_LIMIT)}`;
+}
+
 function renderStep(item: DynamicRecord): string | null {
   const status = field(item, "status") ?? "unknown";
   switch (getString(item, "type")) {
@@ -58,8 +62,8 @@ function renderStep(item: DynamicRecord): string | null {
     case "agentMessage": {
       const id = getString(item, "id") ?? "";
       if (getString(item, "phase") !== "commentary" || REASONING_ID.test(id)) return null;
-      const text = field(item, "text")?.trim();
-      return text ? `note: ${clip(text, STEP_LIMIT)}` : null;
+      const text = getString(item, "text");
+      return text?.trim() ? capturedNote(text) : null;
     }
     default:
       return null;
@@ -75,25 +79,40 @@ export const readCapturedSteps = Effect.fn("ProviderHistory.readCapturedSteps")(
 ) {
   if (!client.readHistory) return yield* providerFailure(new Error("Provider history reader is unavailable."));
   const captured = new Map<string, string>();
+  const continuations = new Map<string, { steps: string[]; omitted: number }>();
   let kept: string[] = [];
   let size = 0;
   let omitted = 0;
+  const append = (step: string) => {
+    kept.push(step);
+    size += step.length + 1;
+    while (size > TURN_LIMIT - 100 && kept.length) {
+      size -= (kept.shift()?.length ?? 0) + 1;
+      omitted += 1;
+    }
+  };
   yield* client.readHistory({ threadId, items: "full" }, (fragment) =>
     providerSync(() => {
       for (const item of fragment.items) {
         const step = renderStep(item);
-        if (!step) continue;
-        kept.push(step);
-        size += step.length + 1;
-        while (size > TURN_LIMIT - 100 && kept.length) {
-          size -= (kept.shift()?.length ?? 0) + 1;
-          omitted += 1;
-        }
+        if (step) append(step);
       }
-      if (fragment.complete) {
+      if (!fragment.complete) return true;
+      const root = fragment.rootTurnId ?? fragment.turnId;
+      const later = continuations.get(root);
+      if (later?.omitted) {
+        omitted += kept.length + later.omitted;
+        kept = later.steps;
+      } else if (later) {
+        for (const step of later.steps) append(step);
+      }
+      if (fragment.rootTurnId) {
+        if (kept.length) continuations.set(root, { steps: kept, omitted });
+      } else {
+        continuations.delete(root);
         if (kept.length) {
           captured.set(
-            fragment.turnId,
+            root,
             [
               "[work steps]",
               ...(omitted ? [`(${omitted} earlier steps left out)`] : []),
@@ -102,12 +121,11 @@ export const readCapturedSteps = Effect.fn("ProviderHistory.readCapturedSteps")(
             ].join("\n"),
           );
         }
-        kept = [];
-        size = 0;
-        omitted = 0;
-        if (fragment.turnId === turnId) return false;
       }
-      return captured.size < CAPTURED_TURNS;
+      kept = [];
+      size = 0;
+      omitted = 0;
+      return fragment.turnId !== turnId && captured.size < CAPTURED_TURNS;
     }),
   );
   return captured;

@@ -33,6 +33,18 @@ export const messages = {
   "mobile.widget.actions.photos": "Thêm ảnh",
   "mobile.widget.actions.dictate": "Đọc chính tả",
   "mobile.widget.actions.voice": "Bắt đầu trò chuyện bằng giọng nói",
+  "mobile.widget.gallery.needsYou": "Xem các agent đang chờ bạn phê duyệt hoặc trả lời.",
+  "mobile.widget.gallery.agents": "Mở đoạn chat của một agent đã ghim và xem trạng thái.",
+  "mobile.widget.gallery.agentChoice": "Chọn agent mà tiện ích nhỏ hiển thị.",
+  "mobile.widget.gallery.chats": "Đọc các câu trả lời mới nhất của agent.",
+  "mobile.widget.gallery.routines": "Xem các lần chạy tác vụ định kỳ sắp tới và lần chạy lỗi gần nhất.",
+  "mobile.widget.gallery.custom": "Tiện ích tùy chỉnh",
+  "mobile.widget.gallery.customDetail":
+    "Hiện một tiện ích do agent tạo cho bạn. Hãy nhờ một agent trong đoạn chat tạo.",
+  "mobile.widget.gallery.customChoice": "Chọn tiện ích cần hiện.",
+  "mobile.widget.gallery.ask": "Hỏi agent của bạn",
+  "mobile.widget.gallery.askDetail":
+    "Hỏi agent bạn đã chọn trong Cài đặt > Phím tắt, thêm ảnh, đọc chính tả hoặc bắt đầu cuộc trò chuyện bằng giọng nói.",
   "mobile.widget.custom.unsupported": "Máy chủ này chưa có widget Màn hình chính. Hãy cập nhật máy chủ để dùng.",
   "mobile.widget.custom.trend": "Xu hướng: {values}",
   "mobile.widget.custom.progress": "{value} trên {max}",
@@ -44,6 +56,7 @@ export const messages = {
   "mobile.widget.custom.goneTitle": "Widget đã bị xóa",
   "mobile.widget.custom.goneDetail": "Sửa widget này để chọn cái khác, hoặc yêu cầu agent tạo cái mới.",
   "mobile.widget.custom.newest": "Widget mới nhất",
+  "mobile.widget.custom.choose": "Chọn một tiện ích",
   "mobile.widget.custom.settings.title": "Widget",
   "mobile.widget.custom.settings.detailTitle": "Widget",
   "mobile.widget.custom.settings.emptyTitle": "Chưa có widget nào",
@@ -73,12 +86,12 @@ export const messages = {
   "mobile.widget.custom.settings.openChat": "Mở cuộc trò chuyện",
   "mobile.widget.custom.settings.androidUse": "Hiện trên widget Android",
   "mobile.widget.custom.settings.androidFooter":
-    "Widget Tùy chỉnh trên Màn hình chính sẽ hiện widget này. Nếu bạn không chọn, widget sẽ hiện widget mới nhất.",
+    "Lựa chọn này dành cho các tiện ích tùy chỉnh trên Màn hình chính chưa có lựa chọn riêng. Nếu bạn không chọn, chúng sẽ hiện tiện ích mới nhất.",
   "mobile.widget.custom.settings.howTitle": "Cách thêm",
   "mobile.widget.custom.settings.howIos":
-    "Chạm và giữ Màn hình chính, chạm Sửa, rồi Thêm widget. Tìm OpenBot và thêm Widget tùy chỉnh. Sau đó chạm và giữ widget, chạm Sửa widget và chọn widget này.",
+    "Chạm và giữ Màn hình chính, chạm Sửa, rồi Thêm widget. Tìm OpenBot và thêm {widget}. Sau đó chạm và giữ widget, chạm Sửa widget và chọn widget này.",
   "mobile.widget.custom.settings.howAndroid":
-    "Chạm và giữ Màn hình chính, rồi chạm Widget. Tìm OpenBot và kéo Widget tùy chỉnh ra Màn hình chính. Để hiện widget này, hãy chọn Hiện trên widget Android ở trên.",
+    "Chạm và giữ Màn hình chính, rồi chạm Widget. Tìm OpenBot, kéo Tiện ích tùy chỉnh ra Màn hình chính và chọn widget này. Để đổi sau trên Android 12 trở lên, hãy chạm và giữ widget rồi mở phần cài đặt của nó.",
   "mobile.widget.custom.refresh.title": "Cập nhật",
   "mobile.widget.custom.refresh.auto": "Tự động cập nhật",
   "mobile.widget.custom.refresh.interval": "Cập nhật",

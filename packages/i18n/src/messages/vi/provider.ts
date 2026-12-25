@@ -123,6 +123,9 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "Mô hình agent",
   "provider.picker.model": "Mô hình",
+  "provider.picker.threadModel": "Mô hình của luồng",
+  "provider.picker.threadOnly": "Chỉ luồng này",
+  "provider.picker.sameAsAgent": "Giống agent",
   "provider.picker.title": "Chọn mô hình agent",
   "provider.picker.providers": "Nhà cung cấp mô hình",
   "provider.picker.downloading": "Đang tải {percent}",
@@ -145,7 +148,7 @@ export const messages = {
     "{name} chạy các endpoint tùy chỉnh của bạn. Mô hình của chúng nằm ở thẻ Tùy chỉnh.",
   "provider.picker.showCustomModels": "Hiện mô hình",
   "provider.picker.museNoModels":
-    "Muse không gửi mô hình nào cho tài khoản này. Muse có thể không khả dụng tại quốc gia nơi agent này chạy. Hãy chọn mô hình từ nhà cung cấp khác.",
+    "Muse Code không gửi mô hình nào cho tài khoản này. Muse Code có thể không khả dụng tại quốc gia nơi agent này chạy. Hãy chọn mô hình từ nhà cung cấp khác.",
   "provider.picker.customEmpty":
     "Thêm endpoint tương thích OpenAI — máy chủ mô hình trên máy tính này, hoặc bất kỳ dịch vụ nào có URL cơ sở và khóa.",
   "provider.picker.customPending":
@@ -158,6 +161,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · Đặt lại {time}",
   "provider.picker.usageLimitLabel": "{name}, đã đạt hạn mức sử dụng",
   "provider.picker.usageLimitResetsLabel": "{name}, đã đạt hạn mức sử dụng, đặt lại {time}",
+  "provider.picker.thinking": "Suy luận",
   "provider.picker.effort": "Mức suy luận",
   "provider.picker.effortLabel": "Mức suy luận của agent",
   "provider.picker.effortFixed": "{effort}, do {provider} đặt",
@@ -188,8 +192,8 @@ export const messages = {
   "provider.effort.ultra": "Cực cao",
   "provider.effort.persistent": "Bền bỉ",
 
-  "provider.museKey.title": "Khóa API Meta cho Muse",
-  "provider.museKey.description": "Lưu khóa API Meta trên máy host, hoặc dùng Muse CLI để đăng nhập.",
+  "provider.museKey.title": "Khóa API Meta cho Muse Code",
+  "provider.museKey.description": "Lưu khóa API Meta trên máy host, hoặc dùng Muse Code CLI để đăng nhập.",
   "provider.museKey.label": "Khóa API Meta",
   "provider.geminiKey.title": "Khóa API Gemini",
   "provider.geminiKey.description":
@@ -199,7 +203,7 @@ export const messages = {
   "provider.geminiKey.label": "Khóa API Gemini",
   "provider.claudeKey.title": "Khóa API Anthropic",
   "provider.claudeKey.description":
-    "Lưu khóa API Anthropic trên máy host. Anthropic tính phí mỗi yêu cầu vào tín dụng API của khóa chứ không vào gói Claude của bạn. Để dùng cho một agent, hãy chọn tài khoản khóa API trong menu mô hình của agent. Khi chưa đăng nhập Claude, mọi agent đều dùng khóa này.",
+    "Lưu khóa API Anthropic trên máy host. Anthropic tính phí mỗi yêu cầu vào tín dụng API của khóa chứ không vào gói Claude của bạn. Để dùng cho một agent, hãy chọn tài khoản khóa API trong menu mô hình của agent. Nếu bạn chưa từng đăng nhập Claude hoặc đã ngắt kết nối, mọi agent đều dùng khóa này. Nếu phiên đăng nhập Claude hết hạn, các agent dùng tài khoản đó sẽ dừng cho đến khi bạn đăng nhập lại.",
   "provider.claudeKey.label": "Khóa API Anthropic",
   "provider.codexKey.title": "Đăng nhập bằng khóa API OpenAI",
   "provider.codexKey.description":
@@ -225,6 +229,11 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "Mỗi tài khoản Cursor sau tài khoản đầu tiên đều dùng khóa API. Hãy tạo khóa trong bảng điều khiển Cursor, mục Integrations, rồi dán vào đây. Khóa được lưu trên máy host.",
   "provider.cursorKey.label": "Khóa API Cursor",
+  "provider.openCodeAccountKey.title": "Thêm tài khoản OpenCode Go",
+  "provider.openCodeAccountKey.description":
+    "Từ tài khoản OpenCode thứ hai trở đi, mỗi tài khoản dùng một khóa OpenCode Go. Hãy tạo khóa trong bảng điều khiển OpenCode rồi dán vào đây. Khóa được lưu trên máy tính này.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Từ tài khoản OpenCode thứ hai trở đi, mỗi tài khoản dùng một khóa OpenCode Go. Hãy tạo khóa trong bảng điều khiển OpenCode rồi dán vào đây. Khóa được lưu trên máy host.",
   "provider.inceptionKey.title": "Khóa API Inception",
   "provider.inceptionKey.description":
     "Lưu khóa API Inception trên máy tính này để dùng các mô hình Mercury. OpenBot chạy chúng bằng Pi CLI đã tải xuống.",
@@ -312,6 +321,9 @@ export const messages = {
   "provider.settings.noMatch": 'Không có nhà cung cấp nào khớp "{query}".',
   "provider.settings.noConnectedMatch": 'Không có nhà cung cấp đã kết nối nào khớp "{query}".',
   "provider.settings.defaultHint": "Agent mới sẽ bắt đầu với nhà cung cấp này.",
+  "provider.settings.defaultModel": "Mô hình mặc định",
+  "provider.settings.defaultModelHint": "Agent mới bắt đầu với mô hình này.",
+  "provider.settings.useRecommended": "Dùng mô hình đề xuất",
   "provider.settings.accountsWaiting": { other: "{accounts} · {count} cần đăng nhập" },
   "provider.settings.badge.signIn": "Đăng nhập",
   "provider.settings.badge.error": "Lỗi",
@@ -348,12 +360,15 @@ export const messages = {
   "provider.settings.geminiKeyReplacesAccount":
     "Khóa API Gemini đã lưu được dùng thay cho đăng nhập Google. Để dùng gói Google và các mô hình trong gói, hãy gỡ khóa này.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic tính phí vào tín dụng API của khóa chứ không vào gói Claude của bạn. Hãy chọn tài khoản khóa API trong menu mô hình của agent. Khi chưa đăng nhập Claude, mọi agent đều dùng khóa này.",
+    "Anthropic tính phí vào tín dụng API của khóa chứ không vào gói Claude của bạn. Hãy chọn tài khoản khóa API trong menu mô hình của agent. Nếu bạn chưa từng đăng nhập Claude hoặc đã ngắt kết nối, mọi agent đều dùng khóa này. Nếu phiên đăng nhập Claude hết hạn, các agent dùng tài khoản đó sẽ dừng cho đến khi bạn đăng nhập lại.",
   "provider.settings.codexKeyInUse":
     "ChatGPT dùng khóa này thay vì gói ChatGPT của bạn. OpenAI tính phí mỗi yêu cầu vào khóa. Mức sử dụng gói cước sẽ không hiển thị.",
   "provider.settings.codexKeyAlternative": "Hoặc đăng nhập bằng khóa API OpenAI. OpenAI tính phí mỗi yêu cầu vào khóa.",
+  "provider.settings.claudeKeyAlternative":
+    "Hoặc dùng khóa API Anthropic. Cách này không cần gói Claude. Anthropic tính phí từng yêu cầu vào khóa.",
+  "provider.settings.claudePlanHint": "Đăng nhập Claude cần một gói Claude có kèm Claude Code.",
   "provider.settings.museKeyInUse":
-    "Muse dùng khóa này thay vì tài khoản đăng nhập của bạn. Để dùng tài khoản đăng nhập, hãy gỡ khóa.",
+    "Muse Code dùng khóa này thay vì tài khoản đăng nhập của bạn. Để dùng tài khoản đăng nhập, hãy gỡ khóa.",
   "provider.settings.addKey": "Thêm khóa",
   "provider.settings.changeKey": "Đổi khóa",
   "provider.settings.runtime": "Runtime",
@@ -451,7 +466,7 @@ export const messages = {
   "provider.settings.deleteOn":
     "Tắt {name} và xóa CLI mà OpenBot đã tải xuống. Tài khoản, phiên đăng nhập và agent vẫn được giữ nguyên.",
   "provider.settings.deleteOff":
-    "Xóa CLI mà OpenBot đã tải xuống cho {name} ({size}). Tài khoản, phiên đăng nhập và agent vẫn được giữ nguyên.",
+    "Xóa CLI mà OpenBot đã tải xuống ({size}). Tài khoản, phiên đăng nhập và agent vẫn được giữ nguyên.",
   "provider.settings.removeDownloadFailed": "Không thể gỡ bản tải xuống.",
   "provider.settings.endpoints": "Endpoint",
   "provider.settings.noEndpoints": "Chưa có endpoint.",
