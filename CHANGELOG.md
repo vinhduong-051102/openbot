@@ -6,6 +6,17 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.96.4] - 2026-12-25
+
+### Changed
+
+- Gộp bản upstream 0.96.3 vào bản riêng. Các thay đổi riêng của bản này vẫn được giữ, giới hạn số việc song song của phòng vẫn từ 1 đến 20. Phần chữ mới đã có tiếng Việt.
+- Dữ liệu được nâng cấp khi mở bản này và bản 0.92.3 không đọc được dữ liệu đã nâng cấp. Hãy thoát app và sao lưu dữ liệu trước khi cập nhật.
+
+### Fixed
+
+- Hồ sơ mô hình: cuộn được bằng chuột ở mọi vị trí, kể cả trên ô %, ở hai lề, và thấy được nút Lưu khi có nhiều mô hình.
+
 ## [0.96.3] - 2026-12-24
 
 ### Changed
