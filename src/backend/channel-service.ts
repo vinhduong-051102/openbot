@@ -2613,15 +2613,28 @@ export class ChannelService {
     return task.state === "running" || task.state === "queued" ? task : null;
   }
 
+  #revisedTask(assignment: ChannelAssignment): ChannelTask | null {
+    const task = this.store.task(assignment.channelId, assignment.taskId);
+    if (!task || task.revision <= assignment.taskRevision || task.ownerAgentId !== assignment.agentId) return null;
+    return task.state === "running" || task.state === "queued" ? task : null;
+  }
+
   readonly requeueForLimit = Effect.fn("ChannelService.requeueForLimit")(function* (
     this: ChannelService,
     deliveryId: string,
     continueWork?: boolean,
     backupWait = false,
   ) {
-    const assignment = this.store.assignmentForDelivery(deliveryId);
-    if (!assignment || !activeAssignment(assignment) || assignment.pendingRevision !== null) return false;
-    const task = this.#taskForRetry(assignment);
+    const stored = this.store.assignmentForDelivery(deliveryId);
+    if (!stored || !activeAssignment(stored)) return false;
+    // A new instruction can come while the turn ends. The turn is over, so the kept work takes that instruction.
+    const revised = this.#revisedTask(stored);
+    if (stored.pendingRevision !== null && !revised) return false;
+    const assignment: ChannelAssignment = revised
+      ? { ...stored, taskRevision: revised.revision, pendingRevision: null, pendingOutcome: null }
+      : stored;
+    if (revised) this.#steeringAssignments.delete(assignment.id);
+    const task = revised ?? this.#taskForRetry(assignment);
     const skipped = task && !backupWait && this.hooks.skipAtLimit?.(task) ? this.#skippedTasks(task) : null;
     if (continueWork) {
       if (!task || skipped) return false;
@@ -4665,6 +4678,11 @@ export class ChannelService {
     if (!latest) {
       this.#steeringAssignments.delete(current.id);
       return false;
+    }
+    // The turn ended at a limit while the provider answered. Its work waits with the new instruction already.
+    if (latest.turnId !== turnId && latest.taskRevision >= task.revision) {
+      this.#steeringAssignments.delete(current.id);
+      return true;
     }
     if (outcome === "uncertain") {
       this.#steeringAssignments.delete(current.id);

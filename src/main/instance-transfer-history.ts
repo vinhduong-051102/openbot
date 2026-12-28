@@ -28,6 +28,12 @@ import { type ArchiveFile, extractEntryEffect, readEntriesEffect, withArchive } 
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
 import { type TransferZipEntry, transferFileLabel } from "./transfer-zip-writer";
 
+export function privateSessionFile(name: string) {
+  return /(?:^|[\\/])(?:\.env(?:\..*)?|\.ssh|\.gnupg|\.aws|\.git|\.npmrc|\.netrc|\.pypirc|\.docker|\.kube|\.config|\.codex|\.claude|\.openbot|id_(?:rsa|ed25519|ecdsa)|(?:credentials?|secrets?|auth|session-sync|tokens?)(?:\..*)?|[^/\\]+\.(?:pem|key|p12|pfx|kdbx|db|sqlite3?))(?:[\\/]|$)/iu.test(
+    name,
+  );
+}
+
 const PART_MESSAGES = 200;
 const PART_MAX_BYTES = 64 * 1024 * 1024;
 const TITLE_SOURCES = ["auto", "agent", "user"] as const;
@@ -73,6 +79,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
   prefix: string,
   agentKeys: ReadonlyMap<string, string>,
   entries: HistoryEntry[],
+  sessionWarnings?: string[],
 ): Effect.fn.Return<{ index: string | null; bytes: number }, ArchiveOperationError> {
   const threads = agents.readTransferHistory(agentId);
   if (threads.length === 0) return { index: null, bytes: 0 };
@@ -82,7 +89,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
   const indexThreads: IndexThread[] = [];
   let bytes = 0;
   for (const [threadIndex, thread] of threads.entries()) {
-    const messages = thread.messages.map((message) => exportedMessage(message, agentKeys));
+    const messages = thread.messages.map((message) => exportedMessage(message, agentKeys, !!sessionWarnings));
     bytes += yield* addMessageFiles(
       (id) => agents.resolveTransferFile(id),
       messages,
@@ -91,6 +98,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
       files,
       fileIds,
       entries,
+      sessionWarnings,
     );
     const parts: string[] = [];
     for (let start = 0; start < messages.length; start += PART_MESSAGES) {
@@ -110,7 +118,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
       routineKey: thread.routineId,
       parts,
       ...(thread.preview ? { preview: thread.preview } : {}),
-      ...(thread.model ? { model: withoutAccount(thread.model) } : {}),
+      ...(thread.model ? { model: sessionWarnings ? thread.model : withoutAccount(thread.model) } : {}),
     });
   }
   const index = `${folder}/index.json`;
@@ -123,10 +131,21 @@ function withoutAccount({ provider, model, reasoningEffort }: ThreadModelChoice)
   return { provider, model, ...(reasoningEffort ? { reasoningEffort } : {}) };
 }
 
-function exportedMessage(message: ConversationMessage, agentKeys: ReadonlyMap<string, string>): ConversationMessage {
+function exportedMessage(
+  message: ConversationMessage,
+  agentKeys: ReadonlyMap<string, string>,
+  session: boolean,
+): ConversationMessage {
   const { delivery: _delivery, reaction: _reaction, reactions: _reactions, senderAgentId, ...rest } = message;
   const sender = senderAgentId ? agentKeys.get(senderAgentId) : undefined;
-  return { ...rest, ...(sender ? { senderAgentId: sender } : {}) };
+  return { ...rest, ...(session ? reactions(message) : {}), ...(sender ? { senderAgentId: sender } : {}) };
+}
+
+function reactions(message: ConversationMessage) {
+  return {
+    ...(message.reaction ? { reaction: message.reaction } : {}),
+    ...(message.reactions ? { reactions: message.reactions } : {}),
+  };
 }
 
 export const importHistory = Effect.fn("InstanceTransfer.importHistory")(function* (
@@ -142,11 +161,16 @@ export const importHistory = Effect.fn("InstanceTransfer.importHistory")(functio
     runIds: ReadonlyMap<string, string>;
     scratch: string;
     readerId: string;
+    session?: boolean;
   },
   warnings: string[],
 ) {
   const folder = `${input.prefix}history/`;
-  const index = decodeIndex((yield* readEntriesEffect(archive, [input.index], PART_MAX_BYTES))[input.index], folder);
+  const index = decodeIndex(
+    (yield* readEntriesEffect(archive, [input.index], PART_MAX_BYTES))[input.index],
+    folder,
+    !!input.session,
+  );
   if (!index) {
     warnings.push(sourceText("error.import.transferHistorySkipped", { name: input.agentName }));
     return;
@@ -171,6 +195,7 @@ export const importHistory = Effect.fn("InstanceTransfer.importHistory")(functio
               const { modelKept } = yield* agents
                 .importTransferHistory(
                   {
+                    session: !!input.session,
                     agentId: input.agentId,
                     thread: { ...thread, routineId: thread.routineKey, messages },
                     files,
@@ -208,13 +233,25 @@ const addMessageFiles = Effect.fn("InstanceTransfer.addMessageFiles")(function* 
   files: IndexFile[],
   fileIds: Set<string>,
   entries: HistoryEntry[],
-): Effect.fn.Return<number> {
+  sessionWarnings?: string[],
+): Effect.fn.Return<number, ArchiveOperationError> {
   let bytes = 0;
   for (const attachment of messages.flatMap(messageFiles)) {
     if (fileIds.has(attachment.id)) continue;
     fileIds.add(attachment.id);
     const file = yield* resolveFile(attachment.id).pipe(Effect.orElseSucceed(() => null));
-    if (!file) continue;
+    if (sessionWarnings && !file && !privateSessionFile(attachment.name))
+      return yield* archiveFailure(new Error(sourceText("error.attachment.unavailable")));
+    if (!file || (sessionWarnings && (privateSessionFile(file.name) || privateSessionFile(attachment.name)))) {
+      sessionWarnings?.push(
+        sourceText("error.import.fileSkipped", {
+          name: owner,
+          file: attachment.name,
+          reason: sourceText("error.attachment.unavailable"),
+        }),
+      );
+      continue;
+    }
     const path = `${folder}${files.length + 1}`;
     files.push({ id: attachment.id, path, name: file.name, mimeType: file.mimeType });
     bytes += attachment.size;
@@ -272,14 +309,33 @@ function availableMessageFiles(files: ReadonlyMap<string, HistoryFile>, name: st
   };
 }
 
+/** The chats that keep a model of their own after an import, for the check before it. */
+export const historyThreadModels = Effect.fn("InstanceTransfer.historyThreadModels")(function* (
+  archive: ArchiveFile,
+  index: string,
+  prefix: string,
+) {
+  const bytes = (yield* readEntriesEffect(archive, [index], PART_MAX_BYTES))[index];
+  return (decodeIndex(bytes, `${prefix}history/`, true)?.threads ?? []).flatMap((thread) =>
+    thread.model && !thread.main && !thread.routineKey && thread.parts.length > 0
+      ? [{ thread: thread.title, ...thread.model }]
+      : [],
+  );
+});
+
 function decodeIndex(
   bytes: Uint8Array | undefined,
   folder: string,
+  session: boolean,
 ): { threads: IndexThread[]; files: IndexFile[] } | null {
-  return parsed(bytes, (value) => decodeIndexValue(value, folder), null);
+  return parsed(bytes, (value) => decodeIndexValue(value, folder, session), null);
 }
 
-function decodeIndexValue(value: unknown, folder: string): { threads: IndexThread[]; files: IndexFile[] } | null {
+function decodeIndexValue(
+  value: unknown,
+  folder: string,
+  session: boolean,
+): { threads: IndexThread[]; files: IndexFile[] } | null {
   if (!isDynamicRecord(value) || !Array.isArray(value.threads) || !Array.isArray(value.files)) return null;
   const inFolder = (path: unknown): path is string =>
     typeof path === "string" && path.startsWith(folder) && !path.includes("..");
@@ -301,7 +357,7 @@ function decodeIndexValue(value: unknown, folder: string): { threads: IndexThrea
         routineKey: typeof item.routineKey === "string" ? item.routineKey : null,
         parts: item.parts,
         ...(item.main === true && typeof item.preview === "string" ? { preview: item.preview } : {}),
-        ...(isAgentBackupModelChoice(item.model) ? { model: withoutAccount(item.model) } : {}),
+        ...(isAgentBackupModelChoice(item.model) ? { model: session ? item.model : withoutAccount(item.model) } : {}),
       },
     ];
   });
@@ -347,6 +403,7 @@ export interface TransferChannelHistory {
 export type ChannelFile = IndexFile;
 
 interface ImportChannelInput {
+  session?: boolean;
   channelId: string;
   channelName: string;
   warnings: string[];
@@ -370,14 +427,15 @@ export const exportChannelMessages = Effect.fn("InstanceTransfer.exportChannelMe
   prefix: string,
   agentKeys: ReadonlyMap<string, string>,
   entries: HistoryEntry[],
-): Effect.fn.Return<{ parts: string[]; files: ChannelFile[]; bytes: number }> {
+  sessionWarnings?: string[],
+): Effect.fn.Return<{ parts: string[]; files: ChannelFile[]; bytes: number }, ArchiveOperationError> {
   const messages = channels.store.messages(channelId).flatMap((entry): ChannelMessage[] => {
     if (entry.author.kind === "agent") {
       const key = agentKeys.get(entry.author.id);
       if (!key) return [];
       entry = { ...entry, author: { ...entry.author, id: key } };
     }
-    return [{ ...entry, taskId: null, message: exportedMessage(entry.message, agentKeys) }];
+    return [{ ...entry, taskId: null, message: exportedMessage(entry.message, agentKeys, !!sessionWarnings) }];
   });
   const files: ChannelFile[] = [];
   const fileIds = new Set<string>();
@@ -390,6 +448,7 @@ export const exportChannelMessages = Effect.fn("InstanceTransfer.exportChannelMe
     files,
     fileIds,
     entries,
+    sessionWarnings,
   );
   const parts: string[] = [];
   for (let start = 0; start < messages.length; start += PART_MESSAGES) {
@@ -482,6 +541,7 @@ const importChannelParts = Effect.fn("InstanceTransfer.importChannelParts")(func
             superseded: entry.superseded,
             message: {
               ...rest,
+              ...(input.session ? reactions(entry.message) : {}),
               id,
               status: rest.status === "streaming" ? "interrupted" : rest.status,
               ...(senderAgentId ? { senderAgentId } : {}),

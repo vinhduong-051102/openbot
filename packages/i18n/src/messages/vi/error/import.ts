@@ -2,6 +2,49 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "Kiểm tra tài khoản cho {name}",
+  "error.import.sessionEffort": "{name}: máy này không có mức suy luận {effort} nên dùng mức mặc định.",
+  "error.import.sessionExcluded": "Số tệp riêng tư đã loại trừ là {count}",
+  "error.import.sessionMasked":
+    "Số mục có chữ bị che trong bản lưu là {count}. OpenBot thay phần giống mật khẩu hoặc khóa bằng [redacted]. Bản lưu không có chữ gốc, nên hãy giữ vùng dữ liệu gốc nếu còn cần.",
+  "error.import.sessionMaskedBefore":
+    "Bản lưu này tiếp nối một bản đã có chữ bị che. Chữ gốc chỉ còn ở vùng dữ liệu đã viết ra nó, nên hãy giữ vùng đó nếu còn cần.",
+  "error.import.sessionConflict":
+    "Có thể có thay đổi chưa gửi. Để tránh xung đột, OpenBot giữ riêng vùng dữ liệu hiện tại. Hãy kiểm tra cài đặt chung của máy chủ trước khi khôi phục.",
+  "error.import.sessionSignIn": "Đăng nhập lại {name}",
+  "error.import.sessionTimezoneKept":
+    "Giữ múi giờ chưa gửi của máy này là {local}, không đổi thành {remote} theo bản lưu.",
+  "error.import.sessionSettingKept": "Giữ cài đặt chưa gửi của máy này: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Cài đặt chưa được áp dụng đúng theo bản lưu nên lần nhập này không được nhận: {detail}",
+  "error.import.sessionSettingsCopy": "Trước khi nhập, OpenBot lưu bản sao cài đặt hiện tại của máy này tại {path}",
+  "error.import.sessionIdentityKept": "Giữ tên và biểu trưng riêng của máy này.",
+  "error.import.sessionSetting.timezone": "Múi giờ",
+  "error.import.sessionSetting.personality": "Phong cách trả lời",
+  "error.import.sessionSetting.sharedInstructions": "Hướng dẫn chung",
+  "error.import.sessionSetting.busyMessageMode": "Tin nhắn khi agent đang làm việc",
+  "error.import.sessionSetting.agentDefaults": "Mặc định của agent",
+  "error.import.sessionSetting.memoryLimit": "Giới hạn ghi nhớ",
+  "error.import.sessionSetting.skillLimit": "Giới hạn kỹ năng",
+  "error.import.sessionSetting.memoryReview": "Rà soát ghi nhớ",
+  "error.import.sessionSetting.skillLearning": "Học kỹ năng",
+  "error.import.sessionSetting.promptCacheTtl": "Bộ nhớ đệm câu lệnh",
+  "error.import.sessionSetting.ownerNotificationLevel": "Thông báo của chủ máy chủ",
+  "error.import.sessionSetting.browsingMemory": "Ghi nhớ duyệt web",
+  "error.import.sessionSetting.claudeUserSetup": "Thiết lập Claude của người dùng",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Rút gọn trước khi bộ nhớ đệm hết hạn",
+  "error.import.sessionSetting.backgroundCompaction": "Rút gọn trong nền",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Gợi ý câu lệnh",
+  "error.import.sessionSetting.mediaApprovalCredits": "Tín dụng cần duyệt cho ảnh và video",
+  "error.import.sessionSetting.claudeCompactWindow": "Kích thước ngữ cảnh Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "Kích thước ngữ cảnh",
+  "error.import.sessionSetting.machineAlerts": "Cảnh báo máy tính",
+  "error.import.sessionSetting.modelVisibility": "Mô hình bị ẩn",
+  "error.import.sessionSetting.turnLimits": "Giới hạn công việc",
+  "error.import.sessionSetting.googleAppsUsage": "Giới hạn tín dụng ứng dụng Google",
+  "error.import.sessionSetting.memberNotifications": "Thông báo của thành viên",
+
   "error.import.manifestNotJson": "{manifest} không phải là JSON hợp lệ.",
   "error.import.notAgentExport": "{manifest} không phải là bản xuất agent của OpenBot.",
   "error.import.newerExportSkill": "Bản xuất này được tạo bằng kỹ năng xuất mới hơn. Hãy cập nhật OpenBot rồi thử lại.",
@@ -103,6 +146,9 @@ export const messages = {
   "error.import.transferMemberPreferencesSkipped": { other: "Không thể lưu tùy chọn của {count} thành viên." },
   "error.import.transferSharedSkillExists":
     "Đã có một kỹ năng dùng chung trùng tên này kèm các tệp khác trên máy chủ này.",
+  "error.import.transferServerPreferencesUnsaved": {
+    other: "Không lưu được {count} tùy chọn máy chủ trong tệp vào máy chủ này.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     other: "{count} tùy chọn máy chủ trong tệp không hợp lệ tại đây nên không được nhập.",
   },

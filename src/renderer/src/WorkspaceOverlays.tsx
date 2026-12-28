@@ -1214,11 +1214,13 @@ function ServerSettings() {
                   onSignIn: (provider) => void connection.connect(provider, "transfer"),
                   history: true,
                   fullCopy: true,
+                  session: true,
                   copy: copyOptions(),
                 }
               : serverCanAdminister(server(), "instance-transfer-v1")
                 ? // Only the transfer in parts carries the chat history; the full copy chooses each part.
                   {
+                    session: server().role === "owner" && serverSupportsCapability(server(), "session-sync-v1"),
                     history: serverCanAdminister(server(), "instance-transfer-chunks-v1"),
                     fullCopy:
                       serverCanAdminister(server(), "instance-transfer-chunks-v1") &&

@@ -4,6 +4,7 @@ import {
   resolveRemoteInstanceTransferResult,
 } from "@openbot/contracts/ipc";
 import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import { decodeSessionStatus, SESSION_SYNC_ROUTE } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { runTeamEffect } from "@openbot/team-client";
 import { base64ToBytes } from "@openbot/team-client/base64";
 import {
@@ -42,6 +43,7 @@ export function createWebInstanceTransferCalls(options: {
     for (const listener of downloadListeners) listener(progress);
   };
   return {
+    session: (input, serverId) => options.request(serverId)("POST", SESSION_SYNC_ROUTE, decodeSessionStatus, input),
     onUploadProgress(listener) {
       progressListeners.add(listener);
       return () => progressListeners.delete(listener);

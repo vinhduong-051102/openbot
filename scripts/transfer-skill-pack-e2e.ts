@@ -251,7 +251,7 @@ try {
     getMemorySelection: () => ({ selections: [] }),
     restoreMemorySelection: () => undefined,
     resolveAvatar: () => null,
-    listModels: () => [{ provider: "codex", id: "gpt-5" }],
+    listModels: () => [{ provider: "codex", id: "gpt-5", supportedReasoningEfforts: ["medium"] }],
     createAgentProfile: (input) =>
       Effect.promise(async () => {
         const created = agentSummary(`agent-imported-${agents.length}`, input.name);

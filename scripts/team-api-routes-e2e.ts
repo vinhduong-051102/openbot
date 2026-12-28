@@ -891,6 +891,7 @@ import {
 import { ROUTINE_THREAD_TURN_CAPABILITY } from "@openbot/contracts/team-protocol/routine-thread-turn-v1";
 import { ROUTINES_ONCE_CAPABILITY, ROUTINES_ONCE_ROUTES } from "@openbot/contracts/team-protocol/routines-once-v1";
 import { SERVER_RECAP_CAPABILITY, SERVER_RECAP_ROUTES } from "@openbot/contracts/team-protocol/server-recap-v1";
+import { SESSION_SYNC_CAPABILITY, SESSION_SYNC_ROUTE } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { USAGE_READING_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/usage-reading-markers-v1";
 import {
@@ -1193,6 +1194,7 @@ import { downloadTransferInParts, uploadTransferInParts } from "../src/main/remo
 import { RemoteRequestError } from "../src/main/remote-server-errors";
 import { RemoteWorkflowError } from "../src/main/remote-service-effects";
 import { ServerSharedInstructionsPreferenceStore } from "../src/main/server-shared-instructions-preference-store";
+import { SessionSync, sessionBoot, sessionConnection } from "../src/main/session-sync";
 import { SidebarPinStore } from "../src/main/sidebar-pin-store";
 import { SkillLearningPreferenceStore } from "../src/main/skill-learning-preference-store";
 import { SkillMarketplaceFailure, SkillMarketplaceService } from "../src/main/skill-marketplace-service";
@@ -4492,7 +4494,8 @@ let server: TeamApiServer | null = null;
 let channelHost: TeamApiServer | null = null;
 let channelService: ChannelService | null = null;
 
-try {
+// The focused suite exits through the same cleanup and report as the full suite.
+async function checkRoutes() {
   await runCauseEffect(store.initialize());
   const OWNER_PASSWORD = "owner-password-e2e";
   await runCauseEffect(store.configure("E2E Server", "owner", OWNER_PASSWORD));
@@ -4759,6 +4762,15 @@ try {
     },
   });
   fakeAgents.followUps = followUps;
+  const transfer = emptyInstanceTransferService(transferUploads, [transferAgent], () => store.getOwnerMemberId());
+  transfer.sessionSync = new SessionSync({
+    root,
+    state: await sessionBoot(root),
+    transfer,
+    connect: () => sessionConnection(root),
+    busy: () => false,
+    pause: () => undefined,
+  });
   server = new TeamApiServer({
     appVersion: APP_VERSION,
     email: hostEmailService,
@@ -5284,7 +5296,7 @@ try {
     connectors,
     vault,
     nearWallet,
-    instanceTransfer: emptyInstanceTransferService(transferUploads, [transferAgent], () => store.getOwnerMemberId()),
+    instanceTransfer: transfer,
     browserProfiles,
     machine,
     hermesImport: {
@@ -5780,6 +5792,37 @@ try {
     { redeemedServerIds, serverId },
   );
   assert.ok(typeof bobToken === "string" && typeof bobId === "string", "bob did not join.");
+  {
+    const sessionStatus = await call("POST", SESSION_SYNC_ROUTE, {
+      token: owner.sessionToken,
+      json: { action: "status" },
+      capabilities: [SESSION_SYNC_CAPABILITY],
+    });
+    check(
+      "Owner can inspect unconfigured session sync",
+      sessionStatus.status === 200 && field(sessionStatus.body, "error") === "config",
+      summary(sessionStatus),
+    );
+    const invalid = await call("POST", SESSION_SYNC_ROUTE, {
+      token: owner.sessionToken,
+      json: { action: "preview", id: "../wrong" },
+      capabilities: [SESSION_SYNC_CAPABILITY],
+    });
+    check("Invalid session selection refused", invalid.status === 400, summary(invalid));
+    for (const token of [adaToken, bobToken]) {
+      const blocked = await call("POST", SESSION_SYNC_ROUTE, {
+        token,
+        json: { action: "handoff" },
+        capabilities: [SESSION_SYNC_CAPABILITY],
+      });
+      check(
+        token === adaToken ? "Admins cannot release session ownership" : "Members cannot release session ownership",
+        errorIs(blocked, 403, sourceText("error.team.ownerRequired")),
+        summary(blocked),
+      );
+    }
+    if (process.argv.includes("--session-only")) return;
+  }
 
   {
     const sends: string[][] = [];
@@ -33777,17 +33820,27 @@ try {
     ),
     { lines: logged.length },
   );
-} finally {
+}
+
+async function disposeRoutes() {
   if (channelHost) await Effect.runPromise(channelHost.stop());
   if (channelService) await Effect.runPromise(channelService.stop());
   if (server) await Effect.runPromise(server.stop());
   await emailService.dispose();
   await twoMailboxService.dispose();
   database.close();
+  if (process.argv.includes("--session-only") && process.platform === "win32" && typeof Bun !== "undefined")
+    Bun.gc(true);
   rmSync(root, { recursive: true, force: true });
 }
 
-const reportPath = join(OUT, "report.json");
+try {
+  await checkRoutes();
+} finally {
+  await disposeRoutes();
+}
+
+const reportPath = join(OUT, process.argv.includes("--session-only") ? "session-report.json" : "report.json");
 const failures: string[] = [];
 const lines = checks.map(({ name, passed }) => {
   if (!passed) failures.push(name);
@@ -33797,3 +33850,4 @@ const report = { passed: failures.length === 0, checks };
 writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${lines.join("\n")}\n`);
 assert.ok(report.passed, `${failures.length} checks failed. See ${reportPath}\n${failures.join("\n")}`);
+if (process.argv.includes("--session-only")) process.exit();

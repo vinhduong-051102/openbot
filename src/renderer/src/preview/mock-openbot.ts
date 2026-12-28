@@ -4950,6 +4950,18 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       find: async () => ({ mcpUrl: "http://127.0.0.1:3773/mcp", version: "0.1.16" }),
     },
     instanceTransfer: {
+      session: async () => ({
+        phase: "off",
+        repository: "",
+        automatic: true,
+        lastSaved: null,
+        error: "config",
+        versions: [],
+        preview: null,
+        warnings: [],
+        occupied: false,
+        locked: false,
+      }),
       summary: async () =>
         clone({
           agents: agents.map((agent, index) => ({

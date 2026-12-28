@@ -1,6 +1,51 @@
 import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.import", {
+  "error.import.sessionAccount": "Check account for {name}",
+  "error.import.sessionEffort":
+    "{name}: this server does not offer the reasoning effort {effort}, so the default is used.",
+  "error.import.sessionExcluded": "Private files excluded: {count}",
+  "error.import.sessionMasked":
+    "Items with hidden text in this backup: {count}. OpenBot replaced text that looks like a password or key with [redacted]. The backup does not have the original text, so keep the original workspace if you need it.",
+  "error.import.sessionMaskedBefore":
+    "This backup continues a version with hidden text. The original text is only in the workspace where it was written, so keep that workspace if you need it.",
+  "error.import.sessionConflict":
+    "Local changes may be unsent. To avoid a conflict, the current workspace will be kept separately. Check shared server settings before restoring.",
+  "error.import.sessionSignIn": "Sign in again to {name}",
+  "error.import.sessionTimezoneKept":
+    "Keeps this server's unsent time zone {local} instead of {remote} from the backup.",
+  "error.import.sessionSettingKept": "Keeps this server's unsent setting: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Setting not applied as in the backup, so the import is not accepted: {detail}",
+  "error.import.sessionSettingsCopy":
+    "Before the import, OpenBot saves a copy of this server's current settings in {path}",
+  "error.import.sessionIdentityKept": "Keeps this server's own name and logo.",
+  "error.import.sessionSetting.timezone": "Time zone",
+  "error.import.sessionSetting.personality": "Response style",
+  "error.import.sessionSetting.sharedInstructions": "Shared instructions",
+  "error.import.sessionSetting.busyMessageMode": "Messages while an agent works",
+  "error.import.sessionSetting.agentDefaults": "Agent defaults",
+  "error.import.sessionSetting.memoryLimit": "Memory limit",
+  "error.import.sessionSetting.skillLimit": "Skill limit",
+  "error.import.sessionSetting.memoryReview": "Memory review",
+  "error.import.sessionSetting.skillLearning": "Skill learning",
+  "error.import.sessionSetting.promptCacheTtl": "Prompt cache",
+  "error.import.sessionSetting.ownerNotificationLevel": "Owner notifications",
+  "error.import.sessionSetting.browsingMemory": "Browsing memory",
+  "error.import.sessionSetting.claudeUserSetup": "Claude user setup",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Compaction before the cache expires",
+  "error.import.sessionSetting.backgroundCompaction": "Background compaction",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Prompt suggestions",
+  "error.import.sessionSetting.mediaApprovalCredits": "Media approval credits",
+  "error.import.sessionSetting.claudeCompactWindow": "Claude context size",
+  "error.import.sessionSetting.contextCompactionSizes": "Context sizes",
+  "error.import.sessionSetting.machineAlerts": "Computer alerts",
+  "error.import.sessionSetting.modelVisibility": "Hidden models",
+  "error.import.sessionSetting.turnLimits": "Work limits",
+  "error.import.sessionSetting.googleAppsUsage": "Google apps credit limit",
+  "error.import.sessionSetting.memberNotifications": "Member notifications",
+
   "error.import.manifestNotJson": "{manifest} is not valid JSON.",
   "error.import.notAgentExport": "{manifest} is not an OpenBot agent export.",
   "error.import.newerExportSkill": "This export was made by a newer export skill. Update OpenBot and try again.",
@@ -108,6 +153,10 @@ export const messages = defineMessages("error.import", {
     other: "The choices of {count} members could not be saved.",
   },
   "error.import.transferSharedSkillExists": "A shared skill with this name and other files is already on this server.",
+  "error.import.transferServerPreferencesUnsaved": {
+    one: "{count} server preference from the file could not be saved on this server.",
+    other: "{count} server preferences from the file could not be saved on this server.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     one: "{count} server preference in the file is not valid here, so it is not imported.",
     other: "{count} server preferences in the file are not valid here, so they are not imported.",

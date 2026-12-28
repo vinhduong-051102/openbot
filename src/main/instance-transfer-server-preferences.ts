@@ -37,6 +37,10 @@ import { parseServerPersonality } from "./server-personality-preference-store";
 import { parseServerSharedInstructions } from "./server-shared-instructions-preference-store";
 import { parseServerTimezone } from "./server-timezone-preference-store";
 
+class InvalidPreference extends Schema.TaggedError<InvalidPreference>()("InvalidPreference", {
+  cause: Schema.Defect(),
+}) {}
+
 interface Preference<T> {
   get(): T;
   set(value: T): Effect.Effect<unknown, unknown>;
@@ -183,7 +187,7 @@ function savers(
   };
 }
 
-const KEYS: readonly (keyof TransferServerPreferencePort)[] = [
+export const SERVER_PREFERENCE_KEYS: readonly (keyof TransferServerPreferencePort)[] = [
   "timezone",
   "personality",
   "sharedInstructions",
@@ -246,22 +250,25 @@ export const applyServerPreferences = Effect.fn("InstanceTransfer.applyServerPre
   warnings: string[],
 ) {
   let skipped = 0;
+  let unsaved = 0;
   const saveKey = savers(port);
-  for (const key of KEYS) {
+  for (const key of SERVER_PREFERENCE_KEYS) {
     if (!(key in preferences) || (key === "ownerNotificationLevel" && !owner)) continue;
     yield* saveKey[key](preferences[key]).pipe(
-      Effect.catch(() =>
+      Effect.catch((cause) =>
         Effect.sync(() => {
-          skipped += 1;
+          if (cause instanceof InvalidPreference) skipped += 1;
+          else unsaved += 1;
         }),
       ),
     );
   }
+  if (unsaved > 0) warnings.push(sourceText("error.import.transferServerPreferencesUnsaved", { count: unsaved }));
   if (skipped > 0) warnings.push(sourceText("error.import.transferServerPreferencesSkipped", { count: skipped }));
 });
 
 function save<T>(preference: Preference<T>, parse: (value: unknown) => T, value: unknown) {
-  return Effect.try({ try: () => parse(value), catch: (cause) => cause }).pipe(
+  return Effect.try({ try: () => parse(value), catch: (cause) => new InvalidPreference({ cause }) }).pipe(
     Effect.flatMap((parsed) => preference.set(parsed)),
   );
 }

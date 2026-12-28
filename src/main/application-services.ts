@@ -604,6 +604,7 @@ import {
   configureServerLogoProtocols,
 } from "./session-configuration";
 import { sessionFetch } from "./session-fetch";
+import { SessionSync, sessionBoot, sessionConnection } from "./session-sync";
 import { readSetupState, startupDatabaseState, writeSetupState } from "./setup-store";
 import { SHARED_GAMES_FILE, SharedGamesStore } from "./shared-games-store";
 import { OWNER_PIN_KEY, SidebarPinStore, sidebarPinKeyForPerson } from "./sidebar-pin-store";
@@ -856,6 +857,7 @@ const TEARDOWN_ORDER = {
   nearWallet: 107.6,
   openbotMcp: 107.75,
   automation: 108,
+  sessionSync: 108.5,
   storageUsage: 109,
   service: 110,
   processLauncher: 110.25,
@@ -1774,9 +1776,9 @@ export async function createApplicationServices({
         });
   if (defaultServer) await runCauseEffect(defaultServer.load());
   const defaultServerDeleted = defaultServer?.deleted ?? false;
-  const workspaceData = defaultServerDeleted
-    ? join(app.getPath("userData"), "desktop-client")
-    : app.getPath("userData");
+  const hostData = defaultServerDeleted ? join(app.getPath("userData"), "desktop-client") : app.getPath("userData");
+  const syncState = await sessionBoot(hostData);
+  const workspaceData = syncState.workspace ? join(hostData, "session-workspaces", syncState.workspace) : hostData;
   const store = new AgentStore(
     workspaceData,
     homedir(),
@@ -1797,7 +1799,7 @@ export async function createApplicationServices({
       usesDatabaseHostCheck ? findDamagedIndexesInHost : undefined,
     ),
     () => agentDefaults.get(),
-    defaultServerDeleted ? join(workspaceData, "workspace") : localServerChild?.agentRoot,
+    defaultServerDeleted || syncState.workspace ? join(workspaceData, "workspace") : localServerChild?.agentRoot,
     () => hostAgentLimitPreference.agentLimit(),
   );
   const hostAgentLimit = hostAgentLimitSetting(hostAgentLimitPreference, () => store.agentCount());
@@ -2333,7 +2335,9 @@ export async function createApplicationServices({
     join(app.getPath("userData"), "openbot-provider-accounts-v1.json"),
     join(app.getPath("userData"), "provider-accounts"),
   );
-  const modelProfiles = new ModelProfileStore(join(app.getPath("userData"), "openbot-model-profiles-v1.json"));
+  const modelProfiles = new ModelProfileStore(
+    join(syncState.workspace ? workspaceData : app.getPath("userData"), "openbot-model-profiles-v1.json"),
+  );
   await Promise.all([
     runCauseEffect(providerUse.load()),
     runCauseEffect(providerAccounts.load()),
@@ -3990,7 +3994,9 @@ export async function createApplicationServices({
     marketplaceAuth,
     () => service.listAgents(),
     (agentId, source) => service.skillsChanged(agentId, source),
-    new LocalSkillLibrary(join(app.getPath("userData"), "local-skills"), () => service.listAgents()),
+    new LocalSkillLibrary(join(syncState.workspace ? workspaceData : app.getPath("userData"), "local-skills"), () =>
+      service.listAgents(),
+    ),
     githubSkillSource((url, init) => fetch(url, init)),
     () => agentSkillLimit.get().limit,
     fitSkillIcon,
@@ -4010,7 +4016,7 @@ export async function createApplicationServices({
     },
     marketplaceAuth,
   );
-  const teamStore = new TeamStore(join(workspaceData, TEAM_STORE_FILE), join(workspaceData, LEGACY_TEAM_STORE_FILE));
+  const teamStore = new TeamStore(join(hostData, TEAM_STORE_FILE), join(hostData, LEGACY_TEAM_STORE_FILE));
   await runCauseEffect(teamStore.initialize());
   gameSharing.start();
   nearHost.serverId = () => teamStore.getIdentity()?.serverId ?? null;
@@ -4298,6 +4304,9 @@ export async function createApplicationServices({
     () => serverTimezone.effective(),
   );
   const instanceTransfer = new InstanceTransferService({
+    profiles: modelProfiles,
+    accountAvailable: (provider, id) =>
+      id === "default" || providerAccounts.list(provider).some((account) => account.id === id),
     agents: service,
     userDataPath: workspaceData,
     skills: {
@@ -4517,6 +4526,23 @@ export async function createApplicationServices({
           .map((provider) => provider.id),
     },
   });
+  const sessionSync = new SessionSync({
+    root: hostData,
+    state: syncState,
+    connect: () => sessionConnection(hostData),
+    transfer: instanceTransfer,
+    busy: () => service.hasActiveWork().length > 0 || workflowRuntime.working(),
+    pause: (paused) => service.pauseSessionSchedules(paused),
+  });
+  instanceTransfer.sessionSync = sessionSync;
+  agentEventHandlers.push((event) => {
+    const completed =
+      event.type === "turn-completed"
+        ? !event.continues
+        : event.type === "thread-turn-completed" && !event.turn.continues;
+    if (completed || event.type === "turn-started" || event.type === "agents-changed") sessionSync.changed(completed);
+  });
+  teardown.push(TEARDOWN_ORDER.sessionSync, "GitHub session sync", () => sessionSync.stop());
   const mcpHostSignIns = new McpHostSignIns({ service, browser });
   const providerSignIns = new ProviderHostSignIns({ service, browser });
   const localSignInPages = new LocalSignInPages(
@@ -6052,6 +6078,7 @@ export async function createApplicationServices({
         beforeProviderStart: Fiber.join(computerUseWarmUp).pipe(Effect.asVoid),
       });
       if (quitting()) return;
+      sessionSync.start();
       yield* eventsRuntime.start();
       yield* automation.sync();
       yield* openbotMcp.start();

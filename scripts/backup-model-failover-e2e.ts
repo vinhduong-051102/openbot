@@ -1158,6 +1158,32 @@ async function assignChannelWork(agentId: string, name: string, text: string) {
   return channelId;
 }
 
+/** Sends channel work that no model can take now. The work must wait in the queue, not fail. */
+async function waitingChannelTask(channelId: string, agentId: string, text: string) {
+  const known = new Set(service.channels.store.tasks(channelId).map((task) => task.id));
+  await runCauseEffect(
+    service.channels.command(
+      {
+        type: "send",
+        operationId: randomUUID(),
+        channelId,
+        text,
+        recipientAgentId: agentId,
+        replyToMessageId: null,
+        attachmentDraftIds: [],
+      },
+      { id: "local", name: "Alex" },
+    ),
+  );
+  const read = () => service.channels.store.tasks(channelId).find((task) => !known.has(task.id));
+  await waitFor(`the channel task "${text}" to wait`, () => {
+    const state = read()?.state;
+    assert.ok(state !== "failed" && state !== "paused", `The channel task "${text}" waits: ${read()?.error}`);
+    return state === "queued" && service.getRuntimeSnapshot().usageLimits?.some((limit) => limit.agentId === agentId);
+  });
+  return { state: () => read()?.state, error: () => read()?.error };
+}
+
 async function completedChannelTask(channel: string) {
   const tasks = () => service.channels.store.tasks(channel);
   const endStates = new Set(["completed", "failed", "paused", "cancelled"]);
@@ -1627,22 +1653,25 @@ try {
       assert.deepEqual(ran, [BACKUP], "The backup runs the channel task.");
       assert.equal(agentOf(switcher.id).model, BACKUP, "The agent is on its backup model.");
       failing([BACKUP]);
-      const held = await assign("channel work that holds the backup");
-      assert.equal(held.state, "failed", "The backup fails and is held.");
-      await runCauseEffect(service.updateAgent({ agentId: switcher.id, provider: "claude", model: PRIMARY }));
-      const beforeBlocked = turns().length;
-      const blocked = await assign("channel work with no ready backup");
-      assert.equal(blocked.state, "failed", "The channel task fails.");
-      assert.equal(
-        blocked.error,
-        sourceText("error.agent.backupModelsAtLimit"),
-        "The task says why no backup runs it.",
-      );
-      assert.equal(turns().length, beforeBlocked, "No model runs the task.");
-      failing([]);
-      refuseModelSwitch([]);
+      startClockControl();
+      try {
+        const held = await waitingChannelTask(channelId, switcher.id, "channel work that holds the backup");
+        await runCauseEffect(service.updateAgent({ agentId: switcher.id, provider: "claude", model: PRIMARY }));
+        const beforeBlocked = turns().length;
+        const blocked = await waitingChannelTask(channelId, switcher.id, "channel work with no ready backup");
+        assert.equal(turns().length, beforeBlocked, "No model runs the task.");
+        failing([]);
+        refuseModelSwitch([]);
+        await advanceClockUntil(
+          "the waiting channel work to complete",
+          () => held.state() === "completed" && blocked.state() === "completed",
+          60 * 60_000,
+        );
+      } finally {
+        stopClockControl();
+      }
       await restart();
-      return { ran, state: task.state, held: held.error, blocked: blocked.error };
+      return { ran, state: task.state };
     },
   );
 
@@ -3875,11 +3904,10 @@ try {
       );
       assert.equal(agentOf(agent.id).provider, "claude", "The agent stays on the backup that answered.");
       failing([PRIMARY]);
-      const held = await assign("channel work that holds the last backup");
-      assert.equal(held.state, "failed", "The last backup fails and is held.");
+      await waitingChannelTask(channelId, agent.id, "channel work that holds the last backup");
       await runCauseEffect(service.updateAgent({ agentId: agent.id, provider: "grok", model: GROK_MODEL }));
       const blocked = await assign("channel work with a silent model and no ready backup");
-      assert.equal(silentStarts(), silentBefore + 2, "Grok got the task and did not answer.");
+      assert.ok(silentStarts() >= silentBefore + 2, "Grok got the task and did not answer.");
       assert.equal(blocked.state, "failed", "The channel task fails.");
       assert.equal(
         blocked.error,
@@ -4934,24 +4962,6 @@ try {
         const last = tasks.at(-1);
         return tasks.length === count && last && ["completed", "failed", "paused"].includes(last.state) ? last : null;
       });
-    const task = async (text: string) => {
-      const count = service.channels.store.tasks(channelId).length + 1;
-      await runCauseEffect(
-        service.channels.command(
-          {
-            type: "send",
-            operationId: randomUUID(),
-            channelId,
-            text,
-            recipientAgentId: lead.id,
-            replyToMessageId: null,
-            attachmentDraftIds: [],
-          },
-          { id: "local", name: "Alex" },
-        ),
-      );
-      return ended(count);
-    };
     const own = await ended(1);
     assert.equal(own.state, "completed", `The own model works: ${own.error}`);
     refuseModelSwitch([BACKUP]);
@@ -4960,21 +4970,22 @@ try {
     const starts = () => readLog<{ pid: number }>(codexStartLog).length;
     const codexStarts = async (text: string) => {
       const before = starts();
-      const blocked = await task(text);
-      assert.equal(blocked.error, sourceText("error.agent.backupModelsProviderPaused"), "The task names the reason.");
+      const task = await waitingChannelTask(channelId, lead.id, text);
       await waitFor("the start of Codex to end", () => starts() > before && codexRow()?.state !== "checking");
-      return starts() - before;
+      return { task, started: starts() - before };
     };
     const whileDown = await codexStarts("Codex is down");
-    assert.equal(whileDown, 1, "One task gives one start.");
+    assert.equal(whileDown.started, 1, "One task gives one start.");
     await rm(codexStartFailsFile);
-    await codexStarts("Codex works again");
+    const recovered = await codexStarts("Codex works again");
     await waitFor("Codex to be available", () => codexRow()?.state === "available");
-    const recovered = await task("Runs on the backup");
-    assert.equal(recovered.state, "completed", `The backup runs the task: ${recovered.error}`);
+    await waitFor(
+      "the backup to run the work that waited",
+      () => whileDown.task.state() === "completed" && recovered.task.state() === "completed",
+    );
     assert.equal(agentOf(lead.id).provider, "codex", "The agent is on its backup.");
     refuseModelSwitch([]);
-    return { whileDown, recovered: recovered.state };
+    return { whileDown: whileDown.started };
   });
 
   const deleteAgentsWithWaitingWork = async () => {

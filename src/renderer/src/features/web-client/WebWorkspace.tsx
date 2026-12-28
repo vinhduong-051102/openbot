@@ -2383,6 +2383,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     instanceTransferEnabled()
       ? {
           calls: instanceTransferCalls,
+          session: workspace.state.host?.role === "owner" && workspace.state.capabilities.includes("session-sync-v1"),
           history: instanceTransferFullCopy(),
           fullCopy: instanceTransferFullCopy(),
         }
@@ -2804,7 +2805,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     serverSettings.open(trigger);
   }
   const serverActionCallbacks = {
-    onOpenSettings: (serverId, trigger) => void openServerSettings(serverId, trigger),
+    onOpenSettings: (serverId, trigger, section) => void openServerSettings(serverId, trigger, section),
     onSetMuted: setMuted,
     onOpenNotificationSettings: (serverId) => openNotificationSettings(serverId),
     onLeave: (hostId, trigger) => setLeaveRequest({ hostId, trigger }),

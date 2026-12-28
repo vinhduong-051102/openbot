@@ -5,6 +5,7 @@ import {
   createOpenBotLogger,
   type LogValue,
   redactPostText,
+  redactSecretBlocks,
   redactSecrets,
   redactText,
   redactTextKeepingUnscanned,
@@ -679,6 +680,100 @@ describe("redactTextKeepingUnscanned", () => {
     } finally {
       replaceSecretValueGroup("test-kept-unscanned", []);
     }
+  });
+});
+
+describe("redactSecretBlocks", () => {
+  const code = "if (a[0]) { run(b[0]); }\n".repeat(9);
+  const end = "\nThe last sentence stays.";
+
+  it.each([
+    ["an empty list after a secret name", "const tokens = [];", "const tokens = [];"],
+    ["a value from a list", 'const secret = cfg["hidden-1"];', "const secret = [redacted][];"],
+    ["a value from a list in a list", "const secret = a[b[0]];", "const secret = [redacted][[]];"],
+    ["a call with an object", "token = get({ a: 1 });", "token = [redacted]{ a: 1 });"],
+    ["headers", '{"headers":{"X-Tenant":"hidden-1"}}', '{"headers":{"X-Tenant":"[redacted]"}}'],
+    [
+      "headers in program code",
+      'get(url, { method: "GET", "headers": { "X-Tenant": "hidden-1" } });',
+      'get(url, { method: "GET", "headers": [redacted] });',
+    ],
+    ["a list of secrets", 'tokens = ["hidden-1", "hidden-2"]', "tokens = [redacted]"],
+    ["a list without quotes", "tokens = [hidden-1, hidden-2]", "tokens = [redacted]"],
+    ["a broken block", '{"headers":{"X-Tenant":"hidden-1"},}', "[redacted]"],
+    ["an escaped secret in a broken block", '{"body":"{\\"password\\":\\"hidden-1\\"}",}', "[redacted]"],
+    ["a block that stays open", '{"a":1,"headers":{"X-Tenant":"hidden-1"}', '{"a":1,"headers":[redacted]'],
+    ["no secret", 'const items = ["x"]; log({ a: 1 });', 'const items = ["x"]; log({ a: 1 });'],
+  ])("hides only the block with the secret: %s", (_, text, expected) => {
+    for (const before of ["", code]) {
+      const redacted = redactSecretBlocks(before + text + end);
+      expect(redacted).toBe(before + expected + end);
+      expect(redactSecretBlocks(redacted)).toBe(redacted);
+    }
+  });
+
+  it("hides the rest from an open block with a secret, and keeps the text before that block", () => {
+    const text = `["odd\nThis part stays.\n{"env":[{"name":"GITHUB_TOKEN","value":"hidden-1"`;
+    expect(redactSecretBlocks(text + end)).toBe('["odd\nThis part stays.\n{"env":[[redacted]');
+  });
+
+  it("reads the text values of a JSON text in the same way", () => {
+    const redacted = redactSecretBlocks(JSON.stringify({ text: `${code}const tokens = [];${end}` }));
+    expect(redacted).toBe(JSON.stringify({ text: `${code}const tokens = [];${end}` }));
+    expect(redactSecretBlocks(' {"a":1}\n')).toBe(' {"a":1}\n');
+  });
+
+  it.each([
+    'Cut: {"items": [{"id": 1},\nSetup: {"headers": {"X-Key": "hidden-1"}}\nStep 1.\nconst tokens = [];',
+    'Cut: {"items": [{"id": 1},\nSetup: {"API_KEY": "hidden-1"}\nStep 1.\nconst secret = cfg["secret"];',
+  ])("does not let code after a cut JSON text end that text: %s", (text) => {
+    const redacted = redactSecretBlocks(text + end);
+    expect(redacted).not.toContain("hidden-1");
+    expect(redacted).toMatch(
+      /^Cut: \{"items": \[\{"id": 1\},\nSetup: .*\nStep 1\.\nconst .*\nThe last sentence stays\.$/su,
+    );
+    expect(redactSecretBlocks(redacted)).toBe(redacted);
+  });
+
+  it("gives the same text the second time for mixed code, cut JSON and secrets", () => {
+    const pieces = [
+      ...[
+        "{",
+        "}",
+        "[",
+        "]",
+        '"',
+        "'",
+        ",",
+        ": ",
+        "\n",
+        '\\"',
+        "{}",
+        "[]",
+        "token=",
+        '"key": [',
+        '"headers":',
+        "[redacted]",
+      ],
+      ...["const tokens = [];", 'const secret = cfg["secret"];', "token = get({ a: 1 });", '{"items": [{"id": 1},'],
+      ...['{"headers":{"X-Key":"hidden-1"}}', '{"name":"API_KEY","value":"hidden-1"}', 'tokens = ["hidden-1", "x"]'],
+    ];
+    let seed = 1;
+    const next = (count: number) => {
+      seed = (seed * 48_271) % 2_147_483_647;
+      return seed % count;
+    };
+    for (let round = 0; round < 5_000; round += 1) {
+      const text = Array.from({ length: 3 + next(16) }, () => pieces[next(pieces.length)]).join("");
+      const redacted = redactSecretBlocks(text);
+      expect(redactSecretBlocks(redacted), text).toBe(redacted);
+      expect(redacted, text).not.toContain("hidden-1");
+    }
+  });
+
+  it("stays fast for many open blocks", () => {
+    const text = '["a '.repeat(50_000);
+    expect(redactSecretBlocks(text)).toBe(text);
   });
 });
 

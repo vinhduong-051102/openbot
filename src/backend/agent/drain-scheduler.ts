@@ -17,7 +17,7 @@ import {
 import type { ClientComputerInfo } from "@openbot/contracts/team-protocol/client-computer-v1";
 import { isFixedSourceText, isPoolSignInText, matchingSourceKeys, sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText } from "@openbot/logging";
-import { classifyFailure } from "@openbot/telemetry";
+import { type CauseCode, classifyFailure } from "@openbot/telemetry";
 import { classifyUserError } from "@openbot/user-errors";
 import { Cause, Deferred, Effect, Exit, Result, Schema } from "effect";
 import {
@@ -92,6 +92,7 @@ import {
 } from "./provider-diagnostics";
 import { PROVIDER_MISSING_KEYS } from "./provider-refusal";
 import type { ProviderRuntime } from "./provider-runtime";
+import { PROVIDER_WAIT_CAUSES, PROVIDER_WAIT_LIMIT, providerWaitEnd } from "./provider-wait";
 import type { RoutineScheduler } from "./routine-scheduler";
 import { REPLY_DELAYS_MS, RoutineStartRetry } from "./routine-start-retry";
 import { sessionSettingsOverrides } from "./session-settings";
@@ -134,6 +135,15 @@ const PROVIDER_SESSION_BUSY_RETRY_MS = 15_000;
 const PROVIDER_SESSION_BUSY_RETRY_MAX_MS = 2 * 60_000;
 const STOPPED_TURN_RECHECK_MS = 5_000;
 const SESSION_RESUME_TIMEOUT_RETRIES = 3;
+// Start errors that can go away by themselves. The others need a person.
+const START_RETRY_CAUSES: ReadonlySet<CauseCode> = new Set([
+  "network",
+  "timeout",
+  "stalled",
+  "provider_exited",
+  "provider_internal_error",
+  "unknown",
+]);
 const PROVIDER_RESTART_POLL_MS = 100;
 const REPLY_RETRY_AFTER_RESTART_MS = 60 * 60_000;
 
@@ -177,6 +187,8 @@ export interface DrainHooks {
   pendingRuntimeWaits(agentId: string): boolean;
   settleStaleTaskTurns(agentId: string): void;
   turnEndState(turnId: string): "completing" | "ended" | null;
+  /** True when the work already left a model that failed or reached its limit. */
+  movedToOtherModel(deliveryId: string): boolean;
   turnRunning(turnId: string): boolean;
   staleTurnSettlement(
     agentId: string,
@@ -309,6 +321,7 @@ export class DrainScheduler {
   readonly #recoveringLanes = new Set<string>();
   readonly #drainTasks = new Map<string, Deferred.Deferred<void, DeliveryStartFailed>>();
   readonly #unconfirmedStarts = new Map<string, Deferred.Deferred<void>>();
+  readonly #channelStartWaits = new Map<string, number>();
   readonly #startAttempts = new Map<string, StartAttempt>();
   readonly #startRetry = new RoutineStartRetry({
     retry: (deliveryId, agentId, provider) => Effect.runFork(this.#retryRoutineStart(deliveryId, agentId, provider)),
@@ -1028,6 +1041,7 @@ export class DrainScheduler {
     this.#startRetry.dispose();
     this.#replyRetry.dispose();
     this.#busyRetries.clear();
+    this.#channelStartWaits.clear();
     this.#taskTurnPasses.clear();
     this.#stoppedTurnRechecks.clear();
     this.#drainingLanes.clear();
@@ -1799,6 +1813,7 @@ export class DrainScheduler {
       acceptRoutineContext?.();
       this.#hooks.clearStopNote(threadId, sentStopNotes.get(threadId));
       this.#clearRefusals(agent.id);
+      for (const item of batch) this.#channelStartWaits.delete(item.delivery.id);
       this.#turnModels.set(laneKey({ agentId: agent.id, taskId: laneId }), {
         turnId: response.turn.id,
         model: agent.model,
@@ -2088,7 +2103,26 @@ export class DrainScheduler {
           const startFailedAfterMoveUp =
             leavesMoveUp && (messagingDelivery || isPoolSignInText(timeout) || !isPlanLimitDiagnostic(timeout));
           const startTimedOut = error instanceof TimeoutError || sessionOpenTimedOut;
-          if ((startTimedOut || startFailedAfterMoveUp) && mayFailOver && (yield* staysInQueue())) {
+          const startCause = classifyFailure(timeout);
+          // The agent just left a model at its limit. One failed session start on the next model must not end the work.
+          const startFailedAfterLimit =
+            channelDelivery &&
+            !ownRun &&
+            (Boolean(recipient?.usageLimitReturn) || this.#hooks.movedToOtherModel(delivery.id)) &&
+            !signInRequired &&
+            !signInUnreachable &&
+            !windowsBlock &&
+            !providerStopped &&
+            !(error instanceof ProviderSignInError) &&
+            !isCodexManagedPolicyRefusal(error) &&
+            !isPlanLimitDiagnostic(timeout) &&
+            classifyUserError(error) !== "auth" &&
+            START_RETRY_CAUSES.has(startCause);
+          if (
+            (startTimedOut || startFailedAfterMoveUp || startFailedAfterLimit) &&
+            mayFailOver &&
+            (yield* staysInQueue())
+          ) {
             this.#usageLimits.failed(
               delivery.recipientAgentId,
               requestedModel,
@@ -2120,6 +2154,56 @@ export class DrainScheduler {
             this.#followBackup(lane, ownRun, requestedModel, requestedRun);
             return;
           }
+          if (
+            startFailedAfterLimit &&
+            this.#mayRetryResume(
+              delivery.recipientAgentId,
+              laneKey({ agentId: delivery.recipientAgentId, taskId: laneId }),
+              SESSION_RESUME_TIMEOUT_RETRIES,
+            )
+          ) {
+            for (const item of batch) yield* this.#mailbox.restoreQueued(item.delivery.id).pipe(toDeliveryStartFailed);
+            this.#mailboxSync.emitQueue(delivery.recipientAgentId);
+            logger.warn("Channel work did not start after a move to another model. It tries again.", {
+              agentId: delivery.recipientAgentId,
+              model: requestedModel,
+              reason: this.#hooks.redactMcp(timeout),
+            });
+            yield* this.#retryBusySession(delivery.recipientAgentId);
+            return;
+          }
+          const startWaits = this.#channelStartWaits.get(delivery.id) ?? 0;
+          if (
+            channelDelivery &&
+            !ownRun &&
+            !signInRequired &&
+            !isPlanLimitDiagnostic(timeout) &&
+            PROVIDER_WAIT_CAUSES.has(startCause) &&
+            startWaits < PROVIDER_WAIT_LIMIT &&
+            (yield* this.#hooks.requeueChannelDelivery(delivery.id, true, true))
+          ) {
+            this.#channelStartWaits.set(delivery.id, startWaits + 1);
+            for (const item of batch) yield* this.#mailbox.restoreQueued(item.delivery.id).pipe(toDeliveryStartFailed);
+            this.#mailboxSync.emitQueue(delivery.recipientAgentId);
+            logger.warn("The provider refused the start of channel work, so the work waits.", {
+              agentId: delivery.recipientAgentId,
+              model: requestedModel,
+              causeCode: startCause,
+              waits: startWaits + 1,
+            });
+            yield* this.#usageLimits.reached(
+              delivery.recipientAgentId,
+              providerWaitEnd(startWaits, providerResetDelayMs(timeout)),
+              requestedModel,
+              requestedRun,
+              true,
+              false,
+              this.#hooks.redactMcp(timeout),
+            );
+            this.#requeuedAtLimit.add(delivery.recipientAgentId);
+            return;
+          }
+          this.#channelStartWaits.delete(delivery.id);
           const detail = this.#hooks.redactMcp(error instanceof Error ? error.message : String(error));
           const threadInUse = isCodexThreadInUse(error);
           const managedPolicyRefused = isCodexManagedPolicyRefusal(error);

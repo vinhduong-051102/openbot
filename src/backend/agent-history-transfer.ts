@@ -30,6 +30,7 @@ export interface HistoryFile {
 }
 
 export interface ImportHistoryThreadInput {
+  session?: boolean;
   agentId: string;
   thread: HistoryThread;
   files: ReadonlyMap<string, HistoryFile>;
@@ -119,7 +120,7 @@ export class AgentHistoryTransfer {
       options.registerTaskThread(agentId, record.threadId);
       return record.threadId;
     });
-    const messages = importedMessages(thread.messages, input.agentIds, input.routineIds, input.runIds);
+    const messages = importedMessages(thread.messages, input.agentIds, input.routineIds, input.runIds, !!input.session);
     for (let start = 0; start < messages.length; start += IMPORT_BATCH) {
       const batch = messages.slice(start, start + IMPORT_BATCH);
       const staged: string[] = [];
@@ -185,12 +186,16 @@ function importedMessages(
   agentIds: ReadonlyMap<string, string>,
   routineIds: ReadonlyMap<string, string>,
   runIds: ReadonlyMap<string, string>,
+  session: boolean,
 ): ConversationMessage[] {
-  return copyBranchMessages(messages, new Map()).map((message) => {
+  return copyBranchMessages(messages, new Map()).map((message, index) => {
+    const original = session ? messages[index] : undefined;
     const { exchange: _exchange, senderAgentId, ...copy } = withRoutineCopies(message, routineIds, runIds);
     const sender = senderAgentId ? agentIds.get(senderAgentId) : undefined;
     return {
       ...copy,
+      ...(original?.reaction ? { reaction: original.reaction } : {}),
+      ...(original?.reactions ? { reactions: original.reactions } : {}),
       status: copy.status === "streaming" ? "interrupted" : copy.status,
       ...(sender ? { senderAgentId: sender } : {}),
     };

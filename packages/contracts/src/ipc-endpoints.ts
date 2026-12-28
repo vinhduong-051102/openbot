@@ -2598,6 +2598,11 @@ export const IPC_ENDPOINTS = {
     find: scopedQuery<T3CodeRuntime | null, "required">()("t3-code:find"),
   },
   instanceTransfer: {
+    session: scopedRequest<
+      import("./team-protocol/session-sync-v1").SessionRequest,
+      import("./team-protocol/session-sync-v1").SessionStatus,
+      "required"
+    >()("instance-transfer:session"),
     summary: scopedQuery<InstanceTransferSummary, "required">()("instance-transfer:summary"),
     export: scopedRequest<ExportInstanceInput, InstanceExportResult, "required">()("instance-transfer:export"),
     showExport: request<undefined, void>()("instance-transfer:show-export"),

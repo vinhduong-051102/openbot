@@ -190,6 +190,18 @@ export function redactSecretsKeepingUnscanned(value: string): string {
   return redact(value, false, "keep");
 }
 
+/** Reads every bracket block and hides only the block that has a secret, so a long text keeps the rest. */
+export function redactSecretBlocks(value: string): string {
+  let text = value;
+  // Another computer compares its own redaction of this text with it, so the result must not change again.
+  for (let pass = 0; pass < MAX_BLOCK_PASSES; pass += 1) {
+    const next = redact(text, false, "blocks");
+    if (next === text) return text;
+    text = next;
+  }
+  return HIDDEN;
+}
+
 export function containsSecret(value: string): boolean {
   return redact(value, true, "keep") !== value;
 }
@@ -275,12 +287,17 @@ function isWholeToken(value: string, start: number, end: number): boolean {
   return SENTENCE_DOTS.test(POST_TOKEN_TAIL.exec(value.slice(end))?.[0] ?? "");
 }
 
-type UnscannedText = "drop" | "keepPastScanBound" | "keep";
+type UnscannedText = "drop" | "keepPastScanBound" | "keep" | "blocks";
 
 function redact(value: string, emails: boolean, unscanned: UnscannedText = "drop"): string {
   const marked = markRegisteredSecrets(value);
   const redacted =
-    redactSerializedJson(marked, emails) ?? applyTextRules(redactEmbeddedJson(marked, emails, unscanned), emails);
+    redactSerializedJson(marked, emails, unscanned) ??
+    applyTextRules(
+      unscanned === "blocks" ? redactEachBlock(marked, emails) : redactEmbeddedJson(marked, emails, unscanned),
+      emails,
+      unscanned === "blocks" ? redactValueKeepingBrackets : redactAssignedValue,
+    );
   return marked === value ? redacted : redacted.replace(MARKERS, "[redacted]");
 }
 
@@ -349,10 +366,10 @@ function redactKeyFormatsAfterLabels(value: string): string {
     .replace(JSON_WEB_TOKEN, "$1[redacted]");
 }
 
-function applyTextRules(value: string, emails: boolean): string {
+function applyTextRules(value: string, emails: boolean, redactAssigned = redactAssignedValue): string {
   const labeled = redactKeyFormatsBeforeLabels(value)
-    .replace(CREDENTIAL_ASSIGNMENT, redactAssignedValue)
-    .replace(JSON_BARE_KEY, redactAssignedValue)
+    .replace(CREDENTIAL_ASSIGNMENT, redactAssigned)
+    .replace(JSON_BARE_KEY, redactAssigned)
     .replace(QUERY_SECRET, "$1[redacted]");
   const redacted = redactKeyFormatsAfterLabels(labeled);
   return emails ? redacted.replace(EMAIL, "[redacted-email]") : redacted;
@@ -438,12 +455,122 @@ function redactEmbeddedJson(value: string, emails: boolean, unscanned: Unscanned
   return result + value.slice(index);
 }
 
+// Reading a block again and again must stay short for a text that opens many blocks and closes none.
+const MAX_BLOCK_CHARACTERS = 100_000_000;
+const MAX_BLOCK_PASSES = 8;
+const MASKED = /\[redacted(?:-[a-z]+)?\]/gu;
+const HIDDEN = "[redacted]";
+const LABEL_BEFORE_BLOCK = new RegExp(
+  String.raw`(?:"(?:headers|keys?)"|(?:^|[^A-Za-z0-9_.-])["']?(?:${SECRET_LABEL})["']?)\s*[=:]+\s*$`,
+  "iu",
+);
+const LONGEST_LABEL = 256;
+
+function isLabeledBlock(value: string, start: number): boolean {
+  const before = value.slice(Math.max(0, start - LONGEST_LABEL), start);
+  return /[=:]\s*$/u.test(before.slice(-16)) && LABEL_BEFORE_BLOCK.test(before);
+}
+
+// A secret that the text rules cannot find in place: its shape needs the block, or an escape breaks it.
+function hidesFromTextRules(text: string): boolean {
+  if (JSON_ONLY_SECRET_SHAPE.test(text.replace(MASKED, "0"))) return true;
+  const decoded = jsonUnescaped(applyTextRules(text, false, redactValueKeepingBrackets));
+  return applyTextRules(decoded, false, redactValueKeepingBrackets) !== decoded;
+}
+
+function hidesBlock(value: string, start: number, end: number, labeled: boolean): boolean {
+  const block = value.slice(start, end);
+  const inner = block.slice(1, -1);
+  const json = startsLikeJson(value, start);
+  const flat = !/[{}[\]]/u.test(inner);
+  // Program code can also follow such a label, so its nested blocks are read one by one.
+  if (labeled && (json || (flat && (block.startsWith("[") || /["'`]/u.test(inner))))) return true;
+  return json ? hidesFromTextRules(block) : flat && JSON_ONLY_SECRET_SHAPE.test(block);
+}
+
+function redactEachBlock(value: string, emails: boolean): string {
+  let result = "";
+  let index = 0;
+  let read = 0;
+  // The text without the blocks that are done, and the open blocks: where each starts there and in the result.
+  const pieces: string[] = [];
+  let length = 0;
+  const open: { left: number; result: number }[] = [];
+  const add = (piece: string) => {
+    pieces.push(piece);
+    length += piece.length;
+  };
+  const keep = (end: number) => {
+    const text = value.slice(index, end);
+    result += text;
+    index = end;
+    add(text);
+  };
+  const finish = (block: string, end: number) => {
+    result += block;
+    index = end;
+    const before = pieces.pop() ?? "";
+    length -= before.length;
+    add(`${before.replace(/"headers"\s{0,16}:\s{0,16}$/iu, "")}0`);
+  };
+  while (index < value.length) {
+    const start = findPayloadStart(value, index);
+    if (start < 0) break;
+    keep(start);
+    if (read > MAX_BLOCK_CHARACTERS) {
+      if (hidesFromTextRules(value.slice(start))) finish(HIDDEN, value.length);
+      break;
+    }
+    const end = findBalancedEnd(value, start);
+    const labeled = isLabeledBlock(value, start);
+    read += (end < 0 ? value.length : end) - start;
+    if (end < 0) {
+      if (startsLikeJson(value, start)) {
+        if (labeled) {
+          finish(HIDDEN, value.length);
+          break;
+        }
+        open.push({ left: length, result: result.length });
+      }
+      keep(start + 1);
+      continue;
+    }
+    const block = value.slice(start, end);
+    const parsed = labeled && block.slice(1, -1).trim() ? null : parseRedacted(block, emails, "blocks");
+    if (parsed !== null) finish(parsed, end);
+    else if (hidesBlock(value, start, end, labeled)) finish(HIDDEN, end);
+    else if (startsLikeJson(value, start)) finish(block, end);
+    else keep(start + 1);
+  }
+  keep(value.length);
+  // Nothing tells where an open block ends, so hide the text from the last one that has a secret, and
+  // look again at the text before it.
+  const left = pieces.join("");
+  let end = left.length;
+  const hides = (block: { left: number } | undefined) => !!block && hidesFromTextRules(left.slice(block.left, end));
+  let last = open.length;
+  while (last > 0 && hides(open[0])) {
+    let first = 0;
+    while (last - first > 1) {
+      const middle = (first + last) >> 1;
+      if (hides(open[middle])) first = middle;
+      else last = middle;
+    }
+    const block = open[first];
+    if (!block) break;
+    result = result.slice(0, block.result) + HIDDEN;
+    end = block.left;
+    last = first;
+  }
+  return result;
+}
+
 const parseLogValue: (text: string) => LogValue = JSON.parse;
 
-function parseRedacted(candidate: string, emails: boolean): string | null {
+function parseRedacted(candidate: string, emails: boolean, unscanned: UnscannedText = "drop"): string | null {
   try {
     const parsed = parseLogValue(candidate);
-    const converted = convertValue(parsed, new Set<object>(), { emails, unscanned: "drop" });
+    const converted = convertValue(parsed, new Set<object>(), { emails, unscanned });
     if (unchangedKeyCount(parsed, converted) === writtenKeyCount(candidate)) return candidate;
     return JSON.stringify(converted) ?? null;
   } catch {
@@ -526,10 +653,20 @@ function redactAssignedValue(_match: string, label: string, value: string): stri
   return `${label}${quote}[redacted]${quote}`;
 }
 
-function redactSerializedJson(value: string, emails: boolean): string | null {
+// The value ends before a closing bracket. If its opening bracket went away, the closing one would end
+// another block, and the next redaction of the text would read other blocks.
+function redactValueKeepingBrackets(match: string, label: string, value: string): string {
+  if (value === HIDDEN || /^[[{]+$/u.test(value)) return match;
+  const quoted = value.startsWith('"') || value.startsWith("'");
+  return redactAssignedValue(match, label, value) + (quoted ? "" : value.replace(/[^[{]+/gu, ""));
+}
+
+function redactSerializedJson(value: string, emails: boolean, unscanned: UnscannedText): string | null {
   const trimmed = value.trim();
   if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) return null;
-  return parseRedacted(trimmed, emails);
+  if (unscanned !== "blocks") return parseRedacted(trimmed, emails);
+  const redacted = parseRedacted(trimmed, emails, unscanned);
+  return redacted === trimmed ? value : redacted;
 }
 
 export function redactValue(value: LogValue): LogValue {

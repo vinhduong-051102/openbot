@@ -6,6 +6,17 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.96.5] - 2026-12-28
+
+### Added
+
+- Server owners can keep an encrypted session backup in a private GitHub repository, verify it, and move scheduled work to another server. Backups are compressed, incremental uploads reuse unchanged data, and receiving servers verify backup blocks before restore. The restore preview warns about unsent changes, keeps receiving-server settings, lists unavailable models, hides secrets, and compares restored schedules, reactions, agents, models, skills, ownership, and settings. Configure the recovery key separately on each host before enabling sync.
+
+### Fixed
+
+- Work in a channel now continues after model plan, credit, or request-rate limits, and when a provider is overloaded. OpenBot moves the task to another model while preserving completed steps, waits when no model is available, and retries failed model switches within a limit.
+- Channel requests continue when the lead agent hits a usage limit while assigning work, and instructions sent at the limit are kept.
+
 ## [0.96.4] - 2026-12-25
 
 ### Changed

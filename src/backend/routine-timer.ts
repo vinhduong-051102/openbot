@@ -23,6 +23,12 @@ export class RoutineTimer {
   #firing = false;
   #suspended = false;
   #held = false;
+  #sessionPaused = false;
+
+  pauseForSession(paused: boolean) {
+    this.#sessionPaused = paused;
+    this.arm();
+  }
   #lastFiredAt = Number.NEGATIVE_INFINITY;
   #readFailing = false;
   #clockOffset = clockOffset();
@@ -122,7 +128,7 @@ export class RoutineTimer {
   }
 
   get held(): boolean {
-    return this.#held;
+    return this.#held || this.#sessionPaused;
   }
 
   release(): void {
@@ -131,7 +137,7 @@ export class RoutineTimer {
   }
 
   #paused(): boolean {
-    return this.#suspended || this.#held;
+    return this.#suspended || this.held;
   }
 
   dispose(): void {

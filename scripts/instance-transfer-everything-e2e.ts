@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { NO_GOOGLE_APP_CALLS } from "@openbot/contracts/google-apps-usage";
@@ -49,6 +49,9 @@ process.env.CODEX_HOME = join(home, ".codex");
 process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
+const { sessionGitHubFixture } = await import("./session-github-fixture");
+const { SessionSync, sessionBoot } = await import("../src/main/session-sync");
+const { ModelProfileStore } = await import("../src/backend/agent/model-profile-store");
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
@@ -201,7 +204,9 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
   const database = new OpenBotDatabase(userData);
   const store = new AgentStore(userData, profileHome, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
+  const profiles = new ModelProfileStore(join(userData, "model-profiles.json"));
   const agents = new AgentService({
+    modelProfiles: profiles,
     store,
     mailbox,
     browser,
@@ -305,6 +310,7 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
       }),
   });
   const transfer = new InstanceTransferService({
+    profiles,
     agents,
     userDataPath: userData,
     ...(disk
@@ -433,6 +439,7 @@ function profile(name: string, disk?: { freeBytes: number; dataBytes?: number })
     },
   });
   return {
+    profiles,
     database,
     store,
     mailbox,
@@ -898,9 +905,1471 @@ async function checkRoutineThreads() {
   );
 }
 
+type Host = ReturnType<typeof profile>;
+interface SettingsServer {
+  host: Host;
+  sync: InstanceType<typeof SessionSync>;
+  path: string;
+  paused: () => boolean;
+  opened: () => boolean;
+}
+type OpenSettingsServer = (name: string, state: string, fault?: (host: Host) => unknown) => Promise<SettingsServer>;
+
+function firstAgent(host: Host) {
+  const agent = host.agents.listAgents().find((item) => item.name === "Settings writer");
+  assert.ok(agent);
+  return agent;
+}
+
+function routineNamed(host: Host, name: string) {
+  const routine = host.agents.listRoutines(firstAgent(host).id).find((item) => item.name === name);
+  assert.ok(routine);
+  return routine;
+}
+
+function reactedMessage(host: Host) {
+  return host.agents.readTransferHistory(firstAgent(host).id)[0]?.messages.find((m) => m.reaction || m.reactions);
+}
+
+// One message and two file names look like they hold a secret. The list in brackets only looks like JSON.
+const CODE_WITH_SECRET = 'const token = getToken(user); const a = ["x", y]; next();';
+const LONG_CODE = `${"if (a[0]) { run(b[0]); }\n".repeat(9)}const tokens = [];\nThe last sentence stays.`;
+const BROKEN_HEADERS = 'See {"headers":{"X-Tenant":"tenant-secret"},} and go on.';
+const CUT_JSON =
+  'Cut: {"items": [{"id": 1},\nSetup: {"headers":{"X-Key":"tenant-secret"}}\nconst tokens = [];\nThe last sentence stays.';
+const TYPED_MASK = "The log already says [redacted] here.";
+const isMaskNotice = (warning: string) => /hidden text in this backup: 5\./i.test(warning);
+const isEarlierMaskNotice = (warning: string) => /continues a version with hidden text/i.test(warning);
+
+async function fillSettingsWriter({ host, sync }: SettingsServer) {
+  const agentId = firstAgent(host).id;
+  host.serverPreferences.sharedInstructions = { enabled: true, aboutUser: "On A", rules: "Rules of A" };
+  host.serverPreferences.memoryLimit = { limit: 64 };
+  host.agents.createMemory({ agentId, text: "One fact" });
+  const daily = { agentId, instruction: "Report.", timezone: "UTC" };
+  host.agents.createRoutine({ ...daily, name: "On", active: true, schedule: { kind: "daily", time: "08:00" } });
+  host.agents.createRoutine({ ...daily, name: "Off", active: false, schedule: { kind: "daily", time: "21:30" } });
+  const { agentId: _agent, ...shared } = daily;
+  const webhook = { kind: "webhook" as const, eventType: "news.breaking", filters: [] };
+  const hidden = await runCauseEffect(
+    host.agents.createAgentProfile({ name: "Stopped", avatarSeed: "tester", avatarHue: null, description: "Hidden." }),
+  );
+  for (const id of [agentId, hidden.id])
+    await runCauseEffect(
+      host.events.saveRoutine({
+        ...shared,
+        owner: { kind: "agent", id },
+        name: "Hook",
+        active: true,
+        trigger: webhook,
+      }),
+    );
+  host.agents.createRoutine({
+    ...daily,
+    agentId: hidden.id,
+    name: "Stopped",
+    active: true,
+    schedule: { kind: "daily", time: "08:00" },
+  });
+  await runCauseEffect(host.agents.setAgentHidden({ agentId: hidden.id, hidden: true }));
+  const channel = await runCauseEffect(
+    host.agents.channels.command(
+      {
+        type: "save",
+        operationId: randomUUID(),
+        channelId: randomUUID(),
+        draft: {
+          name: "Settings room",
+          title: "News",
+          instructions: "Test",
+          members: [{ agentId }, { agentId: hidden.id }],
+          leadAgentId: agentId,
+        },
+      },
+      { id: "local", name: "You" },
+    ),
+  );
+  host.agents.createChannelRoutine({
+    ...shared,
+    channelId: channel.id,
+    name: "Room routine",
+    active: true,
+    schedule: { kind: "daily", time: "17:00" },
+  });
+  await runCauseEffect(host.library.createFromBundle(await sharedSkill("Check the source.")));
+  const profile = await runCauseEffect(
+    host.profiles.create({
+      name: "Settings models",
+      entries: [
+        { provider: "codex", model: "gpt-6-luna" },
+        { provider: "codex", model: "gpt-6-sol" },
+      ],
+    }),
+  );
+  await runCauseEffect(host.agents.updateAgent({ agentId: hidden.id, modelProfileId: profile.id }));
+  await writeFile(join(firstAgent(host).workspacePath, "owned.txt"), "Belongs to the writer");
+  await runCauseEffect(
+    host.agents.channels.command(
+      {
+        type: "send",
+        operationId: randomUUID(),
+        channelId: channel.id,
+        text: "Hello room",
+        recipientAgentId: agentId,
+        replyToMessageId: null,
+        attachmentDraftIds: [],
+      },
+      { id: "local", name: "You" },
+    ),
+  );
+  await waitFor("an answer in the room", () =>
+    host.agents.channels.store
+      .messages(channel.id)
+      .some((m) => m.author.kind === "agent" && m.message.status === "completed"),
+  );
+  const typedName = join(root, "contract-redacted-v2.pdf");
+  await writeFile(typedName, "Attached");
+  const typed = await runCauseEffect(host.mailbox.prepareAttachments([typedName]));
+  for (const text of [LONG_CODE, BROKEN_HEADERS, CUT_JSON, TYPED_MASK]) {
+    const attachmentDraftIds = text === TYPED_MASK ? typed.map((d) => d.id) : [];
+    await runCauseEffect(host.agents.sendMessage({ agentId, text, attachmentDraftIds }));
+    await idle(host.agents, agentId);
+  }
+  const file = join(root, "settings-note.txt");
+  await writeFile(file, "Attached");
+  const secretNames = ["sk-note token=abc.txt", "ghp_0123456789abcdef.txt"].map((name) => join(root, name));
+  for (const path of secretNames) await writeFile(path, "Attached");
+  const drafts = await runCauseEffect(host.mailbox.prepareAttachments([file, ...secretNames]));
+  await runCauseEffect(
+    host.agents.sendMessage({ agentId, text: CODE_WITH_SECRET, attachmentDraftIds: drafts.map((d) => d.id) }),
+  );
+  await idle(host.agents, agentId);
+  const answer = host.agents.readTransferHistory(agentId)[0]?.messages.findLast((m) => m.author === "assistant");
+  assert.ok(answer);
+  await runCauseEffect(host.agents.setMessageReaction({ agentId, messageId: answer.id, emoji: "👍" }));
+  await idle(host.agents, agentId);
+  const sent = await sync.request({ action: "handoff" });
+  assert.equal(sent.phase, "standby", JSON.stringify(sent));
+  pass("the sender is told how many texts are hidden", sent.warnings.some(isMaskNotice), JSON.stringify(sent));
+  return sent.versions[0]?.id ?? "";
+}
+
+async function checkKeptSettings(open: OpenSettingsServer, id: string) {
+  const cases: [string, RegExp, (host: Host) => unknown, (host: Host) => unknown][] = [
+    [
+      "shared instructions",
+      /unsent setting: Shared instructions/i,
+      (host) => (host.serverPreferences.sharedInstructions = { enabled: true, aboutUser: "On B", rules: "Rules of B" }),
+      (host) => host.serverPreferences.sharedInstructions,
+    ],
+    [
+      "response style",
+      /unsent setting: Response style/i,
+      (host) => (host.serverPreferences.personality = { responseStyle: "classic" }),
+      (host) => host.serverPreferences.personality,
+    ],
+    [
+      "memory limit",
+      /unsent setting: Memory limit/i,
+      (host) => (host.serverPreferences.memoryLimit = { limit: 512 }),
+      (host) => host.serverPreferences.memoryLimit,
+    ],
+  ];
+  for (const [index, [name, notice, change, read]] of cases.entries()) {
+    const { host, sync, path } = await open(`kept-${index}`, `kept-${index}`);
+    change(host);
+    const mine = JSON.stringify(read(host));
+    const copies = join(path, "session-local-preferences");
+    const checked = await sync.request({ action: "preview", id });
+    pass(
+      `unsent ${name} reported before import, with the place of the copy`,
+      !checked.error &&
+        checked.warnings.some((w) => notice.test(w)) &&
+        checked.warnings.some((w) => w.includes(copies)) &&
+        JSON.stringify(read(host)) === mine &&
+        !host.agents.listAgents().length,
+      JSON.stringify(checked),
+    );
+    const restored = await sync.request({ action: "restore", id });
+    const saved = await Promise.all((await readdir(copies)).map((file) => readFile(join(copies, file), "utf8")));
+    pass(
+      `import keeps the unsent ${name} and leaves a copy`,
+      restored.phase === "review" &&
+        JSON.stringify(read(host)) === mine &&
+        host.serverPreferences.timezone === "Europe/Warsaw" &&
+        saved.some((text) => JSON.stringify(JSON.parse(text)).includes(mine)),
+      JSON.stringify(restored),
+    );
+  }
+}
+
+async function checkMaskedText(open: OpenSettingsServer, id: string) {
+  const { host, sync } = await open("masked", "masked");
+  const checked = await sync.request({ action: "preview", id });
+  pass(
+    "the receiver sees the hidden texts before import",
+    checked.warnings.some(isMaskNotice),
+    JSON.stringify(checked),
+  );
+  const restored = await sync.request({ action: "restore", id });
+  const messages = host.agents.readTransferHistory(firstAgent(host).id).flatMap((thread) => thread.messages);
+  const question = messages.find((message) => message.text.startsWith("const token"));
+  const names = question?.attachments?.map((file) => file.name).join();
+  pass(
+    "hidden file names keep their extension and do not block the import",
+    restored.phase === "review" && names === "settings-note.txt,sk-note token=-redacted-.txt,-redacted-.txt",
+    JSON.stringify({ restored, names }),
+  );
+  pass(
+    "only the text that looks like a secret is hidden",
+    question?.text.includes("getToken(user") === false && question.text.endsWith('const a = ["x", y]; next();'),
+    question?.text,
+  );
+  const long = messages.find((message) => message.text.startsWith("if (a[0])"))?.text;
+  pass(
+    "a long text with many brackets and an empty list after a secret name does not change",
+    long === LONG_CODE,
+    long,
+  );
+  const cut = messages.find((message) => message.text.startsWith("Cut: "))?.text;
+  pass(
+    "a cut JSON text with a hidden block and code does not stop the import",
+    cut === CUT_JSON.replace("tenant-secret", "[redacted]"),
+    cut,
+  );
+  const broken = messages.find((message) => message.text.startsWith("See "))?.text;
+  pass("only a broken block with a secret is hidden", broken === "See [redacted] and go on.", broken);
+  const typed = messages.find((message) => message.text === TYPED_MASK);
+  pass(
+    "text and a file name that already had the mask do not change",
+    typed?.attachments?.[0]?.name === "contract-redacted-v2.pdf",
+    JSON.stringify(typed),
+  );
+  const again = await runCauseEffect(host.transfer.exportSession(join(root, "masked-again.zip")));
+  pass(
+    "the next backup hides nothing more",
+    !again.warnings.some((w) => /hidden text/i.test(w)),
+    again.warnings.join(),
+  );
+
+  const bare = await open("no-models", "no-models");
+  bare.host.agents.listModels = () => [];
+  const missing = await bare.sync.request({ action: "preview", id });
+  pass(
+    "a missing model is reported before import",
+    ["Settings writer", "Stopped"].every((name) =>
+      missing.warnings.some((w) => w.startsWith(`${name}: the model "gpt-6-luna" is not available`)),
+    ) && !bare.host.agents.listAgents().length,
+    JSON.stringify(missing),
+  );
+}
+
+// The next server gets the text without its original, so it must hear about it too.
+async function checkMaskedWayBack(open: OpenSettingsServer, id: string) {
+  const { sync } = await open("onward", "onward");
+  await sync.request({ action: "preview", id });
+  await sync.request({ action: "restore", id });
+  assert.equal((await sync.request({ action: "accept" })).phase, "active");
+  const sent = await sync.request({ action: "handoff" });
+  const next = await open("onward-next", "onward-next");
+  const checked = await next.sync.request({ action: "preview", id: sent.versions[0]?.id ?? "" });
+  pass(
+    "a backup that continues one with hidden text says so without a new count",
+    [sent, checked].every(
+      ({ phase, warnings }) =>
+        phase !== "failed" &&
+        warnings.some(isEarlierMaskNotice) &&
+        !warnings.some((w) => /in this backup: \d/i.test(w)),
+    ),
+    JSON.stringify({ sent, checked }),
+  );
+}
+
+async function sharedSkill(text: string) {
+  const { strToU8, zipSync } = await import("fflate");
+  return zipSync({
+    "SKILL.md": strToU8(`---\nname: Settings notes\ndescription: Take notes.\n---\n\n${text}\n`),
+  });
+}
+
+// Changes one thing in a backup file and reads it again, so every fact of the comparison is checked
+// without an importer that has to get it wrong.
+async function checkInventoryFacts(host: Host) {
+  const { strFromU8, strToU8, unzipSync, zipSync } = await import("fflate");
+  const { changedAgentModels } = await import("../src/main/session-transfer");
+  const path = join(root, "inventory.zip");
+  await runCauseEffect(host.transfer.exportSession(path));
+  const source = unzipSync(await readFile(path));
+  const read = async (change?: (files: Record<string, string>) => void) => {
+    const files = Object.fromEntries(Object.entries(source).map(([name, data]) => [name, strFromU8(data, true)]));
+    change?.(files);
+    const target = join(root, `inventory-${randomUUID()}.zip`);
+    const data = Object.entries(files).map(([name, text]) => [name, strToU8(text, true)] as const);
+    await writeFile(target, zipSync(Object.fromEntries(data), { level: 0 }));
+    const info = await runCauseEffect(host.transfer.sessionPreview(target));
+    await runCauseEffect(host.transfer.discard(info.preview.token));
+    return info;
+  };
+  const replaceIn = (files: Record<string, string>, name: RegExp, from: string | RegExp, to: string) => {
+    const found = Object.keys(files).filter((file) => name.test(file) && files[file]?.search(from) !== -1);
+    assert.ok(found.length, `${name} has no ${from}`);
+    for (const file of found) files[file] = files[file]?.replace(from, to) ?? "";
+  };
+  const manifest = JSON.parse(strFromU8(source[INSTANCE_TRANSFER_MANIFEST] ?? new Uint8Array()));
+  const agentNamed = (from: typeof manifest, name: string) =>
+    from.agents.find((agent: { name: string }) => agent.name === name);
+  const writer: string = agentNamed(manifest, "Settings writer")?.key ?? "";
+  const stopped: string = agentNamed(manifest, "Stopped")?.key ?? "";
+  assert.ok(writer && stopped);
+  const original = await read();
+  assert.ok(original.inventory);
+  const facts: [string, (files: Record<string, string>) => void][] = [
+    [
+      "the name of an attachment",
+      (files) => replaceIn(files, /history\/index\.json$/, "settings-note.txt", "other.txt"),
+    ],
+    [
+      "the agent that wrote a channel message",
+      (files) => {
+        let moved = 0;
+        for (const name of Object.keys(files).filter((file) => /^channels\/.*messages-1\.json$/.test(file))) {
+          const rows = JSON.parse(files[name] ?? "");
+          for (const { author } of rows) {
+            if (author.kind !== "agent" || author.id !== writer) continue;
+            author.id = stopped;
+            moved++;
+          }
+          files[name] = JSON.stringify(rows);
+        }
+        assert.ok(moved);
+      },
+    ],
+    [
+      "the agent that owns a chat",
+      (files) => {
+        for (const name of Object.keys(files)) {
+          if (!name.startsWith(`agents/${writer}/history/`)) continue;
+          files[name.replace(writer, stopped)] =
+            files[name]?.replaceAll(`agents/${writer}/`, `agents/${stopped}/`) ?? "";
+          delete files[name];
+        }
+        const changed = structuredClone(manifest);
+        const from = agentNamed(changed, "Settings writer");
+        agentNamed(changed, "Stopped").history = from.history.replace(writer, stopped);
+        delete from.history;
+        files[INSTANCE_TRANSFER_MANIFEST] = strFromU8(strToU8(JSON.stringify(changed)), true);
+      },
+    ],
+    [
+      "the order of the models in a profile",
+      (files) => {
+        const extra = JSON.parse(files["session.json"] ?? "");
+        extra.profiles.profiles[0].entries.reverse();
+        files["session.json"] = JSON.stringify(extra);
+      },
+    ],
+    ["the model profile of an agent", (files) => replaceIn(files, /^session\.json$/, /,"profile":"[^"]+"/, "")],
+  ];
+  pass("the same backup compares equal", (await read()).inventory === original.inventory);
+  for (const [name, change] of facts) {
+    const { inventory } = await read(change);
+    pass(`comparison sees ${name}`, !!inventory && inventory !== original.inventory);
+  }
+
+  const known = original.models[0];
+  assert.ok(known?.effort);
+  pass("an agent with a model profile is not compared by its own model", original.models.length === 1);
+  const other = await read((files) => {
+    const changed = structuredClone(manifest);
+    const agent = agentNamed(changed, "Settings writer");
+    agent.model = "not-offered";
+    agent.routines[0].model = { provider: "codex", model: "routine-model" };
+    const name = `agents/${agent.key}/history/index.json`;
+    const index = JSON.parse(files[name] ?? "");
+    const model = { provider: "codex", model: "thread-model" };
+    index.threads.push({ ...index.threads[0], main: false, routineKey: null, title: "Side", model });
+    files[name] = JSON.stringify(index);
+    files[INSTANCE_TRANSFER_MANIFEST] = strFromU8(strToU8(JSON.stringify(changed)), true);
+  });
+  pass("a model that this server does not offer does not block the import", other.models.length === 0);
+  pass(
+    "the check names the missing models of agents, schedules and chats",
+    ["not-offered", "routine-model", "thread-model"].every((model) =>
+      other.unavailable.some((warning) => warning.includes(`"${model}"`)),
+    ) && original.unavailable.length === 0,
+    JSON.stringify(other.unavailable),
+  );
+  const twin = { ...known, effort: "high" };
+  const low = { ...known, effort: "low" };
+  const any = { ...known, effort: null };
+  pass(
+    "agent models are compared one by one",
+    changedAgentModels([low, twin], [twin, low]).length === 0 &&
+      changedAgentModels([low, twin], [low, low]).length === 1 &&
+      changedAgentModels([any, low], [low, twin]).length === 0 &&
+      changedAgentModels([low], []).length === 1,
+  );
+}
+
+async function checkImportFaults(open: OpenSettingsServer, id: string, writer: () => Promise<string | null>) {
+  const update = (host: Host, name: string, change: Partial<Parameters<Host["agents"]["updateRoutine"]>[0]>) =>
+    host.agents.updateRoutine(
+      { agentId: firstAgent(host).id, routineId: routineNamed(host, name).id, ...change },
+      { recordConversationEvent: false },
+    );
+  const faults: [string, ((host: Host) => unknown) | undefined, RegExp?][] = [
+    ["nothing changed", undefined],
+    ["the instruction of a schedule changed", (host) => update(host, "On", { instruction: "Something else." })],
+    ["the time of a schedule changed", (host) => update(host, "On", { schedule: { kind: "daily", time: "03:00" } })],
+    ["a schedule that was off is on", (host) => update(host, "Off", { active: true })],
+    ["a schedule that was on is off", (host) => update(host, "On", { active: false })],
+    [
+      "a reaction is lost",
+      (host) => {
+        const message = reactedMessage(host);
+        assert.ok(message);
+        return runCauseEffect(
+          host.agents.setMessageReaction({ agentId: firstAgent(host).id, messageId: message.id, emoji: null }),
+        );
+      },
+    ],
+    [
+      "the description of an agent changed",
+      (host) => runCauseEffect(host.agents.updateAgent({ agentId: firstAgent(host).id, description: "Other" })),
+    ],
+    [
+      "a file is with another agent",
+      async (host) => {
+        const { rename } = await import("node:fs/promises");
+        const [writer, other] = host.agents.listAgents().toSorted((a, b) => a.name.localeCompare(b.name));
+        assert.ok(writer?.name === "Settings writer" && other);
+        await rename(join(writer.workspacePath, "owned.txt"), join(other.workspacePath, "owned.txt"));
+      },
+    ],
+    [
+      "the content of a shared skill changed",
+      async (host) => {
+        const [skill] = await runCauseEffect(host.library.list());
+        assert.ok(skill);
+        await runCauseEffect(
+          host.library.reviseFromBundle(skill.id, skill.version, await sharedSkill("Something else.")),
+        );
+      },
+    ],
+    [
+      "a model in a profile changed",
+      (host) => {
+        const [profile] = host.profiles.list();
+        assert.ok(profile);
+        return runCauseEffect(
+          host.profiles.update({ id: profile.id, entries: [{ provider: "codex", model: "gpt-6-sol" }] }),
+        );
+      },
+    ],
+    [
+      "the reasoning effort of an agent changed",
+      (host) => {
+        const { id: agentId, reasoningEffort } = firstAgent(host);
+        return runCauseEffect(
+          host.agents.updateAgent({ agentId, reasoningEffort: reasoningEffort === "low" ? "high" : "low" }),
+        );
+      },
+      /not applied.*Settings writer/i,
+    ],
+    [
+      "the time zone is not the one in the backup",
+      (host) => (host.serverPreferences.timezone = "Europe/Paris"),
+      /not applied.*Time zone/i,
+    ],
+  ];
+  for (const [index, [name, fault, notice]] of faults.entries()) {
+    const { host, sync, paused, opened } = await open(`fault-${index}`, `fault-${index}`, fault);
+    await sync.request({ action: "preview", id });
+    const result = await sync.request({ action: "restore", id });
+    pass(
+      `import check: ${name}`,
+      result.phase === (fault ? "failed" : "review") &&
+        (await writer()) === null &&
+        paused() &&
+        !opened() &&
+        (!notice || result.warnings.some((w) => notice.test(w))),
+      JSON.stringify(result),
+    );
+    if (!fault) assert.ok(reactedMessage(host));
+    if (fault) assert.ok((await sync.request({ action: "accept" })).error);
+  }
+
+  // The write itself fails, and works again after the owner starts over in a new workspace.
+  for (const [key, notice] of [
+    ["timezone", /not applied.*Time zone/i],
+    ["sharedInstructions", /not applied.*Shared instructions/i],
+  ] as const) {
+    const { host, sync, paused, opened } = await open(`write-${key}`, `write-${key}`);
+    const old = host.serverPreferences[key];
+    Object.defineProperty(host.serverPreferences, key, {
+      configurable: true,
+      enumerable: true,
+      get: () => old,
+      set: () => undefined,
+    });
+    await sync.request({ action: "preview", id });
+    const result = await sync.request({ action: "restore", id });
+    pass(
+      `a failed write of ${key} never gets the write role or opens schedules`,
+      result.phase === "failed" &&
+        (await writer()) === null &&
+        paused() &&
+        !opened() &&
+        result.warnings.some((w) => notice.test(w)),
+      JSON.stringify(result),
+    );
+    await sync.request({ action: "preview", id });
+    assert.equal((await sync.request({ action: "fresh" })).phase, "restart");
+    const again = await open(`write-${key}-again`, `write-${key}`);
+    await again.sync.request({ action: "preview", id });
+    pass(
+      `after a failed write of ${key} a new workspace imports the value`,
+      (await again.sync.request({ action: "restore", id })).phase === "review" &&
+        JSON.stringify(again.host.serverPreferences[key]) !== JSON.stringify(old),
+    );
+  }
+}
+
+async function checkSessionSettings() {
+  const { mergeSessionSettings, sentSessionSettings } = await import("../src/main/session-settings");
+  const fake = sessionGitHubFixture();
+  const hosts: ReturnType<typeof profile>[] = [];
+  const syncs: InstanceType<typeof SessionSync>[] = [];
+  const open: OpenSettingsServer = async (name, state, fault) => {
+    const host = profile(`settings-${name}`);
+    await runCauseEffect(host.agents.initialize());
+    hosts.push(host);
+    const path = join(root, `settings-state-${state}`);
+    mkdirSync(path, { recursive: true });
+    let paused = false;
+    let opened = false;
+    const sync = new SessionSync({
+      root: path,
+      state: await sessionBoot(path),
+      transfer: fault
+        ? {
+            sessionSummary: () => host.transfer.sessionSummary(),
+            exportSession: host.transfer.exportSession,
+            sessionPreview: host.transfer.sessionPreview,
+            discard: host.transfer.discard,
+            apply: (...args) =>
+              host.transfer.apply(...args).pipe(Effect.tap(() => Effect.promise(async () => fault(host)))),
+          }
+        : host.transfer,
+      connect: fake.connect,
+      busy: () => false,
+      pause: (value) => {
+        paused = value;
+        if (!value) opened = true;
+        host.agents.pauseSessionSchedules(value);
+      },
+    });
+    syncs.push(sync);
+    // A machine that never synchronized runs its schedules, so count only what the sync opens later.
+    opened = false;
+    return { host, sync, path, paused: () => paused, opened: () => opened };
+  };
+  const keepsZone = (warnings: readonly string[]) => warnings.some((w) => /unsent time zone/i.test(w));
+
+  const a = await open("a", "a");
+  const b = await open("b", "b");
+  a.host.serverPreferences.timezone = "Asia/Ho_Chi_Minh";
+  a.host.serverPreferences.machineAlerts = { ...a.host.serverPreferences.machineAlerts, diskPercent: 70 };
+  a.host.identity.name = "Server A";
+  b.host.serverPreferences.timezone = "Europe/Warsaw";
+  b.host.serverPreferences.machineAlerts = {
+    ...b.host.serverPreferences.machineAlerts,
+    responsibleMemberId: "member-on-b",
+  };
+  b.host.identity.name = "Server B";
+  mkdirSync(a.host.store.sharedRoot, { recursive: true });
+  await writeFile(join(a.host.store.sharedRoot, "note.txt"), "From A");
+  await runCauseEffect(
+    a.host.agents.createAgentProfile({
+      name: "Settings writer",
+      avatarSeed: "tester",
+      avatarHue: null,
+      description: "Test.",
+    }),
+  );
+  assert.ok(!(await a.sync.request({ action: "start" })).error);
+  const sent = await a.sync.request({ action: "handoff" });
+  const id = sent.versions[0]?.id ?? "";
+
+  const before = await b.sync.request({ action: "preview", id });
+  pass(
+    "unsent time zone on B reported before import",
+    !before.error &&
+      !before.occupied &&
+      keepsZone(before.warnings.slice(0, 1)) &&
+      before.warnings[0]?.includes("Europe/Warsaw") === true &&
+      before.warnings[0].includes("Asia/Ho_Chi_Minh") &&
+      b.host.serverPreferences.timezone === "Europe/Warsaw" &&
+      !b.host.agents.listAgents().length,
+    JSON.stringify(before),
+  );
+  b.host.serverPreferences.timezone = "Europe/Paris";
+  const stale = await b.sync.request({ action: "restore", id });
+  pass(
+    "setting changed after the check needs a new confirmation",
+    stale.error === "changed" &&
+      b.host.serverPreferences.timezone === "Europe/Paris" &&
+      !b.host.agents.listAgents().length,
+    JSON.stringify(stale),
+  );
+  b.host.serverPreferences.timezone = "Europe/Warsaw";
+  await b.sync.request({ action: "preview", id });
+  const restored = await b.sync.request({ action: "restore", id });
+  pass(
+    "import keeps the unsent time zone, name and responsible member on B",
+    restored.phase === "review" &&
+      b.paused() &&
+      keepsZone(restored.warnings) &&
+      b.host.serverPreferences.timezone === "Europe/Warsaw" &&
+      b.host.identity.name === "Server B" &&
+      b.host.serverPreferences.machineAlerts.responsibleMemberId === "member-on-b",
+    JSON.stringify(restored),
+  );
+  pass(
+    "settings without a local change still follow the backup",
+    b.host.serverPreferences.machineAlerts.diskPercent === 70,
+    JSON.stringify(b.host.serverPreferences.machineAlerts),
+  );
+  assert.equal((await b.sync.request({ action: "accept" })).phase, "active");
+  const returned = await b.sync.request({ action: "handoff" });
+  assert.equal(returned.phase, "standby", JSON.stringify(returned));
+
+  await a.sync.request({ action: "preview", id: returned.versions[0]?.id ?? "" });
+  assert.equal((await a.sync.request({ action: "fresh" })).phase, "restart");
+  const a2 = await open("a2", "a");
+  Object.assign(a2.host.serverPreferences, a.host.serverPreferences);
+  a2.host.identity.name = "Server A";
+  const newer = await a2.sync.request({ action: "preview", id: returned.versions[0]?.id ?? "" });
+  const accepted = await a2.sync.request({ action: "restore", id: returned.versions[0]?.id ?? "" });
+  pass(
+    "a setting that A already sent accepts the newer value from B without a conflict",
+    !newer.error &&
+      !keepsZone(newer.warnings) &&
+      accepted.phase === "review" &&
+      a2.host.serverPreferences.timezone === "Europe/Warsaw",
+    JSON.stringify(accepted),
+  );
+
+  const shared = await open("shared", "shared");
+  mkdirSync(shared.host.store.sharedRoot, { recursive: true });
+  const note = join(shared.host.store.sharedRoot, "note.txt");
+  await writeFile(note, "Unsent on this server");
+  const conflict = await shared.sync.request({ action: "preview", id: returned.versions[0]?.id ?? "" });
+  const refused = await shared.sync.request({ action: "restore", id: returned.versions[0]?.id ?? "" });
+  pass(
+    "a conflict in Shared alone is reported before import and nothing is overwritten",
+    conflict.occupied &&
+      conflict.warnings.some((w) => w.includes("unsent")) &&
+      refused.error === "busy" &&
+      (await readFile(note, "utf8")) === "Unsent on this server" &&
+      !shared.host.agents.listAgents().length,
+    JSON.stringify({ conflict, refused }),
+  );
+
+  assert.equal((await a2.sync.request({ action: "accept" })).phase, "active");
+  const latest = await fillSettingsWriter(a2);
+  await checkInventoryFacts(a2.host);
+  await checkKeptSettings(open, latest);
+  await checkMaskedText(open, latest);
+  await checkImportFaults(open, latest, async () => (await (await fake.connect()).head()).writer);
+
+  await checkMaskedWayBack(open, latest);
+
+  const secret = new Map([["sharedInstructions", { rules: "password=fake-test-only" }]]);
+  const other = new Map([["sharedInstructions", { rules: "From the backup" }]]);
+  const merged = mergeSessionSettings(secret, other, sentSessionSettings({}, secret));
+  pass("a setting with a secret that was never sent is kept", merged.kept.length === 1 && merged.apply.size === 0);
+
+  for (const sync of syncs) await sync.stop();
+  for (const host of hosts) await runCauseEffect(host.agents.stop());
+}
+
+/** What one save sends and reads back, and which stored parts are refused. */
+async function checkSessionParts() {
+  const { constants, deflateRawSync } = await import("node:zlib");
+  const meta = { agents: 1, profiles: 0, channels: 0, warnings: [] };
+  const writer = randomUUID();
+  const path = join(root, "parts.dat");
+  const out = () => join(root, `${randomUUID()}.dat`);
+  const code = async (work: Promise<unknown>) =>
+    work.then(
+      () => "accepted",
+      (error) => (error instanceof Error ? error.message : "unknown"),
+    );
+  const refused = async (work: Promise<unknown>) => (await code(work)) === "integrity";
+  const spread = (data: Buffer) => Array.from({ length: data.length / 262_144 - 1 }, (_, i) => (i + 1) * 262_144);
+
+  const traffic: { total: number; data: number; index: number; reads: number }[] = [];
+  for (const count of [8, 80]) {
+    const fake = sessionGitHubFixture();
+    const repo = await fake.connect();
+    const data = randomBytes(count * 262_144);
+    await writeFile(path, data);
+    const first = await repo.upload(path, meta, await repo.head(), spread(data));
+    const saved = await repo.publish(await repo.head(), writer, [first]);
+    data[data.length - 1] = (data[data.length - 1] ?? 0) ^ 1;
+    await writeFile(path, data);
+    fake.reads.length = 0;
+    const edited = await repo.upload(path, meta, saved, spread(data));
+    const next = await repo.publish(saved, writer, [edited]);
+    const { dataBytes, dataReads, indexBytes } = fake.metrics();
+    traffic.push({ total: data.length, data: dataBytes, index: indexBytes, reads: dataReads });
+    if (count === 8) {
+      fake.flags.omitSize = true;
+      fake.reads.length = 0;
+      data[0] = (data[0] ?? 0) ^ 1;
+      await writeFile(path, data);
+      const changed = await repo.upload(path, meta, next, spread(data));
+      await repo.publish(next, writer, [changed]);
+      pass("missing tree sizes do not trigger full downloads", fake.metrics().dataReads === 1);
+      continue;
+    }
+    fake.reads.length = 0;
+    await repo.publish(next, null, [edited]);
+    const released = fake.metrics();
+    pass(
+      "handoff reads back every part",
+      released.dataReads === count && released.uniqueParts === count,
+      JSON.stringify(released),
+    );
+  }
+  const [small, large] = traffic;
+  pass(
+    "a small edit downloads one part whatever the size of the backup",
+    small?.reads === 1 && large?.reads === 1 && small.data === large.data && large.index < 100_000,
+    JSON.stringify(traffic),
+  );
+
+  const fake = sessionGitHubFixture();
+  const repo = await fake.connect();
+  const text = Buffer.from("Một dòng ghi chú lặp lại. ".repeat(4000));
+  const noise = randomBytes(50_000);
+  const data = Buffer.concat([text, noise, Buffer.from("last")]);
+  const edges = [text.length, text.length + noise.length];
+  await writeFile(path, data);
+  let head = await repo.publish(await repo.head(), writer, [await repo.upload(path, meta, await repo.head(), edges)]);
+  const parts = head.versions[0]?.parts ?? [];
+  const [packed, plain] = parts;
+  assert.ok(packed && plain);
+  pass(
+    "a part is compressed only when that makes it smaller",
+    packed.encoding === "deflate" &&
+      packed.stored < packed.size / 10 &&
+      Buffer.from(fake.blobs.get(packed.sha) ?? "", "base64").length === packed.stored + 28 &&
+      parts.slice(1).every((part) => part.encoding === "raw" && part.stored === part.size) &&
+      packed.hash === createHash("sha256").update(text).digest("hex"),
+    JSON.stringify(parts),
+  );
+  const copy = out();
+  await repo.download(head.versions[0] ?? assert.fail(), copy);
+  pass("compressed and plain parts give back the same bytes", data.equals(await readFile(copy)));
+  await writeFile(path, `${"a ".repeat(200_000)}password=fake-test-only`);
+  pass("compressible secrets refused", (await code(repo.upload(path, meta, head))) === "incomplete");
+
+  // Reused parts that GitHub no longer has in good order.
+  await writeFile(path, data);
+  const save = async (to: string | null) => {
+    const version = await repo.upload(path, meta, head, edges);
+    head = await repo.publish(head, to, [version]);
+    return version;
+  };
+  const savedRef = fake.current();
+  fake.flags.wrongPartId = true;
+  fake.reads.length = 0;
+  pass(
+    "wrong Git ID stops publication without reading the old part",
+    (await refused(save(writer))) && fake.current() === savedRef && !fake.reads.includes(packed.sha),
+  );
+  fake.flags.wrongPartId = false;
+  const good = fake.blobs.get(packed.sha) ?? "";
+  const bad = Buffer.from(good, "base64");
+  bad[20] = (bad[20] ?? 0) ^ 1;
+  fake.blobs.set(packed.sha, bad.toString("base64"));
+  const before = fake.current();
+  pass(
+    "handoff refuses a damaged old part and keeps the writer",
+    (await refused(save(null))) && fake.current() === before && (await repo.head()).writer === writer,
+  );
+  const repaired = await save(null);
+  pass(
+    "the next attempt sends only the damaged part again",
+    head.writer === null &&
+      repaired.parts[0]?.sha !== packed.sha &&
+      repaired.parts.slice(1).every((part, i) => part.sha === parts[i + 1]?.sha),
+  );
+  head = await repo.publish(head, writer, [repaired]);
+  const second = repaired.parts[1] ?? assert.fail();
+  fake.blobs.set(second.sha, Buffer.alloc(10).toString("base64"));
+  const stable = fake.current();
+  fake.reads.length = 0;
+  pass(
+    "a kept part with another size is rejected without downloading it",
+    (await refused(save(writer))) && fake.current() === stable && !fake.reads.includes(second.sha),
+  );
+  await save(writer);
+  fake.blobs.delete(head.versions[0]?.parts[1]?.sha ?? "");
+  const last = fake.current();
+  pass("a missing part stops the save", (await refused(save(writer))) && fake.current() === last);
+  await save(writer);
+  const recovered = out();
+  await repo.download(head.versions[0] ?? assert.fail(), recovered);
+  pass("the next save replaces the missing part", data.equals(await readFile(recovered)));
+
+  // Correctly encrypted, but wrong inside.
+  const body = deflateRawSync(text);
+  const digest = createHash("sha256").update(text).digest("hex");
+  const version = head.versions[0] ?? assert.fail();
+  type PartOverrides = { size?: number | undefined; encoding?: string | undefined; stored?: number };
+  const forged = (content: Buffer, change: PartOverrides = {}) => {
+    const sha = fake.forge(content, digest);
+    const part = { sha, hash: digest, size: text.length, encoding: "deflate", stored: content.length, ...change };
+    return { ...version, bytes: text.length, parts: [part] };
+  };
+  const open = async (snapshot: ReturnType<typeof forged>, format = 3) => {
+    fake.forgeHead({ version: format, writer: null, versions: [snapshot] });
+    const found = (await repo.head()).versions[0] ?? assert.fail();
+    const target = out();
+    await repo.download(found, target);
+    return readFile(target);
+  };
+  pass("a well-formed compressed part opens", text.equals(await open(forged(body))));
+  const flipped = Buffer.from(body);
+  flipped[10] = (flipped[10] ?? 0) ^ 255;
+  for (const [name, snapshot] of [
+    ["trailing bytes after compressed data", forged(Buffer.concat([body, Buffer.from("junk")]))],
+    ["cut compressed data", forged(body.subarray(0, -20))],
+    ["changed compressed data", forged(flipped)],
+    ["data that expands past its size", forged(deflateRawSync(Buffer.alloc(64 * 1024 * 1024)))],
+    ["data that expands to less than its size", forged(deflateRawSync(text.subarray(1)))],
+    ["other data of the same size", forged(deflateRawSync(Buffer.alloc(text.length, 65)))],
+    ["a wrong stored size", forged(body, { stored: body.length + 1 })],
+    ["an unknown compression", forged(body, { encoding: "zstd" })],
+    ["a missing compression", forged(body, { encoding: undefined })],
+    ["compressed data marked as plain", forged(body, { encoding: "raw", stored: text.length })],
+    ["a stored size above the original size", forged(body, { stored: text.length + 1 })],
+    ["a missing original size", forged(body, { size: undefined })],
+  ] as const)
+    pass(`${name} refused`, await refused(open(snapshot)));
+  // About 1 MB that expands to 1 GiB. Built from repeated blocks, so that the test itself needs little memory.
+  const zeros = deflateRawSync(Buffer.alloc(4 * 1024 * 1024), { finishFlush: constants.Z_SYNC_FLUSH });
+  const bomb = Buffer.concat([...Array.from({ length: 256 }, () => zeros), deflateRawSync(Buffer.alloc(1))]);
+  const limit = 4 * 1024 * 1024;
+  const huge = forged(bomb, { size: limit });
+  const peak = process.resourceUsage().maxRSS;
+  const stopped = await refused(open({ ...huge, bytes: limit }));
+  const grown = process.resourceUsage().maxRSS - peak;
+  pass(
+    "expanding data stops at the listed size",
+    stopped && bomb.length < limit && grown < 256 * 1024,
+    JSON.stringify({ stopped, bomb: bomb.length, grownKiB: grown }),
+  );
+  pass("an unknown backup format refused", await refused(open(forged(body), 4)));
+
+  // Backups from before compression.
+  const older = { ...version, bytes: text.length, parts: [{ sha: fake.forge(text, digest), hash: digest }] };
+  fake.forgeHead({ version: 2, writer, versions: [older] });
+  head = await repo.head();
+  const oldCopy = out();
+  await repo.download(head.versions[0] ?? assert.fail(), oldCopy);
+  pass("a backup without compression opens", text.equals(await readFile(oldCopy)));
+  await writeFile(path, data);
+  const upgraded = await save(writer);
+  const upgradedCopy = out();
+  await repo.download(head.versions[0] ?? assert.fail(), upgradedCopy);
+  pass(
+    "the next save keeps unchanged parts of an older backup",
+    upgraded.parts[0]?.sha === older.parts[0]?.sha &&
+      upgraded.parts[0]?.encoding === "raw" &&
+      data.equals(await readFile(upgradedCopy)),
+  );
+}
+
+async function checkSessionSync() {
+  const { RoutineTimer } = await import("../src/backend/routine-timer");
+  const fake = sessionGitHubFixture();
+  const a = profile("sync-a");
+  const b = profile("sync-b");
+  const back = profile("sync-back");
+  for (const host of [a, b, back]) await runCauseEffect(host.agents.initialize());
+  const create = async (host: typeof a, server: string, loseFile = false) => {
+    const path = join(root, server);
+    mkdirSync(path, { recursive: true });
+    let paused = false;
+    let due = false;
+    let fired = 0;
+    const schedule = new RoutineTimer(
+      () => [
+        {
+          nextDueAt: () => (due ? new Date(0).toISOString() : null),
+          processDue: () =>
+            Effect.sync(() => {
+              fired++;
+              due = false;
+            }),
+        },
+      ],
+      () => true,
+      () => assert.fail("Fixture scheduler error"),
+    );
+    const sync = new SessionSync({
+      root: path,
+      state: await sessionBoot(path),
+      transfer: loseFile
+        ? {
+            sessionSummary: () => host.transfer.sessionSummary(),
+            exportSession: host.transfer.exportSession,
+            sessionPreview: host.transfer.sessionPreview,
+            discard: host.transfer.discard,
+            apply: (...args) =>
+              host.transfer.apply(...args).pipe(
+                Effect.tap(() =>
+                  Effect.promise(async () => {
+                    const agent = host.agents.listAgents()[0];
+                    assert.ok(agent);
+                    await rm(join(agent.workspacePath, "stable.dat"));
+                  }),
+                ),
+              ),
+          }
+        : host.transfer,
+      connect: fake.connect,
+      busy: () => false,
+      pause: (value) => {
+        paused = value;
+        host.agents.pauseSessionSchedules(value);
+        schedule.pauseForSession(value);
+      },
+    });
+    return {
+      sync,
+      schedule,
+      paused: () => paused,
+      fired: () => fired,
+      makeDue: () => {
+        due = true;
+        schedule.hold();
+        schedule.suspend();
+        schedule.release();
+        schedule.resume();
+      },
+    };
+  };
+  const { zipSync, strToU8 } = await import("fflate");
+  a.serverPreferences.timezone = "Asia/Ho_Chi_Minh";
+  await runCauseEffect(
+    a.library.createFromBundle(
+      zipSync({
+        "SKILL.md": strToU8("---\nname: Session notes\ndescription: Take notes.\n---\n\nCheck the source.\n"),
+      }),
+    ),
+  );
+  mkdirSync(a.store.sharedRoot, { recursive: true });
+  await writeFile(join(a.store.sharedRoot, "shared-session.txt"), "Shared fixture");
+  const A = await create(a, "a");
+  const B = await create(b, "b");
+  const writer = await runCauseEffect(
+    a.agents.createAgentProfile({
+      name: "Session writer",
+      avatarSeed: "tester",
+      avatarHue: null,
+      description: "Test.",
+    }),
+  );
+  await runCauseEffect(
+    a.profiles.create({
+      name: "Session models",
+      entries: [{ provider: "codex", model: "gpt-6-luna", providerAccountId: "a0123456789abcdef" }],
+    }),
+  );
+  a.agents.createMemory({ agentId: writer.id, text: "Only on A" });
+  a.agents.createRoutine({
+    agentId: writer.id,
+    name: "Daily check",
+    instruction: "Report.",
+    active: true,
+    timezone: "UTC",
+    schedule: { kind: "daily", time: "08:00" },
+  });
+  const actor = { id: "local", name: "You" };
+  const channel = await runCauseEffect(
+    a.agents.channels.command(
+      {
+        type: "save",
+        operationId: randomUUID(),
+        channelId: randomUUID(),
+        draft: {
+          name: "Session room",
+          title: "News",
+          instructions: "Test",
+          members: [{ agentId: writer.id }],
+          leadAgentId: writer.id,
+        },
+      },
+      actor,
+    ),
+  );
+  const child = a.agents.channels.store.createThread(randomUUID(), channel, "Thread");
+  a.agents.channels.store.update(child, { messages: [] });
+  await runCauseEffect(
+    a.agents.channels.command(
+      {
+        type: "send",
+        operationId: randomUUID(),
+        channelId: child.id,
+        text: "Notes in child",
+        recipientAgentId: writer.id,
+        replyToMessageId: null,
+        attachmentDraftIds: [],
+      },
+      actor,
+    ),
+  );
+  await waitFor("an answer in the child thread", () =>
+    a.agents.channels.store
+      .messages(child.id)
+      .some((m) => m.author.kind === "agent" && m.message.status === "completed"),
+  );
+  await writeFile(join(writer.workspacePath, ".env"), "PASSWORD=fake-test-only");
+  await writeFile(join(writer.workspacePath, "sample.txt"), "only in fixture");
+  await writeFile(join(writer.workspacePath, "obsolete.txt"), "delete after handoff");
+  const stableFile = Buffer.alloc(128 * 1024, 7);
+  await writeFile(join(writer.workspacePath, "stable.dat"), stableFile);
+  const file = join(root, "sync-note.txt");
+  await writeFile(file, HISTORY_MARK);
+  const drafts = await runCauseEffect(a.mailbox.prepareAttachments([file]));
+  await runCauseEffect(
+    a.agents.sendMessage({ agentId: writer.id, text: HISTORY_MARK, attachmentDraftIds: drafts.map((d) => d.id) }),
+  );
+  await idle(a.agents, writer.id);
+  const answer = a.agents.readTransferHistory(writer.id)[0]?.messages.findLast((m) => m.author === "assistant");
+  assert.ok(answer);
+  await runCauseEffect(a.agents.setMessageReaction({ agentId: writer.id, messageId: answer.id, emoji: "👍" }));
+  await idle(a.agents, writer.id);
+  const original = a.agents.readTransferHistory(writer.id)[0]?.messages ?? [];
+  fake.flags.private = false;
+  pass(
+    "public repository refused",
+    (await A.sync.request({ action: "start" })).error === "private" && fake.blobs.size === 0,
+  );
+  fake.flags.private = true;
+  fake.flags.reservedDefault = true;
+  pass("default branch refused", (await A.sync.request({ action: "start" })).error === "private" && !fake.current());
+  fake.flags.reservedDefault = false;
+  fake.flags.lostReply = true;
+  const firstAttempt = await A.sync.request({ action: "start" });
+  pass("first save not confirmed on timeout", !!firstAttempt.error && !firstAttempt.lastSaved && A.paused());
+  const initial = await A.sync.request({ action: "list" });
+  pass("a backup without hidden text has no notice about it", !initial.warnings.some((w) => /hidden text/i.test(w)));
+  pass("first encrypted session", !!initial.versions[0] && !initial.error, JSON.stringify(initial));
+  const firstId = initial.versions[0]?.id ?? "";
+  pass(
+    "ciphertext only",
+    [...fake.blobs.values()].every((blob) => !Buffer.from(blob, "base64").includes("Session writer")),
+  );
+  await assert.rejects(fake.wrongKey.head());
+  const before = fake.commits.size;
+  A.sync.tick();
+  await A.sync.request({ action: "status" });
+  pass("unchanged timer saves nothing", fake.commits.size === before);
+  a.agents.createMemory({ agentId: writer.id, text: "After turn" });
+  const stable = fake.current();
+  const reader = await fake.connect();
+  for (const key of ["failUpload", "corruptNewPart", "failSwitch"] as const) {
+    fake.flags[key] = true;
+    const refused = await A.sync.request({ action: "save" });
+    fake.flags[key] = false;
+    const previous = (await reader.head()).versions[0];
+    assert.ok(previous);
+    await reader.download(previous, join(root, `${key}.zip`));
+    pass(
+      `${key} retains the last verified archive`,
+      !!refused.error && fake.current() === stable && previous.id === firstId,
+    );
+  }
+  A.sync.changed(true);
+  const updated = await A.sync.request({ action: "status" });
+  const id = updated.versions[0]?.id ?? "";
+  pass("turn completion replaces the only snapshot", !!id && id !== firstId && updated.versions.length === 1);
+  pass("obsolete preview refused", (await B.sync.request({ action: "preview", id: firstId })).error === "integrity");
+  fake.reads.length = 0;
+  const occupied = await B.sync.request({ action: "preview", id });
+  const blank = fake.metrics();
+  pass(
+    "blank destination independently reads all parts",
+    blank.dataReads === blank.uniqueParts && blank.dataReads > 1,
+    JSON.stringify(occupied),
+  );
+  pass(
+    "missing account reported before import",
+    occupied.warnings.some((w) => w.includes("Session models")),
+    JSON.stringify(occupied),
+  );
+  pass(
+    "another writer refused",
+    (await B.sync.request({ action: "restore", id })).error === "conflict" && !b.agents.listAgents().length,
+  );
+  fake.flags.offline = true;
+  pass("offline transfer not confirmed", !!(await A.sync.request({ action: "handoff" })).error);
+  fake.flags.offline = false;
+  const released = await A.sync.request({ action: "handoff" });
+  pass("A pauses before releasing", A.paused() && released.phase === "standby", JSON.stringify(released));
+  const restarted = await create(a, "a");
+  pass("A remains paused at restart", restarted.paused());
+  const latest = released.versions[0]?.id ?? "";
+  fake.flags.corrupt = true;
+  pass("tampering refused", (await B.sync.request({ action: "preview", id: latest })).error === "integrity");
+  fake.flags.corrupt = false;
+  const broken = profile("sync-incomplete");
+  await runCauseEffect(broken.agents.initialize());
+  broken.serverPreferences.timezone = "Europe/Warsaw";
+  const damagedHost = await create(broken, "incomplete", true);
+  await damagedHost.sync.request({ action: "preview", id: latest });
+  const partial = await damagedHost.sync.request({ action: "restore", id: latest });
+  pass(
+    "missing file after import fails verification before claim",
+    partial.phase === "failed" &&
+      partial.error === "incomplete" &&
+      damagedHost.paused() &&
+      broken.serverPreferences.timezone === "Europe/Warsaw" &&
+      !(await reader.head()).writer,
+    JSON.stringify(partial),
+  );
+  damagedHost.schedule.dispose();
+  await damagedHost.sync.stop();
+  await runCauseEffect(broken.agents.stop());
+  const previousParts = new Set((await reader.head()).versions[0]?.parts.map((p) => p.hash));
+  fake.reads.length = 0;
+  await B.sync.request({ action: "preview", id: latest });
+  const restored = await B.sync.request({ action: "restore", id: latest });
+  pass(
+    "B waits for review",
+    restored.phase === "review" && B.paused() && !(await reader.head()).writer,
+    JSON.stringify(restored),
+  );
+  const copy = b.agents.listAgents()[0];
+  assert.ok(copy);
+  pass(
+    "agent data, profile and routine moved",
+    b.agents.listMemories(copy.id).length === 2 &&
+      b.profiles.list().length === 1 &&
+      b.agents.listRoutines(copy.id).length === 1,
+  );
+  const messages = b.agents.readTransferHistory(copy.id)[0]?.messages ?? [];
+  pass(
+    "no duplicate or missing messages",
+    messages.length === original.length && messages.some((m) => m.text === HISTORY_MARK),
+  );
+  pass(
+    "emoji reaction survives",
+    messages.some((m) => m.reaction === "👍" || JSON.stringify(m.reactions ?? []).includes("👍")),
+  );
+  const attachment = messages.find((m) => m.text === HISTORY_MARK)?.attachments?.[0];
+  assert.ok(attachment);
+  const stored = await runCauseEffect(b.mailbox.resolveAttachment(attachment.id));
+  assert.ok(stored);
+  pass("attachment recovered", (await readFile(stored.path, "utf8")) === HISTORY_MARK);
+  const restoredThreads = b.agents.channels.store.threadIds(b.agents.channels.store.listedIds()[0] ?? "");
+  pass("channel thread moved", restoredThreads.length === 1);
+  pass(
+    "child thread messages restored",
+    b.agents.channels.store.messages(restoredThreads[0] ?? "").some((m) => m.message.text === "Notes in child"),
+  );
+  pass("file moved", (await readFile(join(copy.workspacePath, "sample.txt"), "utf8")) === "only in fixture");
+  await assert.rejects(readFile(join(copy.workspacePath, ".env")));
+  await B.sync.request({ action: "restore", id: latest });
+  pass("no duplicate on retry", b.agents.listAgents().length === 1);
+  A.makeDue();
+  B.makeDue();
+  await new Promise((done) => setTimeout(done, 40));
+  pass("due timers remain paused on standby and in review after wake", A.fired() === 0 && B.fired() === 0);
+  fake.flags.failSwitch = true;
+  const failedClaim = await B.sync.request({ action: "accept" });
+  fake.flags.failSwitch = false;
+  pass("failed claim keeps B paused", !!failedClaim.error && B.paused() && !(await reader.head()).writer);
+  fake.flags.lostReply = true;
+  const uncertain = await B.sync.request({ action: "accept" });
+  pass("unconfirmed claim does not run schedules", !!uncertain.error && B.paused());
+  await B.sync.request({ action: "accept" });
+  pass(
+    "no repeated block downloads for restore, review and claim",
+    fake.metrics().dataReads === 0,
+    JSON.stringify(fake.metrics()),
+  );
+  await waitFor("B runs the due schedule", () => B.fired() > 0, 2000);
+  pass("only new owner fires due schedule", A.fired() === 0 && B.fired() === 1);
+  pass("only B schedules", A.paused() && !B.paused());
+  b.agents.createMemory({ agentId: copy.id, text: "From B" });
+  B.sync.tick();
+  const saved = await B.sync.request({ action: "status" });
+  pass(
+    "timer saves changed data",
+    saved.versions.length === 1 && saved.versions[0]?.id !== latest,
+    JSON.stringify(saved),
+  );
+  await rm(join(copy.workspacePath, "obsolete.txt"));
+  const growth = [fake.metrics()];
+  for (let n = 1; n <= 4; n++) {
+    await writeFile(join(copy.workspacePath, "sample.txt"), `changed on B ${n}`);
+    const revision = await B.sync.request({ action: "save" });
+    assert.ok(!revision.error);
+    growth.push(fake.metrics());
+  }
+  await writeFile(join(copy.workspacePath, "last.txt"), "final edit");
+  const beforeHandoff = fake.current();
+  fake.flags.failSwitch = true;
+  const interrupted = await B.sync.request({ action: "handoff" });
+  fake.flags.failSwitch = false;
+  pass(
+    "interrupted final save leaves old archive and writer intact",
+    interrupted.phase === "sending" && !!interrupted.error && beforeHandoff === fake.current() && B.paused(),
+  );
+  fake.flags.lostReply = true;
+  pass(
+    "lost response leaves schedules paused",
+    (await B.sync.request({ action: "handoff" })).phase === "sending" && B.paused(),
+  );
+  const reconciled = await B.sync.request({ action: "list" });
+  const selected = reconciled.versions[0]?.id ?? "";
+  pass(
+    "reconcile lost response against the new snapshot",
+    reconciled.phase === "standby" &&
+      !reconciled.error &&
+      selected !== saved.versions[0]?.id &&
+      reconciled.lastSaved === reconciled.versions[0]?.date,
+  );
+  const returning = (await reader.head()).versions[0];
+  assert.ok(returning);
+  const localEdit = join(writer.workspacePath, "sample.txt");
+  await writeFile(localEdit, "unsent on A");
+  a.serverPreferences.timezone = "Europe/Warsaw";
+  fake.reads.length = 0;
+  const warning = await A.sync.request({ action: "preview", id: selected });
+  const delta = fake.metrics();
+  const requested = new Set(fake.reads);
+  pass(
+    "only changed or missing remote blocks requested",
+    returning.parts.every((part) => requested.has(part.sha) === !previousParts.has(part.hash)),
+  );
+  pass(
+    "local unsent changes warned before switching",
+    warning.occupied && warning.warnings.some((w) => w.includes("unsent")),
+    JSON.stringify(warning),
+  );
+  pass(
+    "missed saves reuse verified unchanged files",
+    delta.dataReads > 0 && delta.dataReads < delta.uniqueParts && delta.dataBytes < returning.bytes,
+    JSON.stringify(delta),
+  );
+  await writeFile(localEdit, "changed after preview");
+  pass("new local edit invalidates confirmation", (await A.sync.request({ action: "fresh" })).error === "changed");
+  await A.sync.request({ action: "preview", id: selected });
+  pass("populated destination refused", (await A.sync.request({ action: "restore", id: selected })).error === "busy");
+  pass("switch to empty workspace", (await A.sync.request({ action: "fresh" })).phase === "restart");
+  pass("old workspace remains intact", (await readFile(localEdit, "utf8")) === "changed after preview");
+  const prefs = join(root, "a", "session-local-preferences");
+  const kept = await readdir(prefs);
+  pass(
+    "unsent machine preferences remain local",
+    kept.length === 1 && (await readFile(join(prefs, kept[0] ?? ""), "utf8")).includes("Europe/Warsaw"),
+  );
+  // Server settings live outside the workspace, so the empty workspace starts with the same ones.
+  Object.assign(back.serverPreferences, a.serverPreferences);
+  const A2 = await create(back, "a");
+  pass("older backup cannot be selected", (await A2.sync.request({ action: "preview", id })).error === "integrity");
+  await A2.sync.request({ action: "preview", id: selected });
+  const returned = await A2.sync.request({ action: "restore", id: selected });
+  pass(
+    "return to A with all memories",
+    returned.phase === "review" && back.agents.listMemories(back.agents.listAgents()[0]?.id ?? "").length === 3,
+    JSON.stringify(returned),
+  );
+  const returnedAgent = back.agents.listAgents()[0];
+  assert.ok(returnedAgent);
+  pass(
+    "final edit restored after lost reply",
+    (await readFile(join(returnedAgent.workspacePath, "last.txt"), "utf8")) === "final edit",
+  );
+  const returnedMessages = back.agents.readTransferHistory(returnedAgent.id)[0]?.messages ?? [];
+  const returnedAttachment = returnedMessages.find((m) => m.text === HISTORY_MARK)?.attachments?.[0];
+  assert.ok(returnedAttachment);
+  const returnedFile = await runCauseEffect(back.mailbox.resolveAttachment(returnedAttachment.id));
+  assert.ok(returnedFile);
+  pass(
+    "A round trip keeps chats, files, channels, profiles and routines",
+    returnedMessages.length === original.length &&
+      (await readFile(returnedFile.path, "utf8")) === HISTORY_MARK &&
+      (await readFile(join(returnedAgent.workspacePath, "sample.txt"), "utf8")) === "changed on B 4" &&
+      (await readFile(join(returnedAgent.workspacePath, "stable.dat"))).equals(stableFile) &&
+      back.agents.channels.store.threadIds(back.agents.channels.store.listedIds()[0] ?? "").length === 1 &&
+      back.profiles.list().length === 1 &&
+      back.agents.listRoutines(returnedAgent.id).length === 1,
+  );
+  for (const [name, host, timezone] of [
+    ["B", b, "Asia/Ho_Chi_Minh"],
+    ["A", back, "Europe/Warsaw"],
+  ] as const) {
+    const skills = await runCauseEffect(host.library.list());
+    pass(
+      `server settings, shared file and skill on ${name}`,
+      host.serverPreferences.timezone === timezone &&
+        skills.length === 1 &&
+        (await readFile(join(host.store.sharedRoot, "shared-session.txt"), "utf8")) === "Shared fixture",
+      JSON.stringify({ timezone: host.serverPreferences.timezone, skills: skills.length }),
+    );
+  }
+  await assert.rejects(readFile(join(returnedAgent.workspacePath, "obsolete.txt")), { code: "ENOENT" });
+  pass(
+    "deletion only applied to new workspace",
+    (await readFile(join(writer.workspacePath, "obsolete.txt"), "utf8")) === "delete after handoff",
+  );
+  await A2.sync.request({ action: "accept" });
+  pass("restarts and acceptance do not repeat downloads", fake.metrics().dataReads === delta.dataReads);
+  mkdirSync(OUT, { recursive: true });
+  await writeFile(
+    join(OUT, "session-metrics.json"),
+    JSON.stringify(
+      {
+        mock: true,
+        blank,
+        delta,
+        returningBytes: returning.bytes,
+        returnIndexBytesIncludingRetries: fake.metrics().indexBytes,
+        growth: growth.map(({ currentBytes, retainedBlobBytes }) => ({ currentBytes, retainedBlobBytes })),
+      },
+      null,
+      2,
+    ),
+  );
+  pass("only A schedules", !A2.paused() && B.paused());
+  for (let i = 0; i < 6; i++) {
+    await writeFile(join(returnedAgent.workspacePath, "sample.txt"), `revision ${i}`);
+    const old = fake.current();
+    const status = await A2.sync.request({ action: "save" });
+    assert.ok(!status.error && old !== fake.current() && status.versions.length === 1);
+  }
+  pass(
+    "only one reachable commit after repeated saves",
+    fake.commits.size > 6 && [...fake.commits.values()].every((c) => c.parents.length === 0),
+  );
+  const repo = await fake.connect();
+  const oldPart = (await repo.head()).versions[0]?.parts[0]?.sha ?? "";
+  const oldBlob = Buffer.from(fake.blobs.get(oldPart) ?? "", "base64");
+  oldBlob[15] = (oldBlob[15] ?? 0) ^ 1;
+  fake.blobs.set(oldPart, oldBlob.toString("base64"));
+  const beforeDamage = fake.current();
+  const damagedRelease = await A2.sync.request({ action: "handoff" });
+  pass(
+    "a damaged part on GitHub stops the handoff",
+    damagedRelease.error === "integrity" &&
+      damagedRelease.phase === "sending" &&
+      A2.paused() &&
+      fake.current() === beforeDamage,
+    JSON.stringify(damagedRelease),
+  );
+  const repairedRelease = await A2.sync.request({ action: "handoff" });
+  pass(
+    "the next handoff attempt replaces the damaged part",
+    repairedRelease.phase === "standby" && !repairedRelease.error && !(await repo.head()).writer,
+    JSON.stringify(repairedRelease),
+  );
+  const head = await repo.head();
+  const beforeSecrets = fake.commits.size;
+  const blockedFile = join(root, "sensitive.txt");
+  await writeFile(blockedFile, "password=fake-test-only");
+  const meta = { agents: 1, profiles: 0, channels: 0, warnings: [] };
+  await assert.rejects(repo.upload(blockedFile, meta, head));
+  pass("recognizable secrets refused", fake.commits.size === beforeSecrets);
+  const bytes = randomBytes(4 * 1024 * 1024 + 32);
+  await writeFile(blockedFile, bytes);
+  const parts = await repo.upload(blockedFile, meta, head);
+  const downloaded = join(root, "verified.dat");
+  await repo.download(parts, downloaded);
+  pass("multiple encrypted parts verified", parts.parts.length === 2 && bytes.equals(await readFile(downloaded)));
+  const cachedCount = fake.blobs.size;
+  const target = await fake.connect();
+  const cacheRoot = join(root, "seeded");
+  target.useCache(cacheRoot);
+  const local = join(root, "old-blocks.dat");
+  await writeFile(local, bytes.subarray(0, 4 * 1024 * 1024));
+  await target.inspectLocal(local, [], parts);
+  const missing = parts.parts[1];
+  assert.ok(missing);
+  fake.reads.length = 0;
+  fake.flags.failRead = missing.sha;
+  await assert.rejects(target.download(parts, join(root, "incomplete.dat")));
+  fake.flags.failRead = "";
+  await target.download(parts, join(root, "retried.dat"));
+  pass(
+    "cold local scan reuses matching data and retries only missing part",
+    fake.reads.join() === missing.sha && bytes.equals(await readFile(join(root, "retried.dat"))),
+  );
+  const blockRoot = join(cacheRoot, "session-block-cache-v1");
+  const dir = join(blockRoot, (await readdir(blockRoot))[0] ?? "");
+  const bad = join(dir, `${missing.sha}.block`);
+  const damaged = await readFile(bad);
+  damaged[0] = (damaged[0] ?? 0) ^ 1;
+  await writeFile(bad, damaged);
+  fake.reads.length = 0;
+  await target.download(parts, join(root, "repaired.dat"));
+  pass(
+    "same-size corrupt block refetched alone",
+    fake.reads.join() === missing.sha && bytes.equals(await readFile(join(root, "repaired.dat"))),
+  );
+  await writeFile(blockedFile, bytes.subarray(0, bytes.length - 1));
+  const changedParts = await repo.upload(blockedFile, meta, { ...head, versions: [parts] });
+  pass(
+    "unchanged block reused",
+    changedParts.parts[0]?.sha === parts.parts[0]?.sha && fake.blobs.size === cachedCount + 1,
+  );
+  await assert.rejects(repo.publish(head, head.writer, [parts, ...head.versions]));
+  pass("multi-version publication rejected", fake.current() === head.sha);
+  const races = await Promise.allSettled([
+    repo.publish(head, randomUUID(), head.versions),
+    repo.publish(head, randomUUID(), head.versions),
+  ]);
+  pass("only one concurrent conditional update", races.filter((r) => r.status === "fulfilled").length === 1);
+  for (const host of [A, B, A2, restarted]) {
+    host.schedule.dispose();
+    await host.sync.stop();
+  }
+  for (const host of [a, b, back]) await runCauseEffect(host.agents.stop());
+}
+
 try {
   await writeFile(fakeCodexScript, FAKE_CODEX, { mode: 0o755 });
   if (process.platform === "win32") await writeFile(fakeCodex, `@node "%~dp0codex" %*\r\n`);
+  await checkSessionParts();
+  await checkSessionSync();
+  await checkSessionSettings();
+  if (!process.argv.includes("--session-only")) await checkEverything();
+  report.passed = true;
+} catch (error) {
+  report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  process.exitCode = 1;
+} finally {
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(
+    join(OUT, process.argv.includes("--session-only") ? "session-report.json" : "report.json"),
+    `${JSON.stringify(report, null, 2)}\n`,
+  );
+  process.stdout.write(
+    `${JSON.stringify({ passed: report.passed, checks: report.checks.length, error: report.error }, null, 2)}\n`,
+  );
+  await rm(root, { recursive: true, force: true }).catch(() => undefined);
+  process.exit();
+}
+
+async function checkEverything() {
   await checkRoutineThreads();
   const source = profile("source");
   const target = profile("target");
@@ -2103,17 +3572,4 @@ try {
   }
 
   await checkFolderStyles(source, [writer.id, editor.id, archivist.id]);
-
-  report.passed = true;
-} catch (error) {
-  report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
-  process.exitCode = 1;
-} finally {
-  mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-  process.stdout.write(
-    `${JSON.stringify({ passed: report.passed, checks: report.checks.length, error: report.error }, null, 2)}\n`,
-  );
-  await rm(root, { recursive: true, force: true }).catch(() => undefined);
-  process.exit();
 }

@@ -1071,6 +1071,7 @@ try {
         .find((item) => !ended.has(item.id) && ["completed", "failed", "paused"].includes(item.state)),
     );
     ended.add(task.id);
+    assert.equal(task.state, "completed", `${channelCase.name}: the channel task "${text}" completes: ${task.error}`);
     channelCase.status = task.state;
   }
   channelCase.model = store.list().find((candidate) => candidate.id === member.id)?.model;
@@ -1085,8 +1086,8 @@ try {
     }));
   assert.deepEqual(
     channelCase.prompts.map((prompt) => prompt.model),
-    ["gemini-quota-e", BACKUP],
-    "The next channel task runs on the backup, not on the spent model.",
+    ["gemini-quota-e", BACKUP, BACKUP],
+    "The backup takes the stopped channel task, and the next task runs on it, not on the spent model.",
   );
   assert.equal(channelCase.status, "completed", `${channelCase.name}: the next channel task completes`);
   assert.equal(channelCase.model, BACKUP, `${channelCase.name}: the agent is on the backup model`);

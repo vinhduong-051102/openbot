@@ -9,13 +9,18 @@ import {
   INSTANCE_TRANSFER_REMOTE_BYTES,
   INSTANCE_TRANSFER_ROUTES,
 } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import {
+  parseSessionRequest,
+  SESSION_SYNC_CAPABILITY,
+  SESSION_SYNC_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { TeamApiInstanceTransfer } from "./dependencies";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";
-import { readBinary, readJson, requireAdmin, stringField } from "./request-helpers";
+import { readBinary, readJson, requireAdmin, requireOwner, stringField } from "./request-helpers";
 import { answer, previewForClient } from "./route-agent-import";
 import { sendFile } from "./route-files";
 
@@ -30,6 +35,19 @@ export async function routeInstanceTransfer(
   newAgentHidden: () => boolean,
 ): Promise<RouteOutcome> {
   const { method, url, capabilities, member, request, response, json } = context;
+  if (method === "POST" && url.pathname === SESSION_SYNC_ROUTE) {
+    requireOwner(member);
+    if (!instanceTransfer?.sessionSync || !capabilities.has(SESSION_SYNC_CAPABILITY))
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    const body = await readJson(request);
+    let input: ReturnType<typeof parseSessionRequest>;
+    try {
+      input = parseSessionRequest(body);
+    } catch {
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    }
+    return json(200, await instanceTransfer.sessionSync.request(input));
+  }
   if (method !== "POST" || !ROUTES.has(url.pathname)) return "unmatched";
   if (!instanceTransfer || !capabilities.has(INSTANCE_TRANSFER_CAPABILITY))
     throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));

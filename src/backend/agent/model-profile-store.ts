@@ -67,6 +67,18 @@ export class ModelProfileStore {
     }
   }).bind(this);
 
+  restoreSession(value: ModelProfilesFile) {
+    return this.#change((file) =>
+      Effect.try({
+        try: () => {
+          if (file.profiles.length) throw new Error("Profile destination is not empty.");
+          return { file: decodeStoredFile(value), result: undefined };
+        },
+        catch: (cause) => new ModelProfileStoreFailed({ cause }),
+      }),
+    );
+  }
+
   list(): ModelProfile[] {
     return structuredClone(this.#file.profiles);
   }

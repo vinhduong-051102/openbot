@@ -163,6 +163,7 @@ import {
   usageLimitCause,
 } from "./provider-diagnostics";
 import { PROVIDER_BACKGROUND_WORK_WAIT_MS, type ProviderRuntime } from "./provider-runtime";
+import { PROVIDER_WAIT_CAUSES, PROVIDER_WAIT_LIMIT, providerWaitEnd } from "./provider-wait";
 import { newestFiles, readFilePaths } from "./refused-files";
 import { type FinishedReply, ReplyMask } from "./reply-mask";
 import {
@@ -430,6 +431,14 @@ const CONTINUE_CAUSES: ReadonlySet<CauseCode> = new Set([
   "rate_limit",
   "network",
   "timeout",
+]);
+// Errors that another model can solve. An empty answer has its own retry rule in a channel, and a refused
+// request stays an error there.
+const CHANNEL_FAILOVER_CAUSES: ReadonlySet<CauseCode> = new Set([
+  ...CONTINUE_CAUSES,
+  "usage_limit",
+  "model_not_found",
+  "provider_internal_error",
 ]);
 const SENT_MESSAGE_NOTE_LIMIT = 10;
 const SENT_MESSAGE_TEXT_LIMIT = 500;
@@ -796,6 +805,7 @@ export class TurnLifecycle {
   readonly #compactionFailures = new Map<string, HeldProviderError & { stalled?: true; loop?: true; exited?: true }>();
   readonly #compactionDeadlines = new Map<string, NodeJS.Timeout>();
   readonly #failoverRetries = new Map<string, Set<string>>();
+  readonly #providerWaits = new Map<string, number>();
   readonly #emptyAnswerRetries = new Set<string>();
   readonly #refusedRetries = new Map<string, "together" | "alone">();
   readonly #stoppedTaskDeliveries = new Map<string, { agentId: string; threadId: string }>();
@@ -1204,6 +1214,7 @@ export class TurnLifecycle {
     this.#followUpTurns.clear();
     this.#failoverTurns.clear();
     this.#failoverRetries.clear();
+    this.#providerWaits.clear();
     this.#emptyAnswerRetries.clear();
     this.#runningTurns.clear();
     this.#noUpdateTurns.clear();
@@ -2820,9 +2831,26 @@ export class TurnLifecycle {
     return true;
   }
 
+  movedToOtherModel(deliveryId: string): boolean {
+    return this.#failoverRetries.has(deliveryId);
+  }
+
+  #waitsForProvider(agentId: string, turnId: string, causeCode: CauseCode): boolean {
+    const deliveries = this.#mailbox.findDeliveriesByTurn(agentId, turnId);
+    return (
+      PROVIDER_WAIT_CAUSES.has(causeCode) &&
+      deliveries.length > 0 &&
+      deliveries.every(
+        ({ channelId, delivery }) =>
+          channelId !== undefined && (this.#providerWaits.get(delivery.id) ?? 0) < PROVIDER_WAIT_LIMIT,
+      )
+    );
+  }
+
   #mayHoldError(agentId: string, turnId: string, causeCode: CauseCode): boolean {
     return (
       this.#hooks.mayFailOver(agentId, turnId) ||
+      this.#waitsForProvider(agentId, turnId, causeCode) ||
       (causeCode === "usage_limit" &&
         this.#carriesWork(agentId, turnId, this.#runningTurns.get(turnId)) &&
         this.#hooks.mayContinueOnBackup(agentId, turnId))
@@ -3970,7 +3998,8 @@ export class TurnLifecycle {
           agentId &&
           errorTurnId !== null &&
           this.#runningTurns.has(errorTurnId) &&
-          !this.#limitedTurns.has(errorTurnId)
+          !this.#limitedTurns.has(errorTurnId) &&
+          !this.#waitsForProvider(agentId, errorTurnId, causeCode)
         ) {
           const backupReadyAt = this.#hooks.backupReadyAt(agentId);
           if (backupReadyAt !== null) {
@@ -5128,7 +5157,7 @@ export class TurnLifecycle {
         (mayRunAgain || mayContinue) &&
         failedKey !== null &&
         deliveries.length > 0 &&
-        (!channelTask || movedUp) &&
+        (!channelTask || movedUp || CHANNEL_FAILOVER_CAUSES.has(failover.context.causeCode)) &&
         deliveries.every(({ delivery }) => !this.#failoverRetries.get(delivery.id)?.has(failedKey)) &&
         backupTakes();
       const answeredDeliveries = movesToBackup
@@ -5140,6 +5169,12 @@ export class TurnLifecycle {
         openDeliveries.length > 0 &&
         (!channelTask || (yield* this.#channelsKeepDeliveries(openDeliveries, true)));
       const answeredOnly = movesToBackup && openDeliveries.length === 0;
+      const waitsForProvider =
+        !movesToBackup &&
+        (mayRunAgain || mayContinue) &&
+        failedKey !== null &&
+        this.#waitsForProvider(agentId, turnId, failover.context.causeCode) &&
+        (yield* this.#channelsKeepDeliveries(deliveries, true));
       const mayRunHere =
         !movesToBackup &&
         (mayRunAgain || (failedOnProvider && tokenRefused)) &&
@@ -5209,7 +5244,13 @@ export class TurnLifecycle {
         if (message.status !== "streaming") continue;
         if (message.turnId !== turnId && this.#itemTurns.get(message.id) !== turnId) continue;
         message.status = normalizeCompletionStatus(
-          repeatable || resumed || failedOver || runsAgainHere || compactionContinuation || continuesAfterRefusal
+          repeatable ||
+            resumed ||
+            failedOver ||
+            waitsForProvider ||
+            runsAgainHere ||
+            compactionContinuation ||
+            continuesAfterRefusal
             ? "interrupted"
             : status,
         );
@@ -5259,6 +5300,48 @@ export class TurnLifecycle {
         yield* this.#requeueTurn(agentId, threadId, turnId, snapshot, waiting, resume, running?.failureReports);
         if (!running?.credentialReplaced)
           yield* this.#usageLimits.reached(agentId, resetsAt, model, run, backupWait, creditsRefused, heldText);
+        this.#hooks.scheduleDrain(agentId);
+        return;
+      }
+      if (failover && waitsForProvider) {
+        logger.warn("No model can take the work of a channel after a provider error, so the work waits.", {
+          agentId,
+          provider: failover.context.provider ?? null,
+          model,
+          causeCode: failover.context.causeCode,
+          waits: Math.max(...deliveries.map(({ delivery }) => this.#providerWaits.get(delivery.id) ?? 0)) + 1,
+        });
+        this.#hooks.emitFailure?.({ code: "agent_error", agentId, ...failover.context });
+        const { resetDelayMs, spent } = this.#failureFlags(failover);
+        const windowReset = yield* this.#spentWindowReset(agentId, model, run, failover);
+        let earlierWaits = 0;
+        for (const { delivery } of deliveries) {
+          const waits = this.#providerWaits.get(delivery.id) ?? 0;
+          earlierWaits = Math.max(earlierWaits, waits);
+          this.#providerWaits.set(delivery.id, waits + 1);
+          // After the wait, each model may take the work again.
+          this.#failoverRetries.delete(delivery.id);
+        }
+        yield* this.#requeueTurn(
+          agentId,
+          threadId,
+          turnId,
+          snapshot,
+          deliveries,
+          carriesWork ? yield* continuedWork : undefined,
+          running?.failureReports,
+        );
+        if (!running?.credentialReplaced)
+          yield* this.#usageLimits.reached(
+            agentId,
+            windowReset ?? providerWaitEnd(earlierWaits, resetDelayMs),
+            model,
+            run,
+            windowReset === null,
+            spent,
+            failover.message,
+          );
+        if (failingSession) yield* this.#dropFailingSession(agentId, threadId, running.client.provider);
         this.#hooks.scheduleDrain(agentId);
         return;
       }
@@ -5669,6 +5752,7 @@ export class TurnLifecycle {
         for (const delivery of deliveries) {
           this.#refusedRetries.delete(delivery.delivery.id);
           this.#failoverRetries.delete(delivery.delivery.id);
+          this.#providerWaits.delete(delivery.delivery.id);
           this.#emptyAnswerRetries.delete(delivery.delivery.id);
           if (continuation) {
             yield* this.#mailbox
@@ -6412,6 +6496,7 @@ export class TurnLifecycle {
     for (const { delivery } of answered) {
       this.#refusedRetries.delete(delivery.id);
       this.#failoverRetries.delete(delivery.id);
+      this.#providerWaits.delete(delivery.id);
       this.#emptyAnswerRetries.delete(delivery.id);
       yield* this.#mailbox.markTerminal(delivery.id, "completed", null).pipe(toTurnOperationFailed);
       this.#mailboxSync.syncDeliveryMessage(snapshot, delivery.id);

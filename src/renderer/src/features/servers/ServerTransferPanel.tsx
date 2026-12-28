@@ -2,6 +2,7 @@ import type { AgentProviderId } from "@openbot/contracts/agent-providers";
 import { CopyAgentsDialog, type CopyAgentsServer } from "@openbot/ui/features/transfer/CopyAgentsDialog";
 import { InstanceTransferView } from "@openbot/ui/features/transfer/InstanceTransferView";
 import { createSignal, Show, untrack } from "solid-js";
+import { SessionSyncPanel } from "./SessionSyncPanel";
 import { createServerCopyStore, type ServerCopyCalls } from "./server-copy-store";
 import { createServerTransferStore, type ServerTransferCalls } from "./server-transfer-store";
 
@@ -13,6 +14,7 @@ export interface ServerCopyOptions {
 
 export interface ServerTransferOptions {
   onSignIn?: ((provider: AgentProviderId) => void) | undefined;
+  session?: boolean;
   history?: boolean;
   fullCopy?: boolean;
   calls?: ServerTransferCalls;
@@ -28,6 +30,9 @@ export function ServerTransferPanel(props: ServerTransferOptions & { serverId: s
   }
   return (
     <>
+      <Show when={props.session && store.state.screen === "home"}>
+        <SessionSyncPanel serverId={props.serverId} calls={props.calls ?? window.openbot.instanceTransfer} />
+      </Show>
       <InstanceTransferView
         screen={store.state.screen}
         onScreenChange={(screen) => store.setScreen(screen)}

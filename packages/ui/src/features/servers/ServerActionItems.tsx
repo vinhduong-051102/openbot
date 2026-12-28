@@ -44,7 +44,7 @@ export type ServerActionMenu = Pick<
 export interface ServerActionCallbacks {
   onSetMuted?: ((serverId: string, muted: boolean, durationMs?: number) => void) | undefined;
   onOpenNotificationSettings?: ((serverId: string, trigger: HTMLElement | null) => void) | undefined;
-  onOpenSettings?: ((serverId: string, trigger: HTMLElement | null) => void) | undefined;
+  onOpenSettings?: ((serverId: string, trigger: HTMLElement | null, section?: "transfer") => void) | undefined;
   onLeave?: ((serverId: string, trigger: HTMLElement | null) => void) | undefined;
   onDelete?: ((serverId: string, trigger: HTMLElement | null) => void) | undefined;
   onRemove?: ((serverId: string, trigger: HTMLElement | null) => void) | undefined;
@@ -142,6 +142,18 @@ export function ServerActionItems(
         <Menu.Item onSelect={() => props.onOpenSettings?.(props.server.id, props.trigger())}>
           <Server class="agent-context-icon" />
           <span>{t("server.rail.settings")}</span>
+        </Menu.Item>
+      </Show>
+      <Show
+        when={
+          props.onOpenSettings &&
+          (props.server.kind === "local" ||
+            (props.server.role === "owner" && props.server.compatibility?.capabilities?.includes("session-sync-v1")))
+        }
+      >
+        <Menu.Item onSelect={() => props.onOpenSettings?.(props.server.id, props.trigger(), "transfer")}>
+          <RotateCcw class="agent-context-icon" />
+          <span>{t("settings.session.restore")}</span>
         </Menu.Item>
       </Show>
       <Show when={canRestart() || canLeave() || canDelete() || canRemove() || canHide()}>

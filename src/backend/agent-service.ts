@@ -457,6 +457,7 @@ import {
 } from "./agent/provider-runtime";
 import { ProviderSignInWaits } from "./agent/provider-sign-in-waits";
 import { ProviderUnavailableError } from "./agent/provider-unavailable";
+import { PROVIDER_WAIT_CAUSES, PROVIDER_WAIT_LIMIT, providerWaitEnd } from "./agent/provider-wait";
 import { QueueControls } from "./agent/queue-controls";
 import type { RoutineCardRoute } from "./agent/routine-cards";
 import { runRoutineCheckScript } from "./agent/routine-check-script";
@@ -967,8 +968,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #store: AgentStore;
   readonly #modelProfiles: ModelProfileStore | null;
   #modelProfileSidebar: SidebarLayoutSnapshot | null = null;
+  readonly #routingWaits = new Map<string, number>();
   /** Agents whose model profile was just given or changed: they pick a model from the top at the next chance. */
   readonly #modelProfileRestarts = new Set<string>();
+  readonly #failedModelMoves = new Map<string, { failures: number; timer: ReturnType<typeof setTimeout> | null }>();
   readonly #mailbox: MailboxStore;
   readonly #browser: AgentBrowserHost;
   readonly #meet: AgentMeet | undefined;
@@ -2548,8 +2551,39 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
                     ),
                   );
                 }
+                const waits = this.#routingWaits.get(lead.id) ?? 0;
+                if (
+                  !background &&
+                  selected === lead &&
+                  failed &&
+                  PROVIDER_WAIT_CAUSES.has(failed.causeCode) &&
+                  waits < PROVIDER_WAIT_LIMIT
+                ) {
+                  this.#routingWaits.set(lead.id, waits + 1);
+                  logger.warn("No model can route a channel request after a provider error, so the request waits.", {
+                    provider: lead.provider,
+                    model: lead.model,
+                    cause: failed.causeCode,
+                    waits: waits + 1,
+                  });
+                  return this.#usageLimits.reached(
+                    lead.id,
+                    providerWaitEnd(waits, providerResetDelayMs(failed.message, failed.retryAfterMs)),
+                    lead.model,
+                    runAccountOf(lead),
+                    true,
+                    false,
+                    failed.message,
+                  );
+                }
+                if (!background && selected === lead) this.#routingWaits.delete(lead.id);
                 return Effect.void;
               }),
+              Effect.tap(() =>
+                Effect.sync(() => {
+                  if (!background && selected === lead) this.#routingWaits.delete(lead.id);
+                }),
+              ),
               Effect.mapError((failure) => {
                 const said = failure.cause instanceof Error ? failure.cause.message : null;
                 if (
@@ -2928,6 +2962,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         },
         turnEndState: (turnId) =>
           this.#turn.isCompleting(turnId) ? "completing" : this.#turn.hasEnded(turnId) ? "ended" : null,
+        movedToOtherModel: (deliveryId) => this.#turn.movedToOtherModel(deliveryId),
         turnRunning: (turnId) => this.#turn.turnStartedAt(turnId) !== null,
         staleTurnSettlement: (agentId, threadId, turnId, channelLaneId) =>
           this.#turnRunsNowhere(agentId, turnId, channelLaneId)
@@ -2990,9 +3025,15 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         followUsageLimit: (agentId, returnOnly = false) => {
           if (this.#startPendingRuntime(agentId)) return true;
           if (!this.#usageLimitMove(agentId, returnOnly)) {
+            this.#forgetFailedModelMove(agentId);
             if (!returnOnly) this.#startPausedBackupsForNewWork(agentId, this.#mailbox.queuedDeliveryIds(agentId));
             return false;
           }
+          // The next try of a failed move is already planned. The work must not start on the old model before it.
+          const failedMove = this.#failedModelMoves.get(agentId);
+          if (failedMove?.timer) return true;
+          // No tries are left: the work waits until its own model may run again.
+          if (failedMove && failedMove.failures > MODEL_MOVE_TRIES && this.#modelBlocked(agentId)) return false;
           Effect.runFork(
             this.#followUsageLimit(agentId, returnOnly).pipe(
               Effect.tap((moved) =>
@@ -3015,7 +3056,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
                       )
                   : Effect.void,
               ),
-              Effect.andThen((moved) => Effect.sync(() => this.#drain.scheduleDrain(agentId, moved))),
+              Effect.andThen((moved) =>
+                Effect.sync(() => {
+                  if (moved || !this.#failedModelMoves.get(agentId)?.timer) this.#drain.scheduleDrain(agentId, moved);
+                }),
+              ),
               Effect.forkIn(this.#scope, { startImmediately: true }),
             ),
           );
@@ -4232,6 +4277,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     if (this.#scope.state._tag === "Closed") return;
     Effect.runFork(run.pipe(Effect.forkIn(this.#scope, { startImmediately: true })));
   };
+
+  pauseSessionSchedules(paused: boolean): void {
+    this.#routineTimer.pauseForSession(paused);
+  }
 
   armRoutines(): void {
     this.#routineTimer.arm();
@@ -5954,7 +6003,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     initiatingAgentId: string | undefined,
     next: AgentModelChoice | undefined,
   ): string | null | undefined {
-    if (move !== null || input.leaveUsageLimit) return undefined;
+    if ((move !== null && move !== "profile") || input.leaveUsageLimit) return undefined;
     if (initiatingAgentId === undefined)
       return input.provider !== undefined || input.model !== undefined || input.providerAccountId !== undefined
         ? null
@@ -6219,7 +6268,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         }
         const confinedProvider = requestedProvider ?? (previous ? providerForAgent(previous) : undefined);
         const providerMove =
-          (move === null || move === "next-turn" || move === "pool") &&
+          (move === null || move === "profile" || move === "next-turn" || move === "pool") &&
           previous !== undefined &&
           confinedProvider !== providerForAgent(previous);
         if (
@@ -6285,7 +6334,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       sameAgentModelChoice(agentModelChoice(previous), nextChoice);
     const pinnedAccountId = keepsUserChoice
       ? undefined
-      : poolAccount !== undefined && move === null
+      : poolAccount !== undefined && (move === null || move === "profile")
         ? null
         : this.#accountPin(input, move, initiatingAgentId, nextChoice);
     const pin = pinnedAccountId === undefined ? {} : { pinnedAccountId };
@@ -6781,10 +6830,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return this.#modelProfiles.get(agent.modelProfileId);
   }
 
-  #modelProfileMove(
-    agent: AgentSummary,
-    profile: ModelProfile,
-  ): { input: UpdateAgentInput; move: ModelMove | null } | null {
+  #modelProfileMove(agent: AgentSummary, profile: ModelProfile): { input: UpdateAgentInput; move: ModelMove } | null {
     for (const provider of new Set(profile.entries.map((entry) => entry.provider))) {
       if (agentProviderDescriptor(provider).reportsUsage) {
         this.#readUsageWhenStale(provider);
@@ -6810,7 +6856,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         ...this.#moveInput(agent.id, decision.selected, effort),
         ...(decision.moveKind === "fallback" ? { leaveUsageLimit: true } : {}),
       },
-      move: decision.moveKind === "return" ? "return" : failed ? "provider-error" : null,
+      move: decision.moveKind === "return" ? "return" : failed ? "provider-error" : "profile",
     };
   }
 
@@ -7154,10 +7200,26 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   #runsOnBackup(agentId: string, turnModel: string | null): boolean {
     const agent = this.#store.get(agentId);
-    if (!agent?.usageLimitReturn || !agent.backupModels || (turnModel !== null && turnModel !== agent.model))
-      return false;
+    const order = agent && this.#backupPlan(agent)?.order;
+    if (!agent?.usageLimitReturn || !order || (turnModel !== null && turnModel !== agent.model)) return false;
     const current = agentModelChoice(agent);
-    return agent.backupModels.order.some((choice) => sameAgentModelChoice(choice, current));
+    return order.some((choice) => sameAgentModelChoice(choice, current));
+  }
+
+  // A model profile replaces the agent's own backup list, and it always moves without a question.
+  #backupPlan(agent: AgentSummary): { automatic: boolean; order: AgentModelChoice[] } | null {
+    const profile = this.#modelProfileForAgent(agent);
+    if (!profile) return agent.backupModels ?? null;
+    return {
+      automatic: true,
+      order: profile.entries.map(
+        ({ provider, model, providerAccountId }): AgentModelChoice => ({
+          provider,
+          model,
+          ...(providerAccountId ? { providerAccountId } : {}),
+        }),
+      ),
+    };
   }
 
   #automaticBackupReady(agentId: string): boolean {
@@ -7176,11 +7238,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   #backupReadyAt(agentId: string): number | null {
     const agent = this.#store.get(agentId);
-    if (!agent?.backupModels?.automatic || this.#mayFailOver(agentId)) return null;
+    const plan = agent && this.#backupPlan(agent);
+    if (!agent || !plan?.automatic || this.#mayFailOver(agentId)) return null;
     const current = agentModelChoice(agent);
     const returnTo = agent.usageLimitReturn;
     return this.#usageLimits.backupWaitEnd(
-      (returnTo ? [...agent.backupModels.order, returnTo] : agent.backupModels.order)
+      (returnTo ? [...plan.order, returnTo] : plan.order)
         .filter(
           (choice) =>
             !sameAgentModelChoice(choice, current) &&
@@ -7194,9 +7257,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   #blockedBackups(agentId: string): BlockedBackups | null {
     const agent = this.#store.get(agentId);
-    if (!agent?.backupModels?.automatic || this.#mayFailOver(agentId)) return null;
+    const plan = agent && this.#backupPlan(agent);
+    if (!agent || !plan?.automatic || this.#mayFailOver(agentId)) return null;
     const current = agentModelChoice(agent);
-    const backups = agent.backupModels.order.filter((choice) => !sameAgentModelChoice(choice, current));
+    const backups = plan.order.filter((choice) => !sameAgentModelChoice(choice, current));
     const workspaceOnly = (choice: AgentModelChoice) =>
       workspaceAccessEnforced(agent) && workspaceOnlyUnavailable(choice.provider);
     const spent = (choice: AgentModelChoice) => {
@@ -7229,9 +7293,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   #startPausedBackups(agentIds: readonly string[]): void {
     for (const agentId of agentIds) {
       const agent = this.#store.get(agentId);
-      if (!agent?.backupModels || (!agent.backupModels.automatic && !this.#queuedContinuation(agentId))) continue;
+      const plan = agent && this.#backupPlan(agent);
+      if (!agent || !plan || (!plan.automatic && !this.#queuedContinuation(agentId))) continue;
       const current = agentModelChoice(agent);
-      for (const choice of agent.backupModels.order) {
+      for (const choice of plan.order) {
         const provider = choice.provider;
         if (
           sameAgentModelChoice(choice, current) ||
@@ -7830,18 +7895,61 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           this.#usageLimits.trialStarted(agentId, usageLimitOf(agentModelChoice(moved)));
           this.#usageLimits.moved(agentId, usageLimitOf(agentModelChoice(moved)), isHigherBackupMove(move.move));
           if (move.move === "pool" && move.input.provider) this.#refreshPoolInUse(move.input.provider);
+          this.#forgetFailedModelMove(agentId);
           return true;
         }),
       )
       .pipe(
+        // Without this, an unexpected error would leave the queue of the agent with nothing that starts it again.
+        Effect.catchDefect((cause) => Effect.fail(new AgentLifecycleFailed({ operation: "move model", cause }))),
         Effect.catch((failure) =>
           Effect.sync(() => {
-            this.#emitError("usage_limit_switch_failed", failure, agentId);
+            const cause = failure instanceof AgentLifecycleFailed ? failure.cause : failure;
+            if (this.#planModelMoveRetry(agentId)) {
+              logger.warn("A model move failed. OpenBot tries it again.", {
+                agentId,
+                failures: this.#failedModelMoves.get(agentId)?.failures ?? 0,
+                reason: this.#mcp.redact(cause instanceof Error ? cause.message : String(cause)),
+              });
+              return false;
+            }
+            this.#emitError("usage_limit_switch_failed", cause, agentId);
             return false;
           }),
         ),
       );
   });
+
+  #modelBlocked(agentId: string): boolean {
+    return !this.#usageLimits.mayDrain(agentId) || this.#usageLimits.passesOver(agentId);
+  }
+
+  // The tries are limited: the quick ones first, then slow ones only while the agent's own model cannot run.
+  #planModelMoveRetry(agentId: string): boolean {
+    if (this.#stopping) return false;
+    const failures = (this.#failedModelMoves.get(agentId)?.failures ?? 0) + 1;
+    const quick = MODEL_MOVE_RETRY_MS[failures - 1];
+    const blocked = this.#modelBlocked(agentId);
+    if (quick === undefined && (!blocked || failures > MODEL_MOVE_TRIES)) {
+      if (blocked) this.#failedModelMoves.set(agentId, { failures, timer: null });
+      else this.#failedModelMoves.delete(agentId);
+      return false;
+    }
+    const timer = setTimeout(() => {
+      const planned = this.#failedModelMoves.get(agentId);
+      if (planned?.timer !== timer) return;
+      planned.timer = null;
+      if (!this.#stopping) this.#drain.scheduleDrain(agentId);
+    }, quick ?? HELD_MODEL_MOVE_RETRY_MS);
+    this.#failedModelMoves.set(agentId, { failures, timer });
+    return true;
+  }
+
+  #forgetFailedModelMove(agentId: string): void {
+    const planned = this.#failedModelMoves.get(agentId);
+    if (planned?.timer) clearTimeout(planned.timer);
+    this.#failedModelMoves.delete(agentId);
+  }
 
   #appendCallMessage(
     agentId: string,
@@ -9764,6 +9872,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   readonly stop = Effect.fn("AgentService.stop")(function* (this: AgentService) {
     this.#stopping = true;
+    for (const agentId of [...this.#failedModelMoves.keys()]) this.#forgetFailedModelMove(agentId);
     yield* this.stopMeet();
     yield* this.#memoryReview.dispose();
     const channelStop = yield* Effect.forkChild(
@@ -12532,7 +12641,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   #retryModels(agent: AgentSummary): AgentModelChoice[] {
     const current = agentModelChoice(agent);
     const accountId = current.providerAccountId;
-    const backups = (agent.backupModels?.order ?? []).map(
+    const backups = (this.#backupPlan(agent)?.order ?? []).map(
       ({ provider, model, providerAccountId }): AgentModelChoice => ({
         provider,
         model,
@@ -12777,9 +12886,13 @@ export class AgentLifecycleFailed extends Schema.TaggedError<AgentLifecycleFaile
 
 const ENSURE_MESSAGE_PROVIDER = "ensure message provider";
 const POOL_READ_INTERVAL_MS = 4 * 60_000;
+const MODEL_MOVE_RETRY_MS = [2_000, 10_000] as const;
+const HELD_MODEL_MOVE_RETRY_MS = 10 * 60_000;
+const MODEL_MOVE_TRIES = 14;
 const PROVIDER_ACCOUNT_REMOVAL_POLL_MS = 1_000;
 
 type ModelMove =
+  | "profile"
   | "return"
   | "trial-return"
   | "reserve-return"

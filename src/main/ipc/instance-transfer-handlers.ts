@@ -32,6 +32,12 @@ import {
   INSTANCE_TRANSFER_REMOTE_BYTES,
   INSTANCE_TRANSFER_ROUTES,
 } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import {
+  decodeSessionStatus,
+  parseSessionRequest,
+  SESSION_SYNC_CAPABILITY,
+  SESSION_SYNC_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-v1";
 import type { AppTranslate } from "@openbot/i18n";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
@@ -325,6 +331,19 @@ export function instanceTransferIpcHandlers({
 
   return {
     instanceTransfer: {
+      session: scopedHandler(parseSessionRequest, {
+        local: (input) => {
+          if (!instanceTransfer.sessionSync) throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return instanceTransfer.sessionSync.request(input);
+        },
+        remote: (input, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, SESSION_SYNC_CAPABILITY))
+            throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return runCauseEffect(
+            remoteServers.request(serverId, SESSION_SYNC_ROUTE, decodeSessionStatus, { method: "POST", body: input }),
+          );
+        },
+      }),
       summary: scopedQueryHandler({
         local: () => runCauseEffect(instanceTransfer.summary()),
         remote: async (serverId) => {
