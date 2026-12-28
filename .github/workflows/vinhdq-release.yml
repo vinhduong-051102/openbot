@@ -121,24 +121,27 @@ jobs:
           set -euo pipefail
           ls -l out
           notes=$(cat <<'NOTES'
-          **Có gì mới trong OpenBot 0.96.7**
+          **Có gì mới trong OpenBot 0.96.8**
 
-          - **Đồng bộ phiên qua GitHub:**
-            - Tệp nghi chứa mật khẩu hoặc khóa được giữ lại trên máy và nêu tên, các tệp khác vẫn đồng bộ.
-            - Xem được dung lượng ước tính của từng thư mục và chọn thư mục không đồng bộ.
-            - Khi lỗi, thông báo nêu rõ tệp gây lỗi hoặc các thư mục lớn nhất.
-            - Mỗi lần đồng bộ tối đa 1 GiB.
-          - **Ô tìm kiếm trong chat:** gõ được bình thường khi khung bên đang mở, không còn bị che.
-          - **Khung báo lỗi đỏ trong cài đặt máy chủ:** nền đặc, không còn lộ chữ phía sau.
+          - **Ô chọn trong thẻ duyệt, thẻ hỏi và biểu mẫu của agent:** chọn dòng nào thì màn hình hiện và agent nhận đúng dòng đó. Trước đây lựa chọn bị bỏ qua, thẻ duyệt luôn gửi dòng đầu.
+          - **Phạm vi khi lưu khóa API:** giữ đúng phạm vi bạn chọn.
+          - **Danh sách kho Git trong cài đặt đồng bộ phiên:** chọn được mọi kho, chỉ kho đang chọn có dấu chọn. Trước đây chọn kho nào cũng ra kho đầu tiên.
 
-          **Cần biết trước khi bật đồng bộ**
+          **Nên kiểm tra lại sau khi cập nhật**
 
+          - Nếu bạn từng chọn kho Git từ danh sách ở bản cũ, hãy mở cài đặt đồng bộ phiên và xem tên kho đã đúng chưa.
+          - Nếu bạn từng đổi phạm vi khi lưu khóa API từ thẻ của agent, hãy xem khóa đó đang dùng cho đúng agent chưa.
+
+          **Cần biết về đồng bộ phiên**
+
+          - Bản này chỉ sửa ô chọn kho, chưa sửa các lỗi khác khi bật đồng bộ.
           - Bộ lọc bí mật không nhận ra mật khẩu ghi sau `mật khẩu:` hoặc `passwd=`, và không đọc được tệp UTF-16. Hãy tắt đồng bộ các thư mục có chứa mật khẩu.
 
           **Chưa kiểm thử**
 
-          - Đồng bộ với GitHub thật và giữa hai máy thật (mới thử bằng dữ liệu giả và GitHub giả lập).
-          - Chạy trên Linux và macOS. Bản này chỉ có gói Windows và Linux.
+          - Gói cài đặt đã đóng gói, gồm cài mới và tự cập nhật từ bản cũ.
+          - Chạy trên Ubuntu. Bản này chỉ có gói Windows và Linux.
+          - Kho GitHub thật (mới thử bằng dữ liệu giả).
 
           Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway).
           NOTES

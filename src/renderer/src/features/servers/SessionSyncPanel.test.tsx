@@ -135,3 +135,30 @@ it("names the file that stops a save", async () => {
   await screen.findByText(new RegExp(name));
   expect(screen.queryByText("Folders to sync")).toBeNull();
 });
+
+it.each(["octocat/private-notes", "octocat/empty-project"])("picks %s in the repository list", async (repository) => {
+  const calls = createMockSessionSync();
+  render(() => (
+    <TextProvider locale="en">
+      <SessionSyncPanel config serverId="local" calls={calls} />
+    </TextProvider>
+  ));
+  const press = (element: HTMLElement) => {
+    fireEvent.pointerDown(element, { button: 0 });
+    fireEvent.pointerUp(element, { button: 0 });
+    fireEvent.click(element);
+  };
+  const openList = async () => {
+    const trigger = await screen.findByRole("button", { name: /^Private repository/ });
+    await waitFor(() => expect(trigger).toBeEnabled());
+    press(trigger);
+    await screen.findByRole("listbox");
+    return trigger;
+  };
+  const trigger = await openList();
+  press(await screen.findByRole("option", { name: repository }));
+  await waitFor(() => expect(trigger).toHaveTextContent(repository));
+  await openList();
+  const checked = screen.getAllByRole("option").filter((row) => row.getAttribute("aria-selected") === "true");
+  expect(checked.map((row) => row.textContent)).toEqual([repository]);
+});

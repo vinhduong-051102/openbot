@@ -266,6 +266,7 @@ export function SessionSyncSetup(props: SessionSyncSetupProps) {
                       options={choices()}
                       value={selectedRepository()}
                       label={(choice) => choice.fullName}
+                      optionValue={(choice) => choice.fullName}
                       disabled={busy() || state.listing}
                       mount={props.menuMount}
                       aria-labelledby={`${repositoryLabelId} ${repositoryValueId}`}

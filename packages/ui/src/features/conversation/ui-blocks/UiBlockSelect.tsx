@@ -1,5 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openbot/ui";
-import { createMemo, createUniqueId, Show, useContext } from "solid-js";
+import { createMemo, createUniqueId, useContext } from "solid-js";
 import { FieldContext } from "../../../form";
 
 export interface UiBlockSelectProps {
@@ -14,32 +14,37 @@ export interface UiBlockSelectProps {
   onChange(value: string): void;
 }
 
-const optionKey = (option: string) => `option-${encodeURIComponent(option)}`;
+interface Row {
+  option: string;
+}
+
+const rowKey = (row: Row) => `option-${encodeURIComponent(row.option)}`;
 
 export function UiBlockSelect(props: UiBlockSelectProps) {
   const field = useContext(FieldContext);
   const ownId = createUniqueId();
-  const options = createMemo(() => {
+  const rows = createMemo((): Row[] => {
     const unique = new Set(props.options);
-    return props.emptyLabel !== undefined && !props.required ? ["", ...unique] : [...unique];
+    const options = props.emptyLabel !== undefined && !props.required ? ["", ...unique] : [...unique];
+    return options.map((option) => ({ option }));
   });
-  const selected = () => (options().includes(props.value) && props.value ? props.value : null);
+  const selected = () => (props.value ? (rows().find(({ option }) => option === props.value) ?? null) : null);
   const shown = (option: string) => (option ? (props.format?.(option) ?? option) : (props.emptyLabel ?? option));
   return (
-    <Select<string>
+    <Select<Row>
       class={props.inline ? "ui-block-select-inline" : "ui-block-select"}
-      options={options()}
-      optionValue={optionKey}
-      optionTextValue={shown}
+      options={rows()}
+      optionValue={rowKey}
+      optionTextValue={(row) => shown(row.option)}
       value={selected()}
       placeholder={props.emptyLabel}
       disabled={props.disabled === true}
       placement="bottom-start"
       sameWidth={!props.inline}
-      onChange={(option) => {
-        if (option !== null && option !== props.value) props.onChange(option);
+      onChange={(row) => {
+        if (row !== null && row.option !== props.value) props.onChange(row.option);
       }}
-      itemComponent={(item) => <SelectItem item={item.item}>{shown(item.item.rawValue)}</SelectItem>}
+      itemComponent={(item) => <SelectItem item={item.item}>{shown(item.item.rawValue.option)}</SelectItem>}
     >
       <SelectTrigger
         id={field?.controlId ?? ownId}
@@ -47,8 +52,11 @@ export function UiBlockSelect(props: UiBlockSelectProps) {
         aria-describedby={field?.describedBy}
         aria-invalid={field?.invalid ? "true" : undefined}
       >
-        <SelectValue<string>>
-          {(state) => <Show when={state.selectedOption()}>{shown(state.selectedOption())}</Show>}
+        <SelectValue<Row>>
+          {(state) => {
+            const row: Row | undefined = state.selectedOption();
+            return row && shown(row.option);
+          }}
         </SelectValue>
       </SelectTrigger>
       <SelectContent />

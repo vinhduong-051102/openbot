@@ -6,6 +6,12 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.96.8] - 2026-12-28
+
+### Fixed
+
+- Dropdown selections in approval cards, agent forms and API key scope now keep the selected value. Git repository selection in session sync now targets the chosen repository.
+
 ## [0.96.7] - 2026-12-28
 
 ### Added

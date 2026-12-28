@@ -10,11 +10,16 @@ import { Check, ChevronsUpDown, Search } from "./icons";
 import { useText } from "./text";
 import { createPressedPopupCue, cx } from "./utils";
 
+// Kobalte gives a text or number row the key String(option), but it finds the picked row with
+// optionValue. A different optionValue on such a list makes each pick do nothing.
+type PlainOptionKey<Option> = [Option] extends [string | number] ? { optionValue?: undefined } : unknown;
+
 export type SelectProps<Option, OptGroup = never, T extends ValidComponent = "div"> = PolymorphicProps<
   T,
   SelectPrimitive.SelectRootProps<Option, OptGroup, T>
 > &
-  Pick<ComponentProps<T>, "class" | "children">;
+  Pick<ComponentProps<T>, "class" | "children"> &
+  PlainOptionKey<Option>;
 
 export function Select<Option, OptGroup = never, T extends ValidComponent = "div">(
   props: SelectProps<Option, OptGroup, T>,
@@ -140,7 +145,12 @@ export function ActiveCurrentRow(props: { key: string }) {
   return null;
 }
 
-export interface SearchSelectProps<Option> {
+// Without optionValue, all object rows get the key "[object Object]" and each pick gives the first row.
+type ObjectOptionKey<Option> = [Option] extends [string | number]
+  ? unknown
+  : { optionValue: (option: Option) => string };
+
+interface SearchSelectBaseProps<Option> {
   options: Option[];
   value: Option | null;
   onChange: (option: Option) => void;
@@ -158,6 +168,8 @@ export interface SearchSelectProps<Option> {
   "aria-label"?: string | undefined;
   "aria-describedby"?: string | undefined;
 }
+
+export type SearchSelectProps<Option> = SearchSelectBaseProps<Option> & ObjectOptionKey<Option>;
 
 export function SearchSelect<Option>(props: SearchSelectProps<Option>): JSX.Element {
   const { t } = useText();
