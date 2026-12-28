@@ -26,6 +26,7 @@ import { messageFiles, withRoutineCopies } from "../backend/agent-history-transf
 import type { MailboxStore } from "../backend/mailbox-store";
 import { type ArchiveFile, extractEntryEffect, readEntriesEffect, withArchive } from "./agent-archive";
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
+import type { SessionFiles } from "./session-files";
 import { type TransferZipEntry, transferFileLabel } from "./transfer-zip-writer";
 
 export function privateSessionFile(name: string) {
@@ -79,7 +80,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
   prefix: string,
   agentKeys: ReadonlyMap<string, string>,
   entries: HistoryEntry[],
-  sessionWarnings?: string[],
+  session?: SessionFiles,
 ): Effect.fn.Return<{ index: string | null; bytes: number }, ArchiveOperationError> {
   const threads = agents.readTransferHistory(agentId);
   if (threads.length === 0) return { index: null, bytes: 0 };
@@ -89,7 +90,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
   const indexThreads: IndexThread[] = [];
   let bytes = 0;
   for (const [threadIndex, thread] of threads.entries()) {
-    const messages = thread.messages.map((message) => exportedMessage(message, agentKeys, !!sessionWarnings));
+    const messages = thread.messages.map((message) => exportedMessage(message, agentKeys, !!session));
     bytes += yield* addMessageFiles(
       (id) => agents.resolveTransferFile(id),
       messages,
@@ -98,7 +99,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
       files,
       fileIds,
       entries,
-      sessionWarnings,
+      session,
     );
     const parts: string[] = [];
     for (let start = 0; start < messages.length; start += PART_MESSAGES) {
@@ -118,7 +119,7 @@ export const exportHistory = Effect.fn("InstanceTransfer.exportHistory")(functio
       routineKey: thread.routineId,
       parts,
       ...(thread.preview ? { preview: thread.preview } : {}),
-      ...(thread.model ? { model: sessionWarnings ? thread.model : withoutAccount(thread.model) } : {}),
+      ...(thread.model ? { model: session ? thread.model : withoutAccount(thread.model) } : {}),
     });
   }
   const index = `${folder}/index.json`;
@@ -233,26 +234,30 @@ const addMessageFiles = Effect.fn("InstanceTransfer.addMessageFiles")(function* 
   files: IndexFile[],
   fileIds: Set<string>,
   entries: HistoryEntry[],
-  sessionWarnings?: string[],
+  session?: SessionFiles,
 ): Effect.fn.Return<number, ArchiveOperationError> {
   let bytes = 0;
   for (const attachment of messages.flatMap(messageFiles)) {
     if (fileIds.has(attachment.id)) continue;
     fileIds.add(attachment.id);
     const file = yield* resolveFile(attachment.id).pipe(Effect.orElseSucceed(() => null));
-    if (sessionWarnings && !file && !privateSessionFile(attachment.name))
-      return yield* archiveFailure(new Error(sourceText("error.attachment.unavailable")));
-    if (!file || (sessionWarnings && (privateSessionFile(file.name) || privateSessionFile(attachment.name)))) {
-      sessionWarnings?.push(
-        sourceText("error.import.fileSkipped", {
-          name: owner,
-          file: attachment.name,
-          reason: sourceText("error.attachment.unavailable"),
-        }),
-      );
+    if (session && privateSessionFile(attachment.name)) {
+      session.leavePrivate(owner, attachment.name);
       continue;
     }
+    if (session && !file)
+      return yield* archiveFailure(
+        new Error(sourceText("error.import.sessionFileMissing", { name: transferFileLabel(owner, attachment.name) })),
+      );
+    if (!file) continue;
     const path = `${folder}${files.length + 1}`;
+    if (session) {
+      const { name, path: source } = file;
+      const kept = yield* archiveCall(() =>
+        session.keep({ entry: path, owner, name, path: source, size: attachment.size }),
+      );
+      if (!kept) continue;
+    }
     files.push({ id: attachment.id, path, name: file.name, mimeType: file.mimeType });
     bytes += attachment.size;
     entries.push({ name: path, path: file.path, describe: () => transferFileLabel(owner, file.name) });
@@ -427,7 +432,7 @@ export const exportChannelMessages = Effect.fn("InstanceTransfer.exportChannelMe
   prefix: string,
   agentKeys: ReadonlyMap<string, string>,
   entries: HistoryEntry[],
-  sessionWarnings?: string[],
+  session?: SessionFiles,
 ): Effect.fn.Return<{ parts: string[]; files: ChannelFile[]; bytes: number }, ArchiveOperationError> {
   const messages = channels.store.messages(channelId).flatMap((entry): ChannelMessage[] => {
     if (entry.author.kind === "agent") {
@@ -435,7 +440,7 @@ export const exportChannelMessages = Effect.fn("InstanceTransfer.exportChannelMe
       if (!key) return [];
       entry = { ...entry, author: { ...entry.author, id: key } };
     }
-    return [{ ...entry, taskId: null, message: exportedMessage(entry.message, agentKeys, !!sessionWarnings) }];
+    return [{ ...entry, taskId: null, message: exportedMessage(entry.message, agentKeys, !!session) }];
   });
   const files: ChannelFile[] = [];
   const fileIds = new Set<string>();
@@ -448,7 +453,7 @@ export const exportChannelMessages = Effect.fn("InstanceTransfer.exportChannelMe
     files,
     fileIds,
     entries,
-    sessionWarnings,
+    session,
   );
   const parts: string[] = [];
   for (let start = 0; start < messages.length; start += PART_MESSAGES) {

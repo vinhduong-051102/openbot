@@ -895,6 +895,10 @@ import {
   SESSION_CONFIG_CAPABILITY,
   SESSION_CONFIG_ROUTE,
 } from "@openbot/contracts/team-protocol/session-sync-config-v1";
+import {
+  SESSION_FOLDERS_CAPABILITY,
+  SESSION_FOLDERS_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-folders-v1";
 import { SESSION_SYNC_CAPABILITY, SESSION_SYNC_ROUTE } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { USAGE_READING_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/usage-reading-markers-v1";
@@ -5876,6 +5880,26 @@ async function checkRoutes() {
       const blocked = await configure(token, { action: "status" });
       check(
         token === adaToken ? "Admins cannot read session settings" : "Members cannot read session settings",
+        errorIs(blocked, 403, sourceText("error.team.ownerRequired")),
+        summary(blocked),
+      );
+    }
+    const folders = (token: string, json: object, capabilities: string[] = [SESSION_FOLDERS_CAPABILITY]) =>
+      call("POST", SESSION_FOLDERS_ROUTE, { token, json, capabilities });
+    const sizes = await folders(owner.sessionToken, { action: "list" });
+    check(
+      "Owner can ask for the folders that sync",
+      sizes.status === 200 && Array.isArray(field(sizes.body, "folders")) && field(sizes.body, "limit") === 1024 ** 3,
+      summary(sizes),
+    );
+    const outside = await folders(owner.sessionToken, { action: "set", id: "shared/..", excluded: true });
+    check("A sync folder outside the workspace is refused", outside.status === 400, summary(outside));
+    const oldFolders = await folders(owner.sessionToken, { action: "list" }, [SESSION_SYNC_CAPABILITY]);
+    check("Sync folders need their own capability", oldFolders.status === 400, summary(oldFolders));
+    for (const token of [adaToken, bobToken]) {
+      const blocked = await folders(token, { action: "list" });
+      check(
+        token === adaToken ? "Admins cannot read the sync folders" : "Members cannot read the sync folders",
         errorIs(blocked, 403, sourceText("error.team.ownerRequired")),
         summary(blocked),
       );

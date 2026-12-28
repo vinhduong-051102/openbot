@@ -107,6 +107,10 @@
   box-shadow: 0 12px 32px var(--openbot-shadow-dialog);
 }
 
+.server-settings-error-toast.ui-alert[data-tone="danger"] {
+  background: linear-gradient(var(--openbot-danger-soft), var(--openbot-danger-soft)), var(--openbot-bg-surface-raised);
+}
+
 .server-settings-error-toast[data-with-save-bar] {
   bottom: calc(60px + var(--openbot-space-3));
 }

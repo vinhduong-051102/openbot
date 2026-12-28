@@ -93,6 +93,46 @@ async function checkEmbeddedPage(page: Page) {
   passed("an embedded chat page forwards each shortcut once when a key is held");
 }
 
+async function checkChatSearchPointer(page: Page, modifier: string) {
+  const chatSearch = page.getByRole("search", { name: "Search conversation" });
+  const field = chatSearch.getByRole("searchbox", { name: "Search messages" });
+  const launcher = page.getByRole("complementary", { name: "Side panel" });
+  const clickAndType = async (text: string) => {
+    await page.keyboard.press(`${modifier}+f`);
+    await field.waitFor();
+    await field.fill("");
+    await field.blur();
+    const box = await chatSearch.boundingBox();
+    assert.ok(box);
+    await page.mouse.click(box.x + 18, box.y + box.height / 2);
+    await page.keyboard.type(text);
+    assert.equal(await field.inputValue(), text, "A click on the chat search did not put the cursor in the field.");
+    await field.press("Escape");
+    await chatSearch.waitFor({ state: "detached" });
+  };
+  await clickAndType("launch");
+  await page.getByRole("button", { name: "Open side panel", exact: true }).click();
+  await launcher.getByRole("button", { name: "Open Files" }).waitFor();
+  await clickAndType("launch");
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send("Emulation.setDeviceMetricsOverride", {
+      width: 900,
+      height: 700,
+      deviceScaleFactor: 0,
+      mobile: false,
+    });
+    await page.waitForFunction(() => window.innerWidth === 900);
+    await clickAndType("launch");
+    await launcher.waitFor();
+  } finally {
+    await session.send("Emulation.clearDeviceMetricsOverride");
+    await session.detach();
+  }
+  await page.getByRole("button", { name: "Close side panel", exact: true }).click();
+  await launcher.waitFor({ state: "detached" });
+}
+
 async function checkDesktopNavigation(page: Page, mac: boolean) {
   const mod = mac ? "Meta" : "Control";
   const chief = page.getByRole("textbox", { name: "Message Chief", exact: true });
@@ -458,6 +498,8 @@ async function checkShortcuts(page: Page, client: "web" | "desktop") {
   await field.press("Escape");
   await chatSearch.waitFor({ state: "detached" });
   passed(`${client} moves between search results and focuses the message box without closing search`);
+  await checkChatSearchPointer(page, modifier);
+  passed(`${client} types in the chat search after a click on its icon, also with an open or overlaid side panel`);
 
   await page.keyboard.press(`${modifier}+Comma`);
   await page.getByRole("tab", { name: "Keyboard" }).waitFor();

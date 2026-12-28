@@ -95,6 +95,7 @@ import { withoutMcpAccountFragment } from "@openbot/contracts/mcp-accounts";
 import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
 import { INSTANCE_TRANSFER_CHUNKS_V1_LIMITS } from "@openbot/contracts/team-protocol/instance-transfer-chunks-v1";
 import { INSTANCE_TRANSFER_REMOTE_BYTES } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import type { SessionFolder } from "@openbot/contracts/team-protocol/session-sync-folders-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { copyManifestBytes, copyTail, ZIP_TAIL_BYTES, zipDirectory } from "@openbot/team-client/instance-transfer-copy";
@@ -171,6 +172,7 @@ import { parseAvatarImage } from "./ipc/avatar-inputs";
 import { parseHostIdentity } from "./ipc/server-inputs";
 import { OWNERSHIP_MARKER } from "./managed-skill-service";
 import type { SessionConnection } from "./session-connection";
+import { type SessionExportRules, SessionFiles } from "./session-files";
 import {
   mergeSessionSettings,
   type SessionSettingsBase,
@@ -423,21 +425,55 @@ export class InstanceTransferService {
   readonly exportSession = Effect.fn("InstanceTransfer.exportSession")(function* (
     this: InstanceTransferService,
     path: string,
+    rules: SessionExportRules = {},
   ) {
+    const prepared = yield* this.prepareExport(this.#sessionInput(), ARCHIVE, undefined, { session: rules });
+    const result = yield* prepared.write(path);
+    return { ...result, leftOut: prepared.leftOut, labels: prepared.labels, folder: dirname(this.options.sharedRoot) };
+  }).bind(this);
+
+  #sessionInput(): ExportInstanceInput {
+    return {
+      agentIds: this.sessionSummary().agentIds,
+      includeHistory: true,
+      includeChannelMessages: true,
+      includeFiles: true,
+      includeSettings: true,
+      includeServerPreferences: true,
+    };
+  }
+
+  readonly sessionFolders = Effect.fn("InstanceTransfer.sessionFolders")(function* (
+    this: InstanceTransferService,
+    excluded: ReadonlySet<string>,
+  ) {
+    const folders: SessionFolder[] = [];
+    const group = (prefix: string, owner: string, files: readonly FileEntry[]) => {
+      const sizes = new Map<string, { bytes: number; files: number }>();
+      for (const file of files) {
+        const end = file.name.indexOf("/");
+        if (end <= 0) continue;
+        const name = file.name.slice(0, end);
+        const size = sizes.get(name) ?? { bytes: 0, files: 0 };
+        sizes.set(name, { bytes: size.bytes + file.size, files: size.files + 1 });
+      }
+      for (const [name, size] of sizes) {
+        const id = `${prefix}${name}`;
+        folders.push({ id, owner, name, ...size, excluded: excluded.has(id) });
+      }
+    };
+    const { sharedRoot } = this.options;
+    const sharedName = basename(sharedRoot);
+    group("shared/", sharedName, yield* walk(sharedRoot, fileLabel(sharedName, sharedRoot), isSharedData));
+    for (const agent of withoutWorkflowBuilder(this.options.agents.listAgents()))
+      group(`agents/${agent.id}/`, agent.name, (yield* workspaceFiles(agent.workspacePath, agent.name)).files);
     const prepared = yield* this.prepareExport(
-      {
-        agentIds: this.sessionSummary().agentIds,
-        includeHistory: true,
-        includeChannelMessages: true,
-        includeFiles: true,
-        includeSettings: true,
-        includeServerPreferences: true,
-      },
-      ARCHIVE,
+      this.#sessionInput(),
+      { ...ARCHIVE, files: Number.POSITIVE_INFINITY, bytes: undefined },
       undefined,
-      { session: true },
+      { session: { excluded } },
     );
-    return yield* prepared.write(path);
+    return { folders: folders.sort((a, b) => b.bytes - a.bytes || a.id.localeCompare(b.id)), bytes: prepared.bytes };
   }).bind(this);
 
   readonly sessionPreview = Effect.fn("InstanceTransfer.sessionPreview")(function* (
@@ -540,6 +576,7 @@ export class InstanceTransferService {
         ),
         ownIdentity: this.#keepsIdentity(staged?.manifest.serverIdentity),
       },
+      placeAt: (offset: number) => entries.findLast((entry) => entry.localHeaderOffset <= offset)?.name ?? null,
       hasShared: !!(staged?.manifest.shared || staged?.manifest.sharedSkills.length),
       channels: staged?.manifest.channels.length,
       profiles: extra.profiles.profiles.length,
@@ -639,7 +676,7 @@ export class InstanceTransferService {
     input: ExportInstanceInput,
     limits: ArchiveLimits = ARCHIVE,
     exporter?: string,
-    options: { sharedSkills?: boolean; session?: boolean } = {},
+    options: { sharedSkills?: boolean; session?: SessionExportRules } = {},
   ): Effect.fn.Return<PreparedExport, ArchiveOperationError> {
     const all = withoutWorkflowBuilder(this.options.agents.listAgents());
     const selected = input.agentIds.map((id) => all.find((agent) => agent.id === id));
@@ -649,6 +686,8 @@ export class InstanceTransferService {
 
     const entries: ZipEntry[] = [];
     const warnings: string[] = [];
+    const filter = new SessionFiles(options.session ?? null);
+    const session = options.session ? filter : undefined;
     const keys = new Map<string, string>();
     const manifestAgents: TransferAgent[] = [];
     let bytes = 0;
@@ -682,8 +721,11 @@ export class InstanceTransferService {
         );
       for (const skill of folders.slice(0, INPUT_LIMITS.agentSkills)) {
         const folder = `${prefix}skills/${skill.slug}`;
+        const label = `${MANAGED_SKILL_FOLDERS[0]}/${skill.slug}`;
+        const kept = yield* keptFiles(filter, folder, agent.name, skill.files, `${label}/`);
+        if (!kept.some((file) => file.name === "SKILL.md")) continue;
         skills.push(folder);
-        for (const file of skill.files) {
+        for (const file of kept) {
           bytes += file.size;
           entries.push({ name: `${folder}/${file.name}`, describe: file.describe, path: file.path });
         }
@@ -700,11 +742,17 @@ export class InstanceTransferService {
 
       let files: string | null = null;
       if (input.includeFiles) {
-        const workspace = yield* workspaceFiles(agent.workspacePath, agent.name);
+        const workspace = yield* workspaceFiles(
+          agent.workspacePath,
+          agent.name,
+          (name) => filter.excludes(`agents/${agent.id}/${name}`, agent.name, name),
+          (name) => filter.leaveRefused(agent.name, name),
+        );
         if (workspace.leftOut) foldersLeftOut = true;
-        if (workspace.files.length > 0) {
+        const kept = yield* keptFiles(filter, `${prefix}workspace`, agent.name, workspace.files);
+        if (kept.length > 0) {
           files = `${prefix}workspace`;
-          for (const file of workspace.files) {
+          for (const file of kept) {
             bytes += file.size;
             entries.push({
               name: `${files}/${file.name}`,
@@ -716,7 +764,7 @@ export class InstanceTransferService {
         }
       }
 
-      const routineModels = this.#routineModels(agent.id, options.session);
+      const routineModels = this.#routineModels(agent.id, !!options.session);
       const routines = this.options.agents.listRoutines(agent.id).map((routine) => ({
         ...transferRoutine(routine),
         ...modelOf(routineModels, routine.id),
@@ -749,7 +797,7 @@ export class InstanceTransferService {
           prefix,
           keys,
           entries,
-          options.session ? warnings : undefined,
+          session,
         );
         history = exported.index;
         bytes += exported.bytes;
@@ -819,7 +867,7 @@ export class InstanceTransferService {
         prefix,
         keys,
         entries,
-        options.session ? warnings : undefined,
+        session,
       );
       bytes += exported.bytes;
       return {
@@ -906,7 +954,14 @@ export class InstanceTransferService {
     let shared: typeof SHARED_FOLDER | null = null;
     if (input.includeFiles) {
       const sharedRoot = this.options.sharedRoot;
-      const sharedFiles = yield* walk(sharedRoot, fileLabel(basename(sharedRoot), sharedRoot), isSharedData);
+      const sharedName = basename(sharedRoot);
+      const found = yield* walk(
+        sharedRoot,
+        fileLabel(sharedName, sharedRoot),
+        (name) => isSharedData(name) || filter.excludes(`shared/${name}`, sharedName, name),
+        (name) => filter.leaveRefused(sharedName, name),
+      );
+      const sharedFiles = yield* keptFiles(filter, SHARED_FOLDER, sharedName, found);
       if (sharedFiles.length > 0) shared = SHARED_FOLDER;
       for (const file of sharedFiles) {
         bytes += file.size;
@@ -924,6 +979,7 @@ export class InstanceTransferService {
             agents.map((agent) => agent.id),
             entries,
             warnings,
+            filter,
           )
         : { skills: [], bytes: 0 };
     bytes += sharedSkills.bytes;
@@ -931,6 +987,7 @@ export class InstanceTransferService {
     bytes += serverIdentity.bytes ?? 0;
     if (entries.length + 1 > limits.files || bytes > (limits.bytes?.limit ?? Number.POSITIVE_INFINITY))
       return yield* archiveFailure(new Error(limits.expandedTooLarge));
+    yield* archiveSync(() => filter.checkLimit(bytes));
 
     const manifest: TransferManifestFile = {
       format: INSTANCE_TRANSFER_FORMAT,
@@ -965,10 +1022,13 @@ export class InstanceTransferService {
     }
     const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
     entries.unshift({ name: INSTANCE_TRANSFER_MANIFEST, read: () => Promise.resolve(manifestBytes) });
-    const session = options.session ? sessionEntries(entries, warnings) : null;
+    const safe = options.session ? sessionEntries(entries, warnings) : null;
     return {
+      bytes,
+      leftOut: filter.leftOut,
+      labels: filter.labels,
       write: (path: string) =>
-        writeZipEffect(path, session?.entries ?? entries, limits, options.session).pipe(
+        writeZipEffect(path, safe?.entries ?? entries, limits, !!options.session).pipe(
           Effect.tap((gone) =>
             options.session && gone > 0
               ? archiveFailure(new Error(sourceText("error.import.transferFilesGone", { number: gone })))
@@ -978,7 +1038,8 @@ export class InstanceTransferService {
             saved: true,
             fileName: basename(path),
             warnings: [
-              ...(session?.maskWarnings() ?? []),
+              ...(safe?.maskWarnings() ?? []),
+              ...filter.warnings(),
               ...warnings,
               ...(gone > 0 ? [sourceText("error.import.transferFilesGone", { number: gone })] : []),
             ],
@@ -1171,6 +1232,7 @@ export class InstanceTransferService {
     agentIds: readonly string[],
     entries: ZipEntry[],
     warnings: string[],
+    filter: SessionFiles,
   ): Effect.fn.Return<{ skills: NonNullable<TransferManifestFile["sharedSkills"]>; bytes: number }> {
     const port = this.options.sharedSkills;
     if (!port) return { skills: [], bytes: 0 };
@@ -1196,8 +1258,15 @@ export class InstanceTransferService {
             warnings.push(sourceText("error.import.transferSharedSkillsSkipped"));
             continue;
           }
-          shared.push({ slug: skill.slug, name: skill.name, path, files: names });
+          const kept: string[] = [];
           for (const name of names) {
+            const data = files[name] ?? new Uint8Array();
+            const entry = { entry: `${path}/${name}`, owner: skill.name, name, data, size: data.byteLength };
+            if (yield* archiveCall(() => filter.keep(entry))) kept.push(name);
+          }
+          if (!kept.includes("SKILL.md")) continue;
+          shared.push({ slug: skill.slug, name: skill.name, path, files: kept });
+          for (const name of kept) {
             const bytes = files[name] ?? new Uint8Array();
             size += bytes.byteLength;
             entries.push({ name: `${path}/${name}`, read: () => Promise.resolve(bytes) });
@@ -2486,15 +2555,34 @@ export class InstanceTransferService {
 const workspaceFiles = Effect.fn("InstanceTransfer.workspaceFiles")(function* (
   root: string,
   owner: string,
+  excluded?: (name: string) => boolean,
+  refused?: (name: string) => void,
 ): Effect.fn.Return<{ files: FileEntry[]; leftOut: boolean }, ArchiveOperationError> {
   let leftOut = false;
-  const files = yield* walk(root, fileLabel(owner, root), (name, path, directory) => {
-    if (isWorkspaceSkipped(name)) return true;
+  const skip = (name: string, path: string, directory: boolean) => {
+    if (isWorkspaceSkipped(name) || excluded?.(name)) return true;
     if (!directory || !isRebuildableFolder(name.slice(name.lastIndexOf("/") + 1).toLowerCase(), path)) return false;
     leftOut = true;
     return true;
-  });
+  };
+  const files = yield* walk(root, fileLabel(owner, root), skip, refused);
   return { files, leftOut };
+});
+
+const keptFiles = Effect.fn("InstanceTransfer.keptFiles")(function* (
+  filter: SessionFiles,
+  folder: string,
+  owner: string,
+  files: readonly FileEntry[],
+  labelPrefix = "",
+): Effect.fn.Return<FileEntry[], ArchiveOperationError> {
+  const kept: FileEntry[] = [];
+  for (const file of files) {
+    const { path, size } = file;
+    const entry = { entry: `${folder}/${file.name}`, owner, name: `${labelPrefix}${file.name}`, path, size };
+    if (yield* archiveCall(() => filter.keep(entry))) kept.push(file);
+  }
+  return kept;
 });
 
 function fileLabel(owner: string, base: string): (path: string) => string {
@@ -2520,6 +2608,7 @@ const walk = Effect.fn("InstanceTransfer.walk")(function* (
   root: string,
   label: (path: string) => string,
   skip: (name: string, path: string, directory: boolean) => boolean = () => false,
+  refused: (name: string) => void = () => undefined,
 ): Effect.fn.Return<FileEntry[], ArchiveOperationError> {
   const files: FileEntry[] = [];
   const pending = [root];
@@ -2533,7 +2622,11 @@ const walk = Effect.fn("InstanceTransfer.walk")(function* (
     for (const entry of listed.success) {
       const path = join(directory, entry.name);
       const name = relative(root, path).split(sep).join("/");
-      if (skip(name, path, entry.isDirectory()) || isUnsafeArchivePath(name)) continue;
+      if (skip(name, path, entry.isDirectory())) continue;
+      if (isUnsafeArchivePath(name)) {
+        refused(name);
+        continue;
+      }
       if (entry.isDirectory()) pending.push(path);
       else if (entry.isFile()) {
         const info = yield* Effect.result(archiveCall(() => lstat(path)));
@@ -2777,6 +2870,9 @@ function transferRoutines(agent: TransferAgent): TransferAgent["routines"] {
 }
 
 export interface PreparedExport {
+  bytes: number;
+  leftOut: string[];
+  labels: ReadonlyMap<string, string>;
   write(path: string): Effect.Effect<InstanceExportResult, ArchiveOperationError>;
 }
 

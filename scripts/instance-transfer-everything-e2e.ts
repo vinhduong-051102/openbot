@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { NO_GOOGLE_APP_CALLS } from "@openbot/contracts/google-apps-usage";
 import {
   AGENT_PROVIDERS,
@@ -1456,6 +1456,7 @@ async function checkSessionSettings() {
         ? {
             sessionSummary: () => host.transfer.sessionSummary(),
             exportSession: host.transfer.exportSession,
+            sessionFolders: host.transfer.sessionFolders,
             sessionPreview: host.transfer.sessionPreview,
             discard: host.transfer.discard,
             apply: (...args) =>
@@ -2110,6 +2111,270 @@ async function checkSessionConnection() {
   await runCauseEffect(host.agents.stop());
 }
 
+async function checkSessionFiles() {
+  const { truncate } = await import("node:fs/promises");
+  const { strFromU8, strToU8, unzipSync, zipSync } = await import("fflate");
+  const fake = sessionGitHubFixture();
+  const hosts: Host[] = [];
+  const syncs: InstanceType<typeof SessionSync>[] = [];
+  const open = async (name: string, state: string) => {
+    const host = profile(`files-${name}`);
+    await runCauseEffect(host.agents.initialize());
+    hosts.push(host);
+    const path = join(root, `files-state-${state}`);
+    mkdirSync(path, { recursive: true });
+    const sync = new SessionSync({
+      root: path,
+      state: await sessionBoot(path),
+      transfer: host.transfer,
+      connect: fake.connect,
+      busy: () => false,
+      pause: (value) => host.agents.pauseSessionSchedules(value),
+    });
+    syncs.push(sync);
+    return { host, sync, path };
+  };
+  const put = async (base: string, name: string, text: string | Buffer) => {
+    mkdirSync(dirname(join(base, name)), { recursive: true });
+    await writeFile(join(base, name), text);
+  };
+  const saved = async () => {
+    const reader = await fake.connect();
+    const version = (await reader.head()).versions[0];
+    assert.ok(version);
+    const path = join(root, `files-${randomUUID()}.zip`);
+    await reader.download(version, path);
+    return unzipSync(await readFile(path));
+  };
+  const FAKE_SECRET = "password: string-example";
+  const sorted = (names: Iterable<string>) => [...names].sort().join("|");
+
+  const a = await open("a", "a");
+  const shared = a.host.store.sharedRoot;
+  const writer = await runCauseEffect(
+    a.host.agents.createAgentProfile({ name: "Files", avatarSeed: "tester", avatarHue: null, description: "Test." }),
+  );
+  await runCauseEffect(
+    a.host.library.createFromBundle(
+      zipSync({
+        "SKILL.md": strToU8("---\nname: File notes\ndescription: Take notes.\n---\n\nCheck the source.\n"),
+        "client.md": strToU8(FAKE_SECRET),
+        "plain.md": strToU8("Plain"),
+      }),
+    ),
+  );
+  await put(shared, "plain.txt", "Plain fixture");
+  await put(shared, "vault_sample/client.txt", FAKE_SECRET);
+  await put(shared, "vault_sample/readme.txt", "Plain readme");
+  await put(shared, "packed.zip", "Not a real archive");
+  await put(
+    shared,
+    "vault_sample/late.txt",
+    Buffer.concat([Buffer.alloc(1024 ** 2 - 5, 32), Buffer.from(FAKE_SECRET)]),
+  );
+  await put(shared, "recordings/tape.dat", Buffer.alloc(300_000, 7));
+  await put(writer.workspacePath, "code/open.ts", "function open(password: string) {}");
+  await put(writer.workspacePath, "code/plain.ts", "export {};");
+  await put(writer.workspacePath, ".env", "PASSWORD=fake-test-only");
+  const files = [join(root, "attached-secret.txt"), join(root, "attached-plain.txt")];
+  await writeFile(files[0] ?? "", FAKE_SECRET);
+  await writeFile(files[1] ?? "", "Plain attachment");
+  const drafts = await runCauseEffect(a.host.mailbox.prepareAttachments(files));
+  await runCauseEffect(
+    a.host.agents.sendMessage({
+      agentId: writer.id,
+      text: HISTORY_MARK,
+      attachmentDraftIds: drafts.map((draft) => draft.id),
+    }),
+  );
+  await idle(a.host.agents, writer.id);
+
+  const first = await a.sync.request({ action: "start" });
+  const leftOut = (warnings: readonly string[]) =>
+    warnings.filter((w) => w.startsWith("Left on the computer")).map((w) => w.slice(w.lastIndexOf(": ") + 2));
+  pass("a session with suspicious files is saved", !first.error && first.phase === "active", JSON.stringify(first));
+  const sharedName = basename(shared);
+  const expected = [
+    `${sharedName} / vault_sample / client.txt`,
+    `${sharedName} / vault_sample / late.txt`,
+    "Files / code / open.ts",
+    "Files / .env",
+    "Files / attached-secret.txt",
+    "File notes / client.md",
+  ];
+  pass(
+    "the app names each file that stays on this computer",
+    sorted(leftOut(first.warnings)) === sorted(expected) &&
+      first.warnings.some((w) => w.endsWith(`cannot hold compressed files: ${sharedName} / packed.zip`)),
+    JSON.stringify(first.warnings),
+  );
+  const archive = await saved();
+  const names = Object.keys(archive);
+  pass(
+    "the other files are in the backup",
+    ["shared/plain.txt", "shared/vault_sample/readme.txt", "shared/recordings/tape.dat"].every((n) =>
+      names.includes(n),
+    ) &&
+      names.some((n) => n.endsWith("/workspace/code/plain.ts")) &&
+      names.some((n) => n.startsWith("library/") && n.endsWith("/plain.md")) &&
+      Object.values(archive).some((data) => Buffer.from(data).equals(Buffer.from("Plain attachment"))),
+    names.join(", "),
+  );
+  pass(
+    "no suspicious content is in the backup",
+    !Object.values(archive).some((data) => /string-example|password: string|fake-test-only/.test(strFromU8(data))),
+  );
+
+  const list = await a.sync.folders({ action: "list" });
+  const recordings = list.folders.find((folder) => folder.id === "shared/recordings");
+  pass(
+    "folders and the estimated size are listed",
+    list.error === null &&
+      recordings?.bytes === 300_000 &&
+      recordings.files === 1 &&
+      list.folders[0]?.id !== "shared/recordings" &&
+      list.folders.some((folder) => folder.id === `agents/${writer.id}/code` && folder.owner === "Files") &&
+      list.limit === 1024 ** 3 &&
+      list.bytes > 300_000,
+    JSON.stringify(list),
+  );
+  const chosen = await a.sync.folders({ action: "set", id: "shared/recordings", excluded: true });
+  pass(
+    "an excluded folder leaves the estimate",
+    chosen.bytes <= list.bytes - 300_000 &&
+      chosen.folders.find((folder) => folder.id === "shared/recordings")?.excluded === true,
+    JSON.stringify(chosen),
+  );
+  const without = await a.sync.request({ action: "save" });
+  pass(
+    "an excluded folder is not in the backup and is named",
+    !without.error &&
+      !Object.keys(await saved()).some((name) => name.includes("recordings")) &&
+      without.warnings.some((w) => /by your choice/.test(w) && w.endsWith(`${sharedName} / recordings`)) &&
+      (await readFile(join(shared, "recordings", "tape.dat"))).length === 300_000,
+    JSON.stringify(without),
+  );
+
+  const big = join(shared, "huge", "big.bin");
+  await put(shared, "huge/big.bin", "");
+  await truncate(big, 1100 * 1024 ** 2);
+  const estimate = await a.sync.folders({ action: "list" });
+  const stable = fake.current();
+  const over = await a.sync.request({ action: "save" });
+  pass(
+    "a session over 1 GiB names its largest folder and keeps the last backup",
+    estimate.bytes > estimate.limit &&
+      over.error === "limit" &&
+      /is 1\.1 GB and the limit is 1\.0 GB/.test(over.warnings[0] ?? "") &&
+      (over.warnings[0] ?? "").includes(`Largest: ${sharedName} / huge (1.1 GB)`) &&
+      fake.current() === stable,
+    JSON.stringify(over),
+  );
+  await a.sync.folders({ action: "set", id: "shared/huge", excluded: true });
+  const under = await a.sync.request({ action: "save" });
+  pass("the save works again without the large folder", !under.error, JSON.stringify(under));
+  await rm(big);
+
+  const list1 = join(a.path, "session-sync-folders.json");
+  const goodList = await readFile(list1);
+  await writeFile(list1, "{");
+  const damagedList = await a.sync.request({ action: "save" });
+  const damagedFolders = await a.sync.folders({ action: "list" });
+  pass(
+    "a damaged folder list stops the save and names the list",
+    damagedList.error === "local" &&
+      (damagedList.warnings[0] ?? "").includes("session-sync-folders.json") &&
+      (damagedFolders.error ?? "").includes("session-sync-folders.json"),
+    JSON.stringify(damagedList),
+  );
+  await writeFile(list1, goodList);
+  const released = await a.sync.request({ action: "handoff" });
+  const id = released.versions[0]?.id ?? "";
+  pass("the handoff works with files left out", !released.error && !!id, JSON.stringify(released));
+
+  const b = await open("b", "b");
+  const other = b.host.store.sharedRoot;
+  await put(other, "vault_sample/client.txt", `${FAKE_SECRET} on B`);
+  await put(other, "recordings/tape.dat", "B recording");
+  await b.sync.folders({ action: "set", id: "shared/recordings", excluded: true });
+  const seen = await b.sync.request({ action: "preview", id });
+  pass(
+    "the second computer is occupied by its left files and shows the names from the first",
+    !seen.error && seen.occupied && leftOut(seen.warnings).includes(expected[0] ?? ""),
+    JSON.stringify(seen),
+  );
+  const refused = await b.sync.request({ action: "restore", id });
+  pass("a restore over left files is refused", refused.error === "changed" || refused.error === "busy");
+  await b.sync.request({ action: "preview", id });
+  const fresh = await b.sync.request({ action: "fresh" });
+  pass(
+    "a new workspace says where the left files stay",
+    fresh.phase === "restart" && fresh.warnings.some((w) => w.endsWith(dirname(other))),
+    JSON.stringify(fresh),
+  );
+  const next = await open("b-new", "b");
+  await next.sync.request({ action: "preview", id });
+  const restored = await next.sync.request({ action: "restore", id });
+  const accepted = await next.sync.request({ action: "accept" });
+  const target = next.host.store.sharedRoot;
+  pass(
+    "the second computer restores and takes over",
+    restored.phase === "review" && accepted.phase === "active" && !accepted.error,
+    JSON.stringify([restored, accepted]),
+  );
+  pass(
+    "the restore writes the synced files only",
+    (await readFile(join(target, "vault_sample", "readme.txt"), "utf8")) === "Plain readme" &&
+      !existsSync(join(target, "vault_sample", "client.txt")) &&
+      !existsSync(join(target, "recordings")),
+  );
+  pass(
+    "the left files on both computers are unchanged",
+    (await readFile(join(other, "vault_sample", "client.txt"), "utf8")) === `${FAKE_SECRET} on B` &&
+      (await readFile(join(other, "recordings", "tape.dat"), "utf8")) === "B recording" &&
+      (await readFile(join(shared, "vault_sample", "client.txt"), "utf8")) === FAKE_SECRET &&
+      existsSync(join(writer.workspacePath, ".env")),
+  );
+  await put(target, "recordings/new.dat", "Recorded on B");
+  const nextSave = await next.sync.request({ action: "save" });
+  pass(
+    "a new workspace starts without the folder choices of the old one",
+    !nextSave.error && Object.keys(await saved()).includes("shared/recordings/new.dat"),
+    JSON.stringify(nextSave),
+  );
+  for (const sync of syncs) await sync.stop();
+
+  const lateState = join(root, "files-state-late");
+  mkdirSync(lateState, { recursive: true });
+  const lateFake = sessionGitHubFixture();
+  const lateSync = new SessionSync({
+    root: lateState,
+    state: await sessionBoot(lateState),
+    transfer: {
+      sessionSummary: () => a.host.transfer.sessionSummary(),
+      exportSession: (file, rules) => a.host.transfer.exportSession(file, { ...rules, secretAt: () => -1 }),
+      sessionFolders: a.host.transfer.sessionFolders,
+      sessionPreview: a.host.transfer.sessionPreview,
+      discard: a.host.transfer.discard,
+      apply: a.host.transfer.apply,
+    },
+    connect: lateFake.connect,
+    busy: () => false,
+    pause: () => undefined,
+  });
+  const late = await lateSync.request({ action: "start" });
+  pass(
+    "a suspicious file that the first check missed stops the upload and is named",
+    late.error === "incomplete" &&
+      !lateFake.current() &&
+      late.warnings.length > 0 &&
+      expected.some((name) => (late.warnings[0] ?? "").endsWith(name)),
+    JSON.stringify(late),
+  );
+  await lateSync.stop();
+  for (const host of hosts) await runCauseEffect(host.agents.stop());
+}
+
 async function checkSessionSync() {
   const { RoutineTimer } = await import("../src/backend/routine-timer");
   const fake = sessionGitHubFixture();
@@ -2144,6 +2409,7 @@ async function checkSessionSync() {
         ? {
             sessionSummary: () => host.transfer.sessionSummary(),
             exportSession: host.transfer.exportSession,
+            sessionFolders: host.transfer.sessionFolders,
             sessionPreview: host.transfer.sessionPreview,
             discard: host.transfer.discard,
             apply: (...args) =>
@@ -2664,11 +2930,15 @@ async function checkSessionSync() {
 try {
   await writeFile(fakeCodexScript, FAKE_CODEX, { mode: 0o755 });
   if (process.platform === "win32") await writeFile(fakeCodex, `@node "%~dp0codex" %*\r\n`);
-  await checkSessionParts();
-  await checkSessionSync();
-  await checkSessionSettings();
-  await checkSessionConnection();
-  if (!process.argv.includes("--session-only")) await checkEverything();
+  if (process.argv.includes("--session-files-only")) await checkSessionFiles();
+  else {
+    await checkSessionParts();
+    await checkSessionFiles();
+    await checkSessionSync();
+    await checkSessionSettings();
+    await checkSessionConnection();
+    if (!process.argv.includes("--session-only")) await checkEverything();
+  }
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

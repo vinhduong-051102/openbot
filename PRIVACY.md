@@ -1682,7 +1682,10 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   or the ID and name of the connected GitHub account. OpenBot does not return the token or the key to
   the app window, and an instance transfer does not copy the file. The session copies go to the
   private GitHub repository that the owner chose, encrypted with the recovery key. The connection
-  check sends one small encrypted test value to that repository and changes no branch. A
+  check sends one small encrypted test value to that repository and changes no branch. Files that
+  match a password, token or private key pattern stay on the computer, as do the folders that the
+  owner turns off. The encrypted session copy lists the names of these files and folders. The folder
+  choices are kept in `session-sync-folders.json` in the same folder, in plain text. A
   `session-sync.json` file from an earlier version holds the token and the key in plain text until
   the owner removes it.
 - The Link payment account (Server settings › Vault › Cards) is kept in

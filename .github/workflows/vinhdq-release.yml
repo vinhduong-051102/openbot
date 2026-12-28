@@ -120,7 +120,29 @@ jobs:
         run: |
           set -euo pipefail
           ls -l out
-          notes="OpenBot 0.96.6 adds GitHub-backed session sync settings for server owners. Direct UI/flow checks were not completed for navigation, saving and reopening settings, signing in again, two-machine sync, or access permissions. Linux behavior was not directly verified before release; the Linux package is built by this workflow."
+          notes=$(cat <<'NOTES'
+          **Có gì mới trong OpenBot 0.96.7**
+
+          - **Đồng bộ phiên qua GitHub:**
+            - Tệp nghi chứa mật khẩu hoặc khóa được giữ lại trên máy và nêu tên, các tệp khác vẫn đồng bộ.
+            - Xem được dung lượng ước tính của từng thư mục và chọn thư mục không đồng bộ.
+            - Khi lỗi, thông báo nêu rõ tệp gây lỗi hoặc các thư mục lớn nhất.
+            - Mỗi lần đồng bộ tối đa 1 GiB.
+          - **Ô tìm kiếm trong chat:** gõ được bình thường khi khung bên đang mở, không còn bị che.
+          - **Khung báo lỗi đỏ trong cài đặt máy chủ:** nền đặc, không còn lộ chữ phía sau.
+
+          **Cần biết trước khi bật đồng bộ**
+
+          - Bộ lọc bí mật không nhận ra mật khẩu ghi sau `mật khẩu:` hoặc `passwd=`, và không đọc được tệp UTF-16. Hãy tắt đồng bộ các thư mục có chứa mật khẩu.
+
+          **Chưa kiểm thử**
+
+          - Đồng bộ với GitHub thật và giữa hai máy thật (mới thử bằng dữ liệu giả và GitHub giả lập).
+          - Chạy trên Linux và macOS. Bản này chỉ có gói Windows và Linux.
+
+          Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway).
+          NOTES
+          )
           # Chạy lại được: Release đã có (lần trước lỗi giữa chừng) thì chỉ tải file lên đè.
           for i in 1 2 3; do
             if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

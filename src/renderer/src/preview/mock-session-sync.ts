@@ -5,6 +5,11 @@ import type {
   SessionConfigStatus,
   SessionConfigTarget,
 } from "@openbot/contracts/team-protocol/session-sync-config-v1";
+import type {
+  SessionFolder,
+  SessionFoldersRequest,
+  SessionFoldersResult,
+} from "@openbot/contracts/team-protocol/session-sync-folders-v1";
 import type { SessionRequest, SessionStatus } from "@openbot/contracts/team-protocol/session-sync-v1";
 
 const REPOSITORIES = [
@@ -15,7 +20,14 @@ const REPOSITORIES = [
 ];
 const BACKUP_REPOSITORIES = ["octocat/private-notes", "acme-team/office-backup"];
 
+const MEBIBYTE = 1024 ** 2;
+const FOLDERS: SessionFolder[] = [
+  { id: "shared/recordings", owner: "Shared", name: "recordings", bytes: 940 * MEBIBYTE, files: 38, excluded: false },
+  { id: "agents/agent-1/reports", owner: "Chief", name: "reports", bytes: 210 * MEBIBYTE, files: 64, excluded: false },
+];
+
 export interface MockSessionSyncOptions {
+  folders?: SessionFolder[];
   config?: Partial<SessionConfigStatus>;
   session?: Partial<SessionStatus>;
 }
@@ -101,6 +113,14 @@ export function createMockSessionSync(options: MockSessionSyncOptions = {}) {
     };
   }
 
+  let folders = options.folders ?? FOLDERS;
+  async function sessionFolders(input: SessionFoldersRequest): Promise<SessionFoldersResult> {
+    if (input.action === "set")
+      folders = folders.map((folder) => (folder.id === input.id ? { ...folder, excluded: input.excluded } : folder));
+    const bytes = folders.reduce((total, folder) => total + (folder.excluded ? 0 : folder.bytes), 4 * MEBIBYTE);
+    return { folders: structuredClone(folders), moreFolders: 0, bytes, limit: 1024 * MEBIBYTE, error: null };
+  }
+
   return {
     session: async (input: SessionRequest): Promise<SessionStatus> => {
       if (input.action === "start") {
@@ -110,5 +130,6 @@ export function createMockSessionSync(options: MockSessionSyncOptions = {}) {
       return { ...session };
     },
     sessionConfig,
+    sessionFolders,
   };
 }

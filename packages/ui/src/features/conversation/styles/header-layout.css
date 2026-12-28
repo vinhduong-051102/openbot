@@ -99,6 +99,15 @@
   color: var(--openbot-text-muted);
 }
 
+.chat-search-field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  cursor: text;
+}
+
 .chat-search-icon {
   width: var(--openbot-icon-md);
   height: var(--openbot-icon-md);
@@ -122,6 +131,11 @@
   border: 0;
   box-shadow: none;
   outline: 0;
+}
+
+.chat-search-input::placeholder {
+  color: var(--openbot-text-muted);
+  text-overflow: ellipsis;
 }
 
 .chat-search-input::-webkit-search-cancel-button {

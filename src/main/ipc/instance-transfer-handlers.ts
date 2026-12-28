@@ -39,6 +39,12 @@ import {
   SESSION_CONFIG_ROUTE,
 } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import {
+  decodeSessionFoldersResult,
+  parseSessionFoldersRequest,
+  SESSION_FOLDERS_CAPABILITY,
+  SESSION_FOLDERS_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-folders-v1";
+import {
   decodeSessionStatus,
   parseSessionRequest,
   SESSION_SYNC_CAPABILITY,
@@ -363,6 +369,23 @@ export function instanceTransferIpcHandlers({
             throw new Error(sourceText("error.team.instanceTransferUnsupported"));
           return runCauseEffect(
             remoteServers.request(serverId, SESSION_CONFIG_ROUTE, decodeSessionConfigResult, {
+              method: "POST",
+              body: input,
+              timeoutMs: SESSION_CONFIG_TIMEOUT_MS,
+            }),
+          );
+        },
+      }),
+      sessionFolders: scopedHandler(parseSessionFoldersRequest, {
+        local: (input) => {
+          if (!instanceTransfer.sessionSync) throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return instanceTransfer.sessionSync.folders(input);
+        },
+        remote: (input, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, SESSION_FOLDERS_CAPABILITY))
+            throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return runCauseEffect(
+            remoteServers.request(serverId, SESSION_FOLDERS_ROUTE, decodeSessionFoldersResult, {
               method: "POST",
               body: input,
               timeoutMs: SESSION_CONFIG_TIMEOUT_MS,

@@ -85,6 +85,7 @@ function SessionStage(props: MockSessionSyncOptions & { olderHost?: boolean }) {
           onSignIn: fn(),
           session: true,
           sessionConfig: !props.olderHost,
+          sessionFolders: !props.olderHost,
           calls,
         },
         initialSection: "transfer",

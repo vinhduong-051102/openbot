@@ -2386,6 +2386,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
           session: workspace.state.host?.role === "owner" && workspace.state.capabilities.includes("session-sync-v1"),
           sessionConfig:
             workspace.state.host?.role === "owner" && workspace.state.capabilities.includes("session-sync-config-v1"),
+          sessionFolders:
+            workspace.state.host?.role === "owner" && workspace.state.capabilities.includes("session-sync-folders-v1"),
           history: instanceTransferFullCopy(),
           fullCopy: instanceTransferFullCopy(),
         }

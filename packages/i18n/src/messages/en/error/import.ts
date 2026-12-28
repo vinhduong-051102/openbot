@@ -5,6 +5,21 @@ export const messages = defineMessages("error.import", {
   "error.import.sessionEffort":
     "{name}: this server does not offer the reasoning effort {effort}, so the default is used.",
   "error.import.sessionExcluded": "Private files excluded: {count}",
+  "error.import.sessionFileLeftOut":
+    "Left on the computer that saved this session, because it may hold a password or key: {name}",
+  "error.import.sessionFileRefused": "Not synced, because a session cannot hold compressed files: {name}",
+  "error.import.sessionFolderLeftOut": "Not synced, by your choice on the computer that saved this session: {name}",
+  "error.import.sessionMoreLeftOut": "More items left on the computer that saved this session: {count}",
+  "error.import.sessionFilesStay":
+    "Some files were not in the synced data. OpenBot did not change them. They are still on this computer in {path}",
+  "error.import.sessionFileMissing":
+    "Cannot find the attached file {name}. Remove it from the chat or restore the file.",
+  "error.import.sessionSecretFound": "This item may hold a password or key, so nothing was sent: {name}",
+  "error.import.sessionOverLimit":
+    "The session is {size} and the limit is {limit}. Turn off sync for a large folder. Largest: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Cannot read the list of folders that do not sync, so nothing was sent. Repair or delete {name} in the OpenBot data folder.",
+  "error.import.sessionFoldersFailed": "Cannot read the folders of this session. Try again.",
   "error.import.sessionMasked":
     "Items with hidden text in this backup: {count}. OpenBot replaced text that looks like a password or key with [redacted]. The backup does not have the original text, so keep the original workspace if you need it.",
   "error.import.sessionMaskedBefore":

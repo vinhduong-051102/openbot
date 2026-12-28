@@ -19,14 +19,24 @@ const PART = 4 * 1024 * 1024;
 const FORMAT = 3;
 // AES-256-GCM adds a 12-byte nonce and a 16-byte tag.
 const SEAL = 28;
+const SECRET =
+  /(?:-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[A-Za-z0-9._-]{30,}|sk-[a-zA-Z0-9_-]{32,}|(?:password|api[_-]?key|access[_-]?token)\s*["']?\s*[:=]\s*["']?(?!\[redacted\])[a-zA-Z0-9+_./=-]{6,})/iu;
 const deflate = promisify(deflateRaw);
 const inflate = promisify(inflateRaw);
 // Remote parts that failed a check in this process. The next backup sends their data again.
 const damaged = new Set<string>();
 export const SESSION_LIMIT = 256 * PART;
 export class SyncFailure extends Error {
-  constructor(readonly code: SessionError) {
+  constructor(
+    readonly code: SessionError,
+    readonly detail?: string,
+  ) {
     super(code);
+  }
+}
+export class SecretFound extends SyncFailure {
+  constructor(readonly offset: number) {
+    super("incomplete");
   }
 }
 class UnreadableBlock extends SyncFailure {
@@ -165,6 +175,7 @@ async function* blocks(path: string, boundaries: number[]) {
 
 export interface SessionRepository {
   useCache(root: string): void;
+  secretAt(data: Buffer): number;
   inspectLocal(path: string, boundaries: number[], target: Snapshot): Promise<string>;
   head(): Promise<Head>;
   upload(
@@ -484,6 +495,14 @@ export class SessionGitHub implements SessionRepository {
     return { sha: current, writer: meta.writer, versions };
   }
 
+  secretAt(data: Buffer): number {
+    for (const secret of [...this.#tokens, this.key.toString("base64")]) {
+      const found = data.indexOf(secret);
+      if (found >= 0) return found;
+    }
+    return SECRET.exec(data.toString("latin1"))?.index ?? -1;
+  }
+
   async upload(
     path: string,
     meta: Pick<SessionVersion, "agents" | "channels" | "profiles" | "warnings">,
@@ -498,16 +517,12 @@ export class SessionGitHub implements SessionRepository {
     await this.#authorize();
     const parts: Part[] = [];
     let tail = Buffer.alloc(0);
+    let start = 0;
     for await (const chunk of blocks(path, boundaries)) {
       const scan = Buffer.concat([tail, chunk]);
-      checkSync(
-        ![...this.#tokens].some((token) => scan.includes(token)) &&
-          !scan.includes(this.key.toString("base64")) &&
-          !/(?:-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[A-Za-z0-9._-]{30,}|sk-[a-zA-Z0-9_-]{32,}|(?:password|api[_-]?key|access[_-]?token)\s*["']?\s*[:=]\s*["']?(?!\[redacted\])[a-zA-Z0-9+_./=-]{6,})/iu.test(
-            scan.toString("latin1"),
-          ),
-        "incomplete",
-      );
+      const found = this.secretAt(scan);
+      if (found >= 0) throw new SecretFound(start - tail.length + found);
+      start += chunk.length;
       tail = scan.subarray(-4096);
       const digest = hash(chunk);
       const part = cached.get(digest) ?? (await this.#store(chunk, digest));

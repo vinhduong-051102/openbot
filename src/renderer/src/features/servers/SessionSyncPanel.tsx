@@ -6,6 +6,7 @@ import {
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
 import { createStore, For, onSettled, Show, untrack } from "solid-js";
+import { SessionSyncFolders } from "./SessionSyncFolders";
 import { SessionSyncSetup } from "./SessionSyncSetup";
 import type { ServerTransferCalls } from "./server-transfer-store";
 
@@ -13,8 +14,9 @@ import { createSessionSyncSetupStore } from "./session-sync-setup-store";
 
 export function SessionSyncPanel(props: {
   serverId: string;
-  calls: Pick<ServerTransferCalls, "session" | "sessionConfig">;
+  calls: Pick<ServerTransferCalls, "session" | "sessionConfig" | "sessionFolders">;
   config?: boolean | undefined;
+  folders?: boolean | undefined;
   menuMount?: Element | undefined;
 }) {
   const { t, sourceText } = useText();
@@ -194,6 +196,15 @@ export function SessionSyncPanel(props: {
                     </For>
                   </ItemContent>
                 </Item>
+              </Show>
+              <Show
+                when={
+                  props.folders &&
+                  status().repository &&
+                  ["off", "active", "standby", "sending", "failed"].includes(status().phase)
+                }
+              >
+                <SessionSyncFolders serverId={props.serverId} calls={props.calls} disabled={state.busy} />
               </Show>
               <Show when={status().phase === "review"}>
                 <Item>

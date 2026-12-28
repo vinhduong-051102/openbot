@@ -20,33 +20,36 @@ export function ChatSearch(props: ChatSearchProps) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: Testing Library and older accessibility layers need the explicit landmark role.
     <search class="chat-search" role="search" aria-label={t("chat.search.label")}>
-      <Search class="chat-search-icon" aria-hidden="true" />
-      <Input
-        ref={props.inputRef}
-        class="chat-search-input"
-        type="search"
-        value={props.query}
-        aria-label={t("chat.search.input")}
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck={false}
-        onValueChange={props.onQueryChange}
-        onKeyDown={(event) => {
-          if (event.defaultPrevented || (event.key !== "Escape" && event.key !== "Enter")) return;
-          if (matchesKeyboardEvent(event, "Escape")) {
+      <label class="chat-search-field">
+        <Search class="chat-search-icon" aria-hidden="true" />
+        <Input
+          ref={props.inputRef}
+          class="chat-search-input"
+          type="search"
+          value={props.query}
+          aria-label={t("chat.search.input")}
+          placeholder={t("chat.search.input")}
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck={false}
+          onValueChange={props.onQueryChange}
+          onKeyDown={(event) => {
+            if (event.defaultPrevented || (event.key !== "Escape" && event.key !== "Enter")) return;
+            if (matchesKeyboardEvent(event, "Escape")) {
+              event.preventDefault();
+              event.stopPropagation();
+              props.onClose();
+              return;
+            }
+            if (!matchesKeyboardEvent(event, event.shiftKey ? "Shift+Enter" : "Enter")) return;
             event.preventDefault();
-            event.stopPropagation();
-            props.onClose();
-            return;
-          }
-          if (!matchesKeyboardEvent(event, event.shiftKey ? "Shift+Enter" : "Enter")) return;
-          event.preventDefault();
-          event.shiftKey ? props.onPrevious() : props.onNext();
-        }}
-      />
-      <span class="chat-search-position" aria-live="polite" aria-atomic="true">
-        {position()}
-      </span>
+            event.shiftKey ? props.onPrevious() : props.onNext();
+          }}
+        />
+        <span class="chat-search-position" aria-live="polite" aria-atomic="true">
+          {position()}
+        </span>
+      </label>
       <span class="chat-search-separator" aria-hidden="true" />
       <Button
         type="button"

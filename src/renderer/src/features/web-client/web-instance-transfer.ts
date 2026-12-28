@@ -8,6 +8,10 @@ import {
   decodeSessionConfigResult,
   SESSION_CONFIG_ROUTE,
 } from "@openbot/contracts/team-protocol/session-sync-config-v1";
+import {
+  decodeSessionFoldersResult,
+  SESSION_FOLDERS_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-folders-v1";
 import { decodeSessionStatus, SESSION_SYNC_ROUTE } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { runTeamEffect } from "@openbot/team-client";
 import { base64ToBytes } from "@openbot/team-client/base64";
@@ -50,6 +54,8 @@ export function createWebInstanceTransferCalls(options: {
     session: (input, serverId) => options.request(serverId)("POST", SESSION_SYNC_ROUTE, decodeSessionStatus, input),
     sessionConfig: (input, serverId) =>
       options.request(serverId)("POST", SESSION_CONFIG_ROUTE, decodeSessionConfigResult, input),
+    sessionFolders: (input, serverId) =>
+      options.request(serverId)("POST", SESSION_FOLDERS_ROUTE, decodeSessionFoldersResult, input),
     onUploadProgress(listener) {
       progressListeners.add(listener);
       return () => progressListeners.delete(listener);

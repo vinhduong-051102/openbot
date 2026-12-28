@@ -216,6 +216,7 @@ import { SERVER_AUDIT_CODECS } from "./server-audit-v1";
 import { SERVER_RECAP_CODECS } from "./server-recap-v1";
 import { SERVER_SAFE_MODE_CODECS } from "./server-safe-mode-v1";
 import { SESSION_CONFIG_CODEC, SESSION_CONFIG_ROUTE } from "./session-sync-config-v1";
+import { SESSION_FOLDERS_CODEC, SESSION_FOLDERS_ROUTE } from "./session-sync-folders-v1";
 import { SESSION_SYNC_CODEC, SESSION_SYNC_ROUTE } from "./session-sync-v1";
 import { SHARED_TABLE_ROWS_CODECS } from "./shared-table-rows-v1";
 import { SHARED_TABLES_CODECS } from "./shared-tables-v1";
@@ -553,6 +554,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...INSTANCE_TRANSFER_CHUNKS_CODECS,
   [SESSION_SYNC_ROUTE, SESSION_SYNC_CODEC],
   [SESSION_CONFIG_ROUTE, SESSION_CONFIG_CODEC],
+  [SESSION_FOLDERS_ROUTE, SESSION_FOLDERS_CODEC],
   ...INSTANCE_TRANSFER_FULL_COPY_CODECS,
   ...INSTANCE_TRANSFER_LARGE_CODECS,
   ...MEMBER_MESSAGE_STATS_CODECS,

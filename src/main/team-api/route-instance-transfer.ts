@@ -16,6 +16,11 @@ import {
   SESSION_CONFIG_ROUTE,
 } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import {
+  parseSessionFoldersRequest,
+  SESSION_FOLDERS_CAPABILITY,
+  SESSION_FOLDERS_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-folders-v1";
+import {
   parseSessionRequest,
   SESSION_SYNC_CAPABILITY,
   SESSION_SYNC_ROUTE,
@@ -73,6 +78,19 @@ export async function routeInstanceTransfer(
       throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
     }
     return json(200, await instanceTransfer.sessionConnection.request(input));
+  }
+  if (method === "POST" && url.pathname === SESSION_FOLDERS_ROUTE) {
+    requireOwner(member);
+    if (!instanceTransfer?.sessionSync || !capabilities.has(SESSION_FOLDERS_CAPABILITY))
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    const body = await readJson(request);
+    let input: ReturnType<typeof parseSessionFoldersRequest>;
+    try {
+      input = parseSessionFoldersRequest(body);
+    } catch {
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    }
+    return json(200, await instanceTransfer.sessionSync.folders(input));
   }
   if (method !== "POST" || !ROUTES.has(url.pathname)) return "unmatched";
   if (!instanceTransfer || !capabilities.has(INSTANCE_TRANSFER_CAPABILITY))

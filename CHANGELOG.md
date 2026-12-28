@@ -6,6 +6,23 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.96.7] - 2026-12-28
+
+### Added
+
+- GitHub session sync shows the estimated size of each folder before you turn it on, and you can turn off sync for a
+  folder.
+
+### Fixed
+
+- A file that may hold a password or key no longer stops GitHub session sync. The file stays on the computer, the other
+  files sync, and OpenBot lists the names of the files that it left out.
+- A failed session sync now names the file or the largest folders that caused the failure.
+- Use the chat search while the side panel is open. Before, an empty side panel, Threads or Terminal covered the search
+  box, and a click on it did nothing.
+- Click anywhere in the chat search box, also on its icon, to type. The empty box now shows a hint.
+- Read the red error notice in the server settings. Before, the text below it showed through.
+
 ## [0.96.6] - 2026-12-28
 
 ### Added

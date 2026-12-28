@@ -5,6 +5,20 @@ export const messages = {
   "error.import.sessionAccount": "Kiểm tra tài khoản cho {name}",
   "error.import.sessionEffort": "{name}: máy này không có mức suy luận {effort} nên dùng mức mặc định.",
   "error.import.sessionExcluded": "Số tệp riêng tư đã loại trừ là {count}",
+  "error.import.sessionFileLeftOut": "Để lại trên máy đã lưu phiên này vì có thể chứa mật khẩu hoặc khóa: {name}",
+  "error.import.sessionFileRefused": "Không đồng bộ vì phiên không chứa được tệp nén: {name}",
+  "error.import.sessionFolderLeftOut": "Không đồng bộ theo lựa chọn của bạn trên máy đã lưu phiên này: {name}",
+  "error.import.sessionMoreLeftOut": "Số mục khác để lại trên máy đã lưu phiên này là {count}",
+  "error.import.sessionFilesStay":
+    "Một số tệp không nằm trong dữ liệu đồng bộ. OpenBot không thay đổi các tệp đó. Chúng vẫn ở trên máy này tại {path}",
+  "error.import.sessionFileMissing":
+    "Không tìm thấy tệp đính kèm {name}. Hãy xóa tệp khỏi cuộc trò chuyện hoặc khôi phục tệp.",
+  "error.import.sessionSecretFound": "Mục này có thể chứa mật khẩu hoặc khóa nên chưa gửi dữ liệu nào: {name}",
+  "error.import.sessionOverLimit":
+    "Phiên có dung lượng {size}, giới hạn là {limit}. Hãy tắt đồng bộ một thư mục lớn. Lớn nhất: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Không đọc được danh sách thư mục không đồng bộ nên chưa gửi dữ liệu nào. Hãy sửa hoặc xóa {name} trong thư mục dữ liệu của OpenBot.",
+  "error.import.sessionFoldersFailed": "Không đọc được các thư mục của phiên này. Hãy thử lại.",
   "error.import.sessionMasked":
     "Số mục có chữ bị che trong bản lưu là {count}. OpenBot thay phần giống mật khẩu hoặc khóa bằng [redacted]. Bản lưu không có chữ gốc, nên hãy giữ vùng dữ liệu gốc nếu còn cần.",
   "error.import.sessionMaskedBefore":

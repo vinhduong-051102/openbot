@@ -452,6 +452,11 @@
   box-shadow: var(--openbot-shadow-overlay);
 }
 
+.side-panel-docked > .chat-search {
+  z-index: 16;
+  inset-inline-end: max(16px, min(var(--side-panel-width, 380px) + 16px, 100% - 324px));
+}
+
 .side-panel-scrim {
   position: absolute;
   z-index: 14;

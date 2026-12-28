@@ -16,6 +16,7 @@ export interface ServerTransferOptions {
   onSignIn?: ((provider: AgentProviderId) => void) | undefined;
   session?: boolean;
   sessionConfig?: boolean;
+  sessionFolders?: boolean;
   history?: boolean;
   fullCopy?: boolean;
   calls?: ServerTransferCalls;
@@ -38,6 +39,7 @@ export function ServerTransferPanel(
           serverId={props.serverId}
           calls={props.calls ?? window.openbot.instanceTransfer}
           config={props.sessionConfig}
+          folders={props.sessionFolders}
           menuMount={props.menuMount}
         />
       </Show>

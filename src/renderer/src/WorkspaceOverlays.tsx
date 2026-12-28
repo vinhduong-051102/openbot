@@ -1216,6 +1216,7 @@ function ServerSettings() {
                   fullCopy: true,
                   session: true,
                   sessionConfig: true,
+                  sessionFolders: true,
                   copy: copyOptions(),
                 }
               : serverCanAdminister(server(), "instance-transfer-v1")
@@ -1224,6 +1225,8 @@ function ServerSettings() {
                     session: server().role === "owner" && serverSupportsCapability(server(), "session-sync-v1"),
                     sessionConfig:
                       server().role === "owner" && serverSupportsCapability(server(), "session-sync-config-v1"),
+                    sessionFolders:
+                      server().role === "owner" && serverSupportsCapability(server(), "session-sync-folders-v1"),
                     history: serverCanAdminister(server(), "instance-transfer-chunks-v1"),
                     fullCopy:
                       serverCanAdminister(server(), "instance-transfer-chunks-v1") &&

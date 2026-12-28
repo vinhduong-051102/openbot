@@ -98,3 +98,40 @@ it("invalidates the connection check when the recovery key changes", async () =>
   fireEvent.input(screen.getByLabelText(/Recovery key/), { target: { value: "changed" } });
   await waitFor(() => expect(screen.queryByText(/The connection works/)).toBeNull());
 });
+
+it("shows the estimated size before sync starts and turns a folder off", async () => {
+  const calls = createMockSessionSync({
+    config: { hasKey: true, repository: "octocat/session-backup" },
+    session: { occupied: true },
+  });
+  render(() => (
+    <TextProvider locale="en">
+      <SessionSyncPanel config folders serverId="local" calls={calls} />
+    </TextProvider>
+  ));
+  await screen.findByRole("button", { name: "Start sync" });
+  await screen.findByText(/This is over the limit/);
+  const folder = screen.getByRole("switch", { name: "Sync Shared / recordings" });
+  fireEvent.click(folder);
+  await waitFor(() => expect(screen.queryByText(/This is over the limit/)).toBeNull());
+  expect(screen.getByText(/Estimated size/)).toBeTruthy();
+});
+
+it("names the file that stops a save", async () => {
+  const name = "Shared / notes / client.txt";
+  const calls = createMockSessionSync({
+    config: { hasKey: true, repository: "octocat/session-backup" },
+    session: {
+      phase: "active",
+      error: "incomplete",
+      warnings: [`This item may hold a password or key, so nothing was sent: ${name}`],
+    },
+  });
+  render(() => (
+    <TextProvider locale="en">
+      <SessionSyncPanel serverId="local" calls={calls} />
+    </TextProvider>
+  ));
+  await screen.findByText(new RegExp(name));
+  expect(screen.queryByText("Folders to sync")).toBeNull();
+});
