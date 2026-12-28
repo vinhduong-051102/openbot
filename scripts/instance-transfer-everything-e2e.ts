@@ -50,6 +50,7 @@ process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { sessionGitHubFixture } = await import("./session-github-fixture");
+const { SessionConnection } = await import("../src/main/session-connection");
 const { SessionSync, sessionBoot } = await import("../src/main/session-sync");
 const { ModelProfileStore } = await import("../src/backend/agent/model-profile-store");
 const { AgentService } = await import("../src/backend/agent-service");
@@ -1794,6 +1795,321 @@ async function checkSessionParts() {
   );
 }
 
+async function checkSessionConnection() {
+  const check = <T>(name: string, condition: boolean, detail?: T) =>
+    pass(name, condition, condition ? undefined : JSON.stringify(detail));
+  const fake = sessionGitHubFixture();
+  const host = profile("connection");
+  await runCauseEffect(host.agents.initialize());
+  await runCauseEffect(
+    host.agents.createAgentProfile({
+      name: "Backup writer",
+      avatarSeed: "tester",
+      avatarHue: null,
+      description: "Test.",
+    }),
+  );
+  const cipher = {
+    canPersist: () => storable,
+    encrypt: (value: string) => Buffer.from(Buffer.from(value).map((byte) => byte ^ 0x5a)),
+    decrypt: (value: Buffer) => Buffer.from(value.map((byte) => byte ^ 0x5a)).toString("utf8"),
+  };
+  let storable = true;
+  let state: "connected" | "expired" = "connected";
+  let userToken = `ghu_${"a".repeat(36)}`;
+  const renewedToken = `ghu_${"b".repeat(36)}`;
+  fake.accepted.add(userToken);
+  const guarded: (string | null)[] = [];
+  const create = async (name: string) => {
+    const path = join(root, name);
+    mkdirSync(path, { recursive: true });
+    let paused = false;
+    const connection = new SessionConnection({
+      root: path,
+      cipher,
+      send: fake.send,
+      sync: () => sync,
+      github: {
+        accounts: () => [{ userId: 7, login: "example", state }],
+        token: async (_userId, refused) => {
+          if (refused === userToken) userToken = renewedToken;
+          return state === "connected" ? userToken : null;
+        },
+        repositories: async () => ({
+          repositories: [{ fullName: fake.repository, userId: 7, login: "example" }],
+          more: false,
+        }),
+        protect: async (repository) => {
+          guarded.push(repository);
+        },
+        reaches: () => true,
+      },
+    });
+    const sync = new SessionSync({
+      root: path,
+      state: await sessionBoot(path),
+      transfer: host.transfer,
+      connect: () => connection.connect(),
+      busy: () => false,
+      pause: (value) => {
+        paused = value;
+      },
+    });
+    await connection.load();
+    return { path, connection, sync, paused: () => paused };
+  };
+  const first = await create("connection-first");
+  const token = { mode: "token" as const, token: fake.token };
+  const github = { mode: "github" as const, userId: 7 };
+  const target = { link: token, repository: fake.repository, recoveryKey: fake.key };
+  const test = async (change: Partial<typeof target> = {}) =>
+    (await first.connection.request({ action: "test", ...target, ...change })).error;
+
+  const none = await first.connection.request({ action: "status" });
+  check("session connection starts empty", none.status.source === "none" && !none.status.hasKey, none);
+  const errors: (string | null)[] = [];
+  fake.flags.missing = true;
+  errors.push(await test());
+  fake.flags.missing = false;
+  fake.flags.private = false;
+  errors.push(await test());
+  fake.flags.private = true;
+  fake.flags.readOnly = true;
+  errors.push(await test());
+  fake.flags.readOnly = false;
+  fake.flags.empty = true;
+  errors.push(await test());
+  fake.flags.empty = false;
+  fake.flags.offline = true;
+  errors.push(await test());
+  fake.flags.offline = false;
+  errors.push(await test({ link: { mode: "token", token: "x".repeat(300) } }));
+  errors.push(await test());
+  check(
+    "session connection check names each failure",
+    errors.join() === "repository,public,write,empty,network,signIn,",
+    errors,
+  );
+  check("session connection check changes no branch", fake.current() === "" && fake.commits.size === 0);
+  const noKey = await first.connection.request({
+    action: "save",
+    link: token,
+    repository: fake.repository,
+    keySaved: true,
+  });
+  const notStored = await first.connection.request({ action: "save", ...target, keySaved: false });
+  check(
+    "a new recovery key needs confirmation",
+    noKey.error === "keyRequired" && notStored.error === "keyNotSaved" && notStored.status.source === "none",
+    [noKey.error, notStored.error],
+  );
+  storable = false;
+  const noCipher = await first.connection.request({ action: "save", ...target, keySaved: true });
+  storable = true;
+  check("no session secret is stored without encryption", noCipher.error === "storage", noCipher.error);
+
+  const saved = await first.connection.request({
+    action: "save",
+    ...target,
+    repository: "Example/Session-Fixture",
+    keySaved: true,
+  });
+  const file = await readFile(join(first.path, "session-sync.connection.json"), "utf8");
+  check(
+    "session secrets are encrypted and never returned",
+    saved.error === null &&
+      saved.status.source === "screen" &&
+      saved.status.repository === fake.repository &&
+      ![fake.token, fake.key].some((secret) => file.includes(secret) || JSON.stringify(saved).includes(secret)),
+    saved,
+  );
+  check("the session repository is protected from agents", guarded.at(-1) === fake.repository, guarded);
+  const started = await first.sync.request({ action: "start" });
+  check("the saved connection starts sync", started.phase === "active" && started.error === null, started);
+  const otherKey = randomBytes(32).toString("base64");
+  const locks = await Promise.all([
+    first.connection.request({ action: "save", ...target, repository: "example/other", keySaved: true }),
+    first.connection.request({ action: "save", ...target, recoveryKey: otherKey, keySaved: true }),
+  ]);
+  check(
+    "started sync locks the repository and key",
+    locks.every(({ error }) => error === "locked"),
+    locks,
+  );
+
+  fake.accepted.delete(fake.token);
+  const refused = await first.sync.request({ action: "list" });
+  const refusedStatus = await first.connection.request({ action: "status" });
+  check(
+    "a refused token pauses sync and asks to reconnect",
+    refused.error === "config" && first.paused() && refusedStatus.status.needsReconnect,
+    [refused, refusedStatus],
+  );
+  const reconnected = await first.connection.request({ action: "reconnect", link: github });
+  const resumed = await first.sync.request({ action: "status" });
+  check(
+    "a GitHub account replaces the token and sync continues",
+    reconnected.error === null &&
+      reconnected.status.mode === "github" &&
+      !reconnected.status.needsReconnect &&
+      resumed.error === null &&
+      !first.paused(),
+    [reconnected, resumed],
+  );
+  fake.accepted.delete(userToken);
+  fake.accepted.add(renewedToken);
+  const renewed = await first.sync.request({ action: "list" });
+  check("a refused GitHub token is renewed once", renewed.error === null && userToken === renewedToken, renewed);
+  state = "expired";
+  first.connection.accountsChanged();
+  const expired = await first.sync.request({ action: "status" });
+  const expiredStatus = await first.connection.request({ action: "status" });
+  check(
+    "an expired GitHub account stops sync and pauses schedules",
+    expired.error === "config" && first.paused() && expiredStatus.status.account?.state === "expired",
+    [expired, expiredStatus],
+  );
+  state = "connected";
+  first.connection.accountsChanged();
+  const back = await first.sync.request({ action: "status" });
+  check("a reconnected GitHub account resumes sync", back.error === null && !first.paused(), back);
+
+  fake.accepted.add(fake.token);
+  const second = await create("connection-second");
+  const wrong = await second.connection.request({
+    action: "save",
+    ...target,
+    recoveryKey: otherKey,
+    keySaved: true,
+  });
+  check("a wrong key is refused at once", wrong.error === "key" && wrong.hasBackup === true, wrong);
+  const listed = await second.connection.request({ action: "repositories" });
+  check("private repositories are listed", listed.repositories?.[0]?.fullName === fake.repository, listed);
+  const joined = await second.connection.request({
+    action: "save",
+    ...target,
+    repository: "EXAMPLE/session-fixture",
+    keySaved: false,
+  });
+  check(
+    "a second host joins with the correct key",
+    joined.error === null && joined.hasBackup === true && joined.status.repository === fake.repository,
+    joined,
+  );
+
+  const old = join(root, "connection-old");
+  mkdirSync(old, { recursive: true });
+  const oldFile = join(old, "session-sync.json");
+  await writeFile(oldFile, JSON.stringify({ repository: fake.repository, token: fake.token, recoveryKey: fake.key }), {
+    mode: 0o600,
+  });
+  const legacy = await create("connection-old");
+  const usesFile = await legacy.sync.request({ action: "list" });
+  const early = await legacy.connection.request({ action: "removeFile" });
+  check(
+    "the old session file still works",
+    usesFile.error === null &&
+      usesFile.versions.length === 1 &&
+      early.error === "missing" &&
+      early.status.source === "file" &&
+      early.status.oldFile,
+    [usesFile, early],
+  );
+  const moved = await legacy.connection.request({
+    action: "save",
+    link: github,
+    repository: fake.repository,
+    keySaved: false,
+  });
+  check(
+    "screen settings take over and keep the old file",
+    moved.error === null && moved.status.source === "screen" && moved.status.oldFile,
+    moved,
+  );
+  const removed = await legacy.connection.request({ action: "removeFile" });
+  check("the old session file is removed on request", removed.error === null && !removed.status.oldFile, removed);
+  const reopened = await create("connection-old");
+  const kept = await reopened.connection.request({ action: "status" });
+  check("saved session settings survive a restart", kept.status.mode === "github" && kept.status.hasKey, kept);
+  await writeFile(join(old, "session-sync.connection.json"), "damaged");
+  await writeFile(oldFile, JSON.stringify({ repository: fake.repository, token: fake.token, recoveryKey: fake.key }), {
+    mode: 0o600,
+  });
+  const damaged = await create("connection-old");
+  const unreadable = await damaged.connection.request({ action: "status" });
+  check(
+    "damaged session settings do not fall back to the old file",
+    unreadable.status.needsReconnect && !unreadable.status.hasKey,
+    unreadable,
+  );
+  for (const item of [first, second, legacy, reopened, damaged]) await item.sync.stop();
+  await writeFile(join(first.path, "session-sync.connection.json"), "damaged");
+  const lost = await create("connection-first");
+  const lostStatus = await lost.connection.request({ action: "status" });
+  check(
+    "damaged session settings keep the repository locked and protected",
+    lostStatus.status.locked &&
+      lostStatus.status.needsReconnect &&
+      lostStatus.status.repository === fake.repository &&
+      guarded.at(-1) === fake.repository,
+    lostStatus,
+  );
+  const restored = await lost.connection.request({ action: "save", ...target, keySaved: false });
+  const resumedAgain = await lost.sync.request({ action: "list" });
+  check("damaged session settings can be entered again", restored.error === null && resumedAgain.error === null, [
+    restored,
+    resumedAgain,
+  ]);
+
+  fake.flags.fullName = "Example/Session-Fixture";
+  const recased = await lost.connection.request({
+    action: "save",
+    ...target,
+    repository: fake.flags.fullName,
+    keySaved: false,
+  });
+  const handed = await lost.sync.request({ action: "handoff" });
+  check(
+    "a different letter case in the repository name is not a wrong key",
+    recased.error === null && recased.hasBackup === true && handed.error === null && handed.phase === "standby",
+    [recased, handed],
+  );
+  check("the backup keeps the name it was made with", fake.sealedFor(fake.repository));
+  const writeOldFile = async (name: string, repository: string) => {
+    mkdirSync(join(root, name), { recursive: true });
+    await writeFile(
+      join(root, name, "session-sync.json"),
+      JSON.stringify({ repository, token: fake.token, recoveryKey: fake.key }),
+      { mode: 0o600 },
+    );
+  };
+  await writeOldFile("connection-case-file", fake.flags.fullName);
+  const recasedFile = await create("connection-case-file");
+  const readByFile = await recasedFile.sync.request({ action: "list" });
+  check(
+    "an old session file finds the backup with a different letter case",
+    readByFile.error === null && readByFile.versions.length === 1,
+    readByFile,
+  );
+  await writeOldFile("connection-first", fake.flags.fullName);
+  await rm(join(first.path, "session-sync.connection.json"));
+  const renamed = await create("connection-first");
+  const continued = await renamed.sync.request({ action: "list" });
+  check("a started sync accepts a different letter case", continued.error === null, continued);
+  fake.reset();
+  await writeOldFile("connection-case-new", fake.repository);
+  const fresh = await create("connection-case-new");
+  const begun = await fresh.sync.request({ action: "start" });
+  const reread = await (await fake.connect("example/SESSION-fixture")).head();
+  check(
+    "a first backup uses the name from GitHub",
+    begun.error === null && fake.sealedFor(fake.flags.fullName) && reread.versions.length === 1,
+    begun,
+  );
+  for (const item of [lost, recasedFile, renamed, fresh]) await item.sync.stop();
+  await runCauseEffect(host.agents.stop());
+}
+
 async function checkSessionSync() {
   const { RoutineTimer } = await import("../src/backend/routine-timer");
   const fake = sessionGitHubFixture();
@@ -2351,6 +2667,7 @@ try {
   await checkSessionParts();
   await checkSessionSync();
   await checkSessionSettings();
+  await checkSessionConnection();
   if (!process.argv.includes("--session-only")) await checkEverything();
   report.passed = true;
 } catch (error) {

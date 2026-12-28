@@ -1120,6 +1120,69 @@ export const messages = {
   "settings.voice.languages.all": "Semua bahasa",
   "settings.voice.languages.noMatches": "Tidak ada bahasa yang cocok dengan pencarian.",
   "settings.voice.languages.limit": "Anda dapat memilih hingga {limit} bahasa.",
+  "settings.session.config.setup": "Pilih repositori GitHub pribadi untuk menyimpan cadangan server ini.",
+  "settings.session.config.title": "Koneksi GitHub",
+  "settings.session.config.account": "Akun GitHub",
+  "settings.session.config.token": "Token akses",
+  "settings.session.config.viaAccount": "Terhubung sebagai {login}",
+  "settings.session.config.viaToken": "Terhubung dengan token",
+  "settings.session.config.viaFile": "Menggunakan session-sync.json",
+  "settings.session.config.reconnect": "Hubungkan ulang",
+  "settings.session.config.lost": "GitHub tidak menerima koneksi yang tersimpan. Sinkronisasi berhenti.",
+  "settings.session.config.noAccount":
+    "Hubungkan GitHub ke server ini melalui Marketplace > Aplikasi > GitHub. Atau gunakan token akses.",
+  "settings.session.config.repository": "Repositori pribadi",
+  "settings.session.config.choose": "Pilih repositori",
+  "settings.session.config.enterName": "Masukkan nama",
+  "settings.session.config.showList": "Lihat daftar",
+  "settings.session.config.moreRepositories":
+    "Daftar ini tidak lengkap. Jika repositori Anda tidak ada, masukkan namanya.",
+  "settings.session.config.repositoryFormat": "Gunakan format owner/name.",
+  "settings.session.config.fixed": "Ini tidak dapat diubah setelah sinkronisasi dimulai.",
+  "settings.session.config.tokenHint":
+    "Gunakan token fine-grained hanya untuk repositori ini, dengan akses baca dan tulis ke Contents.",
+  "settings.session.config.key": "Kunci pemulihan",
+  "settings.session.config.keyHint":
+    "Di server pertama, buat kunci baru. Di server berikutnya, masukkan kunci yang sama.",
+  "settings.session.config.saved": "Tersimpan. Biarkan kosong untuk mempertahankannya.",
+  "settings.session.config.createKey": "Buat kunci baru",
+  "settings.session.config.keyOnce":
+    "Kunci ini hanya ditampilkan sekali. Tanpa kunci ini, tidak ada yang dapat memulihkan cadangan.",
+  "settings.session.config.keyStored": "Saya sudah menyimpan kunci ini di tempat aman",
+  "settings.session.config.check": "Periksa koneksi",
+  "settings.session.config.hasBackup": "Koneksi berfungsi. Repositori ini memiliki cadangan.",
+  "settings.session.config.noBackup": "Koneksi berfungsi. Repositori ini belum memiliki cadangan.",
+  "settings.session.config.agents":
+    "Agen yang memakai gh atau token secara langsung tetap dapat membaca dan mengubah repositori ini. Gunakan akun atau token terpisah yang tidak dapat diakses agen.",
+  "settings.session.config.agentsReach": "Akun GitHub yang dipakai agen dapat membuka repositori ini.",
+  "settings.session.config.oldFile":
+    "File lama ini berisi token dan kunci pemulihan sebagai teks biasa. OpenBot tidak lagi memakainya.",
+  "settings.session.config.removeFile": "Hapus file",
+  "settings.session.config.removeTitle": "Hapus session-sync.json?",
+  "settings.session.config.removeBody":
+    "OpenBot tetap memakai koneksi yang tersimpan di sini. Tindakan ini tidak dapat dibatalkan.",
+  "settings.session.config.failed": "Server ini tidak dapat dijangkau. Coba lagi.",
+  "settings.session.config.error.missing": "Simpan koneksi terlebih dahulu.",
+  "settings.session.config.error.repository":
+    "Repositori ini tidak ditemukan, atau akun tidak memiliki akses. Periksa namanya. Fork atau repositori yang diarsipkan tidak dapat dipakai. Jika memakai akun terhubung, instal aplikasi GitHub OpenBot dan beri akses ke repositori ini.",
+  "settings.session.config.error.public": "Repositori ini tidak pribadi. Jadikan pribadi atau pilih yang lain.",
+  "settings.session.config.error.empty": "Repositori ini kosong. Tambahkan README di GitHub, lalu coba lagi.",
+  "settings.session.config.error.signIn":
+    "GitHub tidak menerima proses masuk. Hubungkan ulang akun di Marketplace → Aplikasi → GitHub, atau masukkan token baru.",
+  "settings.session.config.error.write":
+    "Tidak ada izin menulis ke repositori ini. Izinkan akses baca dan tulis ke Contents.",
+  "settings.session.config.error.key":
+    "Kunci ini tidak dapat membuka cadangan di repositori ini. Masukkan kunci dari server pertama.",
+  "settings.session.config.error.backup": "Cadangan di repositori ini rusak atau tidak lengkap. Pilih repositori lain.",
+  "settings.session.config.error.network": "GitHub tidak merespons. Periksa koneksi internet, lalu coba lagi.",
+  "settings.session.config.error.keyRequired":
+    "Masukkan kunci pemulihan lengkap yang terdiri dari 44 karakter, atau buat yang baru.",
+  "settings.session.config.error.keyNotSaved": "Simpan kunci di tempat aman, lalu centang kotak untuk mengonfirmasi.",
+  "settings.session.config.error.tokenRequired": "Masukkan token akses lengkap.",
+  "settings.session.config.error.locked":
+    "Sinkronisasi sudah memakai repositori atau kunci lain. Anda hanya dapat mengubah akun atau token.",
+  "settings.session.config.error.storage":
+    "Server ini tidak dapat menyimpan koneksi dengan aman. Coba lagi, atau periksa penyimpanan kata sandi di komputernya.",
   "settings.transfer.title": "Pindahkan server ini ke komputer lain",
   "settings.transfer.lede": "Agen beserta keahlian, rutinitas, memori, dan filenya disatukan dalam satu file.",
   "settings.transfer.flow.label": "Cara kerja transfer",

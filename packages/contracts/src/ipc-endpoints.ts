@@ -2603,6 +2603,11 @@ export const IPC_ENDPOINTS = {
       import("./team-protocol/session-sync-v1").SessionStatus,
       "required"
     >()("instance-transfer:session"),
+    sessionConfig: scopedRequest<
+      import("./team-protocol/session-sync-config-v1").SessionConfigRequest,
+      import("./team-protocol/session-sync-config-v1").SessionConfigResult,
+      "required"
+    >()("instance-transfer:session-config"),
     summary: scopedQuery<InstanceTransferSummary, "required">()("instance-transfer:summary"),
     export: scopedRequest<ExportInstanceInput, InstanceExportResult, "required">()("instance-transfer:export"),
     showExport: request<undefined, void>()("instance-transfer:show-export"),

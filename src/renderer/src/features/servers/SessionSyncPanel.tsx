@@ -1,18 +1,39 @@
-import type { SessionRequest, SessionStatus } from "@openbot/contracts/team-protocol/session-sync-v1";
+import {
+  parseSessionRequest,
+  type SessionRequest,
+  type SessionStatus,
+} from "@openbot/contracts/team-protocol/session-sync-v1";
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@openbot/ui";
 import { useText } from "@openbot/ui/text";
-import { createStore, For, onCleanup, onSettled, Show } from "solid-js";
+import { createStore, For, onSettled, Show, untrack } from "solid-js";
+import { SessionSyncSetup } from "./SessionSyncSetup";
 import type { ServerTransferCalls } from "./server-transfer-store";
 
-export function SessionSyncPanel(props: { serverId: string; calls: ServerTransferCalls }) {
+import { createSessionSyncSetupStore } from "./session-sync-setup-store";
+
+export function SessionSyncPanel(props: {
+  serverId: string;
+  calls: Pick<ServerTransferCalls, "session" | "sessionConfig">;
+  config?: boolean | undefined;
+  menuMount?: Element | undefined;
+}) {
   const { t, sourceText } = useText();
   const [state, set] = createStore<{
     status: SessionStatus | null;
     busy: boolean;
     failed: boolean;
     confirm: SessionRequest | null;
-  }>({ status: null, busy: false, failed: false, confirm: null });
+    revision: number;
+  }>({ status: null, busy: false, failed: false, confirm: null, revision: 0 });
+  const setup = createSessionSyncSetupStore({
+    serverId: untrack(() => props.serverId),
+    calls: untrack(() => props.calls),
+    onSaved: applySaved,
+  });
+  const stopped = () =>
+    !!props.config && (setup.state.status?.needsReconnect === true || state.status?.error === "config");
   let pending = false;
+  let saved = false;
   async function run(input: SessionRequest) {
     if (pending) return;
     pending = true;
@@ -22,7 +43,7 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
       s.confirm = null;
     });
     try {
-      const status = await props.calls.session(input, props.serverId);
+      const status = await props.calls.session(parseSessionRequest(input), props.serverId);
       set((s) => {
         s.status = status;
       });
@@ -34,15 +55,26 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
       pending = false;
       set((s) => {
         s.busy = false;
+        s.revision += 1;
       });
+      if (saved) applySaved();
     }
+  }
+  function applySaved() {
+    saved = pending;
+    if (!pending) void run({ action: "list" });
+  }
+  function errorCode() {
+    if (state.failed) return "network";
+    const error = state.status?.error ?? null;
+    return props.config && error === "config" ? null : error;
   }
   onSettled(() => {
     void run({ action: "status" });
     const timer = setInterval(() => {
       if (!state.confirm && !pending) void run({ action: "status" });
     }, 20000);
-    onCleanup(() => clearInterval(timer));
+    return () => clearInterval(timer);
   });
   function label(name: SessionRequest["action"]) {
     return name === "status" ? null : t(`settings.session.${name}`);
@@ -78,11 +110,15 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
         <Item>
           <ItemContent>
             <ItemTitle>{t("settings.session.title")}</ItemTitle>
-            <ItemDescription>{state.status?.repository || t("settings.session.setup")}</ItemDescription>
+            <ItemDescription>
+              {state.status?.repository || t(props.config ? "settings.session.config.setup" : "settings.session.setup")}
+            </ItemDescription>
             <Show when={state.status}>
               {(status) => (
                 <>
-                  <ItemDescription>{t(`settings.session.phase.${status().phase}`)}</ItemDescription>
+                  <Show when={!stopped() || status().phase === "off"}>
+                    <ItemDescription>{t(`settings.session.phase.${status().phase}`)}</ItemDescription>
+                  </Show>
                   <Show when={status().lastSaved}>
                     {(saved) => (
                       <ItemDescription>
@@ -96,7 +132,7 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
                   <Show when={status().locked}>
                     <ItemDescription>{t("settings.session.locked")}</ItemDescription>
                   </Show>
-                  <Show when={status().phase === "active" && status().automatic}>
+                  <Show when={!stopped() && status().phase === "active" && status().automatic}>
                     <ItemDescription>{t("settings.session.automatic")}</ItemDescription>
                   </Show>
                   <Show when={status().phase === "off" && status().repository}>
@@ -107,14 +143,16 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
             </Show>
             <div role="status">
               <Show when={state.busy}>{t("settings.session.working")}</Show>
-              <Show when={state.failed ? ("network" as const) : state.status?.error}>
+              <Show when={errorCode()}>
                 {(error) => <ItemDescription>{t(`settings.session.error.${error()}`)}</ItemDescription>}
               </Show>
             </div>
           </ItemContent>
-          <ItemActions>{action("list")}</ItemActions>
+          <Show when={!stopped() && (!props.config || state.status?.repository)}>
+            <ItemActions>{action("list")}</ItemActions>
+          </Show>
         </Item>
-        <Show when={state.status}>
+        <Show when={!stopped() && state.status}>
           {(status) => (
             <>
               <Show when={status().repository && !status().locked}>
@@ -232,6 +270,14 @@ export function SessionSyncPanel(props: { serverId: string; calls: ServerTransfe
           )}
         </Show>
       </ItemGroup>
+      <Show when={props.config}>
+        <SessionSyncSetup
+          setup={setup}
+          revision={state.revision}
+          stopped={state.status?.error === "config"}
+          menuMount={props.menuMount}
+        />
+      </Show>
     </section>
   );
 }

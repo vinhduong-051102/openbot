@@ -603,8 +603,9 @@ import {
   configureGameEngineProtocol,
   configureServerLogoProtocols,
 } from "./session-configuration";
+import { SessionConnection } from "./session-connection";
 import { sessionFetch } from "./session-fetch";
-import { SessionSync, sessionBoot, sessionConnection } from "./session-sync";
+import { SessionSync, sessionBoot } from "./session-sync";
 import { readSetupState, startupDatabaseState, writeSetupState } from "./setup-store";
 import { SHARED_GAMES_FILE, SharedGamesStore } from "./shared-games-store";
 import { OWNER_PIN_KEY, SidebarPinStore, sidebarPinKeyForPerson } from "./sidebar-pin-store";
@@ -4526,15 +4527,30 @@ export async function createApplicationServices({
           .map((provider) => provider.id),
     },
   });
+  const sessionConnection = new SessionConnection({
+    root: hostData,
+    cipher: secretCipher,
+    github: {
+      accounts: () => githubConnector.sessionAccounts(),
+      token: (userId, refused) => runCauseEffect(githubConnector.sessionToken(userId, refused)),
+      repositories: () => runCauseEffect(githubConnector.privateRepositories()),
+      protect: (repository) => runCauseEffect(githubConnector.protectRepository(repository)),
+      reaches: (repository) => githubConnector.reachesRepository(repository),
+    },
+    sync: () => sessionSync,
+  });
   const sessionSync = new SessionSync({
     root: hostData,
     state: syncState,
-    connect: () => sessionConnection(hostData),
+    connect: () => sessionConnection.connect(),
     transfer: instanceTransfer,
     busy: () => service.hasActiveWork().length > 0 || workflowRuntime.working(),
     pause: (paused) => service.pauseSessionSchedules(paused),
   });
+  await sessionConnection.load();
   instanceTransfer.sessionSync = sessionSync;
+  instanceTransfer.sessionConnection = sessionConnection;
+  githubConnector.onChanged(() => sessionConnection.accountsChanged());
   agentEventHandlers.push((event) => {
     const completed =
       event.type === "turn-completed"

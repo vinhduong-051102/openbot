@@ -176,7 +176,7 @@ async function measureGitHubProxy(): Promise<Record<string, number>> {
       response.writeHead(401).end("Authorization expired");
       return;
     }
-    const mcp = new Server({ name: "fake-github", version: "1.0.0" }, { capabilities: { tools: {} } });
+    const mcp = new Server({ name: "fake-github", version: "1.0.0" }, { capabilities: { tools: {}, resources: {} } });
     mcp.setRequestHandler(ListToolsRequestSchema, () => ({
       tools: [
         { name: "list_issues", description: "Lists issues.", inputSchema: { type: "object" } },
@@ -223,6 +223,7 @@ async function measureGitHubProxy(): Promise<Record<string, number>> {
       Effect.sync(() => {
         refusals += 1;
       }),
+    blocked: (owner, name) => `${owner}/${name}` === "elsewhere/session-backup",
   });
   const client = new Client({ name: "tool-result-size-bench", version: "1.0.0" });
   const textClient = new Client({ name: "text-page-reader", version: "1.0.0" });
@@ -268,6 +269,22 @@ async function measureGitHubProxy(): Promise<Record<string, number>> {
       assert.ok(texts.every((text) => Buffer.from(text).toString("utf8") === text));
       return { text: texts.join(""), count };
     };
+    const guarded = [
+      await read("list_issues", { owner: "elsewhere", repo: "session-backup" }),
+      await read("search_issues", { query: "is:open repo:elsewhere/session-backup" }),
+      await read("search_code", { query: "repo:elsewhere/session-backup/" }),
+      await read("search_code", { query: "repo:elsewhere/other/../session%2Dbackup.Git" }),
+    ];
+    await assert.rejects(
+      client.readResource({ uri: "repo://elsewhere/session%2Dbackup/contents/file" }),
+      /encrypted session backups/u,
+    );
+    await assert.rejects(
+      client.readResource({ uri: "repo://elsewhere/session-backup/contents/../../other" }),
+      /encrypted session backups/u,
+    );
+    assert.ok(guarded.every(({ result }) => result.isError));
+    assert.equal(calls, 0);
     const first = await read("list_issues", { owner: "elsewhere", repo: "unrelated" });
     assert.ok(first.cursor && first.texts[0]);
     assert.equal((await collect(first)).text, UPSTREAM_TEXT);

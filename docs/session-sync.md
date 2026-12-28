@@ -5,10 +5,30 @@ Bản thử nghiệm cho chủ máy chủ OpenBot trên desktop và web. Hướn
 ## Chuẩn bị
 
 1. Dùng riêng một kho GitHub.com **riêng tư**, đã có nhánh mặc định và ít nhất một commit (chẳng hạn README). Kho không được là bản fork hay đã lưu trữ. Dành nhánh `openbot-session-v1` cho OpenBot, không đặt nhánh này làm mặc định. Không tạo sẵn nhánh này. Chỉ tài khoản đồng bộ được phép cập nhật nhánh riêng đó sang một commit độc lập. Nếu quy tắc kho chặn cập nhật này, đồng bộ sẽ dừng. Giữ nguyên bảo vệ nhánh mặc định và các nhánh khác. Không dùng kho mã nguồn hay kho chứa dữ liệu khác. Mã từ chối ghi đè nhánh có lịch sử cũ, sai định dạng hoặc sai khóa. Không có bước chuyển đổi kho phiên cũ.
-2. Trên mỗi máy, người vận hành chuẩn bị `session-sync.json` trong thư mục dữ liệu ứng dụng của **máy chủ** (Electron `userData`, cùng cấp với `openbot-session-state.json`). Với máy chủ mặc định đã bị xóa, thư mục tương ứng là `userData/desktop-client`. Không đặt tệp trong thư mục agent, Shared hay kho Git. Giới hạn quyền đọc cho riêng tài khoản dịch vụ, trên Unix dùng quyền 0600. Trên Windows quản trị viên phải đặt quyền truy cập tệp.
-3. Mỗi máy dùng mã GitHub giới hạn trong kho đã chọn, có quyền đọc và ghi Contents. Tạo khóa ngẫu nhiên 32 byte, mã hóa Base64 chuẩn có dấu đệm, lưu riêng trong kho mật khẩu độc lập. Hai máy cần cùng khóa và chuỗi tên kho giống hệt nhau. Không gửi khóa vào chat hoặc nhật ký. Không sao chép tệp trạng thái máy. Mất khóa sẽ không khôi phục được bản lưu.
+2. Trên từng máy, mở **Cài đặt máy chủ**, chọn **Chuyển dữ liệu**, tìm thẻ **Kết nối GitHub**. Chỉ chủ máy chủ thấy thẻ này. Máy chủ chạy bản cũ chưa có thẻ này, hãy cập nhật hoặc dùng tệp cấu hình ở phần dưới.
+3. Chọn cách kết nối:
+   - **Tài khoản GitHub** (nên dùng): tài khoản đã kết nối trong **Kho tiện ích → Ứng dụng → GitHub** của chính máy chủ đó. OpenBot tự gia hạn quyền truy cập. Ứng dụng GitHub của OpenBot phải được cấp quyền vào kho đồng bộ.
+   - **Mã truy cập** (dự phòng): dán mã fine-grained chỉ giới hạn trong kho này, có quyền đọc và ghi Contents.
+4. Chọn **Kho riêng tư** trong danh sách. Nếu không thấy, bấm **Nhập tên** và gõ `chủ-kho/tên-kho`. Không cần gõ đúng chữ hoa hay chữ thường.
+5. Điền **Khóa khôi phục**:
+   - Máy đầu tiên: bấm **Tạo khóa mới**, sao chép khóa vào nơi lưu mật khẩu độc lập, rồi đánh dấu **Tôi đã cất khóa này ở nơi an toàn**. Khóa chỉ hiện một lần. Mất khóa sẽ không khôi phục được bản lưu.
+   - Các máy sau: dán đúng khóa của máy đầu tiên. Không gửi khóa vào chat hoặc nhật ký.
+6. Bấm **Kiểm tra kết nối**. OpenBot kiểm tra kho, đăng nhập, quyền ghi và khóa. Lần kiểm tra gửi một giá trị thử nhỏ đã mã hóa lên kho và không đổi nhánh nào. Sau đó bấm **Lưu**. Việc lưu cũng chạy lại các bước kiểm tra này. Lưu xong đồng bộ vẫn tắt cho đến khi bấm **Bật đồng bộ**.
 
-Ví dụ về cấu trúc, các giá trị trong ngoặc nhọn chỉ là chỗ giữ chỗ.
+### Sau khi lưu
+
+- OpenBot mã hóa mã truy cập và khóa trên máy chủ, không hiện lại. Để trống ô khi sửa nghĩa là giữ giá trị đã lưu.
+- Khi đồng bộ đã bật, kho và khóa bị khóa. Chỉ đổi được tài khoản hoặc mã truy cập.
+- Nếu GitHub không còn chấp nhận kết nối, đồng bộ dừng và thẻ hiện nút **Kết nối lại**. Nếu vẫn lỗi, kết nối lại tài khoản trong **Kho tiện ích → Ứng dụng → GitHub** hoặc nhập mã mới.
+- OpenBot chặn agent dùng công cụ GitHub, `git` và quy trình của OpenBot trên kho đồng bộ. Agent dùng `gh` hoặc lấy thẳng một mã truy cập vẫn có thể đọc và sửa kho này. Để an toàn hơn, dùng tài khoản hoặc mã riêng mà agent không có, và chỉ cấp cho nó kho đồng bộ.
+
+### Tệp `session-sync.json` của bản cũ
+
+Tệp này vẫn chạy khi chưa lưu kết nối trên màn hình. Tệp nằm trong thư mục dữ liệu ứng dụng của **máy chủ** (Electron `userData`, cùng cấp với `openbot-session-state.json`). Với máy chủ mặc định đã bị xóa, thư mục tương ứng là `userData/desktop-client`. Tệp chứa mã và khóa ở dạng chữ thường. Trên Unix dùng quyền 0600, trên Windows quản trị viên phải đặt quyền truy cập tệp. Không đặt tệp trong thư mục agent, Shared hay kho Git, và không sao chép tệp trạng thái máy.
+
+Sau khi lưu trên màn hình, OpenBot dùng kết nối mới và bỏ qua tệp cũ. Thẻ hiện nút **Xóa tệp** và hỏi lại trước khi xóa.
+
+Ví dụ về cấu trúc, các giá trị trong ngoặc nhọn chỉ là chỗ giữ chỗ. Khóa là 32 byte ngẫu nhiên mã hóa Base64 chuẩn có dấu đệm. Hai máy cần cùng khóa và cùng kho. Tên kho khác chữ hoa hay chữ thường không còn bị báo nhầm là sai khóa.
 
 ```json
 {
@@ -31,7 +51,7 @@ Ví dụ về cấu trúc, các giá trị trong ngoặc nhọn chỉ là chỗ 
 Dùng cách này khi A đã chuyển quyền, B báo lỗi khi nhập bản lưu, và dữ liệu gốc vẫn còn ở A. Ví dụ là bản lưu do bản thử nghiệm 4 tạo.
 
 1. Chắc chắn không máy nào khác đang giữ quyền ghi hay đang chạy lịch. Bước 3 bỏ khóa ghi, nên làm khi máy khác còn chạy sẽ khiến hai máy cùng chạy lịch.
-2. Cài cùng một bản OpenBot mới trên cả hai máy. Giữ nguyên tên kho trong `session-sync.json`. Chỉ đổi sang tên kho khác thì OpenBot báo lỗi cấu hình.
+2. Cài cùng một bản OpenBot mới trên cả hai máy. Giữ nguyên kho đang dùng. Khi đồng bộ đã bật, OpenBot không cho đổi sang kho khác.
 3. Trên GitHub, xóa nhánh `openbot-session-v1` của kho đồng bộ. Bản lưu trên GitHub mất theo nhánh này, nên chỉ xóa khi A mở được và còn đủ dữ liệu.
 4. Ở A, bấm **Bật đồng bộ** để gửi bản mới, kiểm tra cảnh báo, rồi chuyển lại sang B vào vùng dữ liệu mới.
 

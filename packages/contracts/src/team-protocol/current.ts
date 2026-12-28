@@ -353,6 +353,7 @@ import { ROUTINES_ONCE_CAPABILITY } from "./routines-once-v1";
 import { SERVER_AUDIT_CAPABILITY } from "./server-audit-v1";
 import { SERVER_RECAP_CAPABILITY } from "./server-recap-v1";
 import { SERVER_SAFE_MODE_CAPABILITY } from "./server-safe-mode-v1";
+import { SESSION_CONFIG_CAPABILITY } from "./session-sync-config-v1";
 import { SESSION_SYNC_CAPABILITY } from "./session-sync-v1";
 import { SETTING_LINK_MARKERS_CAPABILITY } from "./setting-link-markers-v1";
 import { SHARED_TABLE_ROWS_CAPABILITY } from "./shared-table-rows-v1";
@@ -724,6 +725,7 @@ export {
   SERVER_AUDIT_CAPABILITY,
   SERVER_RECAP_CAPABILITY,
   SERVER_SAFE_MODE_CAPABILITY,
+  SESSION_CONFIG_CAPABILITY,
   SESSION_SYNC_CAPABILITY,
   SETTING_LINK_MARKERS_CAPABILITY,
   SHARED_TABLE_ROWS_CAPABILITY,
@@ -1355,6 +1357,7 @@ const TEAM_CAPABILITY_REGISTRY = [
   [WHATSAPP_UNLINK_CAPABILITY, V10],
   [CHANNEL_PARALLEL_LIMIT_COMMAND_CAPABILITY, V10],
   [SESSION_SYNC_CAPABILITY, V10],
+  [SESSION_CONFIG_CAPABILITY, V10],
 ] as const satisfies readonly (readonly [string, TeamCapabilityPlacement])[];
 
 export const TEAM_CURRENT_CAPABILITIES = TEAM_CAPABILITY_REGISTRY.map(([capability]) => capability);

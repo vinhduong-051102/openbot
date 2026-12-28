@@ -891,6 +891,10 @@ import {
 import { ROUTINE_THREAD_TURN_CAPABILITY } from "@openbot/contracts/team-protocol/routine-thread-turn-v1";
 import { ROUTINES_ONCE_CAPABILITY, ROUTINES_ONCE_ROUTES } from "@openbot/contracts/team-protocol/routines-once-v1";
 import { SERVER_RECAP_CAPABILITY, SERVER_RECAP_ROUTES } from "@openbot/contracts/team-protocol/server-recap-v1";
+import {
+  SESSION_CONFIG_CAPABILITY,
+  SESSION_CONFIG_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import { SESSION_SYNC_CAPABILITY, SESSION_SYNC_ROUTE } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { SETTING_LINK_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/setting-link-markers-v1";
 import { USAGE_READING_MARKERS_CAPABILITY } from "@openbot/contracts/team-protocol/usage-reading-markers-v1";
@@ -1194,7 +1198,8 @@ import { downloadTransferInParts, uploadTransferInParts } from "../src/main/remo
 import { RemoteRequestError } from "../src/main/remote-server-errors";
 import { RemoteWorkflowError } from "../src/main/remote-service-effects";
 import { ServerSharedInstructionsPreferenceStore } from "../src/main/server-shared-instructions-preference-store";
-import { SessionSync, sessionBoot, sessionConnection } from "../src/main/session-sync";
+import { SessionConnection } from "../src/main/session-connection";
+import { SessionSync, sessionBoot } from "../src/main/session-sync";
 import { SidebarPinStore } from "../src/main/sidebar-pin-store";
 import { SkillLearningPreferenceStore } from "../src/main/skill-learning-preference-store";
 import { SkillMarketplaceFailure, SkillMarketplaceService } from "../src/main/skill-marketplace-service";
@@ -4763,14 +4768,35 @@ async function checkRoutes() {
   });
   fakeAgents.followUps = followUps;
   const transfer = emptyInstanceTransferService(transferUploads, [transferAgent], () => store.getOwnerMemberId());
-  transfer.sessionSync = new SessionSync({
+  const sessionConnection = new SessionConnection({
+    root,
+    cipher: {
+      canPersist: () => true,
+      encrypt: (value) => Buffer.from(value),
+      decrypt: (value) => value.toString("utf8"),
+    },
+    github: {
+      accounts: () => [{ userId: 7, login: "example", state: "connected" }],
+      token: async () => null,
+      repositories: async () => ({
+        repositories: [{ fullName: "example/backup", userId: 7, login: "example" }],
+        more: false,
+      }),
+      protect: async () => undefined,
+      reaches: () => false,
+    },
+    sync: () => sessionSync,
+  });
+  const sessionSync = new SessionSync({
     root,
     state: await sessionBoot(root),
     transfer,
-    connect: () => sessionConnection(root),
+    connect: () => sessionConnection.connect(),
     busy: () => false,
     pause: () => undefined,
   });
+  transfer.sessionSync = sessionSync;
+  transfer.sessionConnection = sessionConnection;
   server = new TeamApiServer({
     appVersion: APP_VERSION,
     email: hostEmailService,
@@ -5817,6 +5843,39 @@ async function checkRoutes() {
       });
       check(
         token === adaToken ? "Admins cannot release session ownership" : "Members cannot release session ownership",
+        errorIs(blocked, 403, sourceText("error.team.ownerRequired")),
+        summary(blocked),
+      );
+    }
+    const configure = (
+      token: string,
+      json: object,
+      capabilities: string[] = [SESSION_CONFIG_CAPABILITY],
+      headers: Record<string, string> = {},
+    ) => call("POST", SESSION_CONFIG_ROUTE, { token, json, capabilities, headers });
+    const listed = await configure(owner.sessionToken, { action: "repositories" });
+    check(
+      "Owner can list session repositories",
+      listed.status === 200 && JSON.stringify(field(listed.body, "repositories")).includes("example/backup"),
+      summary(listed),
+    );
+    const malformed = await configure(owner.sessionToken, {
+      action: "save",
+      link: { mode: "token", token: "short" },
+      repository: "example/backup",
+      keySaved: true,
+    });
+    check("Malformed session settings refused", malformed.status === 400, summary(malformed));
+    const older = await configure(owner.sessionToken, { action: "status" }, [SESSION_SYNC_CAPABILITY]);
+    check("Session settings need their own capability", older.status === 400, summary(older));
+    const exposed = await configure(owner.sessionToken, { action: "status" }, [SESSION_CONFIG_CAPABILITY], {
+      "x-forwarded-proto": "http",
+    });
+    check("Session settings refuse an unencrypted forwarder", exposed.status === 403, summary(exposed));
+    for (const token of [adaToken, bobToken]) {
+      const blocked = await configure(token, { action: "status" });
+      check(
+        token === adaToken ? "Admins cannot read session settings" : "Members cannot read session settings",
         errorIs(blocked, 403, sourceText("error.team.ownerRequired")),
         summary(blocked),
       );

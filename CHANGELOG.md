@@ -6,6 +6,20 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.96.6] - 2026-12-28
+
+### Added
+
+- Server owners can configure session sync through a connected GitHub account or an access token. OpenBot checks repository access and the recovery key, stores credentials encrypted on the server, and supports reconnecting and removing the legacy configuration file.
+
+### Changed
+
+- OpenBot blocks its GitHub tools, git integration and workflows from accessing the repository used for session sync.
+
+### Fixed
+
+- Confirmed session sync actions now reach the server with their required restore ID, and GitHub credential lookup recognizes alternate repository path casing.
+
 ## [0.96.5] - 2026-12-28
 
 ### Added

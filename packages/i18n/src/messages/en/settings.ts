@@ -1162,6 +1162,66 @@ export const messages = defineMessages("settings", {
   "settings.session.error.changed": "Data changed. Refresh and try again.",
   "settings.session.error.local": "Cannot read or write local session data.",
   "settings.session.error.config": "Check session-sync.json on the server.",
+  "settings.session.config.setup": "Choose a private GitHub repository to keep the backup of this server.",
+  "settings.session.config.title": "GitHub connection",
+  "settings.session.config.account": "GitHub account",
+  "settings.session.config.token": "Access token",
+  "settings.session.config.viaAccount": "Connected as {login}",
+  "settings.session.config.viaToken": "Connected with a token",
+  "settings.session.config.viaFile": "Uses session-sync.json",
+  "settings.session.config.reconnect": "Reconnect",
+  "settings.session.config.lost": "GitHub does not accept the saved connection. Sync has stopped.",
+  "settings.session.config.noAccount":
+    "Connect GitHub to this server in Marketplace → Apps → GitHub. Or use an access token.",
+  "settings.session.config.repository": "Private repository",
+  "settings.session.config.choose": "Choose a repository",
+  "settings.session.config.enterName": "Enter name",
+  "settings.session.config.showList": "Show list",
+  "settings.session.config.moreRepositories":
+    "This list is not complete. If your repository is missing, enter its name.",
+  "settings.session.config.repositoryFormat": "Use the format owner/name.",
+  "settings.session.config.fixed": "You cannot change this after sync starts.",
+  "settings.session.config.tokenHint":
+    "Use a fine-grained token for this repository only. Give it read and write access to Contents.",
+  "settings.session.config.key": "Recovery key",
+  "settings.session.config.keyHint": "On the first server, create a new key. On the next servers, enter the same key.",
+  "settings.session.config.saved": "Saved. Leave empty to keep it.",
+  "settings.session.config.createKey": "Create new key",
+  "settings.session.config.keyOnce": "You see this key only once. Without it, nobody can restore the backup.",
+  "settings.session.config.keyStored": "I stored this key in a safe place",
+  "settings.session.config.check": "Check connection",
+  "settings.session.config.hasBackup": "The connection works. This repository has a backup.",
+  "settings.session.config.noBackup": "The connection works. This repository has no backup yet.",
+  "settings.session.config.agents":
+    "Agents that use gh or a token directly can still read and change this repository. Use a separate account or token that agents cannot access.",
+  "settings.session.config.agentsReach": "A GitHub account that agents use can open this repository.",
+  "settings.session.config.oldFile":
+    "This old file contains the token and the recovery key as plain text. OpenBot does not use it now.",
+  "settings.session.config.removeFile": "Delete file",
+  "settings.session.config.removeTitle": "Delete session-sync.json?",
+  "settings.session.config.removeBody": "OpenBot continues with the connection saved here. You cannot undo this.",
+  "settings.session.config.failed": "Cannot reach this server. Try again.",
+  "settings.session.config.error.missing": "Save the connection first.",
+  "settings.session.config.error.repository":
+    "OpenBot cannot find this repository, or the account has no access. Check the name. A fork or an archived repository does not work. If you use a connected account, install the OpenBot GitHub App and grant it access to this repository.",
+  "settings.session.config.error.public": "This repository is not private. Make it private or choose another one.",
+  "settings.session.config.error.empty": "This repository is empty. Add a README on GitHub, then try again.",
+  "settings.session.config.error.signIn":
+    "GitHub did not accept the sign-in. Connect the account again in Marketplace → Apps → GitHub, or enter a new token.",
+  "settings.session.config.error.write":
+    "No permission to write to this repository. Allow read and write access to Contents.",
+  "settings.session.config.error.key":
+    "This key does not open the backup in this repository. Enter the key from the first server.",
+  "settings.session.config.error.backup":
+    "The backup in this repository is damaged or incomplete. Choose another repository.",
+  "settings.session.config.error.network": "GitHub did not respond. Check the internet connection, then try again.",
+  "settings.session.config.error.keyRequired": "Enter the full recovery key of 44 characters, or create a new one.",
+  "settings.session.config.error.keyNotSaved": "Store the key in a safe place, then select the box to confirm.",
+  "settings.session.config.error.tokenRequired": "Enter the full access token.",
+  "settings.session.config.error.locked":
+    "Sync already uses another repository or key. You can change only the account or the token.",
+  "settings.session.config.error.storage":
+    "This server could not save the connection securely. Try again, or check the password storage of its computer.",
   "settings.transfer.title": "Move this server to another computer",
   "settings.transfer.lede": "Your agents, their skills, routines, memories, and files go into one file.",
   "settings.transfer.flow.label": "How a transfer works",

@@ -15,6 +15,7 @@ import {
   type WorkflowGitHubCatalog,
 } from "@openbot/contracts/ipc";
 import { GITHUB_ROUTE_EVENTS } from "@openbot/contracts/signal-protocol/github-route";
+import type { SessionAccount, SessionRepositoryChoice } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, registerSecretValue, toLogValue } from "@openbot/logging";
 import { Deferred, Effect, Exit, type Layer, Result, Scope, Semaphore } from "effect";
@@ -38,11 +39,28 @@ import {
 } from "./github-device-flow";
 import { GitHubOperationError, GitHubPlatform, githubCall, toGitHubOperationError } from "./github-effects";
 import { GitHubMcpProxy } from "./github-mcp-proxy";
+import { githubRepositoryPath } from "./github-repository-path";
 
 const logger = createOpenBotLogger("github-connector");
 
 const REFRESH_MARGIN_MS = 10 * 60_000;
 const REFRESH_CHECK_MS = 60_000;
+const REPOSITORY_LOOKUP = [
+  "BEGIN {",
+  'n = split(tolower(ENVIRON["OPENBOT_GIT_PATH"]), parts, "/");',
+  "for (i = 1; i <= n; i++) {",
+  'if (parts[i] == "" || parts[i] == ".") continue;',
+  'if (parts[i] == "..") { if (depth > 0) depth--; continue }',
+  "stack[++depth] = parts[i]",
+  "}",
+  "if (depth < 2) exit;",
+  'sub(/\\.git$/, "", stack[2]);',
+  'r = stack[1] "/" stack[2]',
+  "}",
+  "tolower($1) == r { print $2; exit }",
+].join(" ");
+
+const PROTECTED_REPOSITORY_TOKEN = "blocked-by-openbot-session-sync";
 const GIT_CREDENTIAL_KEY = "credential.https://github.com.helper";
 const GIT_USE_HTTP_PATH_KEY = "credential.https://github.com.useHttpPath";
 const githubUserSchema = z.object({
@@ -118,6 +136,7 @@ export class GitHubConnectorService {
   #agentAccess = false;
   #repositoriesWritten: string | null = null;
   #ownersWritten: string | null = null;
+  #protectedRepository: string | null = null;
   #mcpProxy: GitHubMcpProxy | null = null;
   #mcpProxySecret = randomBytes(32).toString("base64url");
   readonly #publicRepositoriesCache = new Map<string, { at: number; repositories: PublicRepositories }>();
@@ -460,8 +479,9 @@ export class GitHubConnectorService {
       this: GitHubConnectorService,
       fullName: string,
     ): Effect.fn.Return<{ user: string; bot: string | null } | null, GitHubOperationError, GitHubPlatform> {
+      const [owner, name] = githubRepositoryPath(fullName);
+      if (this.isProtected(owner, name)) return null;
       yield* this.#renewDueBotTokens();
-      const [owner = "", name = ""] = fullName.split("/");
       const account = this.#accountFor(owner, name);
       if (!account) return null;
       const user = yield* this.#accessTokenFor(account.userId);
@@ -470,6 +490,78 @@ export class GitHubConnectorService {
     },
     (operation) => this.#owned(operation),
   ).bind(this);
+
+  sessionAccounts(): SessionAccount[] {
+    if (!this.#app) return [];
+    return this.#store.read().map(({ userId, login }) => ({
+      userId,
+      login,
+      state: this.#expired.has(userId) ? "expired" : "connected",
+    }));
+  }
+
+  readonly sessionToken = Effect.fn("GitHubConnector.sessionToken")(
+    function* (
+      this: GitHubConnectorService,
+      userId: number,
+      refused: string | null,
+    ): Effect.fn.Return<string | null, GitHubOperationError, GitHubPlatform> {
+      if (refused !== null && this.#accountConnected(userId) && this.#record(userId)?.accessToken === refused)
+        yield* this.#refresh(userId);
+      const token = yield* this.#connectedAccessTokenFor(userId);
+      return token === refused ? null : token;
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly privateRepositories = Effect.fn("GitHubConnector.privateRepositories")(
+    function* (
+      this: GitHubConnectorService,
+    ): Effect.fn.Return<
+      { repositories: SessionRepositoryChoice[]; more: boolean },
+      GitHubOperationError,
+      GitHubPlatform
+    > {
+      const listed = yield* this.#accountRepositories();
+      return {
+        repositories: listed.flatMap(({ userId, repositories }) => {
+          const login = this.#record(userId)?.login;
+          if (!login) return [];
+          return repositories.flatMap((item) => (item.private ? [{ fullName: item.fullName, userId, login }] : []));
+        }),
+        more: listed.some(({ repositories, total }) => total > repositories.length),
+      };
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly protectRepository = Effect.fn("GitHubConnector.protectRepository")(
+    function* (
+      this: GitHubConnectorService,
+      fullName: string | null,
+    ): Effect.fn.Return<void, GitHubOperationError, GitHubPlatform> {
+      const next = fullName?.toLowerCase() ?? null;
+      if (next === this.#protectedRepository) return;
+      this.#protectedRepository = next;
+      yield* this.#serialize(() => this.#syncToolFilesEffect());
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  reachesRepository(fullName: string): boolean {
+    const [owner = "", name = ""] = fullName.split("/");
+    return (
+      this.#botTokenFor(owner, name) !== null ||
+      this.#connectedRecords().some((record) => sameLogin(record.login, owner))
+    );
+  }
+
+  isProtected(owner: string, name: string): boolean {
+    return (
+      this.#protectedRepository !== null &&
+      githubRepositoryPath(`${owner}/${name}`).join("/").toLowerCase() === this.#protectedRepository
+    );
+  }
 
   readonly mcpAuthorization = Effect.fn("GitHubConnector.mcpAuthorization")(
     function* (this: GitHubConnectorService): Effect.fn.Return<string | null, GitHubOperationError, GitHubPlatform> {
@@ -517,7 +609,7 @@ export class GitHubConnectorService {
     const helper = [
       '!f() { test "$1" = get || exit 0; p=; s=; h=; u=',
       "while IFS='=' read -r k v; do case $k in (path) p=$v;; (protocol) s=$v;; (host) h=$v;; (username) u=$v;; esac; done",
-      `t=; test -n "$p" && t=$(awk -F '\\t' -v r="$p" 'BEGIN { sub(/\\/+$/, "", r); sub(/\\.git$/, "", r) } tolower($1) == tolower(r) { print $2; exit }' ${repositoriesFile} 2>/dev/null)`,
+      `t=; test -z "$p" || t=$(OPENBOT_GIT_PATH="$p" LC_ALL=C awk -F '\\t' '${REPOSITORY_LOOKUP}' ${repositoriesFile} 2>/dev/null) || { echo quit=1; exit 0; }`,
       `test -n "$t" || { o=$({ printf 'protocol=%s\\nhost=%s\\n' "$s" "$h"; test -z "$p" || printf 'path=%s\\n' "$p"; test -z "$u" || printf 'username=%s\\n' "$u"; echo; } | (${ownGhConfig}; ${ownGitConfig}; GIT_ASKPASS= SSH_ASKPASS= GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never exec git credential fill) 2>/dev/null) || o=`,
       "c=$(printf '%s\\n' \"$o\" | while IFS= read -r l; do case $l in (username=?*|password=?*) printf '%s\\n' \"$l\";; esac; done)",
       "case $c in (*password=*) printf '%s\\n' \"$c\"; exit 0;; esac; }",
@@ -1155,6 +1247,11 @@ export class GitHubConnectorService {
         if (!owners.has(owner)) owners.set(owner, record.accessToken);
       }
     }
+    if (this.#protectedRepository) {
+      for (const repository of repositories.keys())
+        if (repository.toLowerCase() === this.#protectedRepository) repositories.delete(repository);
+      repositories.set(this.#protectedRepository, PROTECTED_REPOSITORY_TOKEN);
+    }
     const repositoriesContent = [...repositories].map(([repository, token]) => `${repository}\t${token}\n`).join("");
     if (repositoriesContent !== this.#repositoriesWritten) {
       yield* writeFileAtomically(this.#repositoriesFile(), repositoriesContent).pipe(toGitHubOperationError);
@@ -1183,6 +1280,7 @@ export class GitHubConnectorService {
       repositoryToken: (owner, name) => this.#repositoryToken(owner, name),
       canRead: (owner, name, signal) => this.#canRead(owner, name, signal),
       refused: (token) => this.#refused(token),
+      blocked: (owner, name) => this.isProtected(owner, name),
     });
     const attempt5 = yield* Effect.gen({ self: this }, function* () {
       return yield* proxy.start(record?.mcpProxy?.port ?? null);

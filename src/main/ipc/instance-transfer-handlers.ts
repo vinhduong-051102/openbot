@@ -33,6 +33,12 @@ import {
   INSTANCE_TRANSFER_ROUTES,
 } from "@openbot/contracts/team-protocol/instance-transfer-v1";
 import {
+  decodeSessionConfigResult,
+  parseSessionConfigRequest,
+  SESSION_CONFIG_CAPABILITY,
+  SESSION_CONFIG_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-config-v1";
+import {
   decodeSessionStatus,
   parseSessionRequest,
   SESSION_SYNC_CAPABILITY,
@@ -74,6 +80,8 @@ export interface InstanceTransferIpcDependencies {
   reportUploadProgress: (progress: InstanceTransferUploadProgress) => void;
   reportDownloadProgress: (progress: InstanceTransferUploadProgress) => void;
 }
+
+const SESSION_CONFIG_TIMEOUT_MS = 120_000;
 
 export function instanceTransferIpcHandlers({
   instanceTransfer,
@@ -341,6 +349,24 @@ export function instanceTransferIpcHandlers({
             throw new Error(sourceText("error.team.instanceTransferUnsupported"));
           return runCauseEffect(
             remoteServers.request(serverId, SESSION_SYNC_ROUTE, decodeSessionStatus, { method: "POST", body: input }),
+          );
+        },
+      }),
+      sessionConfig: scopedHandler(parseSessionConfigRequest, {
+        local: (input) => {
+          if (!instanceTransfer.sessionConnection)
+            throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return instanceTransfer.sessionConnection.request(input);
+        },
+        remote: (input, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, SESSION_CONFIG_CAPABILITY))
+            throw new Error(sourceText("error.team.instanceTransferUnsupported"));
+          return runCauseEffect(
+            remoteServers.request(serverId, SESSION_CONFIG_ROUTE, decodeSessionConfigResult, {
+              method: "POST",
+              body: input,
+              timeoutMs: SESSION_CONFIG_TIMEOUT_MS,
+            }),
           );
         },
       }),

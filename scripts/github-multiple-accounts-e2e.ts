@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -127,6 +128,65 @@ try {
       hosts.includes("Acme-Dev") &&
       hosts.indexOf("octocat") < hosts.indexOf("Acme-Dev"),
   );
+
+  const listedToken = await Effect.runPromise(service.sessionToken(2, null));
+  const sessionStates = service.sessionAccounts().map(({ userId, state }) => `${userId}:${state}`);
+  check(
+    "session sync gets the token of the chosen account",
+    listedToken === SECOND_TOKEN && sessionStates.join() === "1:connected,2:connected",
+  );
+  await Effect.runPromise(service.protectRepository("Acme-Org/API"));
+  const guarded = await readFile(join(toolDirectory, "repositories"), "utf8");
+  check(
+    "the session repository gets no agent token",
+    !guarded.includes(SECOND_BOT) &&
+      guarded.includes("acme-org/api\t") &&
+      guarded.includes(FIRST_BOT) &&
+      service.isProtected("acme-org", "api.git") &&
+      (await Effect.runPromise(service.repositoryTokens("acme-org/api"))) === null,
+  );
+  const gitCredential = (path: string, form: "count" | "parameters", url = false) => {
+    const git = spawnSync("git", ["credential", "fill"], {
+      cwd: root,
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        HOME: root,
+        GIT_CONFIG_NOSYSTEM: "1",
+        GIT_CONFIG_GLOBAL: join(root, "empty.gitconfig"),
+        GIT_TERMINAL_PROMPT: "0",
+        ...service.agentEnvironment({}, form),
+      },
+      input: url ? `url=https://github.com/${path}\n\n` : `protocol=https\nhost=github.com\npath=${path}\n\n`,
+      encoding: "utf8",
+    });
+    assert.equal(git.status, 0, "Git credential helper must run");
+    return git.stdout.split(/\r?\n/u).find((line) => line.startsWith("password="));
+  };
+  for (const path of [
+    "acme-org/api",
+    "ACME-ORG/./API",
+    "acme-org/other/../api",
+    "acme-org//api",
+    "acme-org/api.GIT",
+    "acme-org/api.Git/",
+    "other/../ACME-org//./dir/../api.git//",
+  ]) {
+    check(`workflow blocks ${path}`, (await Effect.runPromise(service.repositoryTokens(path))) === null);
+    for (const form of ["count", "parameters"] as const) {
+      check(`git ${form} blocks ${path}`, gitCredential(path, form) === "password=blocked-by-openbot-session-sync");
+    }
+  }
+  check(
+    "git still routes a different repository",
+    gitCredential("octocat/hello.git", "count") === `password=${FIRST_BOT}`,
+  );
+  check(
+    "git blocks an encoded URL",
+    gitCredential("acme%2Dorg/./api.GiT", "count", true) === "password=blocked-by-openbot-session-sync",
+  );
+  check("a similar name is not protected", !service.isProtected("acme-org", "api-v2.git"));
+  await Effect.runPromise(service.protectRepository(null));
 
   const afterRemoval = await Effect.runPromise(service.disconnectAccount("acme-dev", false));
   check(

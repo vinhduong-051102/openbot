@@ -1119,6 +1119,70 @@ export const messages = {
   "settings.voice.languages.all": "Toutes les langues",
   "settings.voice.languages.noMatches": "Aucune langue ne correspond à la recherche.",
   "settings.voice.languages.limit": "Vous pouvez choisir jusqu’à {limit} langues.",
+  "settings.session.config.setup": "Choisissez un dépôt GitHub privé pour conserver la sauvegarde de ce serveur.",
+  "settings.session.config.title": "Connexion à GitHub",
+  "settings.session.config.account": "Compte GitHub",
+  "settings.session.config.token": "Jeton d’accès",
+  "settings.session.config.viaAccount": "Connecté en tant que {login}",
+  "settings.session.config.viaToken": "Connecté avec un jeton",
+  "settings.session.config.viaFile": "Utilise session-sync.json",
+  "settings.session.config.reconnect": "Reconnecter",
+  "settings.session.config.lost": "GitHub n’accepte pas la connexion enregistrée. La synchronisation est arrêtée.",
+  "settings.session.config.noAccount":
+    "Connectez GitHub à ce serveur dans Marketplace, Apps, GitHub. Ou utilisez un jeton d’accès.",
+  "settings.session.config.repository": "Dépôt privé",
+  "settings.session.config.choose": "Choisir un dépôt",
+  "settings.session.config.enterName": "Saisir le nom",
+  "settings.session.config.showList": "Voir la liste",
+  "settings.session.config.moreRepositories":
+    "Cette liste n’est pas complète. Si votre dépôt n’y figure pas, saisissez son nom.",
+  "settings.session.config.repositoryFormat": "Utilisez le format owner/name.",
+  "settings.session.config.fixed": "Vous ne pouvez plus le modifier après le début de la synchronisation.",
+  "settings.session.config.tokenHint":
+    "Utilisez un jeton fine-grained pour ce dépôt uniquement, avec un accès en lecture et en écriture à Contents.",
+  "settings.session.config.key": "Clé de récupération",
+  "settings.session.config.keyHint":
+    "Sur le premier serveur, créez une nouvelle clé. Sur les suivants, saisissez la même clé.",
+  "settings.session.config.saved": "Enregistré. Laissez vide pour conserver la valeur.",
+  "settings.session.config.createKey": "Créer une clé",
+  "settings.session.config.keyOnce":
+    "Cette clé ne s’affiche qu’une fois. Sans elle, personne ne peut restaurer la sauvegarde.",
+  "settings.session.config.keyStored": "J’ai conservé cette clé en lieu sûr",
+  "settings.session.config.check": "Vérifier la connexion",
+  "settings.session.config.hasBackup": "La connexion fonctionne. Ce dépôt contient une sauvegarde.",
+  "settings.session.config.noBackup": "La connexion fonctionne. Ce dépôt ne contient pas encore de sauvegarde.",
+  "settings.session.config.agents":
+    "Les agents qui utilisent directement gh ou un jeton peuvent toujours lire et modifier ce dépôt. Utilisez un compte ou un jeton distinct auquel les agents n’ont pas accès.",
+  "settings.session.config.agentsReach": "Un compte GitHub utilisé par des agents peut ouvrir ce dépôt.",
+  "settings.session.config.oldFile":
+    "Cet ancien fichier contient le jeton et la clé de récupération en clair. OpenBot ne l’utilise plus.",
+  "settings.session.config.removeFile": "Supprimer le fichier",
+  "settings.session.config.removeTitle": "Supprimer session-sync.json ?",
+  "settings.session.config.removeBody":
+    "OpenBot continue avec la connexion enregistrée ici. Cette action est irréversible.",
+  "settings.session.config.failed": "Impossible de joindre ce serveur. Réessayez.",
+  "settings.session.config.error.missing": "Enregistrez d’abord la connexion.",
+  "settings.session.config.error.repository":
+    "Ce dépôt est introuvable ou le compte n’y a pas accès. Vérifiez le nom. Un fork ou un dépôt archivé ne convient pas. Avec un compte connecté, installez l’application GitHub d’OpenBot et donnez-lui accès à ce dépôt.",
+  "settings.session.config.error.public": "Ce dépôt n’est pas privé. Rendez-le privé ou choisissez-en un autre.",
+  "settings.session.config.error.empty": "Ce dépôt est vide. Ajoutez un fichier README sur GitHub, puis réessayez.",
+  "settings.session.config.error.signIn":
+    "GitHub n’a pas accepté la connexion. Reconnectez le compte dans Marketplace → Apps → GitHub ou saisissez un nouveau jeton.",
+  "settings.session.config.error.write":
+    "Aucune autorisation d’écriture dans ce dépôt. Autorisez l’accès en lecture et en écriture à Contents.",
+  "settings.session.config.error.key":
+    "Cette clé n’ouvre pas la sauvegarde de ce dépôt. Saisissez la clé du premier serveur.",
+  "settings.session.config.error.backup":
+    "La sauvegarde de ce dépôt est endommagée ou incomplète. Choisissez un autre dépôt.",
+  "settings.session.config.error.network": "GitHub n’a pas répondu. Vérifiez la connexion Internet, puis réessayez.",
+  "settings.session.config.error.keyRequired":
+    "Saisissez la clé de récupération complète de 44 caractères ou créez-en une nouvelle.",
+  "settings.session.config.error.keyNotSaved": "Conservez la clé en lieu sûr, puis cochez la case pour confirmer.",
+  "settings.session.config.error.tokenRequired": "Saisissez le jeton d’accès complet.",
+  "settings.session.config.error.locked":
+    "La synchronisation utilise déjà un autre dépôt ou une autre clé. Vous pouvez modifier uniquement le compte ou le jeton.",
+  "settings.session.config.error.storage":
+    "Ce serveur n’a pas pu enregistrer la connexion de façon sécurisée. Réessayez ou vérifiez le stockage des mots de passe de son ordinateur.",
   "settings.transfer.title": "Déplacer ce serveur vers un autre ordinateur",
   "settings.transfer.lede":
     "Vos agents, leurs compétences, routines, souvenirs et fichiers sont réunis dans un seul fichier.",

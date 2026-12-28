@@ -1116,6 +1116,72 @@ export const messages = {
   "settings.voice.languages.all": "Todos los idiomas",
   "settings.voice.languages.noMatches": "Ningún idioma coincide con la búsqueda.",
   "settings.voice.languages.limit": "Puedes elegir hasta {limit} idiomas.",
+  "settings.session.config.setup":
+    "Elige un repositorio privado de GitHub para guardar la copia de seguridad de este servidor.",
+  "settings.session.config.title": "Conexión con GitHub",
+  "settings.session.config.account": "Cuenta de GitHub",
+  "settings.session.config.token": "Token de acceso",
+  "settings.session.config.viaAccount": "Conectado como {login}",
+  "settings.session.config.viaToken": "Conectado con un token",
+  "settings.session.config.viaFile": "Usa session-sync.json",
+  "settings.session.config.reconnect": "Reconectar",
+  "settings.session.config.lost": "GitHub no acepta la conexión guardada. La sincronización se ha detenido.",
+  "settings.session.config.noAccount":
+    "Conecta GitHub a este servidor en Marketplace, Apps, GitHub. O usa un token de acceso.",
+  "settings.session.config.repository": "Repositorio privado",
+  "settings.session.config.choose": "Elige un repositorio",
+  "settings.session.config.enterName": "Escribir nombre",
+  "settings.session.config.showList": "Ver lista",
+  "settings.session.config.moreRepositories":
+    "Esta lista no está completa. Si falta tu repositorio, escribe su nombre.",
+  "settings.session.config.repositoryFormat": "Usa el formato owner/name.",
+  "settings.session.config.fixed": "No puedes cambiarlo después de iniciar la sincronización.",
+  "settings.session.config.tokenHint":
+    "Usa un token fine-grained solo para este repositorio, con acceso de lectura y escritura a Contents.",
+  "settings.session.config.key": "Clave de recuperación",
+  "settings.session.config.keyHint":
+    "En el primer servidor, crea una clave nueva. En los siguientes, escribe la misma clave.",
+  "settings.session.config.saved": "Guardado. Déjalo vacío para conservarlo.",
+  "settings.session.config.createKey": "Crear clave",
+  "settings.session.config.keyOnce":
+    "Solo verás esta clave una vez. Sin ella, nadie puede restaurar la copia de seguridad.",
+  "settings.session.config.keyStored": "He guardado esta clave en un lugar seguro",
+  "settings.session.config.check": "Comprobar conexión",
+  "settings.session.config.hasBackup": "La conexión funciona. Este repositorio tiene una copia de seguridad.",
+  "settings.session.config.noBackup": "La conexión funciona. Este repositorio aún no tiene una copia de seguridad.",
+  "settings.session.config.agents":
+    "Los agentes que usan gh o un token directamente aún pueden leer y cambiar este repositorio. Usa una cuenta o un token aparte al que los agentes no tengan acceso.",
+  "settings.session.config.agentsReach": "Una cuenta de GitHub que usan los agentes puede abrir este repositorio.",
+  "settings.session.config.oldFile":
+    "Este archivo antiguo contiene el token y la clave de recuperación como texto sin cifrar. OpenBot ya no lo usa.",
+  "settings.session.config.removeFile": "Eliminar archivo",
+  "settings.session.config.removeTitle": "¿Eliminar session-sync.json?",
+  "settings.session.config.removeBody": "OpenBot seguirá con la conexión guardada aquí. No puedes deshacerlo.",
+  "settings.session.config.failed": "No se puede acceder a este servidor. Inténtalo de nuevo.",
+  "settings.session.config.error.missing": "Guarda primero la conexión.",
+  "settings.session.config.error.repository":
+    "No se encuentra este repositorio o la cuenta no tiene acceso. Comprueba el nombre. No sirve un fork ni un repositorio archivado. Si usas una cuenta conectada, instala la aplicación de OpenBot en GitHub y dale acceso a este repositorio.",
+  "settings.session.config.error.public": "Este repositorio no es privado. Hazlo privado o elige otro.",
+  "settings.session.config.error.empty": "Este repositorio está vacío. Añade un README en GitHub e inténtalo de nuevo.",
+  "settings.session.config.error.signIn":
+    "GitHub no aceptó el inicio de sesión. Vuelve a conectar la cuenta en Marketplace → Apps → GitHub o escribe un token nuevo.",
+  "settings.session.config.error.write":
+    "No hay permiso para escribir en este repositorio. Permite el acceso de lectura y escritura a Contents.",
+  "settings.session.config.error.key":
+    "Esta clave no abre la copia de seguridad de este repositorio. Escribe la clave del primer servidor.",
+  "settings.session.config.error.backup":
+    "La copia de seguridad de este repositorio está dañada o incompleta. Elige otro repositorio.",
+  "settings.session.config.error.network":
+    "GitHub no respondió. Comprueba la conexión a internet e inténtalo de nuevo.",
+  "settings.session.config.error.keyRequired":
+    "Escribe la clave de recuperación completa de 44 caracteres o crea una nueva.",
+  "settings.session.config.error.keyNotSaved":
+    "Guarda la clave en un lugar seguro y marca la casilla para confirmarlo.",
+  "settings.session.config.error.tokenRequired": "Escribe el token de acceso completo.",
+  "settings.session.config.error.locked":
+    "La sincronización ya usa otro repositorio u otra clave. Solo puedes cambiar la cuenta o el token.",
+  "settings.session.config.error.storage":
+    "Este servidor no pudo guardar la conexión de forma segura. Inténtalo de nuevo o revisa el almacén de contraseñas de su equipo.",
   "settings.transfer.title": "Trasladar este servidor a otro equipo",
   "settings.transfer.lede": "Tus agentes, sus habilidades, rutinas, recuerdos y archivos van en un solo archivo.",
   "settings.transfer.flow.label": "Cómo funciona una transferencia",

@@ -1,4 +1,4 @@
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { SessionGitHub } from "../src/main/session-github";
 
 export function sessionGitHubFixture() {
@@ -36,22 +36,34 @@ export function sessionGitHubFixture() {
     reservedDefault: false,
     omitSize: false,
     wrongPartId: false,
+    missing: false,
+    readOnly: false,
+    empty: false,
+    fullName: repository,
   };
+  const accepted = new Set([token]);
   let head = "";
   async function send(input: Parameters<typeof fetch>[0], init?: RequestInit) {
     if (flags.offline) throw new Error("Offline");
-    const route =
-      String(input) === "https://api.github.com/graphql" ? "/graphql" : (String(input).split(repository)[1] ?? "");
+    const address = String(input);
+    const base = `https://api.github.com/repos/${repository}`;
+    const inRepository = address.toLowerCase().startsWith(base);
+    const route = address === "https://api.github.com/graphql" ? "/graphql" : address.slice(base.length);
     const body = JSON.parse(String(init?.body ?? "{}"));
     const sha = randomBytes(20).toString("hex");
     const response = <T>(data: T, status = 200) => Response.json(data, { status });
+    const authorization = new Headers(init?.headers).get("authorization") ?? "";
+    if (!accepted.has(authorization.replace("Bearer ", ""))) return response({}, 401);
+    if (route !== "/graphql" && (!inRepository || flags.missing)) return response({}, 404);
+    if (init?.method === "POST" && flags.readOnly) return response({}, 403);
+    if (init?.method === "POST" && flags.empty) return response({}, 409);
     if (!route)
       return response({
         private: flags.private,
         visibility: "private",
         fork: false,
         archived: false,
-        full_name: repository,
+        full_name: flags.fullName,
         node_id: "fake-node",
         default_branch: flags.reservedDefault ? "openbot-session-v1" : "main",
       });
@@ -132,17 +144,47 @@ export function sessionGitHubFixture() {
     head = randomBytes(20).toString("hex");
     commits.set(head, { tree: { sha: tree }, parents: [] });
   }
-  const connect = async () => new SessionGitHub(repository, token, key, send);
+  function sealedFor(name: string) {
+    const entries = trees.get(commits.get(head)?.tree.sha ?? "")?.tree ?? [];
+    const open = (path: string, label: string) => {
+      const id = entries.find((entry) => entry.path === path)?.sha ?? "";
+      return unseal(Buffer.from(blobs.get(id) ?? "", "base64"), name, label);
+    };
+    const index = open("index", "index");
+    if (!index) return false;
+    const parts: { hash: string }[] = JSON.parse(index.toString("utf8")).versions[0].parts;
+    return parts.every((part, i) => open(`part-${i}`, part.hash) !== null);
+  }
+  function unseal(sealed: Buffer, name: string, label: string) {
+    const decipher = createDecipheriv("aes-256-gcm", key, sealed.subarray(0, 12));
+    decipher.setAAD(Buffer.from(`${name}/openbot-session-v1/${label}`));
+    decipher.setAuthTag(sealed.subarray(-16));
+    try {
+      return Buffer.concat([decipher.update(sealed.subarray(12, -16)), decipher.final()]);
+    } catch {
+      return null;
+    }
+  }
+  const connect = async (name = repository) => new SessionGitHub(name, token, key, send);
   return {
+    accepted,
+    key: key.toString("base64"),
+    repository,
+    send,
+    token,
     flags,
     reads,
     metrics,
     connect,
     forge,
     forgeHead,
+    sealedFor,
     commits,
     blobs,
     current: () => head,
+    reset: () => {
+      head = "";
+    },
     wrongKey: new SessionGitHub(repository, token, randomBytes(32), send),
   };
 }

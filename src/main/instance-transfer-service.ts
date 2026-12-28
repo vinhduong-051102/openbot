@@ -170,6 +170,7 @@ import { exportWorkflows, importWorkflows, type TransferWorkflowPort } from "./i
 import { parseAvatarImage } from "./ipc/avatar-inputs";
 import { parseHostIdentity } from "./ipc/server-inputs";
 import { OWNERSHIP_MARKER } from "./managed-skill-service";
+import type { SessionConnection } from "./session-connection";
 import {
   mergeSessionSettings,
   type SessionSettingsBase,
@@ -403,6 +404,7 @@ interface StagedTransfer {
 
 export class InstanceTransferService {
   sessionSync?: SessionSync;
+  sessionConnection?: SessionConnection;
   #sessionSettings() {
     const port = this.options.serverPreferences;
     return sessionSettingValues(

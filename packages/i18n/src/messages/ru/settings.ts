@@ -1145,6 +1145,66 @@ export const messages = {
   "settings.voice.languages.all": "Все языки",
   "settings.voice.languages.noMatches": "Нет языка, подходящего под поиск.",
   "settings.voice.languages.limit": "Можно выбрать до {limit} языков.",
+  "settings.session.config.setup": "Выберите приватный репозиторий GitHub для резервной копии этого сервера.",
+  "settings.session.config.title": "Подключение к GitHub",
+  "settings.session.config.account": "Аккаунт GitHub",
+  "settings.session.config.token": "Токен доступа",
+  "settings.session.config.viaAccount": "Подключено как {login}",
+  "settings.session.config.viaToken": "Подключено по токену",
+  "settings.session.config.viaFile": "Используется session-sync.json",
+  "settings.session.config.reconnect": "Переподключить",
+  "settings.session.config.lost": "GitHub не принимает сохранённое подключение. Синхронизация остановлена.",
+  "settings.session.config.noAccount":
+    "Подключите GitHub к этому серверу: «Маркетплейс», «Приложения», GitHub. Или используйте токен доступа.",
+  "settings.session.config.repository": "Приватный репозиторий",
+  "settings.session.config.choose": "Выберите репозиторий",
+  "settings.session.config.enterName": "Ввести имя",
+  "settings.session.config.showList": "Список",
+  "settings.session.config.moreRepositories": "Это неполный список. Если вашего репозитория нет, введите его имя.",
+  "settings.session.config.repositoryFormat": "Используйте формат owner/name.",
+  "settings.session.config.fixed": "После начала синхронизации это нельзя изменить.",
+  "settings.session.config.tokenHint":
+    "Используйте токен fine-grained только для этого репозитория, с правом чтения и записи Contents.",
+  "settings.session.config.key": "Ключ восстановления",
+  "settings.session.config.keyHint": "На первом сервере создайте новый ключ. На следующих введите тот же ключ.",
+  "settings.session.config.saved": "Сохранено. Оставьте пустым, чтобы не менять.",
+  "settings.session.config.createKey": "Создать ключ",
+  "settings.session.config.keyOnce":
+    "Этот ключ показывается только один раз. Без него никто не сможет восстановить копию.",
+  "settings.session.config.keyStored": "Ключ сохранён в надёжном месте",
+  "settings.session.config.check": "Проверить связь",
+  "settings.session.config.hasBackup": "Подключение работает. В этом репозитории есть резервная копия.",
+  "settings.session.config.noBackup": "Подключение работает. В этом репозитории ещё нет резервной копии.",
+  "settings.session.config.agents":
+    "Агенты, которые напрямую используют gh или токен, по-прежнему могут читать и изменять этот репозиторий. Используйте отдельный аккаунт или токен, к которому у агентов нет доступа.",
+  "settings.session.config.agentsReach": "Аккаунт GitHub, которым пользуются агенты, может открыть этот репозиторий.",
+  "settings.session.config.oldFile":
+    "В этом старом файле токен и ключ восстановления записаны открытым текстом. OpenBot его больше не использует.",
+  "settings.session.config.removeFile": "Удалить файл",
+  "settings.session.config.removeTitle": "Удалить session-sync.json?",
+  "settings.session.config.removeBody":
+    "OpenBot продолжит использовать сохранённое здесь подключение. Это действие нельзя отменить.",
+  "settings.session.config.failed": "Нет связи с этим сервером. Попробуйте ещё раз.",
+  "settings.session.config.error.missing": "Сначала сохраните подключение.",
+  "settings.session.config.error.repository":
+    "Репозиторий не найден, или у аккаунта нет доступа. Проверьте имя. Форк или архивный репозиторий не подходит. Если вы используете подключённый аккаунт, установите приложение OpenBot на GitHub и предоставьте ему доступ к этому репозиторию.",
+  "settings.session.config.error.public": "Этот репозиторий не приватный. Сделайте его приватным или выберите другой.",
+  "settings.session.config.error.empty": "Этот репозиторий пуст. Добавьте README на GitHub и попробуйте ещё раз.",
+  "settings.session.config.error.signIn":
+    "GitHub не принял вход. Переподключите аккаунт в разделе «Маркетплейс» → «Приложения» → GitHub или введите новый токен.",
+  "settings.session.config.error.write": "Нет права записи в этот репозиторий. Разрешите чтение и запись Contents.",
+  "settings.session.config.error.key":
+    "Этот ключ не открывает резервную копию в репозитории. Введите ключ с первого сервера.",
+  "settings.session.config.error.backup":
+    "Резервная копия в этом репозитории повреждена или неполная. Выберите другой репозиторий.",
+  "settings.session.config.error.network": "GitHub не ответил. Проверьте подключение к интернету и попробуйте ещё раз.",
+  "settings.session.config.error.keyRequired": "Введите полный ключ восстановления из 44 символов или создайте новый.",
+  "settings.session.config.error.keyNotSaved": "Сохраните ключ в надёжном месте, затем отметьте флажок.",
+  "settings.session.config.error.tokenRequired": "Введите токен доступа полностью.",
+  "settings.session.config.error.locked":
+    "Синхронизация уже использует другой репозиторий или ключ. Можно изменить только аккаунт или токен.",
+  "settings.session.config.error.storage":
+    "Сервер не смог безопасно сохранить подключение. Попробуйте ещё раз или проверьте хранилище паролей на его компьютере.",
   "settings.transfer.title": "Перенос сервера на другой компьютер",
   "settings.transfer.lede": "Ваши агенты, их навыки, регулярные задачи, память и файлы сохраняются в один файл.",
   "settings.transfer.flow.label": "Как проходит перенос",

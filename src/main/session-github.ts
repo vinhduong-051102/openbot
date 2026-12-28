@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { deflateRaw, inflateRaw } from "node:zlib";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { SessionConfigError } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import {
   isSessionRepository,
   isSessionVersion,
@@ -11,6 +12,8 @@ import {
   type SessionVersion,
 } from "@openbot/contracts/team-protocol/session-sync-v1";
 
+const REQUEST_MS = 60_000;
+const CHECK_REQUEST_MS = 10_000;
 const BRANCH = "openbot-session-v1";
 const PART = 4 * 1024 * 1024;
 const FORMAT = 3;
@@ -26,8 +29,26 @@ export class SyncFailure extends Error {
     super(code);
   }
 }
+class UnreadableBlock extends SyncFailure {
+  constructor() {
+    super("integrity");
+  }
+}
+export type SessionToken = string | ((refused?: string) => Promise<string>);
+export type SessionCheck = {
+  error: Extract<
+    SessionConfigError,
+    "repository" | "public" | "empty" | "signIn" | "write" | "key" | "backup" | "network"
+  > | null;
+  repository: string | null;
+  hasBackup: boolean;
+};
 export function checkSync(ok: unknown, code: SessionError = "integrity"): asserts ok {
   if (!ok) throw new SyncFailure(code);
+}
+
+export function isSameRepository(first: string, second: string) {
+  return first.toLowerCase() === second.toLowerCase();
 }
 
 export function sessionRecord(value: unknown) {
@@ -99,6 +120,14 @@ function parseSnapshot(value: unknown, format = FORMAT): Snapshot {
   };
 }
 
+function isRateLimited(response: Response) {
+  return (
+    response.status === 429 ||
+    (response.status === 403 &&
+      (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after")))
+  );
+}
+
 function hash(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -150,39 +179,111 @@ export interface SessionRepository {
 
 export class SessionGitHub implements SessionRepository {
   #cache?: string;
+  #timeout = REQUEST_MS;
+  #fullName: string;
+  #sealedName: string;
+  readonly #tokens = new Set<string>();
   constructor(
     readonly repository: string,
-    private readonly token: string,
+    private readonly token: SessionToken,
     private readonly key: Buffer,
     private readonly send: (url: string, init: RequestInit) => Promise<Response> = fetch,
   ) {
     checkSync(
       isSessionRepository(repository) &&
         !/^(vinhduong-051102|openbot-hub)\/openbot$/iu.test(repository) &&
-        token.length > 0 &&
+        token !== "" &&
         key.length === 32,
       "config",
     );
+    this.#fullName = repository;
+    this.#sealedName = repository;
   }
 
-  async #request(path: string, method = "GET", body?: GitWrite) {
+  async #authorize(refused?: string) {
+    const token = typeof this.token === "string" ? this.token : await this.token(refused);
+    this.#tokens.add(token);
+    return token;
+  }
+
+  async #send(path: string, method = "GET", body?: GitWrite) {
+    const token = await this.#authorize();
+    const result = await this.#sendWith(token, path, method, body);
+    if (result.status !== 401) return result;
+    const next = await this.#authorize(token);
+    return next === token ? result : this.#sendWith(next, path, method, body);
+  }
+
+  #sendWith(token: string, path: string, method: string, body?: GitWrite) {
     const url =
       path === "/graphql" ? "https://api.github.com/graphql" : `https://api.github.com/repos/${this.repository}${path}`;
-    const result = await this.send(url, {
+    return this.send(url, {
       method,
       headers: {
-        Authorization: `Bearer ${this.token}`,
+        Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
         "Content-Type": "application/json",
       },
       redirect: "error",
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(this.#timeout),
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
+  }
+
+  async #request(path: string, method = "GET", body?: GitWrite) {
+    const result = await this.#send(path, method, body);
+    checkSync(result.status !== 401, "config");
     if (result.status === 404 && path === `/git/ref/heads/${BRANCH}`) return { missing: true };
     checkSync(result.status !== 404 || !path.startsWith("/git/blobs/"));
     checkSync(result.ok, result.status === 409 || result.status === 422 ? "conflict" : "network");
     return sessionRecord(await result.json());
+  }
+
+  async check(): Promise<SessionCheck> {
+    let repository: string | null = null;
+    this.#timeout = CHECK_REQUEST_MS;
+    const failed = (error: SessionCheck["error"], hasBackup = false) => ({ error, repository, hasBackup });
+    try {
+      const found = await this.#send("");
+      if (found.status === 401) return failed("signIn");
+      if (isRateLimited(found)) return failed("network");
+      if (found.status === 403 || found.status === 404) return failed("repository");
+      if (!found.ok) return failed("network");
+      const info = sessionRecord(await found.json());
+      if (!isSessionRepository(info.full_name)) return failed("repository");
+      if (info.private !== true || info.visibility !== "private") return failed("public");
+      if (!isSameRepository(info.full_name, this.repository) || info.fork !== false || info.archived !== false)
+        return failed("repository");
+      repository = info.full_name;
+      this.#fullName = info.full_name;
+      const probe = this.#seal(randomBytes(16), "check");
+      const written = await this.#send("/git/blobs", "POST", {
+        encoding: "base64",
+        content: probe.toString("base64"),
+      });
+      if (written.status === 401) return failed("signIn");
+      if (isRateLimited(written)) return failed("network");
+      if (written.status === 403 || written.status === 404) return failed("write");
+      if (written.status === 409) return failed("empty");
+      if (!written.ok) return failed("network");
+      const current = await this.#current();
+      if (current === null) return failed(null);
+      try {
+        await this.#read(current);
+        repository = this.#sealedName;
+        return failed(null, true);
+      } catch (error) {
+        if (error instanceof UnreadableBlock) return failed("key", true);
+        if (error instanceof SyntaxError || (error instanceof SyncFailure && error.code === "integrity"))
+          return failed("backup", true);
+        throw error;
+      }
+    } catch (error) {
+      if (!(error instanceof SyncFailure)) return failed("network");
+      return failed(error.code === "config" ? "signIn" : error.code === "private" ? "repository" : "network");
+    } finally {
+      this.#timeout = REQUEST_MS;
+    }
   }
 
   async #private() {
@@ -193,13 +294,14 @@ export class SessionGitHub implements SessionRepository {
         repo.fork === false &&
         repo.archived === false &&
         typeof repo.full_name === "string" &&
-        repo.full_name.toLowerCase() === this.repository.toLowerCase() &&
+        isSameRepository(repo.full_name, this.repository) &&
         typeof repo.node_id === "string" &&
         repo.node_id.length > 0 &&
         typeof repo.default_branch === "string" &&
         repo.default_branch !== BRANCH,
       "private",
     );
+    this.#fullName = repo.full_name;
     return repo.node_id;
   }
 
@@ -210,7 +312,7 @@ export class SessionGitHub implements SessionRepository {
   #seal(data: Buffer, label: string) {
     const nonce = randomBytes(12);
     const cipher = createCipheriv("aes-256-gcm", this.key, nonce);
-    cipher.setAAD(Buffer.from(`${this.repository}/${BRANCH}/${label}`));
+    cipher.setAAD(Buffer.from(`${this.#sealedName}/${BRANCH}/${label}`));
     return Buffer.concat([nonce, cipher.update(data), cipher.final(), cipher.getAuthTag()]);
   }
 
@@ -221,10 +323,10 @@ export class SessionGitHub implements SessionRepository {
     );
   }
 
-  async #get(id: string, label: string) {
+  async #get(id: string) {
     const blob = await this.#request(`/git/blobs/${sha(id)}`);
     checkSync(blob.encoding === "base64" && typeof blob.content === "string" && blob.content.length < 2 * PART);
-    return this.#unseal(Buffer.from(blob.content, "base64"), label);
+    return Buffer.from(blob.content, "base64");
   }
 
   async #store(data: Buffer, digest: string): Promise<Part> {
@@ -236,7 +338,7 @@ export class SessionGitHub implements SessionRepository {
 
   async #load(part: Part) {
     try {
-      const body = await this.#get(part.sha, part.hash);
+      const body = this.#unseal(await this.#get(part.sha), part.hash).data;
       checkSync(body.length === part.stored);
       // The size limit stops a small damaged part from filling the memory.
       let data: Buffer = body;
@@ -264,14 +366,19 @@ export class SessionGitHub implements SessionRepository {
 
   #unseal(bytes: Buffer, label: string) {
     checkSync(bytes.length >= SEAL && bytes.length <= PART + SEAL);
-    try {
+    const names = new Set([this.#sealedName, this.repository, this.#fullName, this.repository.toLowerCase()]);
+    for (const name of names) {
       const decipher = createDecipheriv("aes-256-gcm", this.key, bytes.subarray(0, 12));
-      decipher.setAAD(Buffer.from(`${this.repository}/${BRANCH}/${label}`));
+      decipher.setAAD(Buffer.from(`${name}/${BRANCH}/${label}`));
       decipher.setAuthTag(bytes.subarray(-16));
-      return Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]);
-    } catch {
-      throw new SyncFailure("integrity");
+      const data = decipher.update(bytes.subarray(12, -16));
+      try {
+        return { data: Buffer.concat([data, decipher.final()]), name };
+      } catch {
+        data.fill(0);
+      }
     }
+    throw new UnreadableBlock();
   }
 
   async #cached(part: Part) {
@@ -280,7 +387,7 @@ export class SessionGitHub implements SessionRepository {
       const path = join(this.#cache, `${part.sha}.block`);
       const info = await lstat(path);
       if (!info.isFile() || info.size !== part.size + SEAL) return;
-      const data = this.#unseal(await readFile(path), `cache/${part.hash}`);
+      const { data } = this.#unseal(await readFile(path), `cache/${part.hash}`);
       if (data.length === part.size && hash(data) === part.hash) return data;
     } catch {
       // Missing, unreadable and unauthenticated entries are cache misses.
@@ -324,7 +431,10 @@ export class SessionGitHub implements SessionRepository {
   async #current() {
     await this.#private();
     const ref = await this.#request(`/git/ref/heads/${BRANCH}`);
-    if (ref.missing) return null;
+    if (ref.missing) {
+      this.#sealedName = this.#fullName;
+      return null;
+    }
     checkSync(isDynamicRecord(ref.object));
     return sha(ref.object.sha);
   }
@@ -341,7 +451,9 @@ export class SessionGitHub implements SessionRepository {
     checkSync(Array.isArray(tree.tree) && !tree.truncated);
     const index = tree.tree.find((entry) => isDynamicRecord(entry) && entry.path === "index");
     checkSync(isDynamicRecord(index));
-    const meta = sessionRecord(JSON.parse((await this.#get(sha(index.sha), "index")).toString("utf8")));
+    const opened = this.#unseal(await this.#get(sha(index.sha)), "index");
+    this.#sealedName = opened.name;
+    const meta = sessionRecord(JSON.parse(opened.data.toString("utf8")));
     checkSync(
       isDynamicRecord(meta) &&
         (meta.version === 2 || meta.version === FORMAT) &&
@@ -383,19 +495,20 @@ export class SessionGitHub implements SessionRepository {
     const cached = new Map(
       head.versions.flatMap((v) => v.parts.filter((p) => !damaged.has(p.sha)).map((p) => [p.hash, p] as const)),
     );
+    await this.#authorize();
     const parts: Part[] = [];
     let tail = Buffer.alloc(0);
     for await (const chunk of blocks(path, boundaries)) {
       const scan = Buffer.concat([tail, chunk]);
       checkSync(
-        !scan.includes(this.token) &&
+        ![...this.#tokens].some((token) => scan.includes(token)) &&
           !scan.includes(this.key.toString("base64")) &&
-          !/(?:-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[a-zA-Z0-9_-]{32,}|(?:password|api[_-]?key|access[_-]?token)\s*["']?\s*[:=]\s*["']?(?!\[redacted\])[a-zA-Z0-9+_./=-]{6,})/iu.test(
+          !/(?:-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[A-Za-z0-9._-]{30,}|sk-[a-zA-Z0-9_-]{32,}|(?:password|api[_-]?key|access[_-]?token)\s*["']?\s*[:=]\s*["']?(?!\[redacted\])[a-zA-Z0-9+_./=-]{6,})/iu.test(
             scan.toString("latin1"),
           ),
         "incomplete",
       );
-      tail = scan.subarray(-1024);
+      tail = scan.subarray(-4096);
       const digest = hash(chunk);
       const part = cached.get(digest) ?? (await this.#store(chunk, digest));
       parts.push(part);

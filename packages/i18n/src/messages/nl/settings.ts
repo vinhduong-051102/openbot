@@ -1085,6 +1085,71 @@ export const messages = {
   "settings.voice.languages.all": "Alle talen",
   "settings.voice.languages.noMatches": "Geen taal past bij de zoekopdracht.",
   "settings.voice.languages.limit": "Je kunt maximaal {limit} talen kiezen.",
+  "settings.session.config.setup": "Kies een privérepository op GitHub voor de back-up van deze server.",
+  "settings.session.config.title": "GitHub-verbinding",
+  "settings.session.config.account": "GitHub-account",
+  "settings.session.config.token": "Toegangstoken",
+  "settings.session.config.viaAccount": "Verbonden als {login}",
+  "settings.session.config.viaToken": "Verbonden met een token",
+  "settings.session.config.viaFile": "Gebruikt session-sync.json",
+  "settings.session.config.reconnect": "Opnieuw verbinden",
+  "settings.session.config.lost": "GitHub accepteert de opgeslagen verbinding niet. De synchronisatie is gestopt.",
+  "settings.session.config.noAccount":
+    "Verbind GitHub met deze server via Marktplaats, Apps, GitHub. Of gebruik een toegangstoken.",
+  "settings.session.config.repository": "Privérepository",
+  "settings.session.config.choose": "Kies een repository",
+  "settings.session.config.enterName": "Naam invoeren",
+  "settings.session.config.showList": "Lijst tonen",
+  "settings.session.config.moreRepositories":
+    "Deze lijst is niet volledig. Staat je repository er niet bij, voer dan de naam in.",
+  "settings.session.config.repositoryFormat": "Gebruik de notatie owner/name.",
+  "settings.session.config.fixed": "Je kunt dit niet meer wijzigen nadat de synchronisatie is gestart.",
+  "settings.session.config.tokenHint":
+    "Gebruik een fine-grained token voor alleen deze repository, met lees- en schrijftoegang tot Contents.",
+  "settings.session.config.key": "Herstelsleutel",
+  "settings.session.config.keyHint":
+    "Maak op de eerste server een nieuwe sleutel. Voer op volgende servers dezelfde sleutel in.",
+  "settings.session.config.saved": "Opgeslagen. Laat leeg om dit te behouden.",
+  "settings.session.config.createKey": "Nieuwe sleutel",
+  "settings.session.config.keyOnce":
+    "Je ziet deze sleutel maar één keer. Zonder deze sleutel kan niemand de back-up herstellen.",
+  "settings.session.config.keyStored": "Ik heb deze sleutel op een veilige plek bewaard",
+  "settings.session.config.check": "Verbinding testen",
+  "settings.session.config.hasBackup": "De verbinding werkt. Deze repository heeft een back-up.",
+  "settings.session.config.noBackup": "De verbinding werkt. Deze repository heeft nog geen back-up.",
+  "settings.session.config.agents":
+    "Agents die gh of een token rechtstreeks gebruiken, kunnen deze repository nog steeds lezen en wijzigen. Gebruik een apart account of token waar agents geen toegang toe hebben.",
+  "settings.session.config.agentsReach": "Een GitHub-account dat agents gebruiken, kan deze repository openen.",
+  "settings.session.config.oldFile":
+    "Dit oude bestand bevat het token en de herstelsleutel als leesbare tekst. OpenBot gebruikt het niet meer.",
+  "settings.session.config.removeFile": "Bestand verwijderen",
+  "settings.session.config.removeTitle": "session-sync.json verwijderen?",
+  "settings.session.config.removeBody":
+    "OpenBot gaat verder met de verbinding die hier is opgeslagen. Je kunt dit niet ongedaan maken.",
+  "settings.session.config.failed": "Deze server is niet bereikbaar. Probeer het opnieuw.",
+  "settings.session.config.error.missing": "Sla eerst de verbinding op.",
+  "settings.session.config.error.repository":
+    "Deze repository is niet gevonden of het account heeft geen toegang. Controleer de naam. Een fork of gearchiveerde repository werkt niet. Installeer voor een verbonden account de GitHub-app van OpenBot en geef de app toegang tot deze repository.",
+  "settings.session.config.error.public": "Deze repository is niet privé. Maak hem privé of kies een andere.",
+  "settings.session.config.error.empty":
+    "Deze repository is leeg. Voeg op GitHub een README toe en probeer het opnieuw.",
+  "settings.session.config.error.signIn":
+    "GitHub heeft de aanmelding niet geaccepteerd. Verbind het account opnieuw in Marktplaats → Apps → GitHub, of voer een nieuw token in.",
+  "settings.session.config.error.write":
+    "Geen schrijfrechten voor deze repository. Sta lees- en schrijftoegang tot Contents toe.",
+  "settings.session.config.error.key":
+    "Deze sleutel opent de back-up in deze repository niet. Voer de sleutel van de eerste server in.",
+  "settings.session.config.error.backup":
+    "De back-up in deze repository is beschadigd of onvolledig. Kies een andere repository.",
+  "settings.session.config.error.network":
+    "GitHub reageerde niet. Controleer de internetverbinding en probeer het opnieuw.",
+  "settings.session.config.error.keyRequired": "Voer de volledige herstelsleutel van 44 tekens in, of maak een nieuwe.",
+  "settings.session.config.error.keyNotSaved": "Bewaar de sleutel op een veilige plek en vink dan het vakje aan.",
+  "settings.session.config.error.tokenRequired": "Voer het volledige toegangstoken in.",
+  "settings.session.config.error.locked":
+    "De synchronisatie gebruikt al een andere repository of sleutel. Je kunt alleen het account of het token wijzigen.",
+  "settings.session.config.error.storage":
+    "Deze server kon de verbinding niet veilig opslaan. Probeer het opnieuw, of controleer de wachtwoordopslag van de computer.",
   "settings.transfer.title": "Verplaats deze server naar een andere computer",
   "settings.transfer.lede": "Je agents, hun vaardigheden, routines, herinneringen en bestanden gaan in één bestand.",
   "settings.transfer.flow.label": "Hoe een overdracht werkt",

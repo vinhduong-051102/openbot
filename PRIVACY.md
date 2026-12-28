@@ -1676,6 +1676,15 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   GitHub App's installation tokens in plain text, with mode 0600, for `gh` and `git` in agent tools.
   Removing one account deletes its tokens from that folder. OpenBot deletes that folder when you disconnect and when the app closes; after a crash
   it stays until the next start. The tokens are redacted from logs, exports and diagnostics.
+- The session sync settings are kept in
+  `~/Library/Application Support/OpenBot/session-sync.connection.json`, encrypted by the operating
+  system's secret storage. The file holds the repository name, the recovery key, and the access token
+  or the ID and name of the connected GitHub account. OpenBot does not return the token or the key to
+  the app window, and an instance transfer does not copy the file. The session copies go to the
+  private GitHub repository that the owner chose, encrypted with the recovery key. The connection
+  check sends one small encrypted test value to that repository and changes no branch. A
+  `session-sync.json` file from an earlier version holds the token and the key in plain text until
+  the owner removes it.
 - The Link payment account (Server settings › Vault › Cards) is kept in
   `~/Library/Application Support/OpenBot/openbot-link-account-v1.json`, encrypted by the operating
   system's secret storage. It holds the Link access and refresh tokens and the account email.

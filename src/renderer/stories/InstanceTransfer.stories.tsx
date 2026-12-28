@@ -1,8 +1,9 @@
 import { CopyAgentsDialog } from "@openbot/ui/features/transfer/CopyAgentsDialog";
 import { InstanceTransferView } from "@openbot/ui/features/transfer/InstanceTransferView";
-import { createSignal } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { createMockSessionSync, type MockSessionSyncOptions } from "../src/preview/mock-session-sync";
 import { STORY_AGENT_SUMMARIES, STORY_SERVERS } from "./fixtures";
 import {
   INSTANCE_TRANSFER_PREVIEW,
@@ -11,6 +12,7 @@ import {
   INSTANCE_TRANSFER_WARNINGS,
 } from "./instance-transfer-fixtures";
 import { MANY_AGENTS } from "./marketplace-story-support";
+import { createMockOpenBot } from "./mock-openbot";
 import { ServerSettingsStory, serverSettingsArgs } from "./server-settings-story";
 
 const meta = {
@@ -66,6 +68,59 @@ export const InServerSettings: Story = {
         instanceTransfer: { onSignIn: fn(), history: true, fullCopy: true },
         initialSection: "transfer",
       }}
+    />
+  ),
+};
+
+function SessionStage(props: MockSessionSyncOptions & { olderHost?: boolean }) {
+  const calls = {
+    ...createMockOpenBot().api.instanceTransfer,
+    ...createMockSessionSync(untrack(() => ({ config: props.config, session: props.session }))),
+  };
+  return (
+    <ServerSettingsStory
+      settings={{
+        ...serverSettingsArgs(),
+        instanceTransfer: {
+          onSignIn: fn(),
+          session: true,
+          sessionConfig: !props.olderHost,
+          calls,
+        },
+        initialSection: "transfer",
+      }}
+    />
+  );
+}
+
+const SAVED_SESSION = {
+  source: "screen",
+  mode: "github",
+  repository: "octocat/session-backup",
+  account: { userId: 1, login: "octocat", state: "connected" },
+  hasKey: true,
+} satisfies MockSessionSyncOptions["config"];
+
+export const SessionSetup: Story = { name: "GitHub sync: first set up", render: () => <SessionStage /> };
+
+export const SessionNoAccount: Story = {
+  name: "GitHub sync: no GitHub account",
+  render: () => <SessionStage config={{ accounts: [] }} />,
+};
+
+export const SessionSaved: Story = {
+  name: "GitHub sync: connected",
+  render: () => <SessionStage config={SAVED_SESSION} />,
+};
+
+export const SessionOlderHost: Story = { name: "GitHub sync: older host", render: () => <SessionStage olderHost /> };
+
+export const SessionLost: Story = {
+  name: "GitHub sync: connection lost",
+  render: () => (
+    <SessionStage
+      config={{ ...SAVED_SESSION, locked: true, oldFile: true, needsReconnect: true, agentAccess: true }}
+      session={{ phase: "active", locked: true, lastSaved: "2026-10-13T08:30:00.000Z", error: "config" }}
     />
   ),
 };

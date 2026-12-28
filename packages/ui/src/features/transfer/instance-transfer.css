@@ -5,6 +5,52 @@
   gap: var(--openbot-space-4);
 }
 
+.session-sync-row,
+.session-sync-input-row {
+  flex-wrap: wrap;
+}
+
+.session-sync-form,
+.session-sync-fields {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--openbot-space-4);
+}
+
+.session-sync-form {
+  padding: var(--openbot-space-3) var(--openbot-space-4);
+}
+
+.session-sync-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--openbot-space-2);
+}
+
+.session-sync-input-row > :is(.ui-input, .ui-select, .session-sync-key) {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.session-sync-key {
+  overflow-wrap: anywhere;
+  font-family: var(--openbot-font-mono);
+}
+
+.session-sync-confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--openbot-space-2);
+}
+
+.session-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--openbot-space-2);
+}
+
 .instance-transfer-start {
   justify-content: flex-start;
 }

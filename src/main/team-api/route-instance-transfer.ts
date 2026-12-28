@@ -1,4 +1,5 @@
 import { rm } from "node:fs/promises";
+import type { IncomingMessage } from "node:http";
 import { parseApplyInstanceTransferInput, parseExportInstanceInput } from "@openbot/contracts/ipc";
 import {
   INSTANCE_TRANSFER_FULL_COPY_CAPABILITY,
@@ -9,6 +10,11 @@ import {
   INSTANCE_TRANSFER_REMOTE_BYTES,
   INSTANCE_TRANSFER_ROUTES,
 } from "@openbot/contracts/team-protocol/instance-transfer-v1";
+import {
+  parseSessionConfigRequest,
+  SESSION_CONFIG_CAPABILITY,
+  SESSION_CONFIG_ROUTE,
+} from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import {
   parseSessionRequest,
   SESSION_SYNC_CAPABILITY,
@@ -29,6 +35,12 @@ const ROUTES: ReadonlySet<string> = new Set([
   INSTANCE_TRANSFER_FULL_COPY_ROUTES.apply,
 ]);
 
+function isPrivateTransport(request: IncomingMessage): boolean {
+  const address = request.socket.remoteAddress?.replace(/^::ffff:/u, "") ?? "";
+  const forwarded = request.headers["x-forwarded-proto"];
+  return (address === "::1" || address.startsWith("127.")) && (forwarded === undefined || forwarded === "https");
+}
+
 export async function routeInstanceTransfer(
   context: TeamApiRequestContext,
   instanceTransfer: TeamApiInstanceTransfer | undefined,
@@ -47,6 +59,20 @@ export async function routeInstanceTransfer(
       throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
     }
     return json(200, await instanceTransfer.sessionSync.request(input));
+  }
+  if (method === "POST" && url.pathname === SESSION_CONFIG_ROUTE) {
+    requireOwner(member);
+    if (!instanceTransfer?.sessionConnection || !capabilities.has(SESSION_CONFIG_CAPABILITY))
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    if (!isPrivateTransport(request)) throw new HttpError(403, sourceText("error.team.instanceTransferUnsupported"));
+    const body = await readJson(request);
+    let input: ReturnType<typeof parseSessionConfigRequest>;
+    try {
+      input = parseSessionConfigRequest(body);
+    } catch {
+      throw new HttpError(400, sourceText("error.team.instanceTransferUnsupported"));
+    }
+    return json(200, await instanceTransfer.sessionConnection.request(input));
   }
   if (method !== "POST" || !ROUTES.has(url.pathname)) return "unmatched";
   if (!instanceTransfer || !capabilities.has(INSTANCE_TRANSFER_CAPABILITY))

@@ -4548,6 +4548,7 @@ export class TeamApiServer {
           return this.#options.agentImport !== undefined;
         if (capability === HERMES_IMPORT_CAPABILITY) return this.#options.hermesImport !== undefined;
         if (capability === "session-sync-v1") return !!this.#options.instanceTransfer?.sessionSync;
+        if (capability === "session-sync-config-v1") return !!this.#options.instanceTransfer?.sessionConnection;
         if (capability === INSTANCE_TRANSFER_CAPABILITY) return this.#options.instanceTransfer !== undefined;
         if (capability === INSTANCE_TRANSFER_CHUNKS_CAPABILITY) return this.#options.instanceTransfer !== undefined;
         if (capability === INSTANCE_TRANSFER_FULL_COPY_CAPABILITY) return this.#options.instanceTransfer !== undefined;

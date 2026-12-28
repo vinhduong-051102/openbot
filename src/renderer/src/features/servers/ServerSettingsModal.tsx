@@ -1195,7 +1195,9 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
           {(instanceTransfer) => (
             <Tabs.Content value="transfer" class="settings-modal-tab-panel server-settings-panel" data-tab="transfer">
               <Show when={props.server.id} keyed>
-                {(serverId) => <ServerTransferPanel serverId={serverId} {...instanceTransfer()} />}
+                {(serverId) => (
+                  <ServerTransferPanel serverId={serverId} menuMount={modalElement()} {...instanceTransfer()} />
+                )}
               </Show>
             </Tabs.Content>
           )}

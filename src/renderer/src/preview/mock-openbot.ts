@@ -336,6 +336,7 @@ import { createMockRoutineFeed } from "./mock-routine-feed";
 import { type MockRoutineModelsOptions, mockRoutineModels } from "./mock-routine-models";
 import { type MockRoutineResultsOptions, mockRoutineResults } from "./mock-routine-results";
 import { DYNAMIC_DUO_PLAN, mockServerRecap } from "./mock-server-recap";
+import { createMockSessionSync } from "./mock-session-sync";
 import { readMockTable, STORY_SHARED_TABLES } from "./mock-shared-tables";
 import { applySidebarLayoutAction } from "./mock-sidebar-layout";
 import { createMockSkills, type MockSkillsOptions } from "./mock-skills";
@@ -4950,18 +4951,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       find: async () => ({ mcpUrl: "http://127.0.0.1:3773/mcp", version: "0.1.16" }),
     },
     instanceTransfer: {
-      session: async () => ({
-        phase: "off",
-        repository: "",
-        automatic: true,
-        lastSaved: null,
-        error: "config",
-        versions: [],
-        preview: null,
-        warnings: [],
-        occupied: false,
-        locked: false,
-      }),
+      ...createMockSessionSync(),
       summary: async () =>
         clone({
           agents: agents.map((agent, index) => ({

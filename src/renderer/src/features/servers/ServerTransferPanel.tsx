@@ -15,13 +15,16 @@ export interface ServerCopyOptions {
 export interface ServerTransferOptions {
   onSignIn?: ((provider: AgentProviderId) => void) | undefined;
   session?: boolean;
+  sessionConfig?: boolean;
   history?: boolean;
   fullCopy?: boolean;
   calls?: ServerTransferCalls;
   copy?: ServerCopyOptions | undefined;
 }
 
-export function ServerTransferPanel(props: ServerTransferOptions & { serverId: string }) {
+export function ServerTransferPanel(
+  props: ServerTransferOptions & { serverId: string; menuMount?: Element | undefined },
+) {
   const store = createServerTransferStore(props.serverId, props.calls ?? window.openbot.instanceTransfer);
   const [copyOpen, setCopyOpen] = createSignal(false);
   const openCopy = () => (props.copy ? () => setCopyOpen(true) : undefined);
@@ -31,7 +34,12 @@ export function ServerTransferPanel(props: ServerTransferOptions & { serverId: s
   return (
     <>
       <Show when={props.session && store.state.screen === "home"}>
-        <SessionSyncPanel serverId={props.serverId} calls={props.calls ?? window.openbot.instanceTransfer} />
+        <SessionSyncPanel
+          serverId={props.serverId}
+          calls={props.calls ?? window.openbot.instanceTransfer}
+          config={props.sessionConfig}
+          menuMount={props.menuMount}
+        />
       </Show>
       <InstanceTransferView
         screen={store.state.screen}

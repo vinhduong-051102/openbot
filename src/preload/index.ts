@@ -161,6 +161,7 @@ import {
 import { decodeMcpManagementState } from "@openbot/contracts/openbot-mcp";
 import { decodeAcceptedOwnerTransfer, decodeOwnerTransfer } from "@openbot/contracts/owner-transfer";
 import { decodeChannelCompactAvailability } from "@openbot/contracts/team-protocol/channel-compact-availability-v1";
+import { decodeSessionConfigResult } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import { decodeSessionStatus } from "@openbot/contracts/team-protocol/session-sync-v1";
 import { decodeUsageRefreshResult } from "@openbot/contracts/team-protocol/usage-refresh-v1";
 import { composerFilePreview } from "@openbot/ui/features/conversation/composer-file-preview";
@@ -1783,6 +1784,7 @@ const openbotApi: OpenBotDesktopApi = {
   }),
   instanceTransfer: bridgeGroup(IPC_ENDPOINTS.instanceTransfer, {
     session: decodeSessionStatus,
+    sessionConfig: decodeSessionConfigResult,
     summary: decodeInstanceTransferSummary,
     export: decodeInstanceExportResult,
     showExport: decodeVoid,

@@ -513,7 +513,7 @@ export interface TeamApiHermesImport extends Pick<HermesImportService, "apply" |
 
 export type TeamApiInstanceTransfer = Pick<
   InstanceTransferService,
-  "sessionSync" | "summary" | "exportForMember" | "stageUpload" | "apply" | "discard" | "chunks"
+  "sessionSync" | "sessionConnection" | "summary" | "exportForMember" | "stageUpload" | "apply" | "discard" | "chunks"
 >;
 
 export type TeamApiRoutineFlows = Pick<

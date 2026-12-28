@@ -1075,6 +1075,66 @@ export const messages = {
   "settings.voice.languages.all": "Tüm diller",
   "settings.voice.languages.noMatches": "Aramayla eşleşen dil yok.",
   "settings.voice.languages.limit": "En fazla {limit} dil seçebilirsiniz.",
+  "settings.session.config.setup": "Bu sunucunun yedeğini saklamak için özel bir GitHub deposu seçin.",
+  "settings.session.config.title": "GitHub bağlantısı",
+  "settings.session.config.account": "GitHub hesabı",
+  "settings.session.config.token": "Erişim belirteci",
+  "settings.session.config.viaAccount": "{login} olarak bağlı",
+  "settings.session.config.viaToken": "Belirteçle bağlı",
+  "settings.session.config.viaFile": "session-sync.json kullanılıyor",
+  "settings.session.config.reconnect": "Yeniden bağlan",
+  "settings.session.config.lost": "GitHub kayıtlı bağlantıyı kabul etmiyor. Eşitleme durdu.",
+  "settings.session.config.noAccount":
+    "GitHub'ı bu sunucuya Pazar yeri, Uygulama listesi, GitHub bölümünden bağlayın. Ya da bir erişim belirteci kullanın.",
+  "settings.session.config.repository": "Özel depo",
+  "settings.session.config.choose": "Depo seçin",
+  "settings.session.config.enterName": "Ad gir",
+  "settings.session.config.showList": "Listeyi göster",
+  "settings.session.config.moreRepositories": "Bu liste tam değil. Deponuz yoksa adını girin.",
+  "settings.session.config.repositoryFormat": "owner/name biçimini kullanın.",
+  "settings.session.config.fixed": "Eşitleme başladıktan sonra bu değiştirilemez.",
+  "settings.session.config.tokenHint":
+    "Yalnızca bu depo için, Contents okuma ve yazma izni olan bir fine-grained belirteç kullanın.",
+  "settings.session.config.key": "Kurtarma anahtarı",
+  "settings.session.config.keyHint":
+    "İlk sunucuda yeni bir anahtar oluşturun. Sonraki sunucularda aynı anahtarı girin.",
+  "settings.session.config.saved": "Kaydedildi. Değiştirmemek için boş bırakın.",
+  "settings.session.config.createKey": "Yeni anahtar",
+  "settings.session.config.keyOnce":
+    "Bu anahtarı yalnızca bir kez görürsünüz. Anahtar olmadan kimse yedeği geri yükleyemez.",
+  "settings.session.config.keyStored": "Bu anahtarı güvenli bir yere kaydettim",
+  "settings.session.config.check": "Bağlantıyı denetle",
+  "settings.session.config.hasBackup": "Bağlantı çalışıyor. Bu depoda bir yedek var.",
+  "settings.session.config.noBackup": "Bağlantı çalışıyor. Bu depoda henüz yedek yok.",
+  "settings.session.config.agents":
+    "gh veya bir belirteci doğrudan kullanan ajanlar bu depoyu yine de okuyup değiştirebilir. Ajanların erişemediği ayrı bir hesap veya belirteç kullanın.",
+  "settings.session.config.agentsReach": "Ajanların kullandığı bir GitHub hesabı bu depoyu açabiliyor.",
+  "settings.session.config.oldFile":
+    "Bu eski dosya, belirteci ve kurtarma anahtarını düz metin olarak içeriyor. OpenBot artık bu dosyayı kullanmıyor.",
+  "settings.session.config.removeFile": "Dosyayı sil",
+  "settings.session.config.removeTitle": "session-sync.json silinsin mi?",
+  "settings.session.config.removeBody": "OpenBot burada kayıtlı bağlantıyla devam eder. Bu işlem geri alınamaz.",
+  "settings.session.config.failed": "Bu sunucuya ulaşılamıyor. Yeniden deneyin.",
+  "settings.session.config.error.missing": "Önce bağlantıyı kaydedin.",
+  "settings.session.config.error.repository":
+    "Bu depo bulunamadı veya hesabın erişimi yok. Adı denetleyin. Çatal (fork) ya da arşivlenmiş depo kullanılamaz. Bağlı hesap kullanıyorsanız OpenBot GitHub uygulamasını yükleyip bu depoya erişim izni verin.",
+  "settings.session.config.error.public": "Bu depo özel değil. Özel yapın veya başka bir depo seçin.",
+  "settings.session.config.error.empty": "Bu depo boş. GitHub'da bir README ekleyip yeniden deneyin.",
+  "settings.session.config.error.signIn":
+    "GitHub oturumu kabul etmedi. Hesabı Pazar yeri → Uygulama listesi → GitHub bölümünden yeniden bağlayın veya yeni bir belirteç girin.",
+  "settings.session.config.error.write": "Bu depoya yazma izni yok. Contents için okuma ve yazma izni verin.",
+  "settings.session.config.error.key": "Bu anahtar bu depodaki yedeği açmıyor. İlk sunucudaki anahtarı girin.",
+  "settings.session.config.error.backup": "Bu depodaki yedek bozuk veya eksik. Başka bir depo seçin.",
+  "settings.session.config.error.network": "GitHub yanıt vermedi. İnternet bağlantısını denetleyip yeniden deneyin.",
+  "settings.session.config.error.keyRequired":
+    "44 karakterlik kurtarma anahtarının tamamını girin veya yeni bir anahtar oluşturun.",
+  "settings.session.config.error.keyNotSaved":
+    "Anahtarı güvenli bir yere kaydedin, ardından onaylamak için kutuyu işaretleyin.",
+  "settings.session.config.error.tokenRequired": "Erişim belirtecinin tamamını girin.",
+  "settings.session.config.error.locked":
+    "Eşitleme zaten başka bir depo veya anahtar kullanıyor. Yalnızca hesabı veya belirteci değiştirebilirsiniz.",
+  "settings.session.config.error.storage":
+    "Bu sunucu bağlantıyı güvenli biçimde kaydedemedi. Yeniden deneyin veya bilgisayarının parola deposunu denetleyin.",
   "settings.transfer.title": "Bu sunucuyu başka bir bilgisayara taşıyın",
   "settings.transfer.lede": "Ajanlarınız, becerileri, rutinleri, bellekleri ve dosyaları tek bir dosyada toplanır.",
   "settings.transfer.flow.label": "Aktarım nasıl çalışır",

@@ -120,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l out
-          notes="Bản riêng: giao diện tiếng Việt, plugin OpenProject, cấu hình số việc song song cho từng phòng, nâng cấp gom nhóm agent trên thanh bên (khung nhóm, màu sắc/biểu tượng, tạo nhóm nhanh). Tự cập nhật từ repo này. Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway)."
+          notes="OpenBot 0.96.6 adds GitHub-backed session sync settings for server owners. Direct UI/flow checks were not completed for navigation, saving and reopening settings, signing in again, two-machine sync, or access permissions. Linux behavior was not directly verified before release; the Linux package is built by this workflow."
           # Chạy lại được: Release đã có (lần trước lỗi giữa chừng) thì chỉ tải file lên đè.
           for i in 1 2 3; do
             if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

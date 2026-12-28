@@ -36,6 +36,7 @@ import {
   type GitHubResultAccess,
   safeGitHubResult,
 } from "./github-mcp-results";
+import { githubRepositoryPath } from "./github-repository-path";
 
 const logger = createOpenBotLogger("github-mcp-proxy");
 
@@ -49,6 +50,10 @@ const REPOSITORY_CREATION_HINT =
   "permission request, in GitHub settings: Applications > Installed GitHub Apps (for an organization, in the " +
   "organization settings). Organization policy can also block repository creation. Tell the user this, and do " +
   "not try another credential. The user can also create the repository on github.com.";
+const PROTECTED_REPOSITORY_HINT =
+  "OpenBot uses this repository only for encrypted session backups, so agents cannot read or change it. Do not try " +
+  "another tool or credential. Tell the user to choose a different repository for this work.";
+const SEARCHED_REPOSITORY = /\brepo:"?([^\s"]+)/giu;
 const NOT_FOUND_OR_REFUSED = /\b40[34]\b|Not Found/u;
 const RATE_LIMIT = /rate limit/iu;
 const notVisibleHint = (repository: string) =>
@@ -75,6 +80,7 @@ export interface GitHubMcpProxyOptions {
   repositoryToken: (owner: string, name: string) => string | null;
   canRead: (owner: string, name: string, signal: AbortSignal) => Effect.Effect<boolean | null>;
   refused: (token: string) => Effect.Effect<void>;
+  blocked: (owner: string, name: string) => boolean;
 }
 
 interface Upstream {
@@ -277,6 +283,8 @@ export class GitHubMcpProxy {
         return this.#results.read(args?.cursor, (access) => this.#pageAllowed(userToken, access));
       const owner = isDynamicRecord(args) && isString(args.owner) ? args.owner : null;
       const name = isDynamicRecord(args) && isString(args.repo) ? args.repo : null;
+      if (this.#isBlocked(isDynamicRecord(args) && isString(args.query) ? args.query : "", owner, name))
+        return { isError: true, content: [{ type: "text", text: PROTECTED_REPOSITORY_HINT }] };
       const token = this.#toolToken(userToken, owner, name);
       const access = { user: user.id, source: user.id, owner, name, revoked: false };
       return runCauseEffect(
@@ -343,13 +351,24 @@ export class GitHubMcpProxy {
         forward(userToken, (client) => client.listResourceTemplates(params, requestOptions(extra.signal))),
       );
       mcp.setRequestHandler(ReadResourceRequestSchema, ({ params }, extra) => {
-        const [, owner, name] = /^repo:\/\/([^/]+)\/([^/]+)\//u.exec(params.uri) ?? [];
+        const path = /^repo:\/\/(.*)$/iu.exec(params.uri)?.[1] ?? "";
+        const [owner, name] = githubRepositoryPath(path);
+        const prefix = path.split("/", 2).join("/");
+        if (this.#options.blocked(owner, name) || this.#options.blocked(...githubRepositoryPath(prefix)))
+          throw new Error(PROTECTED_REPOSITORY_HINT);
         const token = (owner && name && this.#options.repositoryToken(owner, name)) || userToken;
         return forward(token, (client) => client.readResource(params, requestOptions(extra.signal)));
       });
     }
     return mcp;
   });
+
+  #isBlocked(query: string, owner: string | null, name: string | null): boolean {
+    if (owner && name && this.#options.blocked(owner, name)) return true;
+    return [...query.matchAll(SEARCHED_REPOSITORY)].some(([, path = ""]) =>
+      this.#options.blocked(...githubRepositoryPath(path)),
+    );
+  }
 
   #toolToken(userToken: string, owner: string | null, name: string | null): string {
     return (owner && name && this.#options.repositoryToken(owner, name)) || userToken;

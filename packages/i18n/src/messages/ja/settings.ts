@@ -1067,6 +1067,70 @@ export const messages = {
   "settings.voice.languages.all": "すべての言語",
   "settings.voice.languages.noMatches": "検索に一致する言語がありません。",
   "settings.voice.languages.limit": "選べる言語は最大 {limit} 個です。",
+  "settings.session.config.setup": "このサーバーのバックアップを保存する、非公開の GitHub リポジトリを選んでください。",
+  "settings.session.config.title": "GitHub 接続",
+  "settings.session.config.account": "GitHub アカウント",
+  "settings.session.config.token": "アクセストークン",
+  "settings.session.config.viaAccount": "{login} として接続中",
+  "settings.session.config.viaToken": "トークンで接続中",
+  "settings.session.config.viaFile": "session-sync.json を使用中",
+  "settings.session.config.reconnect": "再接続",
+  "settings.session.config.lost": "GitHub が保存済みの接続を受け付けません。同期は停止しています。",
+  "settings.session.config.noAccount":
+    "「マーケットプレイス」の「アプリ」にある「GitHub」で、このサーバーに GitHub を接続してください。アクセストークンも使えます。",
+  "settings.session.config.repository": "非公開リポジトリ",
+  "settings.session.config.choose": "リポジトリを選択",
+  "settings.session.config.enterName": "名前を入力",
+  "settings.session.config.showList": "一覧を表示",
+  "settings.session.config.moreRepositories":
+    "この一覧はすべてではありません。リポジトリが見つからない場合は、名前を入力してください。",
+  "settings.session.config.repositoryFormat": "owner/name の形式で入力してください。",
+  "settings.session.config.fixed": "同期の開始後は変更できません。",
+  "settings.session.config.tokenHint":
+    "このリポジトリ専用の fine-grained トークンを使い、Contents の読み取りと書き込みを許可してください。",
+  "settings.session.config.key": "復旧キー",
+  "settings.session.config.keyHint":
+    "最初のサーバーでは新しいキーを作成します。次のサーバーからは同じキーを入力します。",
+  "settings.session.config.saved": "保存済みです。変更しない場合は空のままにします。",
+  "settings.session.config.createKey": "新しいキーを作成",
+  "settings.session.config.keyOnce": "このキーは一度だけ表示されます。キーがないと、誰もバックアップを復元できません。",
+  "settings.session.config.keyStored": "このキーを安全な場所に保管しました",
+  "settings.session.config.check": "接続を確認",
+  "settings.session.config.hasBackup": "接続できました。このリポジトリにはバックアップがあります。",
+  "settings.session.config.noBackup": "接続できました。このリポジトリにはまだバックアップがありません。",
+  "settings.session.config.agents":
+    "gh やトークンを直接使うエージェントは、このリポジトリを読み取り、変更できます。エージェントが使えない専用のアカウントまたはトークンを使用してください。",
+  "settings.session.config.agentsReach": "エージェントが使う GitHub アカウントで、このリポジトリを開けます。",
+  "settings.session.config.oldFile":
+    "この古いファイルには、トークンと復旧キーがそのままの文字で入っています。OpenBot はもう使っていません。",
+  "settings.session.config.removeFile": "ファイルを削除",
+  "settings.session.config.removeTitle": "session-sync.json を削除しますか？",
+  "settings.session.config.removeBody": "OpenBot はここに保存した接続を使い続けます。この操作は取り消せません。",
+  "settings.session.config.failed": "このサーバーに接続できません。もう一度お試しください。",
+  "settings.session.config.error.missing": "先に接続を保存してください。",
+  "settings.session.config.error.repository":
+    "リポジトリが見つからないか、アカウントにアクセス権がありません。名前を確認してください。フォークやアーカイブ済みのリポジトリは使えません。接続済みのアカウントを使う場合は、OpenBot の GitHub App をインストールし、このリポジトリへのアクセスを許可してください。",
+  "settings.session.config.error.public":
+    "このリポジトリは非公開ではありません。非公開にするか、別のリポジトリを選んでください。",
+  "settings.session.config.error.empty":
+    "このリポジトリは空です。GitHub で README を追加してから、もう一度お試しください。",
+  "settings.session.config.error.signIn":
+    "GitHub がサインインを受け付けませんでした。「マーケットプレイス」→「アプリ」→「GitHub」でアカウントを接続し直すか、新しいトークンを入力してください。",
+  "settings.session.config.error.write":
+    "このリポジトリへの書き込み権限がありません。Contents の読み取りと書き込みを許可してください。",
+  "settings.session.config.error.key":
+    "このキーでは、このリポジトリのバックアップを開けません。最初のサーバーのキーを入力してください。",
+  "settings.session.config.error.backup":
+    "このリポジトリのバックアップは破損しているか、不完全です。別のリポジトリを選んでください。",
+  "settings.session.config.error.network":
+    "GitHub から応答がありません。インターネット接続を確認してから、もう一度お試しください。",
+  "settings.session.config.error.keyRequired": "44 文字の復旧キーをすべて入力するか、新しいキーを作成してください。",
+  "settings.session.config.error.keyNotSaved": "キーを安全な場所に保管してから、チェックを入れて確認してください。",
+  "settings.session.config.error.tokenRequired": "アクセストークンをすべて入力してください。",
+  "settings.session.config.error.locked":
+    "同期はすでに別のリポジトリまたはキーを使っています。変更できるのはアカウントかトークンだけです。",
+  "settings.session.config.error.storage":
+    "このサーバーは接続を安全に保存できませんでした。もう一度試すか、そのコンピューターのパスワード保管機能を確認してください。",
   "settings.transfer.title": "このサーバーを別のコンピューターに移動",
   "settings.transfer.lede": "エージェントとそのスキル、ルーティン、メモリー、ファイルを 1 つのファイルにまとめます。",
   "settings.transfer.flow.label": "移行の流れ",

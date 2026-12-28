@@ -415,6 +415,7 @@ const github = new GitHubMcpProxy({
   repositoryToken: () => null,
   canRead: () => Effect.succeed(true),
   refused: () => Effect.void,
+  blocked: () => false,
 });
 
 try {

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
+import { isSessionRecoveryKey, isSessionToken } from "@openbot/contracts/team-protocol/session-sync-config-v1";
 import {
   isSessionRepository,
   SESSION_PHASES,
@@ -20,6 +21,7 @@ import {
   checkSync,
   fingerprint,
   type Head,
+  isSameRepository,
   SessionGitHub,
   type SessionRepository,
   type Snapshot,
@@ -40,7 +42,7 @@ import {
 import { changedAgentModels } from "./session-transfer";
 
 const STATE = "openbot-session-state.json";
-const CONFIG = "session-sync.json";
+export const SESSION_FILE = "session-sync.json";
 interface State {
   version: 1;
   machine: string;
@@ -118,25 +120,30 @@ export async function sessionBoot(root: string) {
   return state;
 }
 
-export async function sessionConnection(root: string) {
+export type SessionFile = { repository: string; token: string; recoveryKey: string };
+
+export async function readSessionFile(root: string): Promise<SessionFile> {
   try {
-    const path = join(root, CONFIG);
+    const path = join(root, SESSION_FILE);
     const info = await lstat(path);
     checkSync(info.isFile() && info.size < 8192 && (process.platform === "win32" || !(info.mode & 0o077)), "config");
     const value = sessionRecord(JSON.parse((await readFile(path, "utf8")).replace(/^\uFEFF/u, "")));
     checkSync(
       isDynamicRecord(value) &&
         isSessionRepository(value.repository) &&
-        typeof value.token === "string" &&
-        /^\S{20,255}$/.test(value.token) &&
-        typeof value.recoveryKey === "string" &&
-        /^[a-zA-Z0-9+/]{43}=$/.test(value.recoveryKey),
+        isSessionToken(value.token) &&
+        isSessionRecoveryKey(value.recoveryKey),
       "config",
     );
-    return new SessionGitHub(value.repository, value.token, Buffer.from(value.recoveryKey, "base64"));
+    return { repository: value.repository, token: value.token, recoveryKey: value.recoveryKey };
   } catch {
     throw new SyncFailure("config");
   }
+}
+
+export async function sessionConnection(root: string) {
+  const { repository, token, recoveryKey } = await readSessionFile(root);
+  return new SessionGitHub(repository, token, Buffer.from(recoveryKey, "base64"));
 }
 
 function notes(warnings: string[]) {
@@ -216,6 +223,23 @@ export class SessionSync {
     });
   }
 
+  get startedRepository(): string | null {
+    return this.#state.phase === "off" ? null : this.#state.repository;
+  }
+
+  exclusive<T>(run: () => Promise<T>): Promise<T> {
+    const work = this.#tail.then(run);
+    this.#tail = work.then(
+      () => undefined,
+      () => undefined,
+    );
+    return work;
+  }
+
+  recheck() {
+    if (this.startedRepository !== null && !this.#stopped) void this.request({ action: "list" });
+  }
+
   request(input: SessionRequest): Promise<SessionStatus> {
     const work = this.#tail.then(async () => {
       try {
@@ -223,7 +247,7 @@ export class SessionSync {
         const repo = await this.options.connect();
         repo.useCache(this.options.root);
         this.#repository = repo.repository;
-        checkSync(!this.#state.repository || this.#state.repository === repo.repository, "config");
+        checkSync(!this.#state.repository || isSameRepository(this.#state.repository, repo.repository), "config");
         if (input.action !== "status") {
           this.#error = null;
           await this.#execute(input, repo);
