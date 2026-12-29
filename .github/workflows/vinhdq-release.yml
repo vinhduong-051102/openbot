@@ -121,27 +121,33 @@ jobs:
           set -euo pipefail
           ls -l out
           notes=$(cat <<'NOTES'
-          **Có gì mới trong OpenBot 0.96.8**
+          **⚠️ Làm trước khi cập nhật**
 
-          - **Ô chọn trong thẻ duyệt, thẻ hỏi và biểu mẫu của agent:** chọn dòng nào thì màn hình hiện và agent nhận đúng dòng đó. Trước đây lựa chọn bị bỏ qua, thẻ duyệt luôn gửi dòng đầu.
-          - **Phạm vi khi lưu khóa API:** giữ đúng phạm vi bạn chọn.
-          - **Danh sách kho Git trong cài đặt đồng bộ phiên:** chọn được mọi kho, chỉ kho đang chọn có dấu chọn. Trước đây chọn kho nào cũng ra kho đầu tiên.
+          1. Đóng hẳn OpenBot.
+          2. Sao lưu thư mục dữ liệu OpenBot.
 
-          **Nên kiểm tra lại sau khi cập nhật**
+          Bản này nâng cấp dữ liệu. Sau đó **bản 0.96.8 không mở lại được dữ liệu đã nâng**, nên muốn quay về 0.96.8 thì phải dùng bản sao lưu.
 
-          - Nếu bạn từng chọn kho Git từ danh sách ở bản cũ, hãy mở cài đặt đồng bộ phiên và xem tên kho đã đúng chưa.
-          - Nếu bạn từng đổi phạm vi khi lưu khóa API từ thẻ của agent, hãy xem khóa đó đang dùng cho đúng agent chưa.
+          Nếu bạn dùng máy chủ OpenBot đã tham gia, hãy cập nhật cả máy chủ.
 
-          **Cần biết về đồng bộ phiên**
+          **Có gì mới trong OpenBot 0.96.9 (bản riêng)**
 
-          - Bản này chỉ sửa ô chọn kho, chưa sửa các lỗi khác khi bật đồng bộ.
-          - Bộ lọc bí mật không nhận ra mật khẩu ghi sau `mật khẩu:` hoặc `passwd=`, và không đọc được tệp UTF-16. Hãy tắt đồng bộ các thư mục có chứa mật khẩu.
+          - **Gộp bản gốc 0.96.9:** gồm các thay đổi của bản gốc từ 0.96.4 đến 0.96.9.
+          - **Nhanh và nhẹ hơn:** khởi động nhanh hơn, trả lời đang chạy và kênh chat tốn ít CPU hơn.
+          - **Tính năng riêng vẫn được giữ:** tự chuyển mô hình và tự chạy tiếp khi hết hạn mức, đồng bộ phiên qua GitHub, giới hạn việc song song của phòng, hồ sơ mô hình, giao diện tiếng Việt, OpenProject.
+
+          Danh sách đầy đủ nằm ở mục 0.96.9 trong CHANGELOG.md.
+
+          **Cần biết**
+
+          - Luồng hoặc lịch chạy có mô hình riêng chỉ dự phòng theo danh sách của agent, không theo thứ tự trong hồ sơ mô hình (giống 0.96.8).
+          - Bộ lọc bí mật khi đồng bộ phiên không nhận ra hết mọi cách ghi mật khẩu. Hãy tắt đồng bộ các thư mục có chứa mật khẩu.
 
           **Chưa kiểm thử**
 
-          - Gói cài đặt đã đóng gói, gồm cài mới và tự cập nhật từ bản cũ.
-          - Chạy trên Ubuntu. Bản này chỉ có gói Windows và Linux.
-          - Kho GitHub thật (mới thử bằng dữ liệu giả).
+          - Máy Ubuntu thật (mới thử trong container, tức máy Linux ảo).
+          - Tự cập nhật qua bản phát hành thật trên GitHub (mới thử cài đè trực tiếp bằng tệp).
+          - Tài khoản, kho GitHub và máy chủ OpenProject thật.
 
           Bộ cài Windows chưa ký số (SmartScreen: More info → Run anyway).
           NOTES

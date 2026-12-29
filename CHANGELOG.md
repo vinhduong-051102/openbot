@@ -6,10 +6,11 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
-## [0.96.9] - 2026-12-27
+## [0.96.9] - 2026-12-29
 
 ### Changed
 
+- **Đóng ứng dụng và sao lưu dữ liệu trước khi cập nhật.** Bản này nâng cấp dữ liệu, và bản 0.96.8 không mở lại được dữ liệu đã nâng.
 - Gộp bản gốc 0.96.9 vào bản riêng. Bản riêng 0.96.8 trở về trước dựa trên bản gốc 0.96.3, nên các thay đổi của bản gốc ghi ở mục 0.96.4 đến 0.96.8 chỉ có từ bản này.
 - OpenBot starts faster by loading local settings and connections at the same time.
 - OpenBot stays responsive when it makes previews of many pictures.
