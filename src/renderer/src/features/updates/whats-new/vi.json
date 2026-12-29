@@ -1,5 +1,168 @@
 [
   {
+    "version": "0.96.9",
+    "date": "2026-12-27",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.9 để dùng các bản sửa lỗi của máy chủ."],
+    "groups": [
+      {
+        "type": "changed",
+        "items": [
+          "OpenBot khởi động nhanh hơn và mượt hơn trong lúc agent viết. OpenBot cũng dùng ít CPU hơn trong các đoạn chat và kênh dài.",
+          "Agent có thể hoàn tất yêu cầu cần nhiều lần chạy quy trình. Trước đây, agent dừng sau lần chạy đầu tiên và chờ tin nhắn mới."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Agent có Computer Use lại chụp được màn hình. Trên một số máy Mac, phiên bản 0.96.8 từ chối mọi lần chụp màn hình.",
+          "Ứng dụng tự kết nối lại với máy chủ đã tham gia khi kết nối đứt trong lúc đăng nhập. Trước đây, bạn phải bấm Thử lại.",
+          "Câu trả lời rất dài không còn làm treo cửa sổ.",
+          "Tệp trong đoạn chat vẫn dùng được sau khi bạn sửa trong ứng dụng khác, như Excel. Nếu tệp đã hiện \"Tệp này không còn khả dụng\", hãy đính kèm lại.",
+          "Tác vụ định kỳ hiện \"Thất bại\" kèm lý do khi agent không làm được việc. Trước đây, tác vụ có thể hiện \"Thành công\".",
+          "Tin nhắn Telegram không còn bị mất sau khi OpenBot khởi động lúc Discord hoặc trình kích hoạt GitHub cũng đang kết nối."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.8",
+    "date": "2026-12-27",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.8 để dùng các bản sửa lỗi của máy chủ."],
+    "groups": [
+      {
+        "type": "changed",
+        "items": [
+          "Câu trả lời dài của agent dùng ít CPU hơn khi đang hiện ra. OpenBot cũng ghi ít dữ liệu hơn xuống ổ đĩa."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "OpenBot không còn dừng khi agent đóng một thẻ trình duyệt đã bị sập. Trước đây, việc này có thể kết thúc mọi đoạn chat đang chạy.",
+          "Agent Gemini chuyển sang mô hình dự phòng khi chạm hạn mức sử dụng sau một lệnh chạy nền. Mô hình dự phòng tiếp tục đúng yêu cầu đó.",
+          "\"Xóa lịch sử\" cũng xóa bản sao đoạn chat mà OpenCode, Claude Code hoặc Pi lưu giữ. Nếu bạn đã tiếp tục đoạn chat trong ứng dụng riêng của nhà cung cấp, đoạn chat ở đó cũng bị xóa.",
+          "Agent giờ thấy được lý do một bước quy trình đang chờ. Trước đây, agent có thể bắt đầu lại đúng công việc đó."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.7",
+    "date": "2026-12-26",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.7 để dùng các bản sửa lỗi của máy chủ."],
+    "groups": [
+      {
+        "type": "fixed",
+        "items": [
+          "Agent lại đọc được tệp PDF. Phiên bản 0.96.6 không đọc được tệp PDF nào.",
+          "Ô bảng tính và App Studio hoạt động trở lại. Bạn có thể sửa ô, quay lại phiên bản trước của ứng dụng và mở mẫu khởi đầu App Studio.",
+          "Luồng mới trong kênh của máy chủ đã tham gia lại mở được. Tin nhắn đầu tiên của bạn được gửi đi.",
+          "ChatGPT và Gemini tự hoạt động lại sau khi mất mạng lâu. OpenBot thử lại mỗi 5 phút.",
+          "Agent giữ toàn bộ cuộc trò chuyện khi bản cập nhật mang theo phiên bản Bun mới. Agent ChatGPT và Kimi vẫn tiếp tục từ lịch sử rút gọn.",
+          "Khi tự dừng, tính năng đọc chính tả giờ phát âm thanh và hiện lý do."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.6",
+    "date": "2026-12-26",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.6 để dùng các tính năng và bản sửa lỗi mới của máy chủ."],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Script cục bộ có thể xem từng agent đang làm gì. Lệnh \"openbot-cli list --json\" cho biết agent đang sẵn sàng, đang làm việc, đang xếp hàng hay đang chờ người dùng."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Mỗi máy chủ giờ có 50.000 lượt gọi Gmail, Google Calendar và Google Drive miễn phí mỗi tháng. Trước đây là 5.000 lượt.",
+          "Chế độ xem Máy tính của máy chủ đã tham gia mở nhanh hơn. Điều này hữu ích nhất khi kết nối chậm."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Agent Claude không còn kẹt ở trạng thái \"đang làm việc\" sau khi làm xong. Agent nhận các tin nhắn tiếp theo của bạn.",
+          "Nội dung chưa gửi được khôi phục sau khi ứng dụng sập hoặc bị buộc thoát. Chỉ có thể mất một hoặc hai giây cuối.",
+          "Các mô hình bạn đã tắt vẫn tắt khi tệp lưu lựa chọn của bạn bị hỏng. OpenBot dùng các lựa chọn từ lần khởi động bình thường gần nhất.",
+          "Mật khẩu bạn nhập khi bật \"Lưu vào Kho bảo mật\" vẫn được lưu cả khi OpenBot không hoàn tất được biểu mẫu.",
+          "Ứng dụng máy tính tự kết nối lại với máy chủ đã tham gia khi máy chủ ngừng phản hồi.",
+          "Agent OpenRouter, DeepSeek và Inception vẫn hoạt động sau khi OpenBot cập nhật Pi."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.5",
+    "date": "2026-12-25",
+    "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.5 để dùng các tính năng và bản sửa lỗi mới của máy chủ."],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Kết nối ứng dụng trên máy tính khác hoặc trên đám mây với máy chủ đã đăng nhập OpenBot. Hãy tạo kết nối truy cập MCP và chọn nơi ứng dụng chạy."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Đoạn chat cho biết khi agent chạy nhiều công cụ cùng lúc. Danh sách bước có một dòng cho mỗi bước.",
+          "Các bước đang mở của câu trả lời đã xong giờ hiện phía trên câu trả lời. Trước đây, chúng hiện ở bên dưới."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "Nhà cung cấp không còn kẹt ở \"Đang kiểm tra\" sau khi cập nhật do thư mục Gemini lớn.",
+          "Tác vụ định kỳ chạy lại khi \"Khởi động lại ngay\" không lưu được dữ liệu trình duyệt trước. Bản cập nhật giờ cũng được cài trong trường hợp này.",
+          "Agent không còn có thể vô tình thay đổi hoặc xóa mọi hàng của một bảng dùng chung. OpenBot từ chối thay đổi và cho agent biết cách sửa.",
+          "Trình duyệt tích hợp giữ bạn đăng nhập vào Discord và các trang web tương tự. Trước đây, bạn có thể phải đăng nhập lại sau khi thoát OpenBot.",
+          "OpenBot trên Linux giữ lại AppImage cũ khi không cài được bản cập nhật. Trước đây, OpenBot có thể biến mất khỏi máy tính.",
+          "Agent bạn chuyển sang máy tính mới giữ nguyên mô hình. Điều này cũng đúng khi bạn kết nối nhà cung cấp sau lúc nhập."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.96.4",
+    "date": "2026-12-25",
+    "notices": [
+      "Hãy cập nhật máy chủ đã tham gia lên 0.96.4 để dùng các tính năng và bản sửa lỗi mới của máy chủ.",
+      "Trong nhóm WhatsApp đặt ở chế độ \"Mọi tin nhắn\", tin nhắn của chính bạn giờ cũng khởi động agent và dùng lượt của agent."
+    ],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Chọn mô hình và mức suy luận cho riêng một luồng. Hãy mở menu mô hình trong luồng. \"Giống agent\" quay lại mô hình của agent.",
+          "Nhận thông báo khi công việc trong kênh dừng trước khi hoàn tất. Hãy mở kênh, rồi chọn \"Tiếp tục\" hoặc giao việc cho agent khác.",
+          "Duyệt tất cả gợi ý CRM bạn đang thấy chỉ bằng một lần bấm. Hãy chọn \"Duyệt tất cả\" trong bảng Gợi ý."
+        ]
+      },
+      {
+        "type": "changed",
+        "items": [
+          "Tin nhắn của bạn trong đoạn chat giờ dùng màu chat của riêng bạn. Để lấy lại màu của agent, hãy đặt \"Màu chat\" thành \"Không có\".",
+          "Ô nhắn tin của agent lại có một nút +. \"Đính kèm tệp\" là mục đầu tiên trong menu của nút."
+        ]
+      },
+      {
+        "type": "fixed",
+        "items": [
+          "OpenBot trên máy Mac không còn bị sập khi \"Đọc to văn bản đã chọn\" đọc văn bản trong chính OpenBot.",
+          "OpenBot trên Linux không còn đóng khi màn hình không mở được cửa sổ chọn tệp. Giờ OpenBot cho bạn biết cần cài gì.",
+          "Tác vụ định kỳ chạy lại khi \"Khởi động lại ngay\" phát hiện thiếu tệp cập nhật. Trước đây, chúng dừng cho đến khi bạn khởi động lại OpenBot.",
+          "Tác vụ định kỳ không còn dừng giữa kế hoạch rồi hiện là thành công. Agent giờ tiếp tục các bước còn mở.",
+          "Máy Mac bật \"Giữ máy tính này không ngủ\" vẫn thức trong lúc OpenBot khởi động lại để cài bản cập nhật.",
+          "Bạn có thể mở cùng một trang trong trình duyệt của agent trên hai thiết bị cùng lúc."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.96.3",
     "date": "2026-12-24",
     "notices": ["Hãy cập nhật máy chủ đã tham gia lên 0.96.3 để dùng các tính năng và bản sửa lỗi mới của máy chủ."],

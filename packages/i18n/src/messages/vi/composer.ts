@@ -119,8 +119,13 @@ export const messages = {
   "composer.voice.limitReached":
     "Ghi âm đã dừng khi đạt giới hạn 10 phút. Nội dung bạn nói đã được đưa vào khung tin nhắn.",
   "composer.voice.microphoneStopped": "Micro đã dừng. Nội dung bạn nói trước đó đã được đưa vào khung tin nhắn.",
+  "composer.voice.leftChat":
+    "Đã dừng ghi âm vì bạn rời khỏi tin nhắn đang đọc. Nội dung bạn đã nói nằm trong tin nhắn đó.",
+  "composer.voice.stopped.limit": "Đã dừng ghi âm khi chạm giới hạn 10 phút.",
+  "composer.voice.stopped.microphone": "Micrô đã dừng.",
+  "composer.voice.stopped.left": "Đã dừng ghi âm vì bạn rời khỏi tin nhắn đang đọc.",
   "composer.voice.languageNotice":
-    "Tính năng đọc chính tả nhận diện sẵn 25 ngôn ngữ châu Âu, như tiếng Anh. Các ngôn ngữ khác cần mô hình lớn hơn ({size}) và văn bản sẽ hiện sau khi bạn dừng.",
+    "Tính năng đọc chính tả tự nhận ra 25 ngôn ngữ châu Âu, như tiếng Anh. Với ngôn ngữ khác, hoặc khi lời bạn nói hiện ra sai ngôn ngữ, hãy chọn ngôn ngữ của bạn. Khi đó tính năng này dùng mô hình lớn hơn ({size}) và văn bản hiện sau khi bạn dừng.",
   "composer.voice.languageNotice.action": "Tôi nói ngôn ngữ khác",
   "composer.send.saveQueued": "Lưu tin nhắn chờ",
   "composer.send.voice": "Gửi tin nhắn thoại",
@@ -165,6 +170,7 @@ export const messages = {
   "composer.voice.silentMicrophoneHelp.windows": "Mở Settings → System → Sound, và chọn micro của bạn trong mục Input.",
   "composer.voice.silentMicrophoneHelp.linux":
     "Mở cài đặt âm thanh của máy tính, và chọn micro của bạn làm thiết bị đầu vào.",
+  "composer.voice.dictationFailed": "Không thể bắt đầu đọc chính tả.",
   "composer.voice.readFailed": "Không thể đọc to phản hồi.",
   "composer.voice.languageUnsupported": "Không thể đọc to phản hồi. Ngôn ngữ này hiện chưa được hỗ trợ.",
   "composer.error.saveEditTryAgain": "Không thể lưu chỉnh sửa này trên máy tính. Hãy thử lại.",

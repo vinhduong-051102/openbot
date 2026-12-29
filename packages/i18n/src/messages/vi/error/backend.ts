@@ -75,6 +75,8 @@ export const messages = {
   "error.backend.browserHttpSignInInactive": "Trang web này không còn yêu cầu đăng nhập. Hãy tải lại trang để thử lại.",
   "error.backend.browserHttpSignInUnsupported": "Máy host từ xa này không thể nhận đăng nhập trang web.",
   "error.backend.browserElementNotesUnavailable": "Ghi chú phần tử trang không khả dụng trên thẻ hoặc máy host này.",
+  "error.backend.browserElementNotesLimit":
+    "Thẻ này có tối đa {limit} ghi chú. Hãy gửi hoặc xóa bớt ghi chú để thêm mới.",
   "error.backend.sharedDataLocalOnly": "Dữ liệu dùng chung được quản lý trên máy tính chạy các agent này.",
   "error.backend.browserUrlProtocol": "Chỉ cho phép URL trình duyệt HTTP(S).",
   "error.backend.sunshineNotReady": "Sunshine chưa sẵn sàng.",
@@ -443,6 +445,8 @@ export const messages = {
     "Máy chủ đã dừng với mã thoát {code} trước khi trả lời và không ghi lỗi nào. OpenBot khởi động máy chủ với ít biến môi trường hơn terminal, và không ở thư mục của terminal. Nếu máy chủ cần một biến, chẳng hạn khóa API, hãy thêm tên biến vào Chuyển tiếp biến môi trường: khi đó máy chủ lấy giá trị từ máy tính chạy OpenBot. Nếu máy chủ đọc tệp từ một thư mục, hãy đặt Thư mục làm việc thành thư mục đó: khi đó chỉ agent Claude và Codex có máy chủ này.",
   "error.backend.mcpServerDownloadFailed":
     "Máy chủ không khởi động vì tải xuống thất bại. Hãy kiểm tra kết nối internet, rồi thử lại.",
+  "error.backend.mcpServerCaFileUnusable":
+    "Máy chủ không khởi động vì tệp chứng chỉ {path} bị thiếu hoặc không hợp lệ. Hãy sửa hoặc xóa dòng cafile trong tệp .npmrc hoặc .bunfig.toml ở thư mục chính của máy tính chạy OpenBot, rồi thử lại.",
   "error.backend.mcpServerFailedToStart": "Máy chủ không khởi động: {reason}",
   "error.backend.mcpServerProgramMissing":
     "OpenBot không thể khởi động máy chủ MCP {name} vì chương trình của nó chưa được cài trên máy tính đang chạy OpenBot. Hãy cài ứng dụng cung cấp {name} trên máy tính đó, hoặc tắt {name} trong Kho tiện ích, mục Ứng dụng.",
@@ -475,12 +479,26 @@ export const messages = {
     "{provider} không thể khởi động máy chủ MCP {name} vì hiện máy chủ không khả dụng. Hãy chờ vài phút, rồi bắt đầu cuộc trò chuyện mới để thử lại.",
   "error.backend.mcpServerUnreachableInProvider":
     "{provider} không thể kết nối tới máy chủ MCP {name}. Hãy mở {name} trong Kho tiện ích, mục Ứng dụng, và đảm bảo địa chỉ đúng và máy chủ đang chạy. Sau đó bắt đầu cuộc trò chuyện mới để thử lại.",
+  "error.backend.mcpServerProgramNotFoundForProvider":
+    "{provider} không khởi động được máy chủ MCP {name} vì OpenBot không tìm thấy chương trình của nó. Hãy bắt đầu đoạn chat mới để thử lại. Nếu vẫn không khởi động, hãy mở {name} trong Kho tiện ích, Ứng dụng, chọn Sửa rồi kiểm tra lệnh.",
+  "error.backend.mcpServerNameConflictForProvider":
+    "{provider} không dùng được máy chủ MCP {name} vì một máy chủ MCP khác có cùng tên đối với {provider}. Hãy mở {name} trong Kho tiện ích, Ứng dụng, chọn Sửa rồi đặt tên khác.",
+  "error.backend.mcpServerWorkingDirectoryForProvider":
+    "{provider} không khởi động được máy chủ MCP {name} vì {provider} không thể chạy máy chủ trong một thư mục làm việc. Agent dùng nhà cung cấp khác vẫn dùng được {name}.",
+  "error.backend.mcpServerWorkingDirectoryConfinedForProvider":
+    "{provider} không khởi động được máy chủ MCP {name} vì agent ở chế độ Chỉ trong workspace không thể chạy máy chủ MCP trong một thư mục làm việc. Hãy xóa thư mục làm việc của {name}, hoặc chọn Toàn quyền trong cài đặt agent.",
+  "error.backend.mcpServerOverLimitForProvider":
+    "Agent {provider} không nhận được máy chủ MCP {name} vì chỉ dùng được một số lượng máy chủ MCP có hạn. Để dùng {name}, hãy tắt một máy chủ MCP mà các agent không cần.",
+  "error.backend.mcpServerConnectionForProvider":
+    "{provider} không dùng được máy chủ MCP {name} vì OpenBot không chuẩn bị được kết nối. Hãy khởi động lại OpenBot rồi thử lại.",
   "error.backend.githubToolsNotStarted":
     "{provider} không thể lấy các công cụ GitHub vì GitHub không phản hồi. Hãy mở GitHub trong Kho tiện ích, mục Ứng dụng, và kết nối lại nếu được yêu cầu. Sau đó bắt đầu cuộc trò chuyện mới để thử lại.",
   "error.backend.computerUseNotStarted":
     "{provider} không thể khởi động Computer Use nên hiện các agent không thể dùng ứng dụng khác. Hãy bắt đầu cuộc trò chuyện mới để thử lại. Nếu vẫn lỗi, hãy khởi động lại OpenBot và kiểm tra thiết lập trong Cài đặt, Computer Use.",
   "error.backend.mcpAppReconnect":
     "{name} trên ChatGPT yêu cầu bạn đăng nhập lại. Hãy kết nối lại {name} trên ChatGPT, rồi nhờ agent lại.",
+  "error.backend.mcpAppNeedsAccess":
+    "Agent chưa có quyền truy cập cần thiết vào {name} trên ChatGPT. Hãy kết nối {name} trên ChatGPT, rồi yêu cầu agent lại.",
   "error.backend.mcpAppAutoReview":
     "Ứng dụng ChatGPT này không chạy khi agent ở chế độ Hỏi trước hoặc Toàn quyền truy cập. Ứng dụng cần cơ chế tự động xét duyệt phê duyệt của Codex mà OpenBot chưa hỗ trợ. Bạn có thể thử đặt Quyền truy cập thành Chỉ không gian làm việc trong cài đặt agent, rồi nhờ agent lại.",
   "error.backend.mcpServerSignInPage":
@@ -661,6 +679,8 @@ export const messages = {
     "Máy chủ này sắp thiếu bộ nhớ nên trình duyệt không thể mở thêm thẻ. Hãy đóng một thẻ, hoặc chờ các agent khác hoàn tất.",
   "error.backend.browserNoMemory":
     "Máy chủ này gần như hết bộ nhớ nên hiện trình duyệt không thể mở thẻ. Hãy chờ các agent khác hoàn tất, rồi thử lại.",
+  "error.backend.browserProcessLimit":
+    "Trình duyệt không chạy được trang này, có lẽ vì máy chủ đã chạm giới hạn {limit} tiến trình và luồng. Hãy nhờ chủ sở hữu máy chủ tăng giới hạn đó, ví dụ giới hạn tiến trình của container, rồi khởi động lại OpenBot. {detail}",
   "error.backend.browserOpenFailed": "Không thể mở {url}: {reason}",
   "error.backend.popupSecureInput":
     "Cửa sổ bật lên bị chặn trong lúc nhập bảo mật. Hãy hoàn tất hoặc huỷ nhập bảo mật, rồi thử lại từ trang.",

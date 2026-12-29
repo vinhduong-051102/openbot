@@ -7,6 +7,12 @@ export const messages = {
   "status.agent.followUpsMeetingReason": "Với {people}",
   "status.agent.mcpAppSignInPage":
     "{name} trên ChatGPT yêu cầu bạn đăng nhập lại. [Kết nối lại trên ChatGPT]({url}), rồi chọn Tiếp tục.",
+  "status.agent.mcpAppPermissionsPage":
+    "{name} trên ChatGPT cần thêm quyền cho yêu cầu này. [Kết nối lại trên ChatGPT]({url}), rồi chọn Tiếp tục.",
+  "status.agent.mcpAppConnectPage":
+    "{name} chưa được kết nối trên ChatGPT. [Kết nối trên ChatGPT]({url}), rồi chọn Tiếp tục.",
+  "status.agent.mcpAppStillRefused":
+    "ChatGPT vẫn từ chối {name} sau lần thử gần nhất. {detail} Nếu bạn đã làm bước này rồi, hãy chọn Không đăng nhập.",
   "status.agent.mcpSignInPage":
     "{name} yêu cầu bạn đăng nhập trên `{address}`. [Đăng nhập]({url}), sau đó chọn Tiếp tục.",
   "status.agent.mcpSignInPageDoneDetail": "Agent sẽ thử lại yêu cầu.",
@@ -52,9 +58,28 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Đã bỏ qua: đã chạm hạn mức sử dụng",
   "status.agent.routineSkippedNotRunning": "Đã bỏ qua: OpenBot không chạy",
   "status.agent.modelSwitchedForError": "Lỗi nhà cung cấp. Đã chuyển sang {model}.",
+  "status.agent.modelSwitchedForErrorReason": "Đã chuyển sang {model} sau lỗi nhà cung cấp: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Câu trả lời của mô hình vượt giới hạn đầu ra ba lần.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Đoạn chat này đã lấp đầy cửa sổ ngữ cảnh của mô hình nên mô hình không còn chỗ để trả lời.",
+  "status.agent.modelSwitchCauseStalled": "{provider} ngừng phản hồi.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} bị mất kết nối.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Gemini từ chối yêu cầu vì đã chạm giới hạn tần suất hoặc hạn mức của gói.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini từ chối yêu cầu vì khóa API Gemini đã lưu của bạn chạm giới hạn tần suất hoặc hạn mức.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google không còn công suất trống cho mô hình trước đó.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini không dùng được mô hình trước đó.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "Dịch vụ Gemini của Google không hoàn tất yêu cầu.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google không chấp nhận đăng nhập Gemini cho yêu cầu này.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini từ chối khóa API đã lưu.",
+  "status.agent.modelSwitchCauseGeminiVerification":
+    "Google phải xác minh tài khoản của bạn trước khi Gemini có thể trả lời.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} kết thúc lượt mà không có câu trả lời. Đã chuyển sang {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} đã hết tín dụng. Đã chuyển sang {model}. Để dùng lại, hãy nạp thêm tín dụng rồi chọn lại mô hình.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google đã vô hiệu hóa tài khoản Google này đối với Gemini. Đã chuyển sang {model}. Để yêu cầu Google bật lại tài khoản: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google cho biết tài khoản của bạn không thể dùng {previous}. Đã chuyển sang {model}. Để thử lại, hãy chọn lại mô hình đó.",
   "status.agent.modelReturnedAfterError": "Đã chuyển lại về {model} sau lỗi nhà cung cấp.",
@@ -130,6 +155,8 @@ export const messages = {
     "Chuyển {agents} sang hồ sơ trình duyệt {profile}. Các agent sẽ dùng phiên đăng nhập và cookie của hồ sơ này. Các tab đang mở sẽ đóng lại.",
   "status.agent.commitCoAuthorOff": "Ngừng thêm OpenBot làm đồng tác giả trong các commit của mọi agent.",
   "status.agent.commitCoAuthorOn": "Thêm lại OpenBot làm đồng tác giả trong các commit của mọi agent.",
+  "status.agent.whatsappReadOnly":
+    "Đặt {place} thành chỉ đọc trên số WhatsApp {number}. OpenBot vẫn đọc nhưng không đăng hoặc trả lời ở đó nữa.",
   "status.agent.browserProfileNew":
     "Tạo hồ sơ trình duyệt mới {profile} và chuyển {agents} sang đó. Hồ sơ này chưa có phiên đăng nhập nào. Các tab đang mở sẽ đóng lại.",
   "status.agent.browserProfileShared":
@@ -279,6 +306,7 @@ export const messages = {
   "status.agent.browserActing": "Đang thao tác trên trang web…",
   "status.agent.browserPaying": "Đang gửi thanh toán…",
   "status.agent.browserReviewing": "Đang kiểm tra trang web…",
+  "status.agent.sharedComputerWaiting": "Đang chờ {computer}. Nếu máy hỏi, hãy cho phép hành động ở đó.",
   "status.agent.memoriesSearching": "Đang tìm trong bộ nhớ…",
   "status.agent.chatsSearching": "Đang tìm trong các đoạn chat cũ…",
   "status.agent.memoriesSearched": { other: "Đã tìm trong bộ nhớ: thấy {count} mục" },
@@ -302,7 +330,12 @@ export const messages = {
   "status.agent.agentCoordinating": "Đang phối hợp với một agent khác…",
   "status.agent.agentResponseReviewing": "Đang xem phản hồi từ agent kia…",
   "status.agent.commandRunningUnnamed": "Đang chạy lệnh…",
+  "status.agent.stepsRunning": { other: "Đang chạy {count} bước…" },
   "status.agent.toolStepWorking": "Đang xử lý bước tiếp theo với sự hỗ trợ của công cụ…",
+  "status.agent.toolsFinding": "Đang tìm công cụ phù hợp…",
+  "status.agent.toolsReading": "Đang đọc cách dùng các công cụ…",
+  "status.agent.toolUsing": "Đang dùng công cụ “{tool}”…",
+  "status.agent.appToolUsing": "Đang dùng “{tool}” trong {app}…",
   "status.agent.webSearching": "Đang tìm kiếm “{query}” trên web…",
   "status.agent.urlFetching": "Đang truy cập {host}…",
   "status.agent.fileReading": "Đang đọc tệp {name}…",
@@ -336,6 +369,7 @@ export const messages = {
   "status.agent.vaultAdded": "Đã lưu vào Kho bảo mật: {name}",
   "status.agent.vaultUpdated": "Đã cập nhật trong Kho bảo mật: {name}",
   "status.agent.vaultDeleted": "Đã xóa khỏi Kho bảo mật: {name}",
+  "status.agent.vaultPasswordNotSaved": "Chưa lưu mật khẩu vào Kho bảo mật: {name}",
   "status.agent.vaultSave": "Lưu vào Kho bảo mật",
   "status.agent.apiKeyScope.label": "Lưu cho",
   "status.agent.apiKeyScope.vault": "Tất cả agent (Kho bảo mật)",
@@ -372,6 +406,18 @@ export const messages = {
   "status.agent.planContinues": "Kế hoạch vẫn còn bước chưa hoàn tất. Agent đang tiếp tục ({current}/{limit}).",
   "status.agent.planStopped": "Agent đã dừng khi kế hoạch vẫn còn bước chưa xong. Hãy gửi tin nhắn để tiếp tục.",
   "status.agent.turnStopped": "Agent đã dừng.",
+  "status.agent.turnStoppedVideo":
+    "Agent đã dừng, nhưng video mà agent đã bắt đầu thì không dừng. Video dùng {credits} tín dụng và sẽ hiện trong đoạn chat này khi sẵn sàng.",
+  "status.agent.turnStoppedImage":
+    "Agent đã dừng, nhưng hình ảnh mà agent đã bắt đầu thì không dừng. Hình ảnh dùng {credits} tín dụng và sẽ hiện trong đoạn chat này khi sẵn sàng.",
+  "status.agent.turnStoppedMedia":
+    "Agent đã dừng, nhưng {files} video và hình ảnh mà agent đã bắt đầu thì không dừng. Chúng dùng {credits} tín dụng và sẽ hiện trong đoạn chat này khi sẵn sàng.",
+  "status.agent.turnStoppedMediaNotMade":
+    "Agent đã dừng. Một video hoặc hình ảnh mà agent đã bắt đầu không được tạo và không tốn tín dụng.",
+  "status.agent.turnStoppedMediaMissing":
+    "Agent đã dừng. OpenBot không lấy được một video hoặc hình ảnh mà agent đã bắt đầu. {reason}",
+  "status.agent.turnStoppedMediaPart":
+    "{detail} OpenBot không nhận được một video hoặc hình ảnh khác mà agent đã bắt đầu.",
   "status.agent.restartStopped": "OpenBot đã khởi động lại trước khi agent hoàn tất. Hãy gửi tin nhắn để tiếp tục.",
   "status.agent.restartContinues": "OpenBot đã khởi động lại trước khi agent hoàn tất. Agent đang tiếp tục.",
   "status.agent.continuationLimitReached":

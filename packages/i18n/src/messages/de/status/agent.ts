@@ -42,9 +42,29 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Übersprungen: Nutzungslimit erreicht",
   "status.agent.routineSkippedNotRunning": "Übersprungen: OpenBot lief nicht",
   "status.agent.modelSwitchedForError": "Anbieterfehler. Zu {model} gewechselt.",
+  "status.agent.modelSwitchedForErrorReason": "Nach einem Anbieterfehler zu {model} gewechselt: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Die Antwort des Modells war dreimal länger als sein Ausgabelimit.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Dieser Chat hat das Kontextfenster des Modells gefüllt, darum hatte das Modell keinen Platz mehr für eine Antwort.",
+  "status.agent.modelSwitchCauseStalled": "{provider} hat nicht mehr reagiert.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} hat die Verbindung verloren.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Gemini hat die Anfrage abgelehnt, weil ein Ratenlimit oder das Kontingent des Tarifs erreicht ist.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini hat die Anfrage abgelehnt, weil dein gespeicherter Gemini-API-Schlüssel ein Ratenlimit oder sein Kontingent erreicht hat.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google hatte für das vorherige Modell keine freie Kapazität.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini konnte das vorherige Modell nicht verwenden.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure":
+    "Der Gemini-Dienst von Google hat die Anfrage nicht abgeschlossen.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused":
+    "Google hat die Gemini-Anmeldung für diese Anfrage nicht akzeptiert.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini hat den gespeicherten API-Schlüssel abgelehnt.",
+  "status.agent.modelSwitchCauseGeminiVerification": "Google muss dein Konto bestätigen, bevor Gemini antworten kann.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} hat den Durchlauf ohne Antwort beendet. Zu {model} gewechselt.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} hat kein Guthaben mehr. Zu {model} gewechselt. Um es wieder zu nutzen, lade Guthaben auf und wähle es dann aus.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google hat dieses Google-Konto für Gemini gesperrt. Zu {model} gewechselt. Hier kannst du Google bitten, das Konto wieder freizugeben: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Laut Google kann dein Konto {previous} nicht nutzen. Zu {model} gewechselt. Um es erneut zu versuchen, wähle es aus.",
   "status.agent.modelReturnedAfterError": "Nach dem Anbieterfehler zurück zu {model} gewechselt.",
@@ -107,6 +127,8 @@ export const messages = {
     "{agents} in das Browser-Profil {profile} verschieben. Sie erhalten seine Anmeldungen und Cookies. Ihre offenen Tabs werden geschlossen.",
   "status.agent.commitCoAuthorOff": "OpenBot nicht mehr als Mitautor in die Commits aller Agenten eintragen.",
   "status.agent.commitCoAuthorOn": "OpenBot wieder als Mitautor in die Commits aller Agenten eintragen.",
+  "status.agent.whatsappReadOnly":
+    "{place} auf der WhatsApp-Nummer {number} auf Nur lesen stellen. OpenBot liest weiter mit, postet und antwortet dort aber nicht mehr.",
   "status.agent.browserProfileNew":
     "Das neue Browser-Profil {profile} erstellen und {agents} dorthin verschieben. Es hat keine Anmeldungen. Ihre offenen Tabs werden geschlossen.",
   "status.agent.browserProfileShared":
@@ -119,6 +141,19 @@ export const messages = {
   "status.agent.workflowDelete":
     "Den Workflow {title} mit seinen Ausführungen und Versionen löschen. Seine offenen Schritte werden beendet.",
   "status.agent.deleteAgents": "{agents} mit ihren Chats und Dateien löschen. Das lässt sich nicht rückgängig machen.",
+  "status.agent.deleteModelProfile":
+    "Das Modellprofil {profile} löschen. Agenten, die es nutzen, verwenden wieder ihr eigenes Modell: {agents}. Ordner, die es als Standard verlieren: {folders}. Das lässt sich nicht rückgängig machen.",
+  "status.agent.modelProfileNone": "keine",
+  "status.agent.createCustomProvider":
+    "Den eigenen Anbieter {name} unter {baseUrl} hinzufügen. API-Schlüssel: {apiKey}. Modelle: {models}. OpenBot startet die Modell-Laufzeit neu, um ihn zu laden.",
+  "status.agent.updateCustomProvider":
+    "Den eigenen Anbieter {name} ändern: Adresse {baseUrl}, API-Schlüssel {apiKey}, Modelle {models}. Agenten mit entfernten Modellen wechseln zu einem anderen Modell. OpenBot startet die Modell-Laufzeit neu.",
+  "status.agent.deleteCustomProvider":
+    "Den eigenen Anbieter {name} unter {baseUrl} löschen. Agenten, die ihn nutzen, wechseln zu einem anderen Modell: {agents}. Das lässt sich nicht rückgängig machen.",
+  "status.agent.customProviderNoKey": "kein Schlüssel",
+  "status.agent.customProviderKeptKey": "der gespeicherte Schlüssel (unverändert)",
+  "status.agent.testCustomProvider":
+    "Den API-Schlüssel {apiKey} an {baseUrl} senden, um die Modellliste abzurufen. OpenBot sendet keine Chatnachricht und speichert nichts.",
   "status.agent.deleteAgentsWithProviderHistory":
     "{agents} mit ihren Chats, Dateien und dem Anbieterverlauf löschen. Codex archiviert seine Chats nur, und ein Teil des Anbieterverlaufs kann bleiben. Das lässt sich nicht rückgängig machen.",
   "status.agent.skillReplaceEdits":
@@ -167,6 +202,8 @@ export const messages = {
   "status.agent.browserActing": "Webseite wird bedient…",
   "status.agent.browserPaying": "Zahlung wird gesendet…",
   "status.agent.browserReviewing": "Webseite wird geprüft…",
+  "status.agent.sharedComputerWaiting":
+    "Warte auf {computer}. Wenn dort eine Anfrage erscheint, erlaube die Aktion dort.",
   "status.agent.memoriesSearching": "Erinnerungen werden durchsucht…",
   "status.agent.chatsSearching": "Frühere Chats werden durchsucht…",
   "status.agent.memoriesSearched": {
@@ -194,7 +231,15 @@ export const messages = {
   "status.agent.agentCoordinating": "Ich stimme mich mit einem anderen Agenten ab…",
   "status.agent.agentResponseReviewing": "Ich prüfe die Antwort des anderen Agenten…",
   "status.agent.commandRunningUnnamed": "Befehl wird ausgeführt…",
+  "status.agent.stepsRunning": {
+    one: "{count} Schritt wird ausgeführt…",
+    other: "{count} Schritte werden ausgeführt…",
+  },
   "status.agent.toolStepWorking": "Ich arbeite den nächsten Tool-Schritt ab…",
+  "status.agent.toolsFinding": "Passendes Tool wird gesucht…",
+  "status.agent.toolsReading": "Anleitung der Tools wird gelesen…",
+  "status.agent.toolUsing": "Tool „{tool}“ wird verwendet…",
+  "status.agent.appToolUsing": "„{tool}“ in {app} wird verwendet…",
   "status.agent.webSearching": "Suche im Web nach „{query}“…",
   "status.agent.urlFetching": "{host} wird geöffnet…",
   "status.agent.fileReading": "{name} wird gelesen…",
@@ -215,6 +260,7 @@ export const messages = {
   "status.agent.teammateAnswered": "{name} hat diese Frage beantwortet.",
   "status.agent.uiBlockClosedByMessage": "Durch neue Nachricht geschlossen",
   "status.agent.emailClosedByMessage": "Die E-Mail wurde nicht gesendet. Durch neue Nachricht geschlossen.",
+  "status.agent.vaultPasswordNotSaved": "Passwort nicht im Vault gespeichert: {name}",
   "status.agent.apiKeyScope.label": "Speichern für",
   "status.agent.apiKeyScope.vault": "Alle Agenten (Vault)",
   "status.agent.apiKeyScope.agent": "Nur dieser Agent",
@@ -234,6 +280,17 @@ export const messages = {
   "status.agent.planStopped":
     "Der Agent hat mit offenen Schritten im Plan aufgehört. Sende eine Nachricht, damit er weitermacht.",
   "status.agent.turnStopped": "Der Agent hat aufgehört.",
+  "status.agent.turnStoppedVideo":
+    "Der Agent hat aufgehört, aber das gestartete Video läuft weiter. Es kostet {credits} Credits und erscheint in diesem Chat, wenn es fertig ist.",
+  "status.agent.turnStoppedImage":
+    "Der Agent hat aufgehört, aber das gestartete Bild wird weiter erstellt. Es kostet {credits} Credits und erscheint in diesem Chat, wenn es fertig ist.",
+  "status.agent.turnStoppedMedia":
+    "Der Agent hat aufgehört, aber die {files} gestarteten Videos und Bilder werden weiter erstellt. Sie kosten {credits} Credits und erscheinen in diesem Chat, wenn sie fertig sind.",
+  "status.agent.turnStoppedMediaNotMade":
+    "Der Agent hat aufgehört. Ein gestartetes Video oder Bild wurde nicht erstellt und hat keine Credits gekostet.",
+  "status.agent.turnStoppedMediaMissing":
+    "Der Agent hat aufgehört. OpenBot konnte ein gestartetes Video oder Bild nicht abrufen. {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} Ein weiteres gestartetes Video oder Bild hat OpenBot nicht erhalten.",
   "status.agent.restartStopped":
     "OpenBot wurde neu gestartet, bevor der Agent fertig war. Sende eine Nachricht, damit er weitermacht.",
   "status.agent.restartContinues": "OpenBot wurde neu gestartet, bevor der Agent fertig war. Der Agent macht weiter.",

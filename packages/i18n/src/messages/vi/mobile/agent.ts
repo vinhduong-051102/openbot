@@ -291,9 +291,9 @@ export const messages = {
   "mobile.agent.record.lateMonthDay": "Những tháng không có ngày {day} sẽ bị bỏ qua.",
   "mobile.agent.record.cronHint":
     "Năm trường: phút, giờ, ngày trong tháng, tháng và thứ. Ví dụ, 0 9 * * 1-5 chạy lúc 9:00 vào các ngày trong tuần.",
-  "mobile.agent.record.intervalMinutes": "Mỗi {amount} phút",
-  "mobile.agent.record.intervalHours": "Mỗi {amount} giờ",
-  "mobile.agent.record.intervalDays": "Mỗi {amount} ngày",
+  "mobile.agent.record.intervalMinutes": { other: "Mỗi {count} phút" },
+  "mobile.agent.record.intervalHours": { other: "Mỗi {count} giờ" },
+  "mobile.agent.record.intervalDays": { other: "Mỗi {count} ngày" },
   "mobile.agent.record.intervalFirstRun": "Lần chạy đầu: {start}",
   "mobile.agent.record.intervalStarted": "Đã bắt đầu: {start}",
   "mobile.agent.record.problem.invalidDate": "Tháng này không có ngày này.",
@@ -396,7 +396,7 @@ export const messages = {
   "mobile.agent.access.workspaceNote":
     "Agent làm việc trong không gian làm việc của nó và thư mục dùng chung trên máy host.",
   "mobile.agent.access.askNote":
-    "Agent hỏi bạn trước khi dùng công cụ OpenBot hoặc xuất bản trang web, và khi nhà cung cấp của nó yêu cầu phê duyệt.",
+    "Agent hỏi bạn trước các thao tác nhạy cảm, như xuất bản trang web, và khi nhà cung cấp của nó yêu cầu phê duyệt.",
   "mobile.agent.access.fullNote": "Agent hành động mà không hỏi, trừ những câu hỏi nó tự đặt ra cho bạn.",
   "mobile.agent.access.fullTitle": "Cấp toàn quyền truy cập cho agent này?",
   "mobile.agent.access.askTitle": "Cho phép agent này làm việc bên ngoài không gian làm việc của nó?",
@@ -603,7 +603,7 @@ export const messages = {
   "mobile.agent.usage.tokenCount": "{tokens} token",
   "mobile.agent.usage.noDailyCost": "Không có ước tính chi phí hằng ngày trong khoảng này.",
   "mobile.agent.usage.noDailyTokens": "Không ghi nhận mức dùng token hằng ngày trong khoảng này.",
-  "mobile.agent.usage.selectedDay": "{date} · {tokens} token · {cost} · {sessions} phiên",
+  "mobile.agent.usage.selectedDay": { other: "{date} · {tokens} token · {cost} · {sessions} phiên" },
   "mobile.agent.usage.selectDay": "Chọn một ngày để xem tổng của ngày đó.",
   "mobile.agent.usage.tryOtherRange": "Thử khoảng ngày khác để xem hoạt động trước đó.",
   "mobile.agent.usage.activity": "Hoạt động",
@@ -837,7 +837,7 @@ export const messages = {
     "Các tin nhắn của cuộc trò chuyện này sẽ bị xoá và agent sẽ quên chúng. Phần thiết lập của agent vẫn giữ nguyên.",
   "mobile.agent.deleteHistory.confirmTitle": "Xoá lịch sử cuộc trò chuyện với {name}?",
   "mobile.agent.deleteHistory.confirmBody":
-    "Mọi tin nhắn và tệp của cuộc trò chuyện này sẽ bị xoá khỏi OpenBot và agent sẽ quên chúng. Bạn không thể hoàn tác thao tác này. Các luồng phụ, hướng dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Mọi tin nhắn và tệp của cuộc trò chuyện này sẽ bị xoá khỏi OpenBot và agent sẽ quên chúng. Bạn không thể hoàn tác thao tác này. Các luồng phụ, hướng dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi. OpenBot cũng xoá lịch sử mà nhà cung cấp CLI lưu cho cuộc trò chuyện này. Một phần có thể vẫn còn: Codex chỉ lưu trữ các cuộc trò chuyện, một số nhà cung cấp không xoá được, và máy chủ dùng phiên bản cũ vẫn giữ lại.",
   "mobile.agent.deleteHistory.confirm": "Xoá lịch sử",
   "mobile.agent.deleteHistory.failed": "Không thể xoá lịch sử",
   "mobile.agent.deleteHistory.failedBody": "Máy host không thể xoá lịch sử.",

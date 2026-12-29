@@ -202,7 +202,7 @@ export const messages = {
     "У агента полный доступ к компьютеру; он работает из своего рабочего пространства и общей папки.",
 
   "agentSettings.runtime.askNote":
-    "Агент спрашивает вас, прежде чем использовать инструмент OpenBot или опубликовать сайт, а также когда его провайдер запрашивает одобрение.",
+    "Агент спрашивает вас перед важными действиями, например перед публикацией сайта, а также когда его провайдер запрашивает одобрение.",
   "agentSettings.runtime.fullNote": "Он действует без подтверждений, кроме вопросов, которые задаёт вам.",
 
   "agentSettings.access.workspace": "Рабочее пространство",
@@ -237,7 +237,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "Удалить",
   "agentSettings.deleteHistory.confirmTitle": "Удалить историю чата с {name}?",
   "agentSettings.deleteHistory.confirmDescription":
-    "Все сообщения и файлы этого чата будут удалены из OpenBot, и агент их забудет. Это нельзя отменить. Побочные ветки, инструкции, модель, инструменты, воспоминания, рабочая папка и браузер не изменятся.",
+    "Все сообщения и файлы этого чата будут удалены из OpenBot, и агент их забудет. Это нельзя отменить. Побочные ветки, инструкции, модель, инструменты, воспоминания, рабочая папка и браузер не изменятся. OpenBot также удаляет историю, которую хранит CLI-провайдер. Часть может остаться: Codex только архивирует свои чаты, некоторые провайдеры не могут удалить свою историю, а сервер со старой версией её сохраняет.",
   "agentSettings.deleteHistory.confirm": "Удалить историю",
   "agentSettings.deleteHistory.failed": "Не удалось удалить историю.",
   "agentSettings.deleteAgent.title": "Удалить агента",
@@ -363,4 +363,11 @@ export const messages = {
     "Входы на сайты остаются в старом профиле. Агенту нужно снова войти на эти сайты.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "Весь процесс {provider} работает в песочнице, поэтому запись за пределами рабочего пространства не удастся. Доступно только в macOS.",
+  "agentSettings.modelProfile.label": "Профиль моделей",
+  "agentSettings.modelProfile.none": "Нет (вручную)",
+  "agentSettings.modelProfile.missing": "Удалённый профиль",
+  "agentSettings.modelProfile.manage": "Настроить",
+  "agentSettings.modelProfile.activeNote":
+    "Этот агент использует общий профиль {name} (переключается заранее по проценту оставшейся квоты), поэтому резервные модели самого агента скрыты, пока назначен профиль.",
+  "agentSettings.modelProfile.fromGroup": "Из папки {group}",
 } as const satisfies PartialTranslation<typeof source>;

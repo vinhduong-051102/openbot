@@ -2,6 +2,66 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "Проверьте аккаунт для {name}",
+  "error.import.sessionEffort":
+    "{name}: этот сервер не предлагает уровень усилий {effort}, поэтому используется значение по умолчанию.",
+  "error.import.sessionExcluded": "Исключено личных файлов: {count}",
+  "error.import.sessionFileLeftOut":
+    "Оставлено на компьютере, где сохранена эта сессия, так как может содержать пароль или ключ: {name}",
+  "error.import.sessionFileRefused": "Не синхронизировано, так как сессия не может содержать сжатые файлы: {name}",
+  "error.import.sessionFolderLeftOut":
+    "Не синхронизировано по вашему выбору на компьютере, где сохранена эта сессия: {name}",
+  "error.import.sessionMoreLeftOut": "Ещё элементов оставлено на компьютере, где сохранена эта сессия: {count}",
+  "error.import.sessionFilesStay":
+    "Некоторых файлов не было в синхронизированных данных. OpenBot их не менял. Они по-прежнему на этом компьютере: {path}",
+  "error.import.sessionFileMissing":
+    "Не удаётся найти вложенный файл {name}. Удалите его из чата или восстановите файл.",
+  "error.import.sessionSecretFound":
+    "Этот элемент может содержать пароль или ключ, поэтому ничего не отправлено: {name}",
+  "error.import.sessionOverLimit":
+    "Размер сессии {size}, а лимит {limit}. Отключите синхронизацию большой папки. Самые большие: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Не удаётся прочитать список папок, исключённых из синхронизации, поэтому ничего не отправлено. Исправьте или удалите {name} в папке данных OpenBot.",
+  "error.import.sessionFoldersFailed": "Не удаётся прочитать папки этой сессии. Попробуйте ещё раз.",
+  "error.import.sessionMasked":
+    "Элементов со скрытым текстом в этой резервной копии: {count}. OpenBot заменил текст, похожий на пароль или ключ, на [redacted]. В копии нет исходного текста, поэтому сохраните исходное рабочее пространство, если он вам нужен.",
+  "error.import.sessionMaskedBefore":
+    "Эта резервная копия продолжает версию со скрытым текстом. Исходный текст есть только в рабочем пространстве, где он был написан, поэтому сохраните это пространство, если текст вам нужен.",
+  "error.import.sessionConflict":
+    "Возможно, локальные изменения не отправлены. Чтобы избежать конфликта, текущее рабочее пространство будет сохранено отдельно. Перед восстановлением проверьте общие настройки сервера.",
+  "error.import.sessionSignIn": "Войдите снова в {name}",
+  "error.import.sessionTimezoneKept":
+    "Сохраняется неотправленный часовой пояс этого сервера {local} вместо {remote} из резервной копии.",
+  "error.import.sessionSettingKept": "Сохраняется неотправленная настройка этого сервера: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Настройка применена не так, как в резервной копии, поэтому импорт не принят: {detail}",
+  "error.import.sessionSettingsCopy": "Перед импортом OpenBot сохраняет копию текущих настроек этого сервера в {path}",
+  "error.import.sessionIdentityKept": "Сохраняются собственные название и логотип этого сервера.",
+  "error.import.sessionSetting.timezone": "Часовой пояс",
+  "error.import.sessionSetting.personality": "Стиль ответов",
+  "error.import.sessionSetting.sharedInstructions": "Общие инструкции",
+  "error.import.sessionSetting.busyMessageMode": "Сообщения во время работы агента",
+  "error.import.sessionSetting.agentDefaults": "Настройки агентов по умолчанию",
+  "error.import.sessionSetting.memoryLimit": "Лимит воспоминаний",
+  "error.import.sessionSetting.skillLimit": "Лимит навыков",
+  "error.import.sessionSetting.memoryReview": "Проверка памяти",
+  "error.import.sessionSetting.skillLearning": "Обучение навыкам",
+  "error.import.sessionSetting.promptCacheTtl": "Кэш промптов",
+  "error.import.sessionSetting.ownerNotificationLevel": "Уведомления владельца",
+  "error.import.sessionSetting.browsingMemory": "Память о браузинге",
+  "error.import.sessionSetting.claudeUserSetup": "Пользовательские настройки Claude",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Сжатие до истечения кэша",
+  "error.import.sessionSetting.backgroundCompaction": "Фоновое сжатие",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Подсказки промптов",
+  "error.import.sessionSetting.mediaApprovalCredits": "Кредиты для подтверждения медиа",
+  "error.import.sessionSetting.claudeCompactWindow": "Размер контекста Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "Размеры контекста",
+  "error.import.sessionSetting.machineAlerts": "Оповещения о компьютере",
+  "error.import.sessionSetting.modelVisibility": "Скрытые модели",
+  "error.import.sessionSetting.turnLimits": "Ограничения работы",
+  "error.import.sessionSetting.googleAppsUsage": "Лимит кредитов для приложений Google",
+  "error.import.sessionSetting.memberNotifications": "Уведомления участников",
   "error.import.manifestNotJson": "{manifest} не является корректным JSON.",
   "error.import.notAgentExport": "{manifest} не является экспортом агента OpenBot.",
   "error.import.newerExportSkill":
@@ -15,8 +75,9 @@ export const messages = {
   "error.import.routineLimit": "{name}: импортируются только первые регулярные задачи, не больше {limit}.",
   "error.import.routineInvalid":
     "{name}: регулярная задача «{routine}» пропущена, потому что её имя, текст или расписание недопустимы.",
-  "error.import.memoriesSkipped":
-    "{name}: пропущено записей памяти: {skipped}, потому что они пусты или длиннее {limit} символов.",
+  "error.import.memoriesSkipped": {
+    other: "{name}: пропущено записей памяти: {count}, потому что они пусты или длиннее {limit} символов.",
+  },
   "error.import.memoryLimit": "{name}: импортируются только первые записи памяти, не больше {limit}.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot не смог восстановить, какие воспоминания используются в каждом чате, и выбрал их заново.",
@@ -43,8 +104,9 @@ export const messages = {
   "error.import.zipInvalid":
     "Выбранный файл не является корректным .zip. Если Grok Bot ещё сохраняет его, подождите и выберите его снова.",
   "error.import.entryDamaged": "Файл в экспорте повреждён.",
-  "error.import.foldersSkipped":
-    "Файлы в папках .git и node_modules не импортируются: {number}. Инструмент может создать их снова.",
+  "error.import.foldersSkipped": {
+    other: "Файлы в папках .git и node_modules не импортируются: {count}. Инструмент может создать их снова.",
+  },
   "error.import.fullPathsSkipped": {
     one: "{count} файл пропущен, потому что его имя — полный путь на компьютере.",
     few: "{count} файла пропущены, потому что их имена — полные пути на компьютере.",
@@ -89,6 +151,8 @@ export const messages = {
   "error.import.transferSettingsInvalid": "Настройки приложения в файле некорректны, поэтому они не импортированы.",
   "error.import.transferModelMissing":
     "{name}: модель «{model}» здесь пока недоступна, поэтому агент использует модель по умолчанию. Выберите модель снова, когда её провайдер будет готов.",
+  "error.import.transferModelWaits":
+    "{name}: агент сохраняет модель «{model}». Чтобы использовать агента, подключите {provider}.",
   "error.import.transferSettingSkipped": "{name}: не импортировано. {reason}",
   "error.import.transferRoutineModelMissing":
     "{name}: модель «{model}» регулярной задачи «{routine}» здесь пока недоступна, поэтому задача использует модель агента.",
@@ -104,6 +168,12 @@ export const messages = {
     other: "Не удалось сохранить выбор {count} участника.",
   },
   "error.import.transferSharedSkillExists": "На этом сервере уже есть общий навык с таким названием и другими файлами.",
+  "error.import.transferServerPreferencesUnsaved": {
+    one: "Не удалось сохранить на этом сервере {count} настройку сервера из файла.",
+    few: "Не удалось сохранить на этом сервере {count} настройки сервера из файла.",
+    many: "Не удалось сохранить на этом сервере {count} настроек сервера из файла.",
+    other: "Не удалось сохранить на этом сервере {count} настройки сервера из файла.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     one: "{count} параметр сервера в файле здесь недопустим, поэтому он не импортируется.",
     few: "{count} параметра сервера в файле здесь недопустимы, поэтому они не импортируются.",
@@ -117,7 +187,9 @@ export const messages = {
     "Более старая версия OpenBot импортирует только первые {limit} навыков каждого агента.",
   "error.import.transferSkillLimit":
     "{name}: в файле только первые {limit} из {total} навыков, потому что у агента может быть не больше {limit} навыков.",
-  "error.import.transferFilesGone": "Файлы ({number}) были удалены во время экспорта, поэтому их нет в файле.",
+  "error.import.transferFilesGone": {
+    other: "Файлы ({count}) были удалены во время экспорта, поэтому их нет в файле.",
+  },
   "error.import.transferFileBusy":
     "Другая программа использует «{item}», поэтому экспорт не может это прочитать. Закройте эту программу и повторите попытку.",
   "error.import.transferFileNoAccess":
@@ -134,10 +206,17 @@ export const messages = {
     "{name}: приложение добавлено выключенным. Подключите его снова и включите в разделе Каталог, Приложения.",
   "error.import.transferValuesCleared":
     "{name}: значения, которые могут содержать секрет, удалены из аргументов или адреса. Снова введите их в настройках.",
-  "error.import.transferSharedKept":
-    "Файлы в общей папке ({number}) уже есть здесь, поэтому они оставлены без изменений.",
+  "error.import.transferSharedKept": {
+    other: "Файлы в общей папке ({count}) уже есть здесь, поэтому они оставлены без изменений.",
+  },
   "error.import.transferPartSkipped":
     "Некоторые части файла не удалось импортировать. Остальные части уже на этом сервере, поэтому не импортируйте файл повторно.",
   "error.import.transferStalled":
     "Загрузка остановилась, потому что сервер не ответил. Проверьте подключение и повторите попытку.",
+  "error.import.transferDiskFull":
+    "На диске сервера недостаточно свободного места для файла переноса. Освободите место на сервере и повторите попытку.",
+  "error.import.transferQuotaReached":
+    "Сервер достиг лимита хранилища и не может сохранить файл переноса. Освободите место на сервере и повторите попытку.",
+  "error.import.transferStillPreparing":
+    "Сервер ещё готовит файл. Подождите несколько минут и повторите попытку с теми же параметрами.",
 } as const satisfies PartialTranslation<typeof source>;

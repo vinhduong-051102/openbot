@@ -62,7 +62,6 @@ export const messages = {
     "Thao tác này xóa kỹ năng khỏi thư viện kỹ năng và khỏi mọi agent đang có, kèm các thay đổi cục bộ. Bạn không thể hoàn tác.",
   "skill.local.deleteFailed": "Không thể xóa kỹ năng. Hãy thử lại.",
   "skill.preview.label": "Xem trước {name}",
-  "skill.preview.creator": "Bởi {name}",
   "skill.preview.examplePrompt": "Giúp tôi sử dụng kỹ năng này.",
   "skill.preview.try": "Thử kỹ năng",
   "skill.preview.linkFailed": "Không thể mở liên kết.",

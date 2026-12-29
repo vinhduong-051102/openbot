@@ -2,6 +2,67 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "Controlla l’account di {name}",
+  "error.import.sessionEffort":
+    "{name}: questo server non offre l’impegno di ragionamento {effort}, quindi viene usato quello predefinito.",
+  "error.import.sessionExcluded": "File privati esclusi: {count}",
+  "error.import.sessionFileLeftOut":
+    "Rimasto sul computer che ha salvato questa sessione, perché potrebbe contenere una password o una chiave: {name}",
+  "error.import.sessionFileRefused": "Non sincronizzato, perché una sessione non può contenere file compressi: {name}",
+  "error.import.sessionFolderLeftOut":
+    "Non sincronizzato per tua scelta sul computer che ha salvato questa sessione: {name}",
+  "error.import.sessionMoreLeftOut": "Altri elementi rimasti sul computer che ha salvato questa sessione: {count}",
+  "error.import.sessionFilesStay":
+    "Alcuni file non erano nei dati sincronizzati. OpenBot non li ha modificati. Si trovano ancora su questo computer in {path}",
+  "error.import.sessionFileMissing":
+    "Impossibile trovare il file allegato {name}. Rimuovilo dalla chat o ripristina il file.",
+  "error.import.sessionSecretFound":
+    "Questo elemento potrebbe contenere una password o una chiave, quindi non è stato inviato nulla: {name}",
+  "error.import.sessionOverLimit":
+    "La sessione occupa {size} e il limite è {limit}. Disattiva la sincronizzazione di una cartella grande. Le più grandi: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Impossibile leggere l’elenco delle cartelle da non sincronizzare, quindi non è stato inviato nulla. Ripara o elimina {name} nella cartella dei dati di OpenBot.",
+  "error.import.sessionFoldersFailed": "Impossibile leggere le cartelle di questa sessione. Riprova.",
+  "error.import.sessionMasked":
+    "Elementi con testo nascosto in questo backup: {count}. OpenBot ha sostituito con [redacted] il testo che sembra una password o una chiave. Il backup non contiene il testo originale, quindi conserva il workspace originale se ti serve.",
+  "error.import.sessionMaskedBefore":
+    "Questo backup continua una versione con testo nascosto. Il testo originale è solo nel workspace in cui è stato scritto, quindi conservalo se ti serve.",
+  "error.import.sessionConflict":
+    "Alcune modifiche locali potrebbero non essere state inviate. Per evitare un conflitto, il workspace attuale verrà conservato a parte. Controlla le impostazioni condivise del server prima di ripristinare.",
+  "error.import.sessionSignIn": "Accedi di nuovo a {name}",
+  "error.import.sessionTimezoneKept":
+    "Viene mantenuto il fuso orario non inviato {local} di questo server invece di {remote} del backup.",
+  "error.import.sessionSettingKept": "Viene mantenuta l’impostazione non inviata di questo server: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Impostazione non applicata come nel backup, quindi l’importazione non viene accettata: {detail}",
+  "error.import.sessionSettingsCopy":
+    "Prima dell’importazione, OpenBot salva una copia delle impostazioni attuali di questo server in {path}",
+  "error.import.sessionIdentityKept": "Il nome e il logo di questo server vengono mantenuti.",
+  "error.import.sessionSetting.timezone": "Fuso orario",
+  "error.import.sessionSetting.personality": "Stile di risposta",
+  "error.import.sessionSetting.sharedInstructions": "Istruzioni condivise",
+  "error.import.sessionSetting.busyMessageMode": "Messaggi mentre un agente lavora",
+  "error.import.sessionSetting.agentDefaults": "Predefiniti degli agenti",
+  "error.import.sessionSetting.memoryLimit": "Limite di memorie",
+  "error.import.sessionSetting.skillLimit": "Limite di skill",
+  "error.import.sessionSetting.memoryReview": "Revisione delle memorie",
+  "error.import.sessionSetting.skillLearning": "Apprendimento delle skill",
+  "error.import.sessionSetting.promptCacheTtl": "Cache dei prompt",
+  "error.import.sessionSetting.ownerNotificationLevel": "Notifiche del proprietario",
+  "error.import.sessionSetting.browsingMemory": "Memoria di navigazione",
+  "error.import.sessionSetting.claudeUserSetup": "Configurazione utente di Claude",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Compattazione prima della scadenza della cache",
+  "error.import.sessionSetting.backgroundCompaction": "Compattazione in background",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Suggerimenti di prompt",
+  "error.import.sessionSetting.mediaApprovalCredits": "Crediti per l’approvazione dei contenuti multimediali",
+  "error.import.sessionSetting.claudeCompactWindow": "Dimensione del contesto di Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "Dimensioni del contesto",
+  "error.import.sessionSetting.machineAlerts": "Avvisi del computer",
+  "error.import.sessionSetting.modelVisibility": "Modelli nascosti",
+  "error.import.sessionSetting.turnLimits": "Limiti di lavoro",
+  "error.import.sessionSetting.googleAppsUsage": "Limite di crediti per le app Google",
+  "error.import.sessionSetting.memberNotifications": "Notifiche dei membri",
   "error.import.manifestNotJson": "{manifest} non contiene JSON valido.",
   "error.import.notAgentExport": "{manifest} non è un’esportazione di agenti OpenBot.",
   "error.import.newerExportSkill":
@@ -15,8 +76,10 @@ export const messages = {
   "error.import.routineLimit": "{name}: vengono importate soltanto le prime {limit} routine.",
   "error.import.routineInvalid":
     "{name}: la routine “{routine}” viene saltata perché il nome, il testo o la pianificazione non sono validi.",
-  "error.import.memoriesSkipped":
-    "{name}: {skipped} memorie vengono ignorate perché sono vuote o superano {limit} caratteri.",
+  "error.import.memoriesSkipped": {
+    one: "{name}: {count} memoria viene ignorata perché è vuota o supera {limit} caratteri.",
+    other: "{name}: {count} memorie vengono ignorate perché sono vuote o superano {limit} caratteri.",
+  },
   "error.import.memoryLimit": "{name}: vengono importate soltanto le prime {limit} memorie.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot non ha potuto ripristinare quali memorie usare in ogni chat, quindi le ha scelte di nuovo.",
@@ -43,8 +106,10 @@ export const messages = {
   "error.import.zipInvalid":
     "Il file selezionato non è un .zip valido. Se Grok Bot lo sta ancora salvando, attendi e scegli di nuovo il file.",
   "error.import.entryDamaged": "Il file è danneggiato nell'esportazione.",
-  "error.import.foldersSkipped":
-    "{number} file nelle cartelle .git e node_modules sono esclusi. Uno strumento può ricrearli.",
+  "error.import.foldersSkipped": {
+    one: "{count} file nelle cartelle .git e node_modules è escluso. Uno strumento può ricrearlo.",
+    other: "{count} file nelle cartelle .git e node_modules sono esclusi. Uno strumento può ricrearli.",
+  },
   "error.import.fullPathsSkipped": {
     one: "{count} file viene escluso perché il suo nome è un percorso completo del computer.",
     other: "{count} file vengono esclusi perché i loro nomi sono percorsi completi del computer.",
@@ -88,6 +153,8 @@ export const messages = {
     "Le impostazioni dell'app nel file non sono valide, quindi non vengono importate.",
   "error.import.transferModelMissing":
     "{name}: il modello «{model}» non è ancora disponibile qui, quindi l'agente usa il modello predefinito. Scegli di nuovo il modello quando il suo provider è pronto.",
+  "error.import.transferModelWaits":
+    "{name}: l'agente mantiene il modello «{model}». Per usare l'agente, connetti {provider}.",
   "error.import.transferSettingSkipped": "Importazione di {name} saltata. {reason}",
   "error.import.transferRoutineModelMissing":
     "{name}: il modello «{model}» della routine «{routine}» non è ancora disponibile qui, quindi la routine usa il modello dell’agente.",
@@ -103,6 +170,10 @@ export const messages = {
   },
   "error.import.transferSharedSkillExists":
     "Su questo server è già presente una skill condivisa con questo nome e file diversi.",
+  "error.import.transferServerPreferencesUnsaved": {
+    one: "Impossibile salvare su questo server {count} preferenza del server presente nel file.",
+    other: "Impossibile salvare su questo server {count} preferenze del server presenti nel file.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     one: "{count} preferenza del server nel file non è valida qui, quindi non viene importata.",
     other: "{count} preferenze del server nel file non sono valide qui, quindi non vengono importate.",
@@ -114,8 +185,10 @@ export const messages = {
     "Una versione precedente di OpenBot importa solo le prime {limit} skill di ogni agente.",
   "error.import.transferSkillLimit":
     "{name}: nel file ci sono solo le prime {limit} delle sue {total} skill, perché un agente può avere {limit} skill.",
-  "error.import.transferFilesGone":
-    "{number} file sono stati eliminati durante l'esportazione, quindi non sono nel file.",
+  "error.import.transferFilesGone": {
+    one: "{count} file è stato eliminato durante l'esportazione, quindi non è nel file.",
+    other: "{count} file sono stati eliminati durante l'esportazione, quindi non sono nel file.",
+  },
   "error.import.transferFileBusy":
     "Un altro programma sta usando “{item}”, quindi l'esportazione non può leggerlo. Chiudi quel programma e riprova.",
   "error.import.transferFileNoAccess":
@@ -132,10 +205,18 @@ export const messages = {
     "{name}: l'app viene aggiunta disattivata. Collegala di nuovo, poi attivala in Marketplace, App.",
   "error.import.transferValuesCleared":
     "{name}: i valori che possono contenere un segreto sono stati rimossi dagli argomenti o dall'indirizzo. Inseriscili di nuovo nelle Impostazioni.",
-  "error.import.transferSharedKept":
-    "{number} file della cartella condivisa sono già presenti qui, quindi restano come sono.",
+  "error.import.transferSharedKept": {
+    one: "{count} file della cartella condivisa è già presente qui, quindi resta com'è.",
+    other: "{count} file della cartella condivisa sono già presenti qui, quindi restano come sono.",
+  },
   "error.import.transferPartSkipped":
     "Alcune parti del file non sono state importate. Le altre parti sono su questo server, quindi non importare di nuovo il file.",
   "error.import.transferStalled":
     "Il caricamento si è interrotto perché il server non ha risposto. Controlla la connessione e riprova.",
+  "error.import.transferDiskFull":
+    "Sul server non c’è abbastanza spazio libero su disco per il file di trasferimento. Libera spazio sul server, poi riprova.",
+  "error.import.transferQuotaReached":
+    "Il server ha raggiunto il limite di spazio di archiviazione e non può salvare il file di trasferimento. Libera spazio sul server, poi riprova.",
+  "error.import.transferStillPreparing":
+    "Il server sta ancora preparando il file. Attendi qualche minuto, poi riprova con le stesse scelte.",
 } as const satisfies PartialTranslation<typeof source>;

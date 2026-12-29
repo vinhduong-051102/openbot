@@ -208,7 +208,7 @@ export const messages = {
   "agentSettings.runtime.workingDirectory": "دليل العمل",
   "agentSettings.runtime.notAvailable": "غير متاح بعد",
   "agentSettings.runtime.fullAccessNote": "يعمل الوكيل بوصول كامل إلى الحاسوب من مساحة عمله والمجلد المشترك.",
-  "agentSettings.runtime.askNote": "يسألك قبل أن يستخدم أداة من OpenBot أو ينشر موقعًا، وعندما يطلب مزوّده الموافقة.",
+  "agentSettings.runtime.askNote": "يسألك قبل الإجراءات الحساسة، مثل نشر موقع، وعندما يطلب مزوّده الموافقة.",
   "agentSettings.runtime.fullNote": "يعمل دون أن يسأل، إلا في الأسئلة التي يوجّهها إليك.",
 
   "agentSettings.access.workspace": "مساحة العمل فقط",
@@ -242,7 +242,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "حذف",
   "agentSettings.deleteHistory.confirmTitle": "هل تريد حذف سجل الدردشة مع {name}؟",
   "agentSettings.deleteHistory.confirmDescription":
-    "تُحذف كل رسائل هذه الدردشة وملفاتها من OpenBot وينساها الوكيل. لا يمكن التراجع عن ذلك. لا تتغير المحادثات الجانبية والتعليمات والنموذج والأدوات والذكريات ومساحة العمل والمتصفح.",
+    "تُحذف كل رسائل هذه الدردشة وملفاتها من OpenBot وينساها الوكيل. لا يمكن التراجع عن ذلك. لا تتغير المحادثات الجانبية والتعليمات والنموذج والأدوات والذكريات ومساحة العمل والمتصفح. يحذف OpenBot أيضًا السجل الذي يحفظه مزوّد CLI. قد يبقى بعضه: يؤرشف Codex محادثاته فقط، ولا يستطيع بعض المزوّدين حذف سجلهم، ويحتفظ به الخادم ذو الإصدار الأقدم.",
   "agentSettings.deleteHistory.confirm": "حذف السجل",
   "agentSettings.deleteHistory.failed": "تعذّر حذف السجل.",
   "agentSettings.deleteAgent.title": "حذف الوكيل",
@@ -377,4 +377,11 @@ export const messages = {
     "تبقى عمليات تسجيل الدخول إلى المواقع في ملف التعريف القديم. يجب أن يسجّل الوكيل الدخول إلى هذه المواقع مرة أخرى.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "تعمل عملية {provider} كاملةً في بيئة معزولة، لذا تفشل الكتابة خارجها. متاح على macOS فقط.",
+  "agentSettings.modelProfile.label": "ملف تعريف النموذج",
+  "agentSettings.modelProfile.none": "بلا (يدوي)",
+  "agentSettings.modelProfile.missing": "ملف تعريف محذوف",
+  "agentSettings.modelProfile.manage": "إدارة",
+  "agentSettings.modelProfile.activeNote":
+    "يستخدم هذا الوكيل ملف التعريف المشترك {name} (يبدّل استباقيًا حسب النسبة المئوية المتبقية من الحصة)، لذلك تكون النماذج الاحتياطية الخاصة بالوكيل مخفية ما دام ملف التعريف مرتبطًا.",
+  "agentSettings.modelProfile.fromGroup": "من المجلد {group}",
 } as const satisfies PartialTranslation<typeof source>;

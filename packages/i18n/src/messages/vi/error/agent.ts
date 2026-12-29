@@ -12,7 +12,7 @@ export const messages = {
   "error.agent.toolRequestInvalid":
     "Tham số tìm kiếm công cụ không hợp lệ. Hãy dùng đúng schema đã khai báo và tên công cụ đầy đủ gốc.",
   "error.agent.mcpTaskToolsOff":
-    "Công cụ đã không chạy. Công cụ của OpenBot bị tắt trong tác vụ do máy chủ hoặc ứng dụng khác gửi. Chỉ việc giao việc được chạy, khi quyền truy cập của bên gửi cho phép. Đừng thử các công cụ OpenBot khác trong tác vụ này. Hãy trả lời bằng văn bản. Nếu một công cụ của máy chủ đã gửi tác vụ nhận tệp, bạn có thể gửi tệp bằng công cụ đó.",
+    "Công cụ đã không chạy. Công cụ của OpenBot bị tắt trong tác vụ do máy chủ hoặc ứng dụng khác gửi. Chỉ việc giao việc được chạy, khi quyền truy cập của bên gửi cho phép. Đừng thử các công cụ OpenBot khác trong tác vụ này. Hãy trả lời bằng văn bản.",
   "error.agent.toolCallArgumentsNotObject":
     "Công cụ chưa chạy. Trong tool_call, arguments phải là đối tượng JSON chứ không phải văn bản. Hãy gửi lại lệnh gọi với arguments là một đối tượng.",
   "error.agent.toolCallDiscoveryTool":
@@ -57,6 +57,8 @@ export const messages = {
   "error.agent.profileGenerationBusy": "Đang bận tạo hồ sơ. Hãy thử lại sau giây lát.",
   "error.agent.instructionsHiddenSecrets":
     "Chỉ dẫn có chứa bí mật mà script không thể thấy. Hãy sửa trong cài đặt agent trong OpenBot.",
+  "error.agent.routineHiddenText":
+    "Tác vụ định kỳ này có những phần mà script không thấy được, như địa chỉ email hoặc khóa, và lần cập nhật này sẽ xóa chúng. Hãy gửi văn bản với giá trị thật, hoặc sửa tác vụ định kỳ trong OpenBot.",
   "error.agent.instructionsChanged":
     "Agent đã thay đổi tệp chỉ dẫn. Thay đổi vừa rồi của bạn chưa được lưu. Hãy thực hiện lại.",
   "error.agent.initialMessageRequired": "Cần có tin nhắn mở đầu.",
@@ -100,6 +102,8 @@ export const messages = {
     'Mô hình "{model}" không hỗ trợ mức suy luận "{effort}". Các mức hỗ trợ: {efforts}.',
   "error.agent.reasoningEffortNotConfigurable":
     'Mô hình "{model}" không có cài đặt mức suy luận nên bạn không thể thay đổi mức này.',
+  "error.agent.reasoningEffortsPending":
+    'OpenBot chưa đọc được các mức suy luận của mô hình "{model}". Hãy đặt mô hình ngay mà không kèm mức suy luận, rồi đặt lại mức suy luận sau vài phút.',
   "error.agent.providerNotConnected": "{provider} chưa được kết nối. Hãy kết nối trong Cài đặt máy chủ → Nhà cung cấp.",
   "error.agent.noStartingModelInSettings":
     "{provider} không có mô hình khả dụng và cũng không có nhà cung cấp đã đăng nhập nào khác có mô hình. Hãy đăng nhập vào một nhà cung cấp hoặc đổi nhà cung cấp mặc định trong Cài đặt máy chủ → Nhà cung cấp.",
@@ -183,6 +187,10 @@ export const messages = {
     "Một chương trình khác vẫn đang sử dụng thư mục của agent này, ví dụ chương trình do agent khởi chạy. Hãy đóng chương trình đó hoặc khởi động lại máy tính chạy agent này, sau đó xóa lại agent.",
   "error.agent.deleteFolderNoPermission":
     "OpenBot không có quyền xóa một số tệp trong thư mục của agent này. Hãy nhờ quản trị viên của máy tính chạy agent này xóa chúng, sau đó xóa lại agent.",
+  "error.agent.deletedFolderHeld":
+    "Một chương trình khác vẫn đang dùng thư mục của agent đã xóa. Hãy đóng chương trình đó, OpenBot sẽ tự xóa thư mục.",
+  "error.agent.deletedFolderRefused":
+    "Windows từ chối xóa một số tệp của agent đã xóa. Hãy đóng các chương trình mà agent đã khởi động, hoặc khởi động lại máy tính của agent, OpenBot sẽ tự xóa các tệp. Nếu tệp vẫn còn trong thư mục Agents của OpenBot, hãy nhờ quản trị viên xóa.",
   "error.agent.deleteWhenFolderFree":
     "Công việc khác trong OpenBot vẫn đang dùng thư mục của agent này. OpenBot sẽ xóa agent này khi công việc đó kết thúc. Nếu OpenBot đóng hoặc khởi động lại trước đó, hãy xóa agent này lần nữa.",
   "error.agent.duplicationBusy": "Agent này đang được nhân bản rồi.",
@@ -221,6 +229,19 @@ export const messages = {
     "Hiện không có mô hình dự phòng nào có thể tiếp quản: trên Windows và Linux, các mô hình dự phòng của agent này không hoạt động với chế độ Chỉ trong workspace. Để tiếp tục ngay, hãy đổi Quyền hạn thành Toàn quyền trong cài đặt agent, thêm mô hình dự phòng từ Claude hoặc ChatGPT, hoặc đợi hạn mức được đặt lại.",
   "error.agent.backupModelsProviderPaused":
     "Hiện không có mô hình dự phòng nào thay thế được: nhà cung cấp của một mô hình dự phòng không khởi động được nhiều lần liên tiếp. OpenBot đang thử khởi động lại. Khi đã khởi động, hãy gửi lại tin nhắn. Nếu không khởi động được, hãy làm mới nhà cung cấp hoặc chờ hạn mức đặt lại.",
+  "error.agent.backupNoteAtLimit":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: mô hình nào cũng đã chạm hạn mức hoặc vừa gặp lỗi. Hãy thêm một mô hình từ nhà cung cấp khác trong cài đặt agent.",
+  "error.agent.backupNoteWorkspaceOnly":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: ở đây mô hình dự phòng không hoạt động với chế độ Chỉ trong workspace. Hãy thêm một mô hình từ Claude hoặc ChatGPT trong cài đặt agent.",
+  "error.agent.backupNoteProviderPaused":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: nhà cung cấp của một mô hình dự phòng đã không khởi động được nhiều lần liên tiếp. OpenBot sẽ thử khởi động lại.",
+  "error.agent.backupNoteStarting":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: nhà cung cấp của một mô hình dự phòng vẫn đang khởi động. Hãy thử lại sau giây lát.",
+  "error.agent.backupNoteSignIn":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: bạn cần đăng nhập vào nhà cung cấp của một mô hình dự phòng. Hãy đăng nhập rồi thử lại.",
+  "error.agent.backupNoteShort": "{detail}\n\nKhông có mô hình dự phòng nào sẵn sàng.",
+  "error.agent.backupNoteUnavailable":
+    "{detail}\n\nKhông mô hình dự phòng nào tiếp quản: hiện không có mô hình nào khả dụng. Hãy kiểm tra Mô hình dự phòng trong cài đặt agent.",
   "error.agent.taskLimitLocalOnly": "Giới hạn tác vụ chỉ có thể được đặt trên máy tính chạy agent.",
   "error.agent.localScriptsOff": "Agent này không cho phép chạy script cục bộ.",
   "error.agent.localScriptsRateLimited":
@@ -266,8 +287,13 @@ export const messages = {
   "error.agent.screenCaptureDeclined": "Người dùng không cho phép chụp màn hình lần này. Không có gì được chụp.",
   "error.agent.creditMediaDeclined": "Người dùng không cho phép lượt tạo này. Không tốn tín dụng nào.",
   "error.agent.creditMediaNotSaved": "Đã tạo tệp nhưng OpenBot không thể lưu vào đoạn chat.",
+  "error.agent.cardDiskFull":
+    "Thẻ không hiện vì ổ đĩa của máy tính chạy OpenBot đã đầy. Chưa có gì được thực hiện. Hãy báo người dùng giải phóng dung lượng ổ đĩa, rồi hỏi lại.",
+  "error.agent.cardNotSaved": "Thẻ không hiện vì OpenBot không lưu được. Chưa có gì được thực hiện. Hãy thử lại.",
   "error.agent.mcpServerDeclined": "Người dùng không cho phép thay đổi máy chủ MCP này. Không có gì thay đổi.",
   "error.agent.mcpToolDeclined": "Người dùng không cho phép gọi công cụ MCP này. Công cụ chưa chạy.",
+  "error.agent.mcpServerNotForAgent":
+    "Ứng dụng {name} chưa bật cho agent này. Người dùng có thể chọn các agent được dùng ứng dụng này trong Kho tiện ích, Ứng dụng, {name}, Agent.",
   "error.agent.mcpServerNotSaved": "Máy chủ MCP không phản hồi nên chưa được lưu. {error}",
   "error.agent.mcpServerKeysMove":
     "Máy chủ MCP {name} đang giữ khóa cho máy chủ hiện tại. Hãy nhờ người dùng đổi địa chỉ, lệnh, tham số hoặc phương thức truyền trong Kho tiện ích, Ứng dụng, {name}.",

@@ -11,6 +11,7 @@ export const messages = {
   "notification.workflowApproval": "Một bước đang chờ bạn phê duyệt.",
   "notification.workflowOutput": "Một quy trình có kết quả mới.",
   "notification.failed": "Đã dừng do lỗi.",
+  "notification.workStopped": "Công việc đã dừng trước khi hoàn tất. Hãy tiếp tục hoặc giao lại.",
   "notification.subagentFailed": "Một agent phụ đã dừng do lỗi.",
   "notification.subagentFailedFor": "Một agent phụ đã dừng do lỗi: {task}",
   "notification.channelTitle": "{agent} trong {channel}",

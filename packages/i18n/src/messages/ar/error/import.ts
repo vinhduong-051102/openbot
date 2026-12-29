@@ -2,6 +2,59 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "تحقق من حساب {name}",
+  "error.import.sessionEffort": "{name}: لا يوفّر هذا الخادم مستوى جهد التفكير {effort}، لذلك يُستخدم المستوى الافتراضي.",
+  "error.import.sessionExcluded": "الملفات الخاصة المستثناة: {count}",
+  "error.import.sessionFileLeftOut": "بقي على الحاسوب الذي حفظ هذه الجلسة لأنه قد يحتوي على كلمة مرور أو مفتاح: {name}",
+  "error.import.sessionFileRefused": "لم تتم المزامنة لأن الجلسة لا يمكن أن تحتوي على ملفات مضغوطة: {name}",
+  "error.import.sessionFolderLeftOut": "لم تتم المزامنة بحسب اختيارك على الحاسوب الذي حفظ هذه الجلسة: {name}",
+  "error.import.sessionMoreLeftOut": "عناصر أخرى بقيت على الحاسوب الذي حفظ هذه الجلسة: {count}",
+  "error.import.sessionFilesStay":
+    "بعض الملفات لم تكن ضمن البيانات المتزامنة. لم يغيّرها OpenBot. ما زالت على هذا الحاسوب في {path}",
+  "error.import.sessionFileMissing": "تعذّر العثور على الملف المرفق {name}. أزله من الدردشة أو استعد الملف.",
+  "error.import.sessionSecretFound": "قد يحتوي هذا العنصر على كلمة مرور أو مفتاح، لذلك لم يُرسل شيء: {name}",
+  "error.import.sessionOverLimit": "حجم الجلسة {size} والحد {limit}. أوقف مزامنة مجلد كبير. الأكبر: {items}",
+  "error.import.sessionFoldersDamaged":
+    "تعذّرت قراءة قائمة المجلدات التي لا تتم مزامنتها، لذلك لم يُرسل شيء. أصلح {name} في مجلد بيانات OpenBot أو احذفه.",
+  "error.import.sessionFoldersFailed": "تعذّرت قراءة مجلدات هذه الجلسة. أعد المحاولة.",
+  "error.import.sessionMasked":
+    "العناصر ذات النص المخفي في هذه النسخة الاحتياطية: {count}. استبدل OpenBot النص الذي يبدو ككلمة مرور أو مفتاح بـ [redacted]. لا تحتوي النسخة الاحتياطية على النص الأصلي، لذا احتفظ بمساحة العمل الأصلية إذا كنت بحاجة إليه.",
+  "error.import.sessionMaskedBefore":
+    "تُكمل هذه النسخة الاحتياطية إصدارًا يحتوي على نص مخفي. النص الأصلي موجود فقط في مساحة العمل التي كُتب فيها، لذا احتفظ بتلك المساحة إذا كنت بحاجة إليه.",
+  "error.import.sessionConflict":
+    "قد تكون هناك تغييرات محلية لم تُرسل. لتجنب التعارض، ستُحفظ مساحة العمل الحالية منفصلة. تحقق من إعدادات الخادم المشتركة قبل الاستعادة.",
+  "error.import.sessionSignIn": "سجّل الدخول إلى {name} مرة أخرى",
+  "error.import.sessionTimezoneKept":
+    "يحتفظ بالمنطقة الزمنية {local} لهذا الخادم التي لم تُرسل بدلًا من {remote} من النسخة الاحتياطية.",
+  "error.import.sessionSettingKept": "يحتفظ بإعداد هذا الخادم الذي لم يُرسل: {detail}",
+  "error.import.sessionSettingNotApplied": "لم يُطبَّق الإعداد كما في النسخة الاحتياطية، لذلك لم يُقبل الاستيراد: {detail}",
+  "error.import.sessionSettingsCopy": "قبل الاستيراد، يحفظ OpenBot نسخة من الإعدادات الحالية لهذا الخادم في {path}",
+  "error.import.sessionIdentityKept": "يحتفظ باسم هذا الخادم وشعاره.",
+  "error.import.sessionSetting.timezone": "المنطقة الزمنية",
+  "error.import.sessionSetting.personality": "أسلوب الرد",
+  "error.import.sessionSetting.sharedInstructions": "التعليمات المشتركة",
+  "error.import.sessionSetting.busyMessageMode": "الرسائل أثناء عمل الوكيل",
+  "error.import.sessionSetting.agentDefaults": "الإعدادات الافتراضية للوكلاء",
+  "error.import.sessionSetting.memoryLimit": "حد الذاكرة",
+  "error.import.sessionSetting.skillLimit": "حد المهارات",
+  "error.import.sessionSetting.memoryReview": "مراجعة الذاكرة",
+  "error.import.sessionSetting.skillLearning": "تعلّم المهارات",
+  "error.import.sessionSetting.promptCacheTtl": "ذاكرة التخزين المؤقت للموجّه",
+  "error.import.sessionSetting.ownerNotificationLevel": "إشعارات المالك",
+  "error.import.sessionSetting.browsingMemory": "ذاكرة التصفّح",
+  "error.import.sessionSetting.claudeUserSetup": "إعداد Claude الخاص بالمستخدم",
+  "error.import.sessionSetting.cacheExpiryCompaction": "الضغط قبل انتهاء ذاكرة التخزين المؤقت",
+  "error.import.sessionSetting.backgroundCompaction": "الضغط في الخلفية",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "اقتراحات الموجّهات",
+  "error.import.sessionSetting.mediaApprovalCredits": "أرصدة الموافقة على الوسائط",
+  "error.import.sessionSetting.claudeCompactWindow": "حجم سياق Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "أحجام السياق",
+  "error.import.sessionSetting.machineAlerts": "تنبيهات الحاسوب",
+  "error.import.sessionSetting.modelVisibility": "النماذج المخفية",
+  "error.import.sessionSetting.turnLimits": "حدود العمل",
+  "error.import.sessionSetting.googleAppsUsage": "حد أرصدة تطبيقات Google",
+  "error.import.sessionSetting.memberNotifications": "إشعارات الأعضاء",
   "error.import.manifestNotJson": "{manifest} ليس JSON صالحًا.",
   "error.import.notAgentExport": "{manifest} ليس تصديرًا لوكيل OpenBot.",
   "error.import.newerExportSkill": "أُنشئ هذا التصدير بمهارة تصدير أحدث. حدّث OpenBot وحاول مرة أخرى.",
@@ -13,7 +66,14 @@ export const messages = {
   "error.import.leadNotMember": "{name}: القائد ليس عضوًا، لذا ليس للقناة قائد.",
   "error.import.routineLimit": "{name}: تُستورد أول {limit} مهمة دورية فقط.",
   "error.import.routineInvalid": "{name}: تُتخطى المهمة الدورية «{routine}» لأن اسمها أو نصها أو جدولها غير صالح.",
-  "error.import.memoriesSkipped": "{name}: تُتخطى {skipped} من الذكريات لأنها فارغة أو أطول من {limit} حرف.",
+  "error.import.memoriesSkipped": {
+    zero: "{name}: لم تُتخطَّ أي ذكرى.",
+    one: "{name}: تُتخطى ذكرى واحدة لأنها فارغة أو أطول من {limit} حرف.",
+    two: "{name}: تُتخطى ذكريان لأنهما فارغتان أو أطول من {limit} حرف.",
+    few: "{name}: تُتخطى {count} ذكريات لأنها فارغة أو أطول من {limit} حرف.",
+    many: "{name}: تُتخطى {count} ذكرى لأنها فارغة أو أطول من {limit} حرف.",
+    other: "{name}: تُتخطى {count} من الذكريات لأنها فارغة أو أطول من {limit} حرف.",
+  },
   "error.import.memoryLimit": "{name}: تُستورد أول {limit} من الذكريات فقط.",
   "error.import.memoryInclusionReset":
     "{name}: تعذّر على OpenBot استعادة الذكريات المستخدمة في كل محادثة، لذلك اختارها من جديد.",
@@ -38,7 +98,14 @@ export const messages = {
   "error.import.remoteExpandedTooLarge": "يجب أن يكون حجم التصدير بعد فك الضغط أقل من 500 MB وأقل من {limit} ملف.",
   "error.import.zipInvalid": "الملف المحدد ليس ملف .zip صالحًا. إذا كان Grok Bot لا يزال يحفظه، فانتظر واختره مرة أخرى.",
   "error.import.entryDamaged": "الملف تالف في التصدير.",
-  "error.import.foldersSkipped": "تُرك {number} ملف في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+  "error.import.foldersSkipped": {
+    zero: "لم يُترك أي ملف في مجلدات .git وnode_modules.",
+    one: "تُرك ملف واحد في مجلدات .git وnode_modules. يمكن لأداة إنشاؤه مرة أخرى.",
+    two: "تُرك ملفان في مجلدات .git وnode_modules. يمكن لأداة إنشاؤهما مرة أخرى.",
+    few: "تُركت {count} ملفات في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+    many: "تُرك {count} ملفًا في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+    other: "تُرك {count} ملف في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+  },
   "error.import.fullPathsSkipped": {
     zero: "لم يُترك أي ملف.",
     one: "تُرك ملف واحد لأن اسمه مسار كامل في الكمبيوتر.",
@@ -95,6 +162,7 @@ export const messages = {
   "error.import.transferSettingsInvalid": "إعدادات التطبيق في الملف غير صالحة، لذا لا تُستورد.",
   "error.import.transferModelMissing":
     "{name}: النموذج «{model}» غير متاح هنا بعد، لذا يستخدم الوكيل النموذج الافتراضي. اختر النموذج مرة أخرى عندما يصبح مزوّده جاهزًا.",
+  "error.import.transferModelWaits": "{name}: يحتفظ الوكيل بالنموذج «{model}». اربط {provider} لاستخدام الوكيل.",
   "error.import.transferSettingSkipped": "لا يُستورد {name}. {reason}",
   "error.import.transferRoutineModelMissing":
     "{name}: النموذج «{model}» للمهمة الدورية «{routine}» غير متاح هنا بعد، لذا تستخدم نموذج الوكيل.",
@@ -112,6 +180,14 @@ export const messages = {
     other: "تعذّر حفظ اختيارات {count} عضو.",
   },
   "error.import.transferSharedSkillExists": "توجد على هذا الخادم مهارة مشتركة بهذا الاسم وبملفات أخرى.",
+  "error.import.transferServerPreferencesUnsaved": {
+    zero: "تعذّر حفظ {count} من تفضيلات الخادم من الملف على هذا الخادم.",
+    one: "تعذّر حفظ تفضيل واحد للخادم من الملف على هذا الخادم.",
+    two: "تعذّر حفظ تفضيلين للخادم من الملف على هذا الخادم.",
+    few: "تعذّر حفظ {count} تفضيلات للخادم من الملف على هذا الخادم.",
+    many: "تعذّر حفظ {count} تفضيلًا للخادم من الملف على هذا الخادم.",
+    other: "تعذّر حفظ {count} تفضيل للخادم من الملف على هذا الخادم.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     zero: "{count} تفضيل للخادم في الملف غير صالح هنا، لذا لا تُستورد.",
     one: "تفضيل واحد للخادم في الملف غير صالح هنا، لذا لا يُستورد.",
@@ -126,7 +202,14 @@ export const messages = {
   "error.import.transferOlderSkillLimit": "يستورد إصدار أقدم من OpenBot أول {limit} مهارة فقط من كل وكيل.",
   "error.import.transferSkillLimit":
     "{name}: يحتوي الملف على أول {limit} من مهاراته البالغة {total} فقط، لأن الوكيل يمكن أن يمتلك {limit} مهارة.",
-  "error.import.transferFilesGone": "حُذف {number} من الملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+  "error.import.transferFilesGone": {
+    zero: "لم يُحذف أي ملف أثناء تشغيل التصدير.",
+    one: "حُذف ملف واحد أثناء تشغيل التصدير، لذا ليس في الملف.",
+    two: "حُذف ملفان أثناء تشغيل التصدير، لذا ليسا في الملف.",
+    few: "حُذفت {count} ملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+    many: "حُذف {count} ملفًا أثناء تشغيل التصدير، لذا ليست في الملف.",
+    other: "حُذف {count} من الملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+  },
   "error.import.transferFileBusy":
     "يستخدم برنامج آخر «{item}»، لذا لا يمكن للتصدير قراءته. أغلق ذلك البرنامج، ثم حاول مرة أخرى.",
   "error.import.transferFileNoAccess": "لا يملك OpenBot إذنًا لقراءة «{item}». غيّر الأذونات، ثم حاول مرة أخرى.",
@@ -141,8 +224,21 @@ export const messages = {
   "error.import.transferMcpSignIn": "{name}: أُضيف التطبيق متوقفًا. اربطه مرة أخرى وشغّله في المتجر، التطبيقات.",
   "error.import.transferValuesCleared":
     "{name}: أُزيلت من وسائطه أو عنوانه القيم التي يمكن أن تحتوي على سر. أدخلها مرة أخرى في الإعدادات.",
-  "error.import.transferSharedKept": "{number} من الملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+  "error.import.transferSharedKept": {
+    zero: "لا توجد ملفات من المجلد المشترك هنا بالفعل.",
+    one: "ملف واحد في المجلد المشترك موجود هنا بالفعل، لذا يبقى كما هو.",
+    two: "ملفان في المجلد المشترك موجودان هنا بالفعل، لذا يبقيان كما هما.",
+    few: "{count} ملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+    many: "{count} ملفًا في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+    other: "{count} من الملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+  },
   "error.import.transferPartSkipped":
     "تعذّر استيراد بعض أجزاء الملف. الأجزاء الأخرى موجودة على هذا الخادم، لذا لا تستورد الملف مرة أخرى.",
   "error.import.transferStalled": "توقف الرفع لأن الخادم لم يستجب. تحقّق من الاتصال، ثم حاول مرة أخرى.",
+  "error.import.transferDiskFull":
+    "لا توجد مساحة خالية كافية على قرص الخادم لملف النقل. أفرغ مساحة على الخادم، ثم حاول مرة أخرى.",
+  "error.import.transferQuotaReached":
+    "وصل الخادم إلى حد التخزين، لذا لا يمكنه حفظ ملف النقل. أفرغ مساحة على الخادم، ثم حاول مرة أخرى.",
+  "error.import.transferStillPreparing":
+    "لا يزال الخادم يجهّز الملف. انتظر بضع دقائق، ثم حاول مرة أخرى بالاختيارات نفسها.",
 } as const satisfies PartialTranslation<typeof source>;

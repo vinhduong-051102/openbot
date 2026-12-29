@@ -532,6 +532,13 @@ web client speak 10. The mobile workspace speaks 10 too, for `server-safe-mode-v
 a host of protocols 1-9. The mobile share extension stays on 9. The
 `agent-event-scope` message has no length limit and always sends the full list.
 
+The `capabilities` list of protocol 10 holds 256 names at most, and a released peer refuses a longer
+list. So each side leaves out the names that the other side never reads (`current.ts`): a client request
+omits `TEAM_HOST_DECLARED_CAPABILITIES` (the host only offers them and checks them on no request), and a
+host answer omits `TEAM_CLIENT_DECLARED_CAPABILITIES` (optional events that the client declares and that
+no client looks for in the answer). Before a name goes into one of these sets, check that no released
+host or client reads it in that direction.
+
 All WebRTC frames of protocols 1 to 10 use one framing (`webrtc-framing.ts`; the names keep the
 `V2` spelling, and `v2.ts` only re-exports it). The bodyless request frame of protocols 4 to 10 (a
 GET, a DELETE, the routine test POST and the remote viewer routes) is in
@@ -794,6 +801,10 @@ routes. Run, test and delete stay on the released routes, which take the id of a
 `src/main/team-api/route-routines-once.ts` owns the authorization, which is that of the released
 routes: a visible agent (else 404), and `manage` on it for a save (else 403); a channel that the member
 sees, on a host with `channel-chats-v1`. An unknown routine or a date that has passed gets 400.
+The optional `routines-once-timezone-v1` capability (protocol 10 only) adds an optional `timezone` to
+the update, next to the other changed fields. The host then moves the routine to that zone and
+calculates its next run again. A client sends no `timezone` to a host without it, and that host keeps
+the zone of the routine.
 Without the capability the routes answer 400, and a client hides the `once` option for that host.
 
 The optional `routine-calendar-v1` capability (protocol 10 only) adds `POST /v1/routine-calendar`
@@ -888,6 +899,15 @@ client reads both and puts the models on their account: the model picker of that
 them, as on the host. Only owners and admins can use it (else 403). A client that fails to read it
 keeps the accounts without these models. `src/main/team-api/route-provider-accounts.ts` owns it.
 
+The optional `provider-account-speeds-v1` capability (protocol 10 only) adds
+`POST /v1/admin/providers/accounts/speeds` (empty request). It gives, for each account after the first,
+the speeds (`fastServiceTier`, `ultrafastServiceTier`) of the models that the provider's own sign-in
+also serves. Two ChatGPT plans can have different speeds for one model (#7775), and
+`provider-account-models-v1` leaves these models out. The speed menu of an agent then shows the speeds
+of the account that the agent uses. A model that is not in the list has no known speeds for that
+account, so the menu keeps the speeds of the shared model list. Only owners and admins can use it (else
+403). The host names the part `speeds` in `provider-accounts-changed` when they change.
+
 The optional `provider-model-source-v1` capability (protocol 9 only) adds
 `POST /v1/providers/model-sources` (empty request). It lists, for each provider whose own settings give
 its models from another source than the provider's own list, that source: `{ kind: "provider", name }`
@@ -915,7 +935,11 @@ field is optional and a missing field stays). Both give
 `{ agents, askWhenBlocked, credits, imageModel, videoModel }`; the default is agents on, asks on,
 50 credits and no default model. When `agents` is false, or the balance is less than the price,
 `generate_image` and `generate_video` hold the call with a credits hold (see `media-approval-choice-v1`)
-and spend no credits; `list_media_models` still works. When `askWhenBlocked` is false, the call does
+and spend no credits; `list_media_models` still works. When the provider has a tool
+call limit, a call that waits at a card answers `waiting` before that limit and keeps the card; the same call
+in the same turn joins it (`CreditMediaTools`). A card with no answer for 20 minutes closes and nothing is
+spent. A job that runs at the limit answers `making`, and its result comes as a later message. In a chat
+that takes no later message, such as a routine, it answers `waiting`, and the same call joins the job. When `askWhenBlocked` is false, the call does
 not hold: the tool tells the agent that it skipped the step. When
 one `generate_image` or `generate_video` call costs more credits than this limit, the user must approve
 it. When the agent names no model, the call uses the default model of its kind if that model takes the
@@ -1011,15 +1035,25 @@ capability, and only for an agent on which the member has `chat` (as the list ro
 without the capability does not send it, and the client uses the reads above.
 
 The optional `agent-task-steps-v1` capability (protocol 10 only) adds the `agent-task-step` event
-(`taskId`, `agentId`, `threadId`, `turnId`, `step`, `detail`, optional `running` and `error`). The host
+(`taskId`, `agentId`, `threadId`, `turnId`, `step`, `detail`, optional `running`, `error` and `callId`). The host
 sends it for each step of a running thread, so the thread lists its steps as the main chat does. `step`
 counts the steps of the turn from 0, and a client ignores a number that it already has. `error` is the
 error of a failed step. `AgentTasks.event` sends it in place of `turn-progress`, which a released client
 keeps for each agent and would show in the main chat. The event goes only to a socket that declares the
 capability and includes conversations, and only for an agent that the member can see. A client keeps the
-steps in memory: after a reconnect it lists the new steps, and the desktop and web clients show the full
-saved trace when the turn ends. A host without the capability does not send it, and the thread shows only
-the `progress` text of `agent-tasks-changed` while it runs.
+steps in memory, and the desktop and web clients show the full saved trace when the turn ends. A host without the
+capability does not send it, and the thread shows only the `progress` text of `agent-tasks-changed` while it runs.
+
+The host also sends the `running-turn-steps` event (`agentId`, `threadId`, `turnId`, `steps` with `callId`,
+`detail`, `startedAt` and optional `error`) to a client with `agent-task-steps-v1`. It gives the tool steps that a
+running turn did before the client connected. The host sends one event for each running turn of a main chat or a
+thread that the member can see: one time for each event socket, when the client declares the capability and
+includes conversations, and again after a `runtime-snapshot-request`. It answers the requests of a socket at most one
+time a second: it answers the first request at once, and all others in that second together when the second ends. An
+event has the newest 200 steps at most and stays below 256 KiB. The texts are masked, and the event has no command. A client adds only the calls that it does
+not have (`withEarlierCalls`), so the event is not new activity. The event has no capability of its own, because
+the capability lists of protocol 10 are at their limit of 256 names: with one more name, a released peer refuses
+the list. A released client with `agent-task-steps-v1` ignores the event, as each unknown optional event.
 
 The optional `agent-task-conversation-changes-v1` capability (protocol 10 only) adds the
 `agent-task-conversation-change` event: an `agent-task-conversation` event whose `snapshot.messages` holds only the
@@ -1060,6 +1094,15 @@ sends the field only to a peer that declares the capability. The desktop, the jo
 client show no "Usage limit reached" and no "Using credits" banner above the message field for these
 agents. Without the field the banner shows as before. The host sends the released `runtime-snapshot`
 event when the list changes.
+
+The optional `agent-backup-hold-v1` capability (protocol 10) adds `agentsWaitingForBackup` to the
+`agent-usage-limit-v1` list: the visible agents that switch automatically and whose waiting message
+starts by itself on a backup model, because that model is on a hold of at most 10 minutes after a
+passing provider error. A backup model at a usage limit, with no credit, with a longer retry time,
+removed, signed out, refused or blocked by Workspace only does not count.
+A member's agent list carries no backup models, so a client cannot know this by itself. The host sends
+the field only to a peer that declares the capability. A client shows no usage-limit card for these
+agents. Without the field the card shows as before.
 
 The optional `agent-setup-guide-v1` capability adds the read-only field `setupGuide: true`
 to the OpenBot agent from desktop setup. Protocol 10 clients get it on the agent list,

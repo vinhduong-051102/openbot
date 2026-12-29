@@ -33,9 +33,25 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "已跳过：已达到使用额度上限",
   "status.agent.routineSkippedNotRunning": "已跳过：OpenBot 当时未在运行",
   "status.agent.modelSwitchedForError": "服务商出错。已切换到 {model}。",
+  "status.agent.modelSwitchedForErrorReason": "服务商出错，已切换到 {model}：{reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "模型的回复三次超出了输出上限。",
+  "status.agent.modelSwitchCauseContextFull": "该对话已占满模型的上下文窗口，模型没有空间回复。",
+  "status.agent.modelSwitchCauseStalled": "{provider} 停止了响应。",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} 的连接已断开。",
+  "status.agent.modelSwitchCauseGeminiLimit": "Gemini 因达到速率限制或套餐配额而拒绝了该请求。",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "由于已保存的 Gemini API 密钥触发速率限制或用尽配额，Gemini 拒绝了该请求。",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google 当时没有上一个模型的空闲容量。",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini 无法使用上一个模型。",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "Google 的 Gemini 服务没有完成该请求。",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google 未接受此请求的 Gemini 登录。",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini 拒绝了已保存的 API 密钥。",
+  "status.agent.modelSwitchCauseGeminiVerification": "Gemini 回答前，Google 需要验证你的账号。",
   "status.agent.modelSwitchedForNoAnswer": "{previous} 结束本轮对话时没有给出回答。已切换到 {model}。",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} 的额度已用完。已切换到 {model}。要再次使用它，请添加额度，然后选择它。",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google 已停用此 Google 账户的 Gemini 使用权限。已切换到 {model}。要请 Google 重新启用该账户：{link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google 表示你的账户无法使用 {previous}。已切换到 {model}。要再次尝试，请选择它。",
   "status.agent.modelReturnedAfterError": "服务商出错后，已切换回 {model}。",
@@ -92,6 +108,8 @@ export const messages = {
     "将 {agents} 移到浏览器配置文件 {profile}。它们会使用其中的登录信息和 Cookie。它们打开的标签页会关闭。",
   "status.agent.commitCoAuthorOff": "不再将 OpenBot 作为共同作者添加到所有智能体的提交中。",
   "status.agent.commitCoAuthorOn": "重新将 OpenBot 作为共同作者添加到所有智能体的提交中。",
+  "status.agent.whatsappReadOnly":
+    "将 WhatsApp 号码 {number} 上的 {place} 设为只读。OpenBot 会继续读取，但不再在那里发帖或回复。",
   "status.agent.browserProfileNew":
     "新建浏览器配置文件 {profile} 并将 {agents} 移到其中。它没有登录信息。它们打开的标签页会关闭。",
   "status.agent.browserProfileShared":
@@ -102,6 +120,19 @@ export const messages = {
   "status.agent.feedbackSending": "正在将你的反馈发送给 OpenBot 团队…",
   "status.agent.workflowDelete": "删除工作流 {title} 及其运行记录和版本。其未完成的步骤会停止。",
   "status.agent.deleteAgents": "删除 {agents} 及其聊天和文件。此操作无法撤销。",
+  "status.agent.deleteModelProfile":
+    "删除模型配置 {profile}。使用它的助手将改回各自的模型：{agents}。失去该默认配置的文件夹：{folders}。此操作无法撤销。",
+  "status.agent.modelProfileNone": "无",
+  "status.agent.createCustomProvider":
+    "在 {baseUrl} 添加自定义服务商 {name}，API 密钥为 {apiKey}，模型为 {models}。OpenBot 会重启模型运行时以加载它。",
+  "status.agent.updateCustomProvider":
+    "更改自定义服务商 {name}：地址 {baseUrl}，API 密钥 {apiKey}，模型 {models}。使用已移除模型的助手将改用其他模型。OpenBot 会重启模型运行时。",
+  "status.agent.deleteCustomProvider":
+    "删除位于 {baseUrl} 的自定义服务商 {name}。使用它的助手将改用其他模型：{agents}。此操作无法撤销。",
+  "status.agent.customProviderNoKey": "无密钥",
+  "status.agent.customProviderKeptKey": "已保存的密钥（未更改）",
+  "status.agent.testCustomProvider":
+    "将 API 密钥 {apiKey} 发送到 {baseUrl} 以读取其模型列表。OpenBot 不会发送聊天消息，也不会保存任何内容。",
   "status.agent.deleteAgentsWithProviderHistory":
     "删除 {agents} 及其聊天、文件和服务商的历史记录。Codex 只会归档其聊天，服务商的部分历史记录可能仍会保留。此操作无法撤销。",
   "status.agent.skillReplaceEdits": "要将技能 {skill} 替换为 v{version} 吗？你在 {files} 中的编辑会丢失。",
@@ -144,6 +175,7 @@ export const messages = {
   "status.agent.browserActing": "正在使用网页…",
   "status.agent.browserPaying": "正在发送付款…",
   "status.agent.browserReviewing": "正在查看网页…",
+  "status.agent.sharedComputerWaiting": "正在等待 {computer}。如果它询问，请在那台电脑上允许此操作。",
   "status.agent.memoriesSearching": "正在搜索它的记忆…",
   "status.agent.chatsSearching": "正在搜索以往的对话…",
   "status.agent.memoriesSearched": {
@@ -169,7 +201,12 @@ export const messages = {
   "status.agent.agentCoordinating": "正在与另一个智能体协调…",
   "status.agent.agentResponseReviewing": "正在查看另一个智能体的回复…",
   "status.agent.commandRunningUnnamed": "正在运行命令…",
+  "status.agent.stepsRunning": { other: "正在运行 {count} 个步骤…" },
   "status.agent.toolStepWorking": "正在处理下一个借助工具的步骤…",
+  "status.agent.toolsFinding": "正在查找合适的工具…",
+  "status.agent.toolsReading": "正在阅读工具的用法…",
+  "status.agent.toolUsing": "正在使用工具“{tool}”…",
+  "status.agent.appToolUsing": "正在使用 {app} 中的“{tool}”…",
   "status.agent.webSearching": "正在网上搜索“{query}”…",
   "status.agent.urlFetching": "正在打开 {host}…",
   "status.agent.fileReading": "正在读取 {name}…",
@@ -202,6 +239,7 @@ export const messages = {
   "status.agent.vaultAdded": "已存入保险库：{name}",
   "status.agent.vaultUpdated": "保险库中已更改：{name}",
   "status.agent.vaultDeleted": "已从保险库中移除：{name}",
+  "status.agent.vaultPasswordNotSaved": "密码未存入保险库：{name}",
   "status.agent.vaultSave": "保存到保险库",
   "status.agent.apiKeyScope.label": "保存给",
   "status.agent.apiKeyScope.vault": "所有助手（保险库）",
@@ -238,6 +276,15 @@ export const messages = {
   "status.agent.planContinues": "计划还有未完成的步骤。助手继续工作（{current}/{limit}）。",
   "status.agent.planStopped": "助手已停止，但计划还有未完成的步骤。发送消息即可继续。",
   "status.agent.turnStopped": "助手已停止。",
+  "status.agent.turnStoppedVideo":
+    "助手已停止，但它开始生成的视频不会停止。该视频将花费 {credits} 积分，完成后会显示在此聊天中。",
+  "status.agent.turnStoppedImage":
+    "助手已停止，但它开始生成的图片不会停止。该图片将花费 {credits} 积分，完成后会显示在此聊天中。",
+  "status.agent.turnStoppedMedia":
+    "助手已停止，但它开始生成的 {files} 个视频和图片不会停止。它们将花费 {credits} 积分，完成后会显示在此聊天中。",
+  "status.agent.turnStoppedMediaNotMade": "助手已停止。它开始生成的一个视频或图片未能生成，没有花费积分。",
+  "status.agent.turnStoppedMediaMissing": "助手已停止。OpenBot 无法获取它开始生成的一个视频或图片。{reason}",
+  "status.agent.turnStoppedMediaPart": "{detail}OpenBot 没有收到它开始生成的另一个视频或图片。",
   "status.agent.restartStopped": "助手完成前 OpenBot 已重新启动。发送消息即可继续。",
   "status.agent.restartContinues": "助手完成前 OpenBot 已重新启动。助手将继续工作。",
   "status.agent.continuationLimitReached": "请求完成前助手已停止，且无法再自动继续。发送消息即可继续。",

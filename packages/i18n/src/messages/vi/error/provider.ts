@@ -17,14 +17,19 @@ export const messages = {
   "error.provider.acpRefusedUntilRestart":
     "{provider} đã từ chối một tin nhắn nên OpenBot đã kết thúc tiến trình của nó. Hãy gửi lại tin nhắn của bạn.",
   "error.provider.acpServerLost": "{provider} bị mất kết nối. Hãy gửi lại tin nhắn của bạn.",
+  "error.provider.accountCheckFailed": "Không xác minh được {provider}. Vẫn giữ kết nối hiện có.",
   "error.provider.acpServerLostEnded": "{provider} bị mất kết nối nên OpenBot đã kết thúc tiến trình của nó.",
   "error.provider.acpModelLimited":
     "Hiện {provider} không chạy được mô hình này. Hãy thử lại sau giây lát, hoặc chọn mô hình khác.",
+  "error.provider.acpProviderFailed":
+    "{provider} gặp lỗi phía họ nên câu trả lời đã dừng. Hãy gửi lại tin nhắn, hoặc chọn mô hình khác.",
   "error.provider.acpStopUnfinished":
     "{provider} không kết thúc được một lượt đã dừng nên OpenBot đã tắt tiến trình của nó.",
   "error.provider.acpSettingsTimedOut": "{provider} không phản hồi kịp thời. Hãy thử lại sau giây lát.",
   "error.provider.acpPlanUsedUp":
     "{provider} báo gói cước của bạn đã hết hạn mức. Hãy chọn mô hình khác hoặc nâng cấp gói {provider} của bạn.",
+  "error.provider.acpPaymentNeeded":
+    "{provider} yêu cầu phương thức thanh toán để tiếp tục. Hãy kiểm tra cài đặt sử dụng và thanh toán của tài khoản {provider}, hoặc chọn mô hình khác.",
   "error.provider.acpMcpNotLoaded":
     "{provider} không tải được các công cụ của OpenBot nên agent này không thể dùng chúng hoặc liên hệ đồng đội. Chính sách nhóm của {provider} có thể chặn máy chủ MCP cục bộ. Hãy nhờ quản trị viên nhóm cho phép, rồi thử lại.",
   "error.provider.acpToolsNotLoaded":
@@ -116,10 +121,16 @@ export const messages = {
     "Không thể cài đặt runtime vì một chương trình khác đang mở tệp của nó. Hãy đóng chương trình đó rồi thử lại.",
   "error.provider.runtimeInstallFailed":
     "Đã tải xuống xong nhưng OpenBot không thể cài đặt các tệp. Phần mềm diệt vi-rút hoặc chương trình khác có thể đang chặn chúng. Hãy thử lại.",
+  "error.provider.runtimeStartTimedOut":
+    "Đã tải xong nhưng chương trình không khởi động kịp thời. Có thể máy tính đang bận. Hãy thử lại. Nếu lỗi lặp lại, hãy khởi động lại máy tính chạy OpenBot.",
+  "error.provider.runtimeFilesNotInstalled":
+    "Đã tải xong nhưng OpenBot không cài được các tệp trên máy tính này. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy báo sự cố cho OpenBot.",
   "error.provider.runtimeSetupFailed": "OpenBot không thể hoàn tất thiết lập. Hãy thử lại.",
   "error.provider.metadataHttp": "Tải xuống siêu dữ liệu runtime thất bại với mã HTTP {status}.",
   "error.provider.metadataIntegrity": "Siêu dữ liệu runtime không vượt qua kiểm tra tính toàn vẹn.",
   "error.provider.diskSpace": "Không đủ dung lượng ổ đĩa trống cho nhà cung cấp này.",
+  "error.provider.storageLimit":
+    "OpenBot đã chạm giới hạn lưu trữ trên máy tính này. Hãy giải phóng dung lượng rồi thử lại.",
   "error.provider.unexpectedVersion": "Runtime nhà cung cấp trả về phiên bản không mong đợi.",
   "error.provider.metadataNoData": "Tải xuống siêu dữ liệu runtime không trả về dữ liệu.",
   "error.provider.metadataTooLarge": "Siêu dữ liệu runtime quá lớn.",
@@ -252,6 +263,8 @@ export const messages = {
   "error.provider.cliActivateFailed": "OpenBot không thể kích hoạt bản CLI được quản lý.",
   "error.provider.noMainlandChinaSignIn": "{provider} không hỗ trợ đăng nhập tại Trung Quốc đại lục.",
   "error.provider.cliNewVersionNotStarted": "Phiên bản mới không khởi động được.",
+  "error.provider.cliVersionNotStarted":
+    "Phiên bản {version} không khởi động được trên máy tính này. OpenBot giữ phiên bản đang hoạt động.",
   "error.provider.cliBusyReconnect": "{provider} CLI đang xử lý một lượt. Hãy đợi hoàn tất rồi mới kết nối lại.",
   "error.provider.signOutBusyAgents":
     "Các agent sau vẫn đang dùng {provider}: {agents}. Hãy dừng việc của chúng hoặc chờ đến khi xong, rồi ngắt kết nối. Agent không thể ngắt kết nối nhà cung cấp mà chính nó dùng.",
@@ -279,6 +292,8 @@ export const messages = {
     'Điểm cuối "{provider}" cần có khóa API. Hãy thêm khóa trong Cài đặt máy chủ → Nhà cung cấp, rồi thử lại.',
   "error.provider.customEndpointEffortRefused":
     'Điểm cuối "{provider}" đã từ chối mức suy luận của mô hình này. Trong Cài đặt máy chủ → Nhà cung cấp, hãy sửa "{provider}". Ở mục Mức suy luận, chỉ giữ lại các mức mà mô hình này chấp nhận hoặc chọn Không suy luận, rồi thử lại.',
+  "error.provider.customEndpointEffortNeeded":
+    'Mô hình này cần một trong các mức suy luận: {levels}. Trong Cài đặt máy chủ → Nhà cung cấp, hãy sửa "{provider}". Ở mục Mức suy luận, chỉ chọn các mức này. Sau đó thử lại.',
   "error.provider.customEndpointNotFound":
     'OpenBot không tìm thấy {host}, địa chỉ của điểm cuối "{provider}". Hãy kiểm tra Base URL trong Cài đặt máy chủ → Nhà cung cấp. Nếu địa chỉ đúng, hãy kiểm tra kết nối mạng của máy tính đang chạy OpenBot, rồi thử lại.\n{detail}',
   "error.provider.customEndpointRefused":
@@ -297,6 +312,8 @@ export const messages = {
     "OpenCode không dùng khóa mà bạn đã lưu trong OpenBot. Nó dùng một khóa OpenCode Go khác do chính OpenCode lưu trữ và OpenCode Go đã từ chối khóa đó. Để gỡ khóa đó, hãy chạy `opencode auth logout opencode-go` trong terminal trên máy tính chạy agent và chọn khóa cần gỡ, rồi thử lại.",
   "error.provider.opencodeGoRequestRefused":
     "OpenCode Go đã từ chối yêu cầu. Tạo khóa API mới sẽ không khắc phục được lỗi này. Gói OpenCode Go của bạn có thể chưa hoạt động hoặc OpenCode Go đang chặn mạng của bạn: một số dịch vụ chặn VPN, proxy hoặc một số quốc gia. Hãy kiểm tra xem gói đã hoạt động trong OpenCode Console chưa hoặc tắt VPN rồi thử lại. Bạn cũng có thể chọn mô hình khác.",
+  "error.provider.opencodeGoRefusalReason":
+    "OpenCode Go từ chối yêu cầu. Hãy kiểm tra gói và khóa API trong OpenCode Console, hoặc chọn mô hình khác.\n{detail}",
   "error.provider.opencodeServiceFailure":
     "OpenCode không thể hoàn tất lượt này vì dịch vụ cục bộ gặp lỗi. Hãy thử lại. Nếu lỗi vẫn tiếp diễn, hãy kết nối lại OpenCode trong Cài đặt.",
   "error.provider.opencodeStorageFailure":
@@ -308,6 +325,10 @@ export const messages = {
     "OpenCode không kết nối được với dịch vụ cục bộ của chính nó trên máy tính đang chạy. Tường lửa, ứng dụng bảo mật, proxy hoặc VPN có thể đang chặn. Hãy cho phép OpenCode trong ứng dụng đó rồi thử lại.",
   "error.provider.opencodeRateLimited":
     "Nhà cung cấp mô hình đã từ chối yêu cầu do vượt giới hạn tần suất. Hãy đợi vài phút hoặc chọn mô hình khác rồi thử lại.\n{detail}",
+  "error.provider.opencodeRateLimitedMinutes":
+    "Nhà cung cấp mô hình từ chối yêu cầu vì giới hạn tần suất. Họ sẽ nhận yêu cầu trở lại sau khoảng {minutes} phút. Hãy đợi, hoặc chọn mô hình khác, rồi thử lại.\n{detail}",
+  "error.provider.opencodeRateLimitedHours":
+    "Nhà cung cấp mô hình từ chối yêu cầu vì giới hạn tần suất. Họ sẽ nhận yêu cầu trở lại sau khoảng {hours} giờ. Hãy đợi, hoặc chọn mô hình khác, rồi thử lại.\n{detail}",
   "error.provider.opencodeBilling":
     "Nhà cung cấp mô hình đã từ chối yêu cầu do vấn đề thanh toán của tài khoản. Chờ đợi sẽ không khắc phục được lỗi này. Hãy thêm phương thức thanh toán hoặc nạp tiền vào tài khoản nhà cung cấp, hoặc chọn mô hình khác.\n{detail}",
   "error.provider.opencodeInvalidUpload":
@@ -360,18 +381,28 @@ export const messages = {
     "Nhà cung cấp mô hình đã chặn tin nhắn này theo quy tắc an toàn. Hãy diễn đạt lại yêu cầu bằng từ ngữ khác. Nếu các tin nhắn tiếp theo vẫn bị chặn, hãy bắt đầu đoạn chat mới hoặc chọn mô hình khác.",
   "error.provider.opencodeNetwork":
     "OpenCode không thể kết nối tới nhà cung cấp mô hình. Hãy kiểm tra kết nối mạng của máy tính đang chạy OpenBot rồi thử lại.\n{detail}",
+  "error.provider.opencodeConnectionClosed":
+    "Nhà cung cấp mô hình đóng kết nối trước khi trả lời. Điều này hay xảy ra hơn ở các đoạn chat rất dài. Hãy đợi vài phút rồi gửi lại tin nhắn. Nếu vẫn lỗi, hãy bắt đầu đoạn chat mới hoặc thêm mô hình dự phòng trong cài đặt agent.\n{detail}",
   "error.provider.codexStateBusy":
     "ChatGPT vẫn đang chuẩn bị lịch sử cục bộ sau lần khởi động trước. Hãy đợi vài phút rồi thử lại.",
   "error.provider.codexWorkspaceMissing":
     "{provider} không chấp nhận không gian làm việc mà bạn đã chọn. Hãy đăng nhập lại và chọn tài khoản cá nhân hoặc không gian làm việc khác.",
   "error.provider.codexThreadInUse":
     "Một ứng dụng Codex khác đang mở đoạn chat này, chẳng hạn như ứng dụng Codex trên máy tính, Codex CLI hoặc tiện ích mở rộng IDE. Mỗi thời điểm chỉ một ứng dụng có thể ghi vào đoạn chat Codex. Hãy đóng đoạn chat trong ứng dụng đó rồi gửi lại tin nhắn.",
+  "error.provider.codexHistoryBusy":
+    "Codex đang bận lưu lịch sử chat nên tin nhắn này chưa bắt đầu. Hãy đợi giây lát rồi gửi lại tin nhắn. Nếu điều này xảy ra thường xuyên, hãy cho ít agent Codex làm việc cùng lúc hơn.",
   "error.provider.codexManagedPolicyRefused":
     "Chính sách Codex của tổ chức bạn không cho phép quyền truy cập mà agent này dùng. Hãy nhờ quản trị viên đổi chính sách, hoặc chọn nhà cung cấp khác cho agent.",
   "error.provider.realtimeLimitZero":
     "Linux đã dừng nhà cung cấp vì OpenBot có giới hạn CPU thời gian thực bằng 0 từ hệ thống của bạn. Hãy cài đặt và khởi động rtkit (`rtkit-daemon`), chạy `systemctl --user restart xdg-desktop-portal`, sau đó khởi động lại OpenBot. Chỉ khởi động lại xdg-desktop-portal sẽ không có tác dụng khi thiếu rtkit.",
   "error.provider.cpuUnsupported":
     "Bộ vi xử lý của máy tính này không thể chạy nhà cung cấp này. Hãy dùng nhà cung cấp khác.",
+  "error.provider.programNotAllowed":
+    "Máy tính này không cho OpenBot chạy chương trình từ thư mục dữ liệu của nó. Hãy nhờ người quản lý máy tính này cho phép.",
+  "error.provider.programRefused":
+    "Hệ điều hành của máy tính này không chạy được nhà cung cấp này. Hãy dùng nhà cung cấp khác.",
+  "error.provider.programRefusedUpdate":
+    "Hệ điều hành của máy tính này không chạy được phiên bản {provider} mới. OpenBot tiếp tục dùng phiên bản hiện tại.",
   "error.provider.largeMemoryPages":
     "Nhà cung cấp này không thể chạy trên nhân Linux hiện tại vì nhân dùng trang bộ nhớ lớn hơn 4 KiB, như trên Raspberry Pi 5 hoặc Asahi Linux. Hãy dùng nhân có trang 4 KiB hoặc chọn nhà cung cấp khác.",
   "error.provider.ipv6Missing":
@@ -509,6 +540,8 @@ export const messages = {
   "error.provider.kimiMissing": "Chưa tải Kimi. Hãy tải trong OpenBot để tiếp tục.",
   "error.provider.kimiOutdated": "Kimi CLI {version} đã quá cũ. OpenBot yêu cầu phiên bản 1.52.0 trở lên.",
   "error.provider.kimiNotStarted": "Kimi không thể khởi động. Hãy chạy `kimi --version` trong terminal.",
+  "error.provider.kimiNeedsGit":
+    "Kimi không khởi động vì cần Git for Windows. Hãy cài Git for Windows từ gitforwindows.org trên máy tính chạy OpenBot, rồi thử lại.",
   "error.provider.kimiVersionUnreadable": "Không thể đọc phiên bản Kimi CLI.",
   "error.provider.kimiSignIn": "Hãy đăng nhập bằng Kimi Code để dùng Kimi.",
   "error.provider.kimiAccessDenied":
@@ -574,6 +607,8 @@ export const messages = {
     "Claude Code đang dùng một khoá API Anthropic không hợp lệ thay cho gói Claude của bạn. Hãy xoá khoá khỏi cài đặt Claude Code hoặc biến môi trường, rồi khởi động lại OpenBot.",
   "error.provider.claudeCustomEndpointBilling":
     "Claude Code gửi yêu cầu tới {host}, không phải tới Anthropic: cài đặt Claude Code hoặc biến môi trường đã đặt địa chỉ API này. {host} từ chối yêu cầu vì số dư tài khoản, không phải do gói Claude của bạn. Hãy nạp tiền vào tài khoản {host} hoặc chọn mô hình khác trong menu mô hình của agent.\n{detail}",
+  "error.provider.claudeCustomEndpointAccountBilling":
+    "Tài khoản Claude của agent này dùng {host}, và máy chủ đó từ chối yêu cầu vì số dư. Hãy nạp thêm tiền ở đó, hoặc chọn tài khoản Claude khác trong menu mô hình. Thêm tài khoản trong Nhà cung cấp > Claude.\n{detail}",
   "error.provider.claudeServiceBlocked":
     "Dịch vụ của Claude đã chặn yêu cầu này. Đây thường là sự cố ngắn hạn phía Claude, không phải vấn đề của tài khoản bạn. Hãy gửi lại tin nhắn sau vài phút.",
   "error.provider.foreignReasoning":
@@ -690,6 +725,8 @@ export const messages = {
     "Gemini không thể mở tệp cài đặt của tài khoản này nên không thể đăng nhập. Hãy xoá tài khoản này rồi thêm lại.",
   "error.provider.geminiSettingsUnreadable":
     "Gemini không thể mở tệp cài đặt của nó trên máy tính này nên không thể đăng nhập. Hãy thoát các ứng dụng khác đang dùng Gemini, rồi thoát và mở lại OpenBot.",
+  "error.provider.geminiAccountDisabled":
+    "Google đã vô hiệu hóa tài khoản Google này đối với Gemini. Việc chặn áp dụng cho tài khoản, không phải cho tin nhắn của bạn. Hãy chọn mô hình từ nhà cung cấp khác, hoặc yêu cầu Google bật lại tài khoản: {link}",
   "error.provider.geminiVerificationRequired":
     "Google phải xác minh tài khoản của bạn trước khi Gemini có thể trả lời. Hãy xác minh tài khoản Google trong trình duyệt, rồi gửi lại tin nhắn.",
   "error.provider.geminiSignInVerifyAccount":
@@ -750,6 +787,10 @@ export const messages = {
   "error.provider.customAgentNotSaved": "Agent tuỳ chỉnh này chưa được lưu. Hãy làm mới danh sách và thử lại.",
   "error.provider.customAgentWorkspaceOnly":
     "{reason}. Chế độ chỉ không gian làm việc đã chặn điều này. Hãy thử Toàn quyền truy cập.",
+  "error.provider.qoderSessionFolder":
+    "Chế độ Chỉ trong workspace đã chặn Qoder lưu phiên. Trong Cài đặt agent > Thư mục > Thêm thư mục…, chỉ chọn hoặc nhập “~/{home}/projects/{folder}”. Chỉ thử Toàn quyền nếu bạn tin cậy Qoder.",
+  "error.provider.qoderSessionBlocked":
+    "Chế độ Chỉ trong workspace đã chặn Qoder lưu phiên. Trong Cài đặt agent > Thư mục > Thêm thư mục…, chỉ chọn hoặc nhập thư mục của dự án này trong “~/{home}/projects”. Chỉ thử Toàn quyền nếu bạn tin cậy Qoder.",
   "error.provider.customAgentModelsNotListed": "{agent} không liệt kê các mô hình của nó. {reason}",
   "error.provider.customAgentTooMany": "Bạn có thể lưu tối đa {count} agent tuỳ chỉnh.",
   "error.provider.customAgentEnvValueMissing": "Hãy nhập giá trị cho {name}.",
@@ -807,6 +848,8 @@ export const messages = {
     "Các tài khoản khác nằm ngoài nhóm gộp hoặc đã đạt hạn mức sử dụng. Hãy đăng nhập lại, hoặc đưa một tài khoản trở lại nhóm gộp, trong Cài đặt máy chủ > Nhà cung cấp.",
   "error.provider.poolNoneReady":
     "Không có tài khoản nào khác trong nhóm gộp sẵn sàng. Hãy đăng nhập lại, hoặc kiểm tra các tài khoản, trong Cài đặt máy chủ > Nhà cung cấp.",
+  "error.provider.workflowChatClaudeKey":
+    "Phiên đăng nhập Claude của bạn đã hết hạn. Hãy đăng nhập lại, hoặc dùng khóa API của bạn: trong Cài đặt máy chủ > Nhà cung cấp, chọn Ngắt kết nối cho tài khoản Claude đã đăng xuất. Khi đó mọi agent dùng tài khoản này sẽ dùng khóa.",
   "error.provider.sessionSettingUnavailable": "Cài đặt này không khả dụng trong phiên nhà cung cấp hiện tại.",
   "error.provider.sessionSettingInvalid": "Giá trị này không khả dụng cho cài đặt.",
   "error.provider.sessionSettingsBusy": "Hãy chờ lượt hiện tại kết thúc trước khi thay đổi cài đặt phiên.",
@@ -840,6 +883,8 @@ export const messages = {
   "error.provider.piWorkspaceOnlyBlocked":
     "Pi đã dừng vì chế độ Chỉ trong workspace chặn một tệp mà Pi dùng. Hãy thử Toàn quyền.",
   "error.provider.piThreadStopped": "Pi đã dừng bất ngờ trước khi hoàn tất lượt này. Hãy gửi tin nhắn để tiếp tục.",
+  "error.provider.piSummaryRefused":
+    "Mô hình không tóm tắt được đoạn chat này nên đoạn chat không thay đổi. Hãy chọn mô hình khác trong Cài đặt agent, hoặc bắt đầu đoạn chat mới.",
   "error.provider.piModelInvalid": "Hãy chọn mô hình Pi có kèm nhà cung cấp.",
   "error.provider.piNetwork":
     "OpenBot không kết nối được với nhà cung cấp mô hình. Hãy kiểm tra kết nối mạng của máy tính chạy OpenBot rồi thử lại.\n{detail}",
@@ -852,7 +897,6 @@ export const messages = {
   "error.provider.museUnexpectedProvider": "Muse Code trả về một nhà cung cấp mô hình không mong đợi.",
   "error.provider.museNoActiveTurn": "Muse Code không có lượt nào đang chạy để điều hướng.",
   "error.provider.museInvalidProtocol": "Muse Code trả về phản hồi giao thức không hợp lệ.",
-  "error.provider.museNotStarted": "Muse Code không khởi động.",
   "error.provider.museNativeWindows": "Muse Code yêu cầu tệp thực thi gốc trên Windows.",
   "error.provider.museStartTimeout": "Khởi tạo Muse Code đã hết thời gian chờ.",
   "error.provider.museStartStopped": "Muse Code đã dừng trong lúc khởi tạo.",

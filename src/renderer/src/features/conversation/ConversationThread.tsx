@@ -12,7 +12,6 @@ import { createEffect, createMemo, createProjection, createSignal, Show, untrack
 import { useShowAcpNotes } from "../../acp-notes-preference";
 import { actionToast } from "../../action-toast";
 import { useShowAgentSteps } from "../../agent-steps-preference";
-import { toAgentMessages } from "../../app-message-projection";
 import { threadAwaitingReplies } from "../../awaiting-replies";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useCompactMessageActions } from "../../compact-message-actions-preference";
@@ -39,7 +38,9 @@ import { useMessageBackdropAction } from "./message-backdrop";
 import { useThreadNearPaymentCard } from "./NearPaymentThreadCard";
 import { classicThreadRows, naturalThreadRows, questionContextRows } from "./narration-rows";
 import { nearWalletApi, useNearPaymentApproval } from "./near-payment-approval";
+import { ownChatColor } from "./own-chat-color";
 import { createPlacedPages } from "./placed-pages";
+import { createProjectedAgentMessages } from "./projected-agent-messages";
 import { threadReadingPlaces } from "./reading-places";
 import { useThreadSettingLinkCard } from "./SettingLinkChatCard";
 import { composerUploadFiles } from "./stores/attachment-upload-store";
@@ -62,6 +63,7 @@ export function ConversationThread() {
     imageCopies,
     openThreadFile,
     browserTakeoverResolution,
+    locationAsked,
     installedSkills,
     installedSkillsLoadFailed,
     mcpServers,
@@ -95,7 +97,6 @@ export function ConversationThread() {
     changeMarkerActions,
     shownSubagentId,
     toggleSubagentPanel,
-    browserTabs,
     channel,
     canTeachBrowserTask,
     openBrowserTeach,
@@ -122,12 +123,10 @@ export function ConversationThread() {
   });
   const fromThread = (open: () => void) => openFileFromThread(props.threads?.open?.id, open);
   const takeoverShown = () => props.browserTakeover !== undefined || browserTakeoverResolution() !== null;
-  const locationAsked = () => browserTabs().some((tab) => tab.permissionRequest !== undefined);
-  const convertedMessages = createMemo(() => {
-    const conversation = props.threads?.conversation;
-    const messages = conversation?.messages.filter((message) => message.questionPrompt?.resolution !== null);
-    return messages ? toAgentMessages(messages, props.agent?.id) : [];
-  });
+  const visibleMessages = createMemo(
+    () => props.threads?.conversation?.messages.filter((message) => message.questionPrompt?.resolution !== null) ?? [],
+  );
+  const convertedMessages = createProjectedAgentMessages(visibleMessages, () => props.agent?.id);
   const messages = createProjection<AgentMessage[]>(() => convertedMessages(), [], { key: "id" });
   const answeredPrompt = createAnsweredPrompt({
     prompt: () => props.prompt,
@@ -426,6 +425,7 @@ export function ConversationThread() {
             context={contextUsageView(current().threads.contextState)}
             onCompactContext={current().threads.onCompactContext}
             waitsForAnswer={questionShown() || props.browserTakeover !== undefined}
+            locationAsked={locationAsked()}
             attention={attention()}
             messageCard={(message, quote) =>
               visualReplyCard(message, quote) ??
@@ -451,6 +451,7 @@ export function ConversationThread() {
             copiedMessageId={copiedMessageId()}
             compactMessageActions={compactMessageActions()}
             bubbleStyle={bubbleStyle()}
+            ownChatColor={ownChatColor(props)}
             responseStyle={props.responseStyle}
             onBranch={branch(current().threads)}
             onDeleteMessage={deleteMessage(current().threads)}

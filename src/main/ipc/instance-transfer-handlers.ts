@@ -17,7 +17,7 @@ import {
   parseApplyInstanceTransferInput,
   parseCopyInstanceAgentsInput,
   parseExportInstanceInput,
-  resolveRemoteInstanceTransferResult,
+  resolveImportedAgents,
 } from "@openbot/contracts/ipc";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { AGENT_SKILL_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-skill-limit-v1";
@@ -53,9 +53,10 @@ import {
 import type { AppTranslate } from "@openbot/i18n";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { app, type BrowserWindow, dialog, type OpenDialogOptions, type SaveDialogOptions, shell } from "electron";
+import { app, type BrowserWindow, type OpenDialogOptions, type SaveDialogOptions, shell } from "electron";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { downloadsSaveDialogPath } from "../downloads-folder";
+import { showOpenDialog, showSaveDialog } from "../file-dialog";
 import type { InstanceTransferService } from "../instance-transfer-service";
 import { decodeAgentSummaries } from "../remote-agent-decoding";
 import {
@@ -109,7 +110,7 @@ export function instanceTransferIpcHandlers({
       filters,
       showsTagField: false,
     };
-    const result = mainWindow ? await dialog.showSaveDialog(mainWindow, options) : await dialog.showSaveDialog(options);
+    const result = await showSaveDialog(mainWindow, options);
     return result.canceled || !result.filePath ? null : result.filePath;
   };
 
@@ -120,7 +121,7 @@ export function instanceTransferIpcHandlers({
       properties: ["openFile"],
       filters,
     };
-    const result = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options);
+    const result = await showOpenDialog(mainWindow, options);
     return result.canceled || !result.filePaths[0] ? null : result.filePaths[0];
   };
 
@@ -243,7 +244,7 @@ export function instanceTransferIpcHandlers({
         },
       ),
     );
-    return resolveRemoteInstanceTransferResult(
+    return resolveImportedAgents(
       result,
       await runCauseEffect(remoteServers.request(serverId, TEAM_API_ROUTES.agents.all, decodeAgentSummaries)),
     );
@@ -401,6 +402,7 @@ export function instanceTransferIpcHandlers({
             remoteServers.request(serverId, INSTANCE_TRANSFER_ROUTES.summary, decodeRemoteInstanceTransferSummary, {
               method: "POST",
               body: {},
+              timeoutMs: AGENT_IMPORT_UPLOAD_TIMEOUT_MS,
             }),
           );
         },

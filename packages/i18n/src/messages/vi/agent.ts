@@ -119,6 +119,7 @@ export const messages = {
   "agent.error.mcpNotStarted": "Máy chủ MCP chưa khởi động",
   "agent.error.mcpNotStartedSeveral": "Các máy chủ MCP chưa khởi động",
   "agent.error.openMarketplace": "Mở Kho tiện ích",
+  "agent.error.folderHeld": "Chưa xóa được thư mục của agent",
   "agent.error.provider": "Lỗi nhà cung cấp",
   "agent.error.run": "{provider} · {model}",
   "agent.error.providerNamed": "Lỗi {provider}",

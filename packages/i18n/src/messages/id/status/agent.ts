@@ -51,9 +51,28 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Dilewati karena batas penggunaan tercapai",
   "status.agent.routineSkippedNotRunning": "Dilewati karena OpenBot tidak berjalan",
   "status.agent.modelSwitchedForError": "Kesalahan penyedia. Beralih ke {model}.",
+  "status.agent.modelSwitchedForErrorReason": "Beralih ke {model} setelah kesalahan penyedia: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Balasan model tiga kali melebihi batas keluaran.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Obrolan ini memenuhi jendela konteks model, sehingga model tidak punya ruang untuk menjawab.",
+  "status.agent.modelSwitchCauseStalled": "{provider} berhenti merespons.",
+  "status.agent.modelSwitchCauseConnectionLost": "Koneksi {provider} terputus.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Gemini menolak permintaan karena batas laju permintaan atau kuota paket tercapai.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini menolak permintaan karena kunci API Gemini yang tersimpan mencapai batas laju permintaan atau kuotanya.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google tidak memiliki kapasitas tersisa untuk model sebelumnya.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini tidak dapat menggunakan model sebelumnya.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "Layanan Gemini dari Google gagal menyelesaikan permintaan.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google tidak menerima data masuk Gemini untuk permintaan ini.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini menolak kunci API yang tersimpan.",
+  "status.agent.modelSwitchCauseGeminiVerification":
+    "Google harus memverifikasi akun Anda sebelum Gemini dapat menjawab.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} mengakhiri giliran tanpa jawaban. Beralih ke {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "Kredit {previous} habis. Beralih ke {model}. Untuk menggunakannya lagi, tambahkan kredit lalu pilih kembali.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google menonaktifkan akun Google ini untuk Gemini. Beralih ke {model}. Untuk meminta Google mengaktifkan kembali akun ini: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Menurut Google, akun Anda tidak dapat menggunakan {previous}. Beralih ke {model}. Untuk mencobanya lagi, pilih kembali.",
   "status.agent.modelReturnedAfterError": "Beralih kembali ke {model} setelah kesalahan penyedia.",
@@ -130,6 +149,8 @@ export const messages = {
     "Pindahkan {agents} ke profil browser {profile}. Mereka akan mendapatkan data masuk dan cookie profil itu. Tab mereka yang terbuka akan ditutup.",
   "status.agent.commitCoAuthorOff": "Berhenti menambahkan OpenBot sebagai rekan penulis pada commit semua agen.",
   "status.agent.commitCoAuthorOn": "Tambahkan kembali OpenBot sebagai rekan penulis pada commit semua agen.",
+  "status.agent.whatsappReadOnly":
+    "Jadikan {place} hanya baca pada nomor WhatsApp {number}. OpenBot tetap membacanya, tetapi tidak lagi menulis atau menjawab di sana.",
   "status.agent.browserProfileNew":
     "Buat profil browser baru {profile} dan pindahkan {agents} ke sana. Profil ini belum memiliki data masuk. Tab mereka yang terbuka akan ditutup.",
   "status.agent.browserProfileShared":
@@ -143,6 +164,19 @@ export const messages = {
   "status.agent.workflowDelete":
     "Hapus alur kerja {title} beserta riwayat pelaksanaan dan versinya. Langkah yang masih berjalan akan berhenti.",
   "status.agent.deleteAgents": "Hapus {agents} beserta obrolan dan filenya. Tindakan ini tidak dapat dibatalkan.",
+  "status.agent.deleteModelProfile":
+    "Hapus profil model {profile}. Agen yang memakainya kembali ke modelnya sendiri: {agents}. Folder yang kehilangan profil ini sebagai bawaan: {folders}. Tindakan ini tidak dapat dibatalkan.",
+  "status.agent.modelProfileNone": "tidak ada",
+  "status.agent.createCustomProvider":
+    "Tambahkan penyedia khusus {name} di {baseUrl} dengan kunci API {apiKey} dan model {models}. OpenBot memulai ulang runtime model untuk memuatnya.",
+  "status.agent.updateCustomProvider":
+    "Ubah penyedia khusus {name}: alamat {baseUrl}, kunci API {apiKey}, model {models}. Agen pada model yang dihapus pindah ke model lain. OpenBot memulai ulang runtime model.",
+  "status.agent.deleteCustomProvider":
+    "Hapus penyedia khusus {name} di {baseUrl}. Agen yang memakainya pindah ke model lain: {agents}. Tindakan ini tidak dapat dibatalkan.",
+  "status.agent.customProviderNoKey": "tanpa kunci",
+  "status.agent.customProviderKeptKey": "kunci tersimpan (tidak berubah)",
+  "status.agent.testCustomProvider":
+    "Kirim kunci API {apiKey} ke {baseUrl} untuk membaca daftar modelnya. OpenBot tidak mengirim pesan obrolan dan tidak menyimpan apa pun.",
   "status.agent.deleteAgentsWithProviderHistory":
     "Hapus {agents} beserta obrolan, file, dan riwayat penyedianya. Codex hanya mengarsipkan obrolannya, dan sebagian riwayat penyedia bisa tetap ada. Tindakan ini tidak dapat dibatalkan.",
   "status.agent.skillReplaceEdits": "Ganti keahlian {skill} dengan v{version}? Editan Anda di {files} akan hilang.",
@@ -266,6 +300,7 @@ export const messages = {
   "status.agent.browserActing": "Menggunakan halaman web…",
   "status.agent.browserPaying": "Mengirim pembayaran…",
   "status.agent.browserReviewing": "Meninjau halaman web…",
+  "status.agent.sharedComputerWaiting": "Menunggu {computer}. Jika ada permintaan, izinkan tindakan di sana.",
   "status.agent.memoriesSearching": "Menelusuri memori…",
   "status.agent.chatsSearching": "Menelusuri obrolan sebelumnya…",
   "status.agent.memoriesSearched": { other: "Menelusuri memori dan menemukan {count} hasil" },
@@ -289,7 +324,12 @@ export const messages = {
   "status.agent.agentCoordinating": "Berkoordinasi dengan agen lain…",
   "status.agent.agentResponseReviewing": "Meninjau respons agen lain…",
   "status.agent.commandRunningUnnamed": "Menjalankan perintah…",
+  "status.agent.stepsRunning": { other: "Menjalankan {count} langkah…" },
   "status.agent.toolStepWorking": "Melanjutkan ke langkah berikutnya dengan bantuan alat…",
+  "status.agent.toolsFinding": "Mencari alat yang tepat…",
+  "status.agent.toolsReading": "Membaca cara menggunakan alat…",
+  "status.agent.toolUsing": "Menggunakan alat “{tool}”…",
+  "status.agent.appToolUsing": "Menggunakan “{tool}” di {app}…",
   "status.agent.webSearching": "Mencari “{query}” di web…",
   "status.agent.urlFetching": "Mengunjungi {host}…",
   "status.agent.fileReading": "Membaca file {name}…",
@@ -323,6 +363,7 @@ export const messages = {
   "status.agent.vaultAdded": "Disimpan ke Brankas: {name}",
   "status.agent.vaultUpdated": "Diubah di Brankas: {name}",
   "status.agent.vaultDeleted": "Dihapus dari Brankas: {name}",
+  "status.agent.vaultPasswordNotSaved": "Kata sandi tidak disimpan ke Brankas: {name}",
   "status.agent.vaultSave": "Simpan ke Brankas",
   "status.agent.apiKeyScope.label": "Simpan untuk",
   "status.agent.apiKeyScope.vault": "Semua agen (Brankas)",
@@ -362,6 +403,17 @@ export const messages = {
   "status.agent.planStopped":
     "Agen berhenti saat masih ada langkah yang belum selesai dalam rencananya. Kirim pesan untuk melanjutkan.",
   "status.agent.turnStopped": "Agen berhenti.",
+  "status.agent.turnStoppedVideo":
+    "Agen berhenti, tetapi video yang dimulainya tidak berhenti. Video ini menggunakan {credits} kredit dan muncul di obrolan ini setelah siap.",
+  "status.agent.turnStoppedImage":
+    "Agen berhenti, tetapi gambar yang dimulainya tidak berhenti. Gambar ini menggunakan {credits} kredit dan muncul di obrolan ini setelah siap.",
+  "status.agent.turnStoppedMedia":
+    "Agen berhenti, tetapi {files} video dan gambar yang dimulainya tidak berhenti. Semuanya menggunakan {credits} kredit dan muncul di obrolan ini setelah siap.",
+  "status.agent.turnStoppedMediaNotMade":
+    "Agen berhenti. Video atau gambar yang dimulainya gagal dibuat dan tidak menggunakan kredit.",
+  "status.agent.turnStoppedMediaMissing":
+    "Agen berhenti. OpenBot tidak dapat mengambil video atau gambar yang dimulainya. {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} OpenBot tidak mendapatkan video atau gambar lain yang dimulainya.",
   "status.agent.restartStopped": "OpenBot dimulai ulang sebelum agen selesai. Kirim pesan untuk melanjutkan.",
   "status.agent.restartContinues": "OpenBot dimulai ulang sebelum agen selesai. Agen melanjutkan pekerjaan.",
   "status.agent.continuationLimitReached":

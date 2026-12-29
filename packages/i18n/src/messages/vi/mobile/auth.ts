@@ -13,7 +13,6 @@ export const messages = {
   "mobile.auth.scanner.readingInvitation": "Đang đọc lời mời…",
   "mobile.auth.scanner.scanDesktop": "Quét mã trên máy tính",
   "mobile.auth.scanner.scanInvitation": "Quét mã mời",
-  "mobile.auth.scanner.verifying": "Đang xác minh mã dùng một lần.",
   "mobile.auth.scanner.checkingServer": "Đang kiểm tra danh tính máy chủ.",
   "mobile.auth.scanner.keepCentered": "Giữ mã QR ở giữa khung.",
   "mobile.auth.scanner.connectFallback": "OpenBot không thể kết nối điện thoại này.",
@@ -21,6 +20,7 @@ export const messages = {
   "mobile.auth.camera.pairingReason":
     "OpenBot chỉ dùng máy ảnh để quét mã QR dùng một lần hiển thị trong ứng dụng máy tính.",
   "mobile.auth.camera.invitationReason": "OpenBot chỉ dùng máy ảnh để quét mã QR lời mời.",
+  "mobile.auth.camera.qrCodeReason": "OpenBot chỉ dùng camera để quét mã QR.",
   "mobile.auth.signIn.title": "Agent của bạn, ở mọi nơi.",
   "mobile.auth.signIn.subtitle": "Kết nối với OpenBot trên máy tính của bạn.",
   "mobile.auth.signIn.helpTitle": "Mã QR ở đâu?",

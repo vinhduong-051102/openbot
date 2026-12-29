@@ -43,7 +43,8 @@ export const messages = {
   "error.voice.speech.providerRefused": "{provider} từ chối tạo âm thanh: {reason}",
   "error.voice.speech.providerUnreachable": "Không thể kết nối tới {provider}. Hãy kiểm tra kết nối mạng.",
   "error.voice.recordingNotKept": "OpenBot không thể giữ lại bản ghi âm giọng nói.",
-  "error.voice.live.timedOut": "Đàm thoại trực tiếp Codex không khởi động kịp thời. Hãy thử lại.",
+  "error.voice.live.timedOut":
+    "Đàm thoại trực tiếp Codex không khởi động kịp thời. Hãy kiểm tra kết nối internet rồi thử lại, hoặc tắt đàm thoại trực tiếp trong Cài đặt để trò chuyện bằng giọng nói.",
   "error.voice.live.failed": "Đàm thoại trực tiếp đã dừng: {reason}",
   "error.voice.live.disconnected": "Đàm thoại trực tiếp đã ngắt kết nối.",
   "error.voice.live.connectionLost": "Đàm thoại trực tiếp bị mất kết nối. Hãy bật lại micro để tiếp tục.",
@@ -58,6 +59,10 @@ export const messages = {
     "OpenAI không thể bắt đầu đàm thoại trực tiếp. Sự cố nằm ở phía OpenAI. Hãy thử lại sau.",
   "error.voice.live.refused":
     "OpenAI đã từ chối bắt đầu đàm thoại trực tiếp. Hãy thử lại sau, hoặc tắt đàm thoại trực tiếp trong Cài đặt để trò chuyện bằng giọng nói.",
+  "error.voice.live.signInRefused":
+    "Đàm thoại trực tiếp không chấp nhận đăng nhập Codex. Hãy đăng nhập lại Codex và kiểm tra gói ChatGPT có gồm giọng nói, hoặc tắt đàm thoại trực tiếp trong Cài đặt để trò chuyện bằng giọng nói.",
+  "error.voice.live.limited":
+    "Đàm thoại trực tiếp đã chạm giới hạn. Hãy thử lại sau, hoặc tắt đàm thoại trực tiếp trong Cài đặt để trò chuyện bằng giọng nói.",
   "error.voice.live.off": "Đàm thoại trực tiếp Codex đang tắt. Hãy bật trong Cài đặt → Giọng nói.",
   "error.voice.geminiLive.off": "Đàm thoại trực tiếp Gemini đang tắt. Hãy bật trong Cài đặt → Giọng nói.",
   "error.voice.geminiLive.serverKeyRequired":
@@ -82,6 +87,7 @@ export const messages = {
     "{host} không đọc to câu trả lời được bằng {model}. Trong Cài đặt → Giọng nói, hãy chọn mô hình đọc câu trả lời khác cho máy chủ giọng nói.",
   "error.voice.server.noModels":
     "{host} không có mô hình nào để đọc chính tả hoặc đọc câu trả lời. Hãy kiểm tra địa chỉ.",
+  "error.voice.server.httpsRequired": "iOS không cho phép kết nối http:// tới {host}. Hãy dùng địa chỉ https://.",
   "error.voice.host.preparing": "Máy chủ đang tải xuống mô hình nhận dạng giọng nói. Hãy thử lại sau vài phút.",
   "error.voice.host.notSetUp":
     "Nhận dạng giọng nói chưa được thiết lập trên máy chủ này. Hãy nhờ chủ sở hữu thiết lập trong Cài đặt → Giọng nói.",

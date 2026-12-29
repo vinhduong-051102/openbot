@@ -71,7 +71,7 @@ export const messages = {
   "error.import.routineLimit": "{name}: chỉ nhập {limit} tác vụ định kỳ đầu tiên.",
   "error.import.routineInvalid":
     '{name}: bỏ qua tác vụ định kỳ "{routine}" vì tên, nội dung hoặc lịch chạy không hợp lệ.',
-  "error.import.memoriesSkipped": "{name}: bỏ qua {skipped} ghi nhớ vì trống hoặc dài hơn {limit} ký tự.",
+  "error.import.memoriesSkipped": { other: "{name}: bỏ qua {count} ghi nhớ vì trống hoặc dài hơn {limit} ký tự." },
   "error.import.memoryLimit": "{name}: chỉ nhập {limit} ghi nhớ đầu tiên.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot không khôi phục được những ghi nhớ dùng trong mọi đoạn chat, nên đã chọn lại.",
@@ -97,8 +97,9 @@ export const messages = {
   "error.import.zipInvalid":
     "Tệp đã chọn không phải là tệp .zip hợp lệ. Nếu Grok Bot vẫn đang lưu tệp, hãy đợi rồi chọn lại.",
   "error.import.entryDamaged": "Tệp trong bản xuất bị hỏng.",
-  "error.import.foldersSkipped":
-    "Đã bỏ qua {number} tệp trong thư mục .git và node_modules. Công cụ có thể tạo lại các tệp này.",
+  "error.import.foldersSkipped": {
+    other: "Đã bỏ qua {count} tệp trong thư mục .git và node_modules. Công cụ có thể tạo lại các tệp này.",
+  },
   "error.import.fullPathsSkipped": {
     other: "Đã bỏ qua {count} tệp vì tên của chúng là đường dẫn đầy đủ trên máy tính.",
   },
@@ -146,6 +147,8 @@ export const messages = {
   "error.import.transferSettingsInvalid": "Cài đặt ứng dụng trong tệp không hợp lệ nên không được nhập.",
   "error.import.transferModelMissing":
     '{name}: mô hình "{model}" hiện chưa khả dụng tại đây nên agent dùng mô hình mặc định. Hãy chọn lại mô hình khi nhà cung cấp sẵn sàng.',
+  "error.import.transferModelWaits":
+    '{name}: agent giữ nguyên mô hình "{model}". Hãy kết nối {provider} để dùng agent.',
   "error.import.transferAgentSettingSkipped": "{name}: một cài đặt của agent chưa được áp dụng. {reason}",
   "error.import.transferChannelInstructionsCut":
     "{name}: tệp chỉ giữ {limit} ký tự đầu của chỉ dẫn kênh vì kênh mới chỉ cho phép tối đa {limit} ký tự.",
@@ -172,7 +175,7 @@ export const messages = {
   "error.import.transferOlderSkillLimit": "Phiên bản OpenBot cũ hơn chỉ nhập {limit} kỹ năng đầu tiên của mỗi agent.",
   "error.import.transferSkillLimit":
     "{name}: tệp chỉ giữ {limit} trên tổng số {total} kỹ năng đầu tiên vì mỗi agent chỉ có tối đa {limit} kỹ năng.",
-  "error.import.transferFilesGone": "{number} tệp đã bị xóa trong lúc xuất nên không có trong tệp.",
+  "error.import.transferFilesGone": { other: "{count} tệp đã bị xóa trong lúc xuất nên không có trong tệp." },
   "error.import.transferFileBusy":
     "Một chương trình khác đang dùng “{item}” nên không đọc được để xuất. Hãy đóng chương trình đó rồi thử lại.",
   "error.import.transferFileNoAccess": "OpenBot không có quyền đọc “{item}”. Hãy đổi quyền rồi thử lại.",
@@ -188,7 +191,9 @@ export const messages = {
     "{name}: ứng dụng được thêm ở trạng thái tắt. Hãy kết nối lại rồi bật trong Kho tiện ích, mục Ứng dụng.",
   "error.import.transferValuesCleared":
     "{name}: các giá trị có thể chứa bí mật đã bị xóa khỏi đối số hoặc địa chỉ. Hãy nhập lại trong Cài đặt.",
-  "error.import.transferSharedKept": "{number} tệp trong thư mục Dùng chung đã có sẵn tại đây nên được giữ nguyên.",
+  "error.import.transferSharedKept": {
+    other: "{count} tệp trong thư mục Dùng chung đã có sẵn tại đây nên được giữ nguyên.",
+  },
   "error.import.transferPartSkipped":
     "Một số phần của tệp không thể nhập được. Các phần còn lại đã có trên máy chủ này nên đừng nhập lại tệp.",
   "error.import.transferChannelInvalid": "Kênh {number} trong tệp không hợp lệ nên đã bị bỏ qua.",
@@ -214,11 +219,19 @@ export const messages = {
     "{name}: tùy chọn “Agent tự mở đoạn chat mới” trước đó được bật cho agent này. Hãy bật lại trong cài đặt của agent nếu bạn tin cậy tệp này.",
   "error.import.transferAlwaysAllow":
     "{name}: trước đó bạn luôn cho phép agent này trên máy tính kia. Tại đây agent sẽ hỏi trước cho đến khi bạn cấp quyền lại.",
-  "error.import.transferFolders":
-    "{name}: agent đã dùng {number} thư mục ngoài không gian làm việc. Hãy thêm lại trong cài đặt của agent, mục Thư mục.",
+  "error.import.transferFolders": {
+    other:
+      "{name}: agent đã dùng {count} thư mục ngoài không gian làm việc. Hãy thêm lại trong cài đặt của agent, mục Thư mục.",
+  },
   "error.import.transferPartsClosed": "Quá trình chuyển dữ liệu với máy chủ đã dừng. Hãy thử lại.",
   "error.import.transferPartInvalid": "Một phần của tệp chuyển dữ liệu chưa được truyền đúng cách. Hãy thử lại.",
   "error.import.transferStalled": "Việc tải lên đã dừng vì máy chủ không trả lời. Hãy kiểm tra kết nối rồi thử lại.",
   "error.import.transferStepFailed": "Máy chủ này chưa lưu được mục đó.",
   "error.import.transferNoSpace": "Máy chủ không đủ dung lượng ổ đĩa trống cho tệp chuyển dữ liệu này.",
+  "error.import.transferDiskFull":
+    "Máy chủ không đủ dung lượng ổ đĩa trống cho tệp chuyển. Hãy giải phóng dung lượng trên máy chủ rồi thử lại.",
+  "error.import.transferQuotaReached":
+    "Máy chủ đã chạm giới hạn lưu trữ nên không lưu được tệp chuyển. Hãy giải phóng dung lượng trên máy chủ rồi thử lại.",
+  "error.import.transferStillPreparing":
+    "Máy chủ vẫn đang chuẩn bị tệp. Hãy đợi vài phút rồi thử lại với cùng các lựa chọn.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Waar de app draait",
+  "server.mcp.placeLocal": "Op de computer van deze server",
+  "server.mcp.placeLocalHint": "Gebruikt een lokaal adres. Andere computers kunnen geen verbinding maken.",
+  "server.mcp.placeRemote": "Op een andere computer of in de cloud",
   "server.mcp.relayHint": "Verzoeken en antwoorden gaan via OpenBot. OpenBot slaat ze niet op.",
   "server.connection.planEnded": "Het abonnement voor {name} is beëindigd",
   "server.connection.wakeFailed": "Kan {name} niet starten",
@@ -768,6 +772,9 @@ export const messages = {
   "server.desktop.stopFailed": "Kan bediening op afstand niet stoppen.",
   "server.settings.providersTitle": "Aanbieders",
   "server.settings.providersDescription": "Beheer de AI-aanbieders van de computer waarop deze server draait.",
+  "server.settings.modelProfilesTitle": "Modelprofielen",
+  "server.settings.modelProfilesDescription":
+    "Combineer modellen van verschillende aanbieders en schakel automatisch over op basis van het resterende quotum.",
   "server.settings.providersSwitchNote": "Wissel naar {name} om de AI-aanbieders ervan te beheren.",
   "server.settings.providersSwitch": "Wissel naar deze server",
   "server.settings.updatesTitle": "Updates",
@@ -884,6 +891,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "een bestandsoverdracht",
   "server.update.reason.browserControl": "browserbesturing door een agent",
   "server.update.reason.updateOperation": "een andere updatestap",
+  "server.update.reason.temporarySpace": "vrije ruimte voor tijdelijke bestanden op de server",
   "server.update.reason.initialization": "het starten van OpenBot",
   "server.update.reason.openQuestion": "een antwoord op de vraag van een agent",
   "server.update.reason.other": "ander werk",

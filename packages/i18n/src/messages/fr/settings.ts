@@ -92,7 +92,8 @@ export const messages = {
   "settings.chatBackdrop.saveFailed": "L’arrière-plan n’a pas été enregistré.",
   "settings.chatBackdrop.removeFailed": "L’arrière-plan n’a pas été supprimé.",
   "settings.chatColor.title": "Couleur du chat",
-  "settings.chatColor.description": "Teinte les bulles de vos messages. Les personnes de vos serveurs la voient aussi.",
+  "settings.chatColor.description":
+    "Teinte les bulles de vos messages. Les personnes de vos serveurs la voient aussi. Avec « Aucune », vos bulles peuvent prendre la couleur de l'agent.",
   "settings.chatColor.yours": "Votre couleur de chat",
   "settings.chatColor.agentLabel": "Couleur de chat de {name}",
   "settings.chatColor.none": "Aucune",
@@ -112,7 +113,7 @@ export const messages = {
   "settings.chatColor.blue": "Bleu",
   "settings.bubbleStyle.title": "Vos bulles",
   "settings.bubbleStyle.description":
-    "Dans une discussion avec un agent, vos bulles prennent la couleur de l'agent. Vous seul la voyez.",
+    "Dans une discussion avec un agent, « Plein » et « Teinte » utilisent votre couleur du chat. Si elle est sur « Aucune », ils utilisent la couleur de l'agent. Vous seul voyez ce style.",
   "settings.bubbleStyle.solid": "Plein",
   "settings.bubbleStyle.tint": "Teinte",
   "settings.bubbleStyle.classic": "Classique",
@@ -509,9 +510,6 @@ export const messages = {
   "settings.telemetryOff.confirm": "Désactiver",
   "settings.tab.general.title": "Général",
   "settings.tab.general.description": "Choisir le fonctionnement des discussions et ce qu’OpenBot partage.",
-  "settings.tab.agents.title": "Agents",
-  "settings.tab.agents.description":
-    "Choisir ce que les agents de cet ordinateur peuvent faire quand vous ne le réglez pas pour un agent.",
   "settings.tab.notifications.title": "Notifications",
   "settings.tab.notifications.description": "Choisir comment OpenBot vous alerte.",
   "settings.tab.voice.title": "Voix",
@@ -548,8 +546,6 @@ export const messages = {
   "settings.preferences.loadFailed": "Impossible de charger vos réglages.",
   "settings.preferences.saveFailed": "Impossible d’enregistrer ce réglage. Réessayez.",
   "settings.agentSelect.placeholder": "Choisir un agent",
-  "settings.agentSelect.empty": "Aucun agent local",
-  "settings.agentSelect.label": "Installer dans",
   "settings.disconnect.action": "Déconnecter",
   "settings.disconnect.pending": "Déconnexion…",
   "settings.mobileConnect.phones.title": "Vos téléphones",
@@ -724,9 +720,9 @@ export const messages = {
     other: "Vous payez {count} offres. Résiliez-les dans « Facturation », puis attendez la fin de leur période payée.",
   },
   "settings.profile.deletion.sharedServers": {
-    one: "Vous possédez {count} serveur que d’autres personnes utilisent. Retirez ces personnes ou transférez le serveur à un nouveau propriétaire.",
+    one: "Vous possédez {count} serveur que d’autres personnes utilisent. Retirez ces personnes dans Réglages du serveur > Membres. Si « Transférer » y est affiché, vous pouvez plutôt transférer le serveur à un nouveau propriétaire.",
     other:
-      "Vous possédez {count} serveurs que d’autres personnes utilisent. Retirez ces personnes ou transférez les serveurs à de nouveaux propriétaires.",
+      "Vous possédez {count} serveurs que d’autres personnes utilisent. Pour chaque serveur, retirez ces personnes dans Réglages du serveur > Membres. Si « Transférer » y est affiché, vous pouvez plutôt transférer ce serveur à un nouveau propriétaire.",
   },
   "settings.profile.deletion.openBilling": "Ouvrir Facturation",
   "settings.profile.deletion.action": "Supprimer le compte",
@@ -849,9 +845,6 @@ export const messages = {
   "settings.hostedSites.deleting": "Suppression…",
   "settings.hostedSites.loadFailed": "Impossible de charger les sites hébergés.",
   "settings.hostedSites.deleteFailed": "Impossible de supprimer le site.",
-  "settings.hostedSites.reloadFailed": "Impossible de recharger les sites hébergés.",
-  "settings.hostedServers.title": "Vos serveurs",
-  "settings.hostedServers.description": "Chaque serveur a ses propres agents, fichiers et routines.",
   "settings.hostedServers.add": "Ajouter un serveur",
   "settings.hostedServers.planSpec": "{plan} · {vcpu} vCPU, {memory} Go de mémoire, {disk} Go de stockage",
   "settings.hostedServers.creating": "Création…",
@@ -939,11 +932,11 @@ export const messages = {
   "settings.voice.language.modelLanguages":
     "La langue que vous parlez. Ce modèle ne connaît que ces langues et ne détecte pas la langue lui-même.",
   "settings.voice.language.parakeetChoose":
-    "Parakeet détecte seul la langue parlée. S’il écrit dans la mauvaise langue, choisissez votre langue ici. La dictée utilise alors Whisper large-v3 turbo ({size}), et le texte ne s’affiche qu’après l’arrêt.",
+    "Parakeet détecte seul la langue parlée. S’il écrit dans la mauvaise langue, choisissez la vôtre ici. L’anglais utilise Parakeet Unified EN ({englishSize}). Le chinois et le cantonais utilisent Qwen3-ASR ({chineseSize}), qui détecte seul la langue. Les autres langues utilisent Whisper large-v3 turbo ({size}). Les deux n’affichent le texte qu’après l’arrêt.",
   "settings.voice.language.englishOnly":
     "Bark reconnaît uniquement l’anglais. Pour fixer une langue, utilisez Whisper, Cohere ou ElevenLabs.",
-  "settings.voice.language.parakeetUnifiedEnglishOnly":
-    "Parakeet Unified reconnaît uniquement l’anglais. Pour fixer une langue, utilisez Whisper, Cohere ou ElevenLabs.",
+  "settings.voice.language.parakeetEnglish":
+    "Parakeet Unified reconnaît uniquement l’anglais. Le choix automatique utilise Parakeet TDT ({automaticSize}). Le chinois et le cantonais utilisent Qwen3-ASR ({chineseSize}), qui détecte seul la langue. Les autres langues utilisent Whisper large-v3 turbo ({size}). Les deux n’affichent le texte qu’après l’arrêt.",
   "settings.voice.language.automatic": "Automatique",
   "settings.voice.pause.title": "Pause avant l’envoi",
   "settings.voice.pause.description":
@@ -1093,6 +1086,7 @@ export const messages = {
   "settings.voice.model.results": "Résultats",
   "settings.voice.model.noMatches": "Aucun modèle ne correspond à la recherche.",
   "settings.voice.model.noSuggested": "Aucun modèle ici ne connaît bien toutes vos langues.",
+  "settings.voice.model.noneKnowsWell": "Aucun modèle ici ne connaît encore bien ces langues : {languages}.",
   "settings.voice.model.gradeHelp":
     "Les notes sont l’estimation d’OpenBot de la façon dont un modèle connaît chacune de vos langues, de A (la meilleure) à C. Avec 3 langues ou plus, la ligne affiche la note la plus faible. Un tiret signifie que le modèle ne prend pas en charge la langue.",
   "settings.voice.model.parakeetUltra.description":
@@ -1119,6 +1113,67 @@ export const messages = {
   "settings.voice.languages.all": "Toutes les langues",
   "settings.voice.languages.noMatches": "Aucune langue ne correspond à la recherche.",
   "settings.voice.languages.limit": "Vous pouvez choisir jusqu’à {limit} langues.",
+  "settings.session.title": "Synchronisation de session GitHub",
+  "settings.session.setup":
+    "Définissez le dépôt privé, le jeton GitHub et la clé de récupération dans session-sync.json sur ce serveur. Conservez une copie de votre clé à part.",
+  "settings.session.list": "Actualiser la dernière sauvegarde",
+  "settings.session.start": "Démarrer la synchro",
+  "settings.session.preview": "Vérifier la sauvegarde",
+  "settings.session.save": "Enregistrer",
+  "settings.session.handoff": "Enregistrer et changer de serveur",
+  "settings.session.restore": "Restaurer depuis GitHub",
+  "settings.session.auto": "Activer l’enregistrement auto",
+  "settings.session.pauseAuto": "Suspendre l’enregistrement auto",
+  "settings.session.resume": "Reprendre sur ce serveur",
+  "settings.session.accept": "Confirmer et activer les planifications",
+  "settings.session.fresh": "Utiliser un nouvel espace après redémarrage",
+  "settings.session.confirm": "Confirmer",
+  "settings.session.cancel": "Annuler",
+  "settings.session.working": "Vérification de la synchro…",
+  "settings.session.scope":
+    "Comprend l’historique, les pièces jointes, les réglages et les fichiers de l’espace de travail. Vérifiez que les fichiers ne contiennent pas de secrets avant de commencer. Seule la dernière sauvegarde est disponible, jusqu’à 1 GiB.",
+  "settings.session.saved": "Dernière sauvegarde : {date}",
+  "settings.session.counts": "{agents} agents · {channels} canaux · {profiles} profils · {size} MiB",
+  "settings.session.automatic": "Enregistre après chaque tour et toutes les 5 minutes si les données changent.",
+  "settings.session.locked":
+    "Un autre serveur détient l’accès en écriture. Terminez d’abord le transfert sur ce serveur-là.",
+  "settings.session.occupied":
+    "Conservez l’ancien espace de travail et redémarrez ce serveur avec un espace vide. Vérifiez ensuite à nouveau la dernière sauvegarde. Les réglages du serveur non encore envoyés sont conservés.",
+  "settings.session.check": "Vérifier avant d’activer les planifications",
+  "settings.session.verified":
+    "Sauvegarde vérifiée. La restauration appliquera ses fichiers et réglages, et conservera les réglages de ce serveur qui n’ont pas été envoyés.",
+  "settings.session.released": "GitHub a confirmé la sauvegarde. Ce serveur a libéré l’accès en écriture.",
+  "settings.session.phase.off": "La synchronisation est désactivée.",
+  "settings.session.phase.active": "Ce serveur détient l’accès en écriture.",
+  "settings.session.phase.standby": "Planifications en pause. Vérifiez la dernière sauvegarde avant de changer.",
+  "settings.session.phase.review":
+    "Restauration terminée. Les planifications sont en pause jusqu’à votre confirmation.",
+  "settings.session.phase.sending": "Transfert en attente. Restez sur ce serveur jusqu’à la confirmation de GitHub.",
+  "settings.session.phase.receiving": "Restauration en attente. Les planifications sont en pause.",
+  "settings.session.phase.failed": "Restauration incomplète. Les planifications sont en pause.",
+  "settings.session.phase.restart": "Redémarrez le serveur, puis vérifiez à nouveau la dernière sauvegarde.",
+  "settings.session.error.network": "GitHub n’a pas confirmé. Vérifiez la connexion et le jeton, puis réessayez.",
+  "settings.session.error.private": "Utilisez un dépôt privé dédié.",
+  "settings.session.error.busy": "Attendez la fin de toutes les tâches.",
+  "settings.session.error.conflict": "L’accès en écriture a changé. Actualisez la dernière sauvegarde.",
+  "settings.session.error.integrity": "Vérifiez la clé de récupération et l’intégrité de la sauvegarde.",
+  "settings.session.error.limit": "La sauvegarde dépasse 1 GiB.",
+  "settings.session.error.incomplete":
+    "Données incomplètes ou secret possible. Vérifiez les fichiers et les avertissements.",
+  "settings.session.error.changed": "Les données ont changé. Actualisez et réessayez.",
+  "settings.session.error.local": "Impossible de lire ou d’écrire les données de session locales.",
+  "settings.session.error.config": "Vérifiez session-sync.json sur le serveur.",
+  "settings.session.folders.title": "Dossiers à synchroniser",
+  "settings.session.folders.description":
+    "Désactivez un dossier pour le garder uniquement sur cet ordinateur. Les fichiers qui semblent contenir un mot de passe ou une clé restent aussi ici.",
+  "settings.session.folders.working": "Mesure des dossiers…",
+  "settings.session.folders.estimate": "Taille estimée : {size} sur {limit}",
+  "settings.session.folders.over": "La limite est dépassée. Désactivez un dossier volumineux avant d’enregistrer.",
+  "settings.session.folders.size": "{size} · Fichiers : {count}",
+  "settings.session.folders.sync": "Synchroniser {name}",
+  "settings.session.folders.more": "Dossiers plus petits non affichés : {count}",
+  "settings.session.folders.refresh": "Mesurer à nouveau",
+  "settings.session.folders.failed": "Impossible de lire les dossiers. Réessayez.",
   "settings.session.config.setup": "Choisissez un dépôt GitHub privé pour conserver la sauvegarde de ce serveur.",
   "settings.session.config.title": "Connexion à GitHub",
   "settings.session.config.account": "Compte GitHub",

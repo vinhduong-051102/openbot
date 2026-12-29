@@ -12,7 +12,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import { type ArchiveFile, MANIFEST_MAX_BYTES, readEntriesEffect } from "./agent-archive";
 import { archiveSync } from "./archive-effects";
-import { type ChannelFile, decodeChannelFiles, privateSessionFile } from "./instance-transfer-history";
+import { decodeFiles, type IndexFile, privateSessionFile } from "./instance-transfer-history";
 import { agentPrefix, channelPrefix, type TransferManifest } from "./instance-transfer-manifest";
 import { hiddenAgentWasStopped } from "./instance-transfer-preferences";
 import { sessionRecord } from "./session-github";
@@ -26,7 +26,7 @@ export interface SessionThread {
   archived: boolean;
   prefix: string;
   messages?: string[];
-  files?: ChannelFile[];
+  files?: IndexFile[];
 }
 export interface SessionExtras {
   profiles: ModelProfilesFile;
@@ -68,7 +68,7 @@ export function readSessionExtras(archive: ArchiveFile) {
           title: value.title,
           archived: value.archived === true,
           messages: value.messages ?? [],
-          files: decodeChannelFiles(value.files, prefix),
+          files: decodeFiles(value.files, `${prefix}files/`),
         };
       });
       return { profiles: decodeModelProfilesFile(data.profiles), choices, threads };
@@ -136,7 +136,7 @@ export function sessionInventory(archive: ArchiveFile, manifest: TransferManifes
       attachments.set(
         prefix,
         new Map(
-          decodeChannelFiles(values, folder).flatMap(({ id, name, path }) => {
+          decodeFiles(values, `${folder}files/`).flatMap(({ id, name, path }) => {
             const entry = archive.entries.get(path);
             return entry ? [[id, [name, entry.size, entry.crc]] as const] : [];
           }),

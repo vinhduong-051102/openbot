@@ -74,6 +74,10 @@ export const messages = {
   "connector.dangerZone": "Vùng nguy hiểm",
   "connector.statusUnknown": "Không rõ",
   "connector.readFailed": "OpenBot không thể đọc trạng thái của kết nối này.",
+  "connector.statusReconnecting": "Đang kết nối lại",
+  "connector.summaryReconnecting": "OpenBot đang kết nối lại với {app}",
+  "connector.helpReconnecting":
+    "OpenBot tự kết nối lại với {app}. Cho đến lúc đó, OpenBot không trả lời tin nhắn ở đó.",
   "connector.slack.title": "Slack",
   "connector.slack.description":
     "Mọi người nhắc tới @OpenBot trong Slack hoặc gửi tin nhắn trực tiếp. Slack Orchestrator sẽ hỏi đúng agent và trả lời.",
@@ -323,10 +327,8 @@ export const messages = {
     "Liên kết một số WhatsApp với máy chủ này. WhatsApp Orchestrator sẽ hỏi đúng agent và trả lời.",
   "connector.whatsapp.statusConnected": "Đã kết nối",
   "connector.whatsapp.statusAttention": "Cần kiểm tra",
-  "connector.whatsapp.statusReconnecting": "Đang kết nối lại",
   "connector.whatsapp.summaryConnected": { other: "{count} số · WhatsApp Orchestrator trả lời" },
   "connector.whatsapp.summaryNoAgent": { other: "{count} số · Chưa có agent trả lời" },
-  "connector.whatsapp.summaryReconnecting": "OpenBot đang kết nối lại với WhatsApp",
   "connector.whatsapp.attentionTitle": { other: "{count} số cần kiểm tra" },
   "connector.whatsapp.attentionDescription": "Trạng thái bên dưới cho biết việc cần làm.",
   "connector.whatsapp.noAgentTitle": { other: "{count} số chưa có agent" },
@@ -368,7 +370,7 @@ export const messages = {
     "Chỉ đoạn chat “Nhắn tin cho chính bạn” và những người bạn cho phép mới có thể nhắn tin. Người khác sẽ không nhận được phản hồi. Khi tắt, OpenBot sẽ trả lời người lạ bằng một mã xác nhận.",
   "connector.whatsapp.workingMessage": "Tin nhắn “Đang xử lý…”",
   "connector.whatsapp.workingMessageDescription":
-    "OpenBot đăng tin nhắn này trong lúc agent làm việc rồi thay bằng câu trả lời. Yêu cầu phải chờ yêu cầu trước đó cũng nhận được tin nhắn báo chờ. Trên số cá nhân, chỉ đoạn chat “Nhắn tin cho chính bạn” mới nhận các tin nhắn này. Tắt đi nếu chỉ muốn đăng câu trả lời.",
+    "OpenBot đăng tin nhắn này trong lúc agent làm việc rồi thay bằng câu trả lời. Yêu cầu phải chờ yêu cầu trước đó cũng nhận được tin nhắn báo chờ. Chỉ đoạn chat “Nhắn tin cho chính mình” của bạn nhận các tin nhắn này. Các đoạn chat và nhóm khác không nhận. Khi tắt “Số cá nhân”, đoạn chat trực tiếp vẫn nhận nội dung “Đã giao cho đồng đội” do bạn đặt, và một tin nhắn ngắn khi yêu cầu dừng hoặc kết thúc mà không có câu trả lời. Tắt đi nếu chỉ muốn đăng câu trả lời.",
   "connector.whatsapp.statusReactions": "Biểu cảm trạng thái",
   "connector.whatsapp.statusReactionsDescription":
     "OpenBot thả 👀 khi nhận được tin nhắn và ✅ khi đã có câu trả lời. Tắt đi để không gửi biểu cảm.",

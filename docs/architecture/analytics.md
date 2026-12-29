@@ -223,6 +223,32 @@ total, with one counter for each session. Antigravity (from 1.4.3), OpenCode, Gr
 tokens of one prompt, so each prompt result has its own counter. Antigravity's `outputTokens` already include its `thoughtTokens`.
 Its `inputTokens` leave out the cache reads and writes. A custom agent that runs the Antigravity CLI adds them back
 before the general ACP rule subtracts them, so it books the same tokens as the built-in provider.
+The general ACP rule subtracts the cache reads and writes from `inputTokens`. Some custom agents, such as MiniMax Code,
+omp and OpenCode, send an `inputTokens` that already leaves them out. Their `totalTokens` is the sum of the input, the
+cache and the output, with or without `thoughtTokens`. When the total of a prompt has that sum, OpenBot does not subtract the cache.
+OpenCode's prompt result leaves out the requests that compact the session, but its session cost includes them.
+`readOpenCodeTurnUsage` reads both kinds of request of the turn from OpenCode's database. OpenBot books that sum when its
+model steps have the same total as the prompt result, and for a failed turn or a `/compact` turn, which have no
+prompt usage. Otherwise it books the prompt result, so a compaction is never counted twice.
+A turn that OpenCode starts itself, for example when a background subagent ends, has no prompt result. OpenBot books its
+saved requests when that turn ends.
+The prompt result also leaves out the subagents, but the session cost includes them. `readOpenCodeTurnUsage` reads the
+saved token and cost totals of each subagent session, also nested ones. Each subagent has its own counter,
+`opencode:subagent:<session>`, and its growth is booked on the parent's turn with the model of the subagent. The cost
+that the subagents book is taken off the cost of the parent. Together they never book more than the growth of the session
+cost, so a cost that was already booked on the parent, for example while the database could not be read, is not booked
+again. Subagents that last worked before the first OpenCode turn after the upgrade are a baseline. An older subagent that
+works again in the first reported turn of its chat after the upgrade is booked with its full total. A subagent that still
+works when OpenBot replaces the session of its parent is not counted after that.
+Hermes sends session totals that start again at 0 when it makes a new agent for the session: after an idle stop, a
+restart, a model change or one hour without a message. `readHermesSessionTotals` reads the durable totals of the chat
+from the `sessions` table of Hermes' `state.db`, before the prompt and after the reply. Hermes continues a chat in a new
+row after `/new`, `/clear` or a compaction with `compression.in_place: false`, so the totals are the sum of all rows of the
+chat, without the rows of subagents. OpenBot books the growth since the last booked reply, or since the start of the prompt
+when it has just opened the session. Thus tokens from before that prompt are not booked on it. When the rows cannot be read
+or did not grow, OpenBot books the totals that Hermes sent, on the same counter, so the counts can be too
+low but no token counts twice. Hermes' `inputTokens` leave out the cache, so OpenBot subtracts it only when `totalTokens`
+is lower than the sum of the parts, as in the older in-process Hermes server.
 The session cost of a custom agent stays cumulative in a separate counter, which keeps the ID of the old session
 counter, so a session that started before the per-prompt counters keeps its cost history. Completed assistant messages exclude commentary and tool
 output. Only post-install messages enter activity counts.

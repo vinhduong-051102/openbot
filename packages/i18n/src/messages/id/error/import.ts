@@ -2,6 +2,67 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "Periksa akun untuk {name}",
+  "error.import.sessionEffort":
+    "{name}: server ini tidak menyediakan tingkat upaya penalaran {effort}, jadi yang bawaan digunakan.",
+  "error.import.sessionExcluded": "File pribadi yang dikecualikan: {count}",
+  "error.import.sessionFileLeftOut":
+    "Ditinggalkan di komputer yang menyimpan sesi ini karena mungkin berisi kata sandi atau kunci: {name}",
+  "error.import.sessionFileRefused": "Tidak disinkronkan karena sesi tidak dapat memuat file terkompresi: {name}",
+  "error.import.sessionFolderLeftOut":
+    "Tidak disinkronkan karena pilihan Anda di komputer yang menyimpan sesi ini: {name}",
+  "error.import.sessionMoreLeftOut": "Item lain yang ditinggalkan di komputer yang menyimpan sesi ini: {count}",
+  "error.import.sessionFilesStay":
+    "Beberapa file tidak ada dalam data yang disinkronkan. OpenBot tidak mengubahnya. File itu masih ada di komputer ini di {path}",
+  "error.import.sessionFileMissing":
+    "File terlampir {name} tidak ditemukan. Hapus dari obrolan atau pulihkan file tersebut.",
+  "error.import.sessionSecretFound":
+    "Item ini mungkin berisi kata sandi atau kunci, jadi tidak ada yang dikirim: {name}",
+  "error.import.sessionOverLimit":
+    "Ukuran sesi {size}, sedangkan batasnya {limit}. Matikan sinkronisasi untuk folder besar. Terbesar: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Daftar folder yang tidak disinkronkan tidak dapat dibaca, jadi tidak ada yang dikirim. Perbaiki atau hapus {name} di folder data OpenBot.",
+  "error.import.sessionFoldersFailed": "Gagal membaca folder sesi ini. Coba lagi.",
+  "error.import.sessionMasked":
+    "Item dengan teks tersembunyi dalam cadangan ini: {count}. OpenBot mengganti teks yang tampak seperti kata sandi atau kunci dengan [redacted]. Cadangan tidak berisi teks aslinya, jadi simpan ruang kerja asli jika Anda memerlukannya.",
+  "error.import.sessionMaskedBefore":
+    "Cadangan ini melanjutkan versi dengan teks tersembunyi. Teks asli hanya ada di ruang kerja tempat teks itu ditulis, jadi simpan ruang kerja tersebut jika Anda memerlukannya.",
+  "error.import.sessionConflict":
+    "Perubahan lokal mungkin belum terkirim. Untuk menghindari konflik, ruang kerja saat ini akan disimpan terpisah. Periksa pengaturan server bersama sebelum memulihkan.",
+  "error.import.sessionSignIn": "Masuk lagi ke {name}",
+  "error.import.sessionTimezoneKept":
+    "Mempertahankan zona waktu server ini yang belum terkirim, {local}, alih-alih {remote} dari cadangan.",
+  "error.import.sessionSettingKept": "Mempertahankan pengaturan server ini yang belum terkirim: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Pengaturan tidak diterapkan seperti dalam cadangan, jadi impor tidak diterima: {detail}",
+  "error.import.sessionSettingsCopy":
+    "Sebelum impor, OpenBot menyimpan salinan pengaturan server ini saat ini di {path}",
+  "error.import.sessionIdentityKept": "Mempertahankan nama dan logo server ini.",
+  "error.import.sessionSetting.timezone": "Zona waktu",
+  "error.import.sessionSetting.personality": "Gaya respons",
+  "error.import.sessionSetting.sharedInstructions": "Instruksi bersama",
+  "error.import.sessionSetting.busyMessageMode": "Pesan saat agen bekerja",
+  "error.import.sessionSetting.agentDefaults": "Pengaturan bawaan agen",
+  "error.import.sessionSetting.memoryLimit": "Batas memori",
+  "error.import.sessionSetting.skillLimit": "Batas keahlian",
+  "error.import.sessionSetting.memoryReview": "Tinjauan memori",
+  "error.import.sessionSetting.skillLearning": "Pembelajaran keahlian",
+  "error.import.sessionSetting.promptCacheTtl": "Cache prompt",
+  "error.import.sessionSetting.ownerNotificationLevel": "Notifikasi pemilik",
+  "error.import.sessionSetting.browsingMemory": "Memori penelusuran",
+  "error.import.sessionSetting.claudeUserSetup": "Konfigurasi pengguna Claude",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Pemadatan sebelum cache kedaluwarsa",
+  "error.import.sessionSetting.backgroundCompaction": "Pemadatan di latar belakang",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Saran prompt",
+  "error.import.sessionSetting.mediaApprovalCredits": "Kredit persetujuan media",
+  "error.import.sessionSetting.claudeCompactWindow": "Ukuran konteks Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "Ukuran konteks",
+  "error.import.sessionSetting.machineAlerts": "Peringatan komputer",
+  "error.import.sessionSetting.modelVisibility": "Model tersembunyi",
+  "error.import.sessionSetting.turnLimits": "Batas kerja",
+  "error.import.sessionSetting.googleAppsUsage": "Batas kredit aplikasi Google",
+  "error.import.sessionSetting.memberNotifications": "Notifikasi anggota",
   "error.import.manifestNotJson": "{manifest} bukan JSON yang valid.",
   "error.import.notAgentExport": "{manifest} bukan hasil ekspor agen OpenBot.",
   "error.import.newerExportSkill":
@@ -15,8 +76,9 @@ export const messages = {
   "error.import.routineLimit": "{name}: hanya {limit} rutinitas pertama yang diimpor.",
   "error.import.routineInvalid":
     "{name}: rutinitas “{routine}” dilewati karena nama, teks, atau jadwalnya tidak valid.",
-  "error.import.memoriesSkipped":
-    "{name}: {skipped} memori dilewati karena kosong atau lebih panjang dari {limit} karakter.",
+  "error.import.memoriesSkipped": {
+    other: "{name}: {count} memori dilewati karena kosong atau lebih panjang dari {limit} karakter.",
+  },
   "error.import.memoryLimit": "{name}: hanya {limit} memori pertama yang diimpor.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot tidak dapat memulihkan memori mana yang digunakan di setiap obrolan, jadi OpenBot memilihnya lagi.",
@@ -44,8 +106,9 @@ export const messages = {
   "error.import.zipInvalid":
     "File yang dipilih bukan .zip yang valid. Jika Grok Bot masih menyimpannya, tunggu lalu pilih lagi.",
   "error.import.entryDamaged": "File dalam ekspor rusak.",
-  "error.import.foldersSkipped":
-    "Sebanyak {number} file di folder .git dan node_modules tidak disertakan. Alat dapat membuatnya kembali.",
+  "error.import.foldersSkipped": {
+    other: "Sebanyak {count} file di folder .git dan node_modules tidak disertakan. Alat dapat membuatnya kembali.",
+  },
   "error.import.fullPathsSkipped": {
     other: "Sebanyak {count} file tidak disertakan karena namanya berupa path lengkap komputer.",
   },
@@ -95,6 +158,8 @@ export const messages = {
   "error.import.transferSettingsInvalid": "Pengaturan aplikasi dalam file tidak valid sehingga tidak diimpor.",
   "error.import.transferModelMissing":
     "{name}: model “{model}” belum tersedia di sini sehingga agen menggunakan model bawaan. Pilih model itu lagi saat penyedianya siap.",
+  "error.import.transferModelWaits":
+    "{name}: agen tetap memakai model “{model}”. Hubungkan {provider} untuk menggunakan agen.",
   "error.import.transferAgentSettingSkipped": "{name}: salah satu pengaturan agen tidak diterapkan. {reason}",
   "error.import.transferChannelInstructionsCut":
     "{name}: hanya {limit} karakter pertama instruksi saluran yang ada dalam file karena saluran baru dapat memuat {limit} karakter.",
@@ -109,6 +174,9 @@ export const messages = {
   "error.import.transferMemberPreferencesSkipped": { other: "Gagal menyimpan pilihan {count} anggota." },
   "error.import.transferSharedSkillExists":
     "Server ini sudah memiliki keahlian bersama dengan nama yang sama tetapi file berbeda.",
+  "error.import.transferServerPreferencesUnsaved": {
+    other: "{count} preferensi server dari file tidak dapat disimpan di server ini.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     other: "Sebanyak {count} preferensi server dalam file tidak valid di sini sehingga tidak diimpor.",
   },
@@ -119,8 +187,9 @@ export const messages = {
     "Versi OpenBot yang lebih lama hanya mengimpor {limit} keahlian pertama dari setiap agen.",
   "error.import.transferSkillLimit":
     "{name}: hanya {limit} keahlian pertama dari {total} keahlian yang disertakan dalam file karena satu agen dapat memiliki {limit} keahlian.",
-  "error.import.transferFilesGone":
-    "Sebanyak {number} file dihapus selama ekspor sehingga tidak disertakan dalam file hasil ekspor.",
+  "error.import.transferFilesGone": {
+    other: "Sebanyak {count} file dihapus selama ekspor sehingga tidak disertakan dalam file hasil ekspor.",
+  },
   "error.import.transferFileBusy":
     "Program lain sedang menggunakan “{item}”, sehingga ekspor tidak dapat membacanya. Tutup program tersebut, lalu coba lagi.",
   "error.import.transferFileNoAccess":
@@ -137,8 +206,9 @@ export const messages = {
     "{name}: aplikasi ditambahkan dalam keadaan nonaktif. Hubungkan kembali dan aktifkan di Marketplace > Aplikasi.",
   "error.import.transferValuesCleared":
     "{name}: nilai yang mungkin berisi rahasia telah dihapus dari argumen atau alamat. Masukkan kembali di Pengaturan.",
-  "error.import.transferSharedKept":
-    "Sebanyak {number} file di folder Bersama sudah ada di sini sehingga tetap dipertahankan.",
+  "error.import.transferSharedKept": {
+    other: "Sebanyak {count} file di folder Bersama sudah ada di sini sehingga tetap dipertahankan.",
+  },
   "error.import.transferPartSkipped":
     "Beberapa bagian file gagal diimpor. Bagian lainnya sudah ada di server ini. Jangan impor ulang file.",
   "error.import.transferChannelInvalid": "Saluran nomor {number} dalam file tidak valid sehingga dilewati.",
@@ -163,11 +233,19 @@ export const messages = {
     "{name}: “Agen memulai obrolan baru” sebelumnya aktif untuk agen ini. Aktifkan kembali di pengaturan agen jika Anda memercayai file ini.",
   "error.import.transferAlwaysAllow":
     "{name}: Anda selalu mengizinkan agen ini di komputer lain. Di sini, agen akan meminta izin terlebih dahulu hingga Anda mengizinkannya kembali.",
-  "error.import.transferFolders":
-    "{name}: agen menggunakan {number} folder di luar ruang kerjanya. Tambahkan kembali di bagian Folder dalam pengaturan agen.",
+  "error.import.transferFolders": {
+    other:
+      "{name}: agen menggunakan {count} folder di luar ruang kerjanya. Tambahkan kembali di bagian Folder dalam pengaturan agen.",
+  },
   "error.import.transferPartsClosed": "Transfer dengan server berhenti. Coba lagi.",
   "error.import.transferPartInvalid": "Sebagian file transfer tidak diterima dengan benar. Coba lagi.",
   "error.import.transferStalled": "Unggahan berhenti karena server tidak merespons. Periksa koneksi dan coba lagi.",
   "error.import.transferStepFailed": "Server ini tidak menyimpannya.",
   "error.import.transferNoSpace": "Ruang disk yang tersedia di server tidak cukup untuk file transfer ini.",
+  "error.import.transferDiskFull":
+    "Ruang disk yang tersedia di server tidak cukup untuk file transfer. Kosongkan ruang di server, lalu coba lagi.",
+  "error.import.transferQuotaReached":
+    "Server mencapai batas penyimpanannya, jadi tidak dapat menyimpan file transfer. Kosongkan ruang di server, lalu coba lagi.",
+  "error.import.transferStillPreparing":
+    "Server masih menyiapkan file. Tunggu beberapa menit, lalu coba lagi dengan pilihan yang sama.",
 } as const satisfies PartialTranslation<typeof source>;

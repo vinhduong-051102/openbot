@@ -345,7 +345,6 @@ export const messages = {
   "crm.source.skippedLimit": "Vượt giới hạn CRM: {rows}",
   "crm.source.syncNow": "Đồng bộ ngay",
   "crm.connectors.title": "Trình kết nối",
-  "crm.connectors.search": "Tìm trình kết nối",
   "crm.connectors.synced": "Đã đồng bộ {time}",
   "crm.source.disconnect": "Ngắt kết nối",
   "crm.source.disconnectTitle": "Ngắt kết nối {source}?",

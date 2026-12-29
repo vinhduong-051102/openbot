@@ -6,9 +6,7 @@ export const messages = {
   "error.team.ownerEmailRequired": "Masuk dengan email OpenBot yang digunakan untuk membuat host ini.",
   "error.team.hostNotConfigured": "Host tim belum dikonfigurasi.",
   "error.team.alreadyConfigured": "Server tim sudah dikonfigurasi.",
-  "error.team.identityCreateFailed": "Gagal membuat identitas tim.",
   "error.team.accountChangedDuringCreate": "Akun yang digunakan untuk masuk berubah saat server ini dibuat.",
-  "error.team.notConfigured": "OpenBot ini belum dikonfigurasi.",
   "error.team.keyRotationMissing": "Tidak ada perubahan kunci server yang tertunda.",
   "error.team.serverNotActive": "Server ini bukan lagi server aktif untuk akun yang digunakan untuk masuk.",
   "error.team.newServerHasWallet":
@@ -112,6 +110,7 @@ export const messages = {
   "error.team.providerDetectionUnsupported": "Koneksi ini tidak dapat menemukan server model dan agen di server.",
   "error.team.providerModelSourceUnsupported": "Koneksi ini tidak dapat menampilkan asal model penyedia.",
   "error.team.routineFlowStopUnsupported": "Koneksi ini tidak dapat menghentikan pelaksanaan rutinitas.",
+  "error.team.sidebarFolderStylesUnsupported": "Koneksi ini tidak mendukung warna dan ikon folder.",
   "error.team.sidebarFoldersUnsupported": "Koneksi ini tidak mendukung folder di dalam folder.",
   "error.team.libraryFoldersUnsupported": "Koneksi ini tidak mendukung folder Pustaka.",
   "error.team.dashboardUnsupported": "Koneksi ini tidak mendukung Dasbor.",

@@ -280,7 +280,6 @@ export const messages = {
   "provider.account.moreActions": "Tác vụ khác cho {name}",
   "provider.account.renameLabel": "Tên của {name}",
   "provider.account.signInAgain": "Đăng nhập lại",
-  "provider.account.cancelSignIn": "Hủy đăng nhập",
   "provider.account.finishSignIn": "Hoàn tất đăng nhập trong trình duyệt.",
   "provider.account.remove": "Gỡ tài khoản",
   "provider.account.disconnect": "Ngắt kết nối",

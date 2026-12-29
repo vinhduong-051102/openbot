@@ -22,7 +22,7 @@ import { Effect, Schema } from "effect";
 import { z } from "zod";
 import type { DynamicToolCallParams } from "../protocol";
 import type { ToolApprovalDecision } from "./attention-registry";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "./routine-tools";
+import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "./openbot-tool-result";
 import { ToolOperationFailed } from "./tool-operation";
 
 /** A model list request that the server refused or could not answer. notFound is true for an HTTP 404. */

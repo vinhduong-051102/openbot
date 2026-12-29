@@ -13,6 +13,7 @@ export const messages = {
   "account.usage.refreshTitle": "Làm mới mức dùng",
   "account.usage.poolOn": "Gộp nhóm đang bật",
   "account.usage.poolOff": "Gộp nhóm đang tắt",
+  "account.usage.sameAccount": "Cùng tài khoản với {name}",
   "account.usage.session": "Phiên",
   "account.usage.windowLeft": "Còn {window}",
   "account.usage.resetsIn": "Đặt lại sau",

@@ -101,6 +101,7 @@ export const messages = {
   "chat.subagents.progress": "{finished}/{total}",
   "chat.subagents.progressLabel": "Agent phụ đã hoàn tất",
   "chat.subagents.done": { other: "{count} xong" },
+  "chat.subagents.stopped": { other: "{count} đã dừng" },
   "chat.subagents.failed": { other: "{count} thất bại" },
   "chat.subagents.state.running": "Đang làm việc",
   "chat.subagents.state.completed": "Xong",
@@ -215,6 +216,10 @@ export const messages = {
   "chat.googleAppsStop.limitMember": "Hãy nhờ chủ sở hữu hoặc quản trị viên tăng giới hạn, hoặc đợi đến tháng sau.",
   "chat.googleAppsStop.credits":
     "Gmail, Google Calendar và Google Drive cần tín dụng sau {free} lượt gọi miễn phí mỗi tháng.",
+  "chat.googleAppsStop.creditsNoCount":
+    "Gmail, Google Calendar và Google Drive cần tín dụng sau khi hết số lượt gọi miễn phí mỗi tháng.",
+  "chat.googleAppsStop.search": "Một lần tìm kiếm tính là {search} lượt gọi.",
+  "chat.googleAppsStop.resets": "Lượt gọi miễn phí mới bắt đầu từ {date}.",
   "chat.googleAppsStop.balance": "Máy chủ này hiện có {amount}.",
   "chat.googleAppsStop.creditsMember": "Hãy nhờ chủ sở hữu hoặc quản trị viên mua thêm tín dụng.",
   "chat.googleAppsStop.thanks": "Cảm ơn bạn!",
@@ -565,7 +570,6 @@ export const messages = {
   "chat.suggestion.detailsNamed": "Mở {name} trong Kho tiện ích",
   "chat.suggestion.dismissed": "Đã bỏ qua gợi ý {name}.",
   "chat.suggestion.undo": "Hoàn tác",
-  "chat.suggestion.localOnly": "Hãy kết nối {name} trong OpenBot trên máy tính của bạn.",
   "chat.suggestion.unavailable": "Máy chủ này không thể kết nối {name}.",
   "chat.suggestion.notAllowed": "Chỉ chủ sở hữu máy chủ hoặc quản trị viên mới có thể kết nối {name}.",
   "chat.mcpSignIn.signIn": "Đăng nhập",

@@ -57,7 +57,6 @@ export const messages = {
   "mobile.emailAccounts.account.removeAlias": "Xóa {address}",
   "mobile.emailAccounts.account.aliasInvalid": "Hãy nhập một địa chỉ email.",
   "mobile.emailAccounts.account.aliasTaken": "{address} đã có trong danh sách.",
-  "mobile.emailAccounts.account.aliasLimit": "Hộp thư này đã đạt số bí danh tối đa.",
   "mobile.emailAccounts.account.catchAll": "Gửi từ bất kỳ địa chỉ nào tại {domain}",
   "mobile.emailAccounts.account.aliasesFooter": "Thành viên và agent có thể gửi từ các địa chỉ này.",
   "mobile.emailAccounts.account.save": "Lưu hộp thư",

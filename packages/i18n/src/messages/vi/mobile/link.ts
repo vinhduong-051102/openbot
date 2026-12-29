@@ -21,7 +21,7 @@ export const messages = {
   "mobile.link.plugin.view": "Xem plugin",
   "mobile.link.email.title": "Mở thư này trên máy tính",
   "mobile.link.email.description":
-    "Trang Email nằm trong OpenBot trên máy tính của bạn. Bạn cũng có thể mở thư trong trình duyệt.",
+    "OpenBot hiện không mở được email này trên điện thoại. Bạn có thể mở trong trình duyệt.",
   "mobile.link.email.browser": "Mở trong trình duyệt",
   "mobile.link.email.openFailed": "Không thể mở thư trong trình duyệt.",
   "mobile.link.unavailable.title": "Liên kết không khả dụng",

@@ -24,4 +24,16 @@ export const messages = {
   "error.vault.agentsRequired": "Hãy chọn ít nhất một agent.",
   "error.vault.csvInvalid": "Tệp này không phải bản xuất mật khẩu định dạng CSV.",
   "error.vault.csvTooLarge": "Tệp CSV quá lớn.",
+  "error.vault.csvRowTooLarge":
+    "Một mục trong tệp CSV lớn hơn {size} KB. Hãy xóa ghi chú của mục đó, hoặc xóa mục đó khỏi tệp, rồi nhập lại tệp.",
+  "error.vault.csvListTooLarge":
+    "Tệp này có quá nhiều thông tin đăng nhập cho Kho bảo mật của máy chủ này nên chưa nhập gì. Kho bảo mật hiển thị được {limit} mục từ một máy chủ, và ít hơn khi các mục có ghi chú dài. Hãy nhập tệp có ít thông tin đăng nhập hơn hoặc ghi chú ngắn hơn.",
+  "error.vault.csvListFull": {
+    other:
+      "Kho bảo mật đã nhập {count} thông tin đăng nhập của tệp này và không còn chỗ cho phần còn lại. Kho hiển thị được {limit} mục từ một máy chủ, và ít hơn khi các mục có ghi chú dài. Hãy xóa bớt mục rồi nhập lại tệp.",
+  },
+  "error.vault.csvPartlyImported": {
+    other:
+      "{reason} Kho bảo mật đã nhập {count} thông tin đăng nhập trước khi gặp lỗi này. Hãy nhập lại tệp để thêm các thông tin còn lại. Kho bỏ qua những thông tin đã có.",
+  },
 } as const satisfies PartialTranslation<typeof source>;

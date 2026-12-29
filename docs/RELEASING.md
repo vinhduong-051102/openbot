@@ -192,6 +192,23 @@ find one remaining OpenBot process, the installer does not stop it, and the upda
 ([electron-builder#10454](https://github.com/electron-userland/electron-builder/issues/10454)). When you upgrade
 electron-builder, keep this patch until the new version has the fix. Then delete it.
 
+`patches/electron-updater@6.8.11.patch` changes how a Linux AppImage update replaces the AppImage
+(`AppImageUpdater.doInstall`). electron-updater 6.8 deletes the AppImage first and then moves the
+download with `mv`. When the download is missing or `mv` fails, the user has no app. The patch copies
+the download next to the AppImage and replaces the AppImage with one rename, so a failure keeps the old
+AppImage. It is the fix of [electron-builder#10386](https://github.com/electron-userland/electron-builder/pull/10386),
+which only electron-updater 7 has. The patch also accepts a drive that refuses `chmod`, such as an exFAT
+drive that belongs to another user: `mv` accepted it, and the fix of electron-builder does not. When you
+upgrade electron-updater, keep this patch until the new version has both. Then delete it.
+
+The same patch makes a partial update download accept only the part that it asked for: status 206, and a
+`Content-Range` that agrees when the server sends one. Some company web gateways ignore the request for
+a part and send the full file with status 200. electron-updater 6.8 then downloads the full installer one
+time for each changed part, which was 118 times and 32.5 GB from 0.96.6 to 0.96.7. With the patch, it
+stops at the first such answer and downloads the full installer one time. The fix of
+[electron-builder#10343](https://github.com/electron-userland/electron-builder/pull/10343) is only in
+electron-updater 7: 6.8.12 does not have it. Keep this part until the new version has it.
+
 When the earlier uninstaller fails during an update that OpenBot started, the installer starts the
 earlier copy again (`openBotStartRestoredApp` in `build/installer.nsh`). It reads the folder from
 the `InstallLocation` registry value: the template declares `$installationDir` after
@@ -200,6 +217,17 @@ copy shows "Install failed" with Restart, from the install record `update-instal
 Windows). An automatic install does not try that version again, also when it is a required update:
 the restored copy would otherwise close and open again at each failed attempt. Restart in the app,
 or a newer version, installs it.
+
+The `InstallLocation` registry value can have no backslash after the drive letter, such as
+`D:OpenBot`. The `/D=` option accepts that value, and Git Bash removes the backslash of
+`/D=D:\OpenBot`. Windows reads it from the current folder, so an update went to a second folder inside
+the installation, and the old copy stayed (#40894). `openBotRepairFolderWithoutBackslash` in
+`build/installer.nsh` makes it a full path before the update: the folder on the drive root when it
+holds `OpenBot.exe`, otherwise the folder that Windows calculates when that one holds it. Each update
+deletes the installation folder, so the repair does not use a drive root or a folder without
+`OpenBot.exe` that exists already. It uses the default folder then. The repair also deletes
+`KeepShortcuts`, so the installer makes the shortcuts again: they can open the second copy, which the
+update removes.
 
 The signature removes the Unknown publisher warning. SmartScreen can still warn until the new
 certificate builds download reputation.
@@ -219,7 +247,10 @@ bun run verify:remote-desktop-runtime
 ```
 
 The command writes binaries, the static Moonlight viewer, GPL-3.0 licenses, corresponding-source
-metadata, and SHA-256 checksums under `build/remote-desktop-runtime/<platform>/<arch>`. Publish the
+metadata, and SHA-256 checksums under `build/remote-desktop-runtime/<platform>/<arch>`. The build
+bundles `stream.js`, `styles/index.js` and `stream/pipeline/worker.js` of the viewer into one file
+each, because a phone or a joined desktop loads each viewer file through the server connection. Only
+the host-written `config.js` and the optional OpenH264 decoder stay separate files. Publish the
 exact corresponding source for both GPL components with every binary release. A release must stop if
 a binary, license, source manifest, checksum, platform signature, or notarization result is missing.
 
@@ -294,6 +325,14 @@ that sends the configured pairing name instead of the upstream hard-coded name.
 The published runtime uses a new recipe/input digest; no existing release assets are replaced.
 The Linux GUI capability advisory GHSA-fp6g-27w5-489j does not apply: the Linux runtime is built
 with the tray off, and OpenBot gives Sunshine no file capabilities.
+
+### Sunshine video port fix
+
+The OpenBot patch gives the video ping and the audio ping of a stream their own sender address in
+`recvThread` (`src/stream.cpp`). With one shared address, a busy host could send all video to the audio
+port, and the viewer stopped with `ConnectionTerminated with code -100`. Upstream has the same fix in
+`c10125088da1f61e72fe1c65faa996a297490d36`. Remove this part of the patch when the pinned Sunshine
+version contains that commit.
 
 ### Linux runtime (recipe 16)
 
@@ -434,8 +473,9 @@ the user installs nothing.
 bun run pin:cua-driver 0.34.0
 ```
 
-The script downloads all four `-binary` release assets, hashes each shipped file, and refuses a
-release that renamed an asset or dropped a file. It prints the block for review instead of rewriting
+The script downloads the release asset of each target, hashes each shipped file, and refuses a
+release that renamed an asset or dropped a file. For macOS this is the asset with `CuaDriver.app`; for
+the other systems it is the `-binary` asset. It prints the block for review instead of rewriting
 the lock, so paste it over the `cuaDriver` entry. Use the versioned `cua-driver-rs-v*` tags; the
 `nightly-cua-driver-rs-v*` tags are rebuilt daily and are not a pin.
 
@@ -452,7 +492,8 @@ On macOS the driver arrives signed by Cua AI with the hardened runtime, a secure
 Automation entitlement. `mac.signIgnore` keeps that signature: re-signing it under OpenBot's
 inherited entitlements would drop the entitlement and break the driver's Automation route.
 Notarization accepts a nested binary signed by another Developer ID team, and
-`verify-macos-package.ts` fails if the Cua AI authority or the hardened runtime flag is ever lost.
+`verify-macos-package.ts` fails if the Cua AI authority or the hardened runtime flag is ever lost. It
+also fails if the signature of `CuaDriver.app` is not valid or its `LSUIElement` flag is gone.
 
 ## Pin the Bun tool runtime
 

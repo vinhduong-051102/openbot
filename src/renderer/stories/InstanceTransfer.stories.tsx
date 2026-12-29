@@ -3,6 +3,7 @@ import { InstanceTransferView } from "@openbot/ui/features/transfer/InstanceTran
 import { createSignal, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { createMockOpenBot } from "../src/preview/mock-openbot";
 import { createMockSessionSync, type MockSessionSyncOptions } from "../src/preview/mock-session-sync";
 import { STORY_AGENT_SUMMARIES, STORY_SERVERS } from "./fixtures";
 import {
@@ -12,7 +13,6 @@ import {
   INSTANCE_TRANSFER_WARNINGS,
 } from "./instance-transfer-fixtures";
 import { MANY_AGENTS } from "./marketplace-story-support";
-import { createMockOpenBot } from "./mock-openbot";
 import { ServerSettingsStory, serverSettingsArgs } from "./server-settings-story";
 
 const meta = {
@@ -246,7 +246,8 @@ const copyArgs = (overrides: Partial<CopyArgs> = {}): CopyArgs => ({
   onToChange: fn(),
   fromAgents: STORY_AGENT_SUMMARIES,
   toAgents: TEAM_AGENTS,
-  loadError: null,
+  fromError: null,
+  toError: null,
   phase: "idle",
   result: null,
   error: null,

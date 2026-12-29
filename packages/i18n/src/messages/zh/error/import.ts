@@ -2,6 +2,57 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "检查 {name} 的账号",
+  "error.import.sessionEffort": "{name}：该服务器不提供推理强度 {effort}，因此使用默认值。",
+  "error.import.sessionExcluded": "已排除的私密文件：{count}",
+  "error.import.sessionFileLeftOut": "可能包含密码或密钥，因此留在保存此会话的电脑上：{name}",
+  "error.import.sessionFileRefused": "会话无法包含压缩文件，因此未同步：{name}",
+  "error.import.sessionFolderLeftOut": "根据你在保存此会话的电脑上的选择，未同步：{name}",
+  "error.import.sessionMoreLeftOut": "留在保存此会话的电脑上的其他项目：{count}",
+  "error.import.sessionFilesStay": "部分文件不在同步数据中。OpenBot 未更改这些文件。它们仍在此电脑的 {path} 中",
+  "error.import.sessionFileMissing": "找不到附件 {name}。从聊天中移除它或恢复该文件。",
+  "error.import.sessionSecretFound": "该项目可能包含密码或密钥，因此未发送任何内容：{name}",
+  "error.import.sessionOverLimit": "会话大小为 {size}，上限为 {limit}。关闭某个大文件夹的同步。最大的项目：{items}",
+  "error.import.sessionFoldersDamaged":
+    "无法读取不同步的文件夹列表，因此未发送任何内容。修复或删除 OpenBot 数据文件夹中的 {name}。",
+  "error.import.sessionFoldersFailed": "无法读取此会话的文件夹。再试一次。",
+  "error.import.sessionMasked":
+    "此备份中含隐藏文本的项目：{count}。OpenBot 已将疑似密码或密钥的文本替换为 [redacted]。备份中没有原始文本，如需原文，请保留原工作区。",
+  "error.import.sessionMaskedBefore":
+    "此备份延续自一个含隐藏文本的版本。原始文本只存在于写入它的工作区中，如需原文，请保留该工作区。",
+  "error.import.sessionConflict":
+    "本地更改可能尚未发送。为避免冲突，当前工作区将单独保留。恢复前请检查共享服务器设置。",
+  "error.import.sessionSignIn": "重新登录 {name}",
+  "error.import.sessionTimezoneKept": "保留该服务器尚未发送的时区 {local}，而不使用备份中的 {remote}。",
+  "error.import.sessionSettingKept": "保留该服务器尚未发送的设置：{detail}",
+  "error.import.sessionSettingNotApplied": "设置未按备份应用，因此不接受此次导入：{detail}",
+  "error.import.sessionSettingsCopy": "导入前，OpenBot 会将该服务器当前设置的副本保存到 {path}",
+  "error.import.sessionIdentityKept": "保留该服务器自己的名称和徽标。",
+  "error.import.sessionSetting.timezone": "时区",
+  "error.import.sessionSetting.personality": "回复风格",
+  "error.import.sessionSetting.sharedInstructions": "共享指令",
+  "error.import.sessionSetting.busyMessageMode": "助手工作时的消息",
+  "error.import.sessionSetting.agentDefaults": "助手默认值",
+  "error.import.sessionSetting.memoryLimit": "记忆上限",
+  "error.import.sessionSetting.skillLimit": "技能上限",
+  "error.import.sessionSetting.memoryReview": "记忆整理",
+  "error.import.sessionSetting.skillLearning": "技能学习",
+  "error.import.sessionSetting.promptCacheTtl": "提示缓存",
+  "error.import.sessionSetting.ownerNotificationLevel": "所有者通知",
+  "error.import.sessionSetting.browsingMemory": "浏览记忆",
+  "error.import.sessionSetting.claudeUserSetup": "Claude 用户配置",
+  "error.import.sessionSetting.cacheExpiryCompaction": "缓存过期前压缩",
+  "error.import.sessionSetting.backgroundCompaction": "后台压缩",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "下一条消息建议",
+  "error.import.sessionSetting.mediaApprovalCredits": "媒体审批积分",
+  "error.import.sessionSetting.claudeCompactWindow": "Claude 上下文大小",
+  "error.import.sessionSetting.contextCompactionSizes": "上下文大小",
+  "error.import.sessionSetting.machineAlerts": "电脑警报",
+  "error.import.sessionSetting.modelVisibility": "隐藏的模型",
+  "error.import.sessionSetting.turnLimits": "工作限制",
+  "error.import.sessionSetting.googleAppsUsage": "Google 应用积分上限",
+  "error.import.sessionSetting.memberNotifications": "成员通知",
   "error.import.manifestNotJson": "{manifest} 不是合法的 JSON。",
   "error.import.notAgentExport": "{manifest} 不是 OpenBot 智能体导出文件。",
   "error.import.newerExportSkill": "该导出文件由更新版本的导出技能生成。请更新 OpenBot 后重试。",
@@ -13,7 +64,9 @@ export const messages = {
   "error.import.leadNotMember": "{name}：负责人不在成员之列，所以这个频道没有负责人。",
   "error.import.routineLimit": "{name}：仅导入前 {limit} 个自动化任务。",
   "error.import.routineInvalid": "{name}：已跳过自动化任务“{routine}”，因为它的名称、文本或计划无效。",
-  "error.import.memoriesSkipped": "{name}：已跳过 {skipped} 条记忆，因为它们为空或超过 {limit} 个字符。",
+  "error.import.memoriesSkipped": {
+    other: "{name}：已跳过 {count} 条记忆，因为它们为空或超过 {limit} 个字符。",
+  },
   "error.import.memoryLimit": "{name}：仅导入前 {limit} 条记忆。",
   "error.import.memoryInclusionReset": "{name}：OpenBot 无法恢复每次聊天都使用的记忆，因此重新进行了选择。",
   "error.import.manifestMissing": "导出内容中必须有 {manifest}。",
@@ -37,7 +90,9 @@ export const messages = {
   "error.import.remoteExpandedTooLarge": "解压后必须小于 500 MB 且文件数不超过 {limit}。",
   "error.import.zipInvalid": "所选文件不是有效的 .zip。如果 Grok Bot 仍在保存它，请稍候后重新选择。",
   "error.import.entryDamaged": "导出中的该文件已损坏。",
-  "error.import.foldersSkipped": ".git 和 node_modules 文件夹中的 {number} 个文件不会导入，工具可以重新生成它们。",
+  "error.import.foldersSkipped": {
+    other: ".git 和 node_modules 文件夹中的 {count} 个文件不会导入，工具可以重新生成它们。",
+  },
   "error.import.fullPathsSkipped": {
     one: "{count} 个文件不会导入，因为其名称是完整的电脑路径。",
     other: "{count} 个文件不会导入，因为其名称是完整的电脑路径。",
@@ -83,6 +138,7 @@ export const messages = {
   "error.import.transferSettingsInvalid": "文件中的应用设置无效，因此没有导入。",
   "error.import.transferModelMissing":
     "{name}：模型“{model}”在这里暂不可用，因此该助手使用默认模型。待其服务商就绪后，请重新选择该模型。",
+  "error.import.transferModelWaits": "{name}：该助手保留模型“{model}”。请先连接 {provider} 再使用该助手。",
   "error.import.transferSettingSkipped": "{name} 没有导入。{reason}",
   "error.import.transferRoutineModelMissing":
     "{name}：自动化任务“{routine}”的模型“{model}”在此处尚不可用，因此该任务使用智能体的模型。",
@@ -96,6 +152,7 @@ export const messages = {
     other: "无法保存 {count} 位成员的选择。",
   },
   "error.import.transferSharedSkillExists": "该服务器上已有同名但文件不同的共享技能。",
+  "error.import.transferServerPreferencesUnsaved": { other: "文件中有 {count} 项服务器偏好设置无法保存到该服务器。" },
   "error.import.transferServerPreferencesSkipped": {
     one: "文件中有 {count} 项服务器偏好在此处无效，因此不会导入。",
     other: "文件中有 {count} 项服务器偏好在此处无效，因此不会导入。",
@@ -106,7 +163,9 @@ export const messages = {
   "error.import.transferOlderSkillLimit": "旧版 OpenBot 只会导入每个助手的前 {limit} 项技能。",
   "error.import.transferSkillLimit":
     "{name}：文件中只包含它 {total} 项技能中的前 {limit} 项，因为一个助手最多可以有 {limit} 项技能。",
-  "error.import.transferFilesGone": "导出期间有 {number} 个文件被删除，因此它们不在文件中。",
+  "error.import.transferFilesGone": {
+    other: "导出期间有 {count} 个文件被删除，因此它们不在文件中。",
+  },
   "error.import.transferFileBusy": "另一个程序正在使用“{item}”，因此导出无法读取它。关闭该程序，然后重试。",
   "error.import.transferFileNoAccess": "OpenBot 没有读取“{item}”的权限。更改权限，然后重试。",
   "error.import.transferFilePathLong":
@@ -118,7 +177,12 @@ export const messages = {
     "{name}：该 MCP 服务器已添加，但处于关闭状态。请检查它的命令，重新输入它的值和完整地址，并在“市场 > 应用”中开启它。",
   "error.import.transferMcpSignIn": "{name}：应用以关闭状态添加。请重新连接，然后在 市场、应用 中开启。",
   "error.import.transferValuesCleared": "{name}：它的参数或地址中可能含有机密的值已被移除。请在“设置”中重新输入。",
-  "error.import.transferSharedKept": "共享文件夹中有 {number} 个文件在这里已经存在，因此保持原样。",
+  "error.import.transferSharedKept": {
+    other: "共享文件夹中有 {count} 个文件在这里已经存在，因此保持原样。",
+  },
   "error.import.transferPartSkipped": "文件的部分内容无法导入。其他部分已在此服务器上，请不要再次导入该文件。",
   "error.import.transferStalled": "服务器没有响应，上传已停止。检查网络连接，然后重试。",
+  "error.import.transferDiskFull": "服务器上的可用磁盘空间不足，无法保存传输文件。请释放服务器上的空间，然后重试。",
+  "error.import.transferQuotaReached": "服务器已达到存储上限，无法保存传输文件。请释放服务器上的空间，然后重试。",
+  "error.import.transferStillPreparing": "服务器仍在准备文件。请等待几分钟，然后使用相同的选项重试。",
 } as const satisfies PartialTranslation<typeof source>;

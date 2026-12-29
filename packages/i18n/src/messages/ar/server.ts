@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "مكان تشغيل التطبيق",
+  "server.mcp.placeLocal": "على كمبيوتر هذا الخادم",
+  "server.mcp.placeLocalHint": "يستخدم عنوانًا محليًا. لا يمكن لأجهزة الكمبيوتر الأخرى الاتصال.",
+  "server.mcp.placeRemote": "على كمبيوتر آخر أو في السحابة",
   "server.mcp.relayHint": "تمر الطلبات والردود عبر OpenBot. لا يخزّنها OpenBot.",
   "server.connection.planEnded": "انتهت خطة {name}",
   "server.connection.wakeFailed": "تعذّر بدء {name}",
@@ -889,6 +893,8 @@ export const messages = {
   "server.desktop.stopFailed": "تعذر إيقاف التحكم عن بُعد.",
   "server.settings.providersTitle": "المزوّدون",
   "server.settings.providersDescription": "أدِر مزوّدي الذكاء الاصطناعي للحاسوب الذي يشغّل هذا الخادم.",
+  "server.settings.modelProfilesTitle": "ملفات تعريف النماذج",
+  "server.settings.modelProfilesDescription": "اجمع نماذج من عدة مزوّدين وبدّل تلقائيًا حسب الحصة المتبقية.",
   "server.settings.providersSwitchNote": "بدّل إلى {name} لإدارة مزوّدي الذكاء الاصطناعي لديه.",
   "server.settings.providersSwitch": "التبديل إلى هذا الخادم",
   "server.settings.updatesTitle": "التحديثات",
@@ -1002,6 +1008,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "نقل ملف",
   "server.update.reason.browserControl": "تحكم وكيل في المتصفح",
   "server.update.reason.updateOperation": "خطوة تحديث أخرى",
+  "server.update.reason.temporarySpace": "مساحة خالية للملفات المؤقتة على الخادم",
   "server.update.reason.initialization": "بدء OpenBot",
   "server.update.reason.openQuestion": "إجابة عن سؤال من وكيل",
   "server.update.reason.other": "عمل آخر",

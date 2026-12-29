@@ -43,7 +43,7 @@ function makeWorld(sectionId: string, options?: { canGroupChats?: boolean }): Si
     sectionScrollDelta: 0,
     sectionSlots: new Map([[sectionId, { sectionId, top: 0, bottom: 200, centerY: 100, header: null }]]),
     folders: null,
-    session: { source: { kind: "chat", id: "agent-a", origin: "section" }, startScrollTop: 0 },
+    session: { source: { kind: "chat", id: "agent-a" }, startScrollTop: 0 },
     sessionScrollDelta: 0,
   };
 }

@@ -15,6 +15,13 @@ export const messages = {
   "error.email.tls": "Máy chủ thư không cung cấp kết nối bảo mật hợp lệ. Hãy kiểm tra tên máy chủ và cài đặt bảo mật.",
   "error.email.timeout": "Máy chủ thư không phản hồi kịp thời. Hãy thử lại.",
   "error.email.server": "Máy chủ thư đã từ chối yêu cầu. Hãy thử lại sau.",
+  "error.email.senderRefused": "Máy chủ thư không cho hộp thư này gửi từ địa chỉ này. Hãy chọn địa chỉ Từ khác.",
+  "error.email.recipientRefused": "Máy chủ thư từ chối một người nhận. Hãy kiểm tra các địa chỉ Đến, Cc và Bcc.",
+  "error.email.messageRefused":
+    "Máy chủ thư từ chối email này và không gửi. Hãy sửa email, hoặc hỏi nhà cung cấp thư lý do.",
+  "error.email.busy": "Máy chủ thư hiện không nhận được email này nên email chưa được gửi. Hãy thử lại sau.",
+  "error.email.maybeSent":
+    "Máy chủ thư không xác nhận email này, nên có thể email đã được gửi. Hãy hỏi một người nhận trước khi gửi lại.",
   "error.email.keywords": "Máy chủ thư này không thể lưu thẻ phân loại trên thư.",
   "error.email.duplicate": "Mục này đã tồn tại.",
   "error.email.limit": "Máy chủ này đã đạt số hộp thư tối đa. Hãy gỡ một hộp thư trước khi thêm hộp thư khác.",

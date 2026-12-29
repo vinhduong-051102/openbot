@@ -13,4 +13,6 @@ export const messages = {
   "error.app.finishLocalTest": "Hãy hoàn tất bài kiểm tra cục bộ trước khi chuyển màn hình.",
   "error.app.windowBlockedBySecuritySoftware":
     "Phần mềm bảo mật trên máy tính này có thể đã chặn cửa sổ OpenBot. Trong phần mềm bảo mật của bạn, ví dụ Kaspersky, hãy thêm OpenBot.exe vào danh sách ứng dụng tin cậy, sau đó khởi động lại OpenBot.",
+  "error.app.fileWindowUnavailable":
+    "OpenBot không mở được cửa sổ chọn tệp vì màn hình Linux này không tải được hình ảnh cho cửa sổ đó. Hãy cài đặt hoặc sửa bubblewrap, và cài một desktop portal có trình chọn tệp, ví dụ xdg-desktop-portal-gtk. Sau đó khởi động lại OpenBot.",
 } as const satisfies PartialTranslation<typeof source>;

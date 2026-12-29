@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Uygulamanın çalıştığı yer",
+  "server.mcp.placeLocal": "Bu sunucunun bilgisayarında",
+  "server.mcp.placeLocalHint": "Yerel bir adres kullanır. Diğer bilgisayarlar bağlanamaz.",
+  "server.mcp.placeRemote": "Başka bir bilgisayarda veya bulutta",
   "server.mcp.relayHint": "İstekler ve yanıtlar OpenBot üzerinden geçer. OpenBot bunları saklamaz.",
   "server.connection.planEnded": "{name} için plan sona erdi",
   "server.connection.wakeFailed": "{name} başlatılamadı",
@@ -728,6 +732,9 @@ export const messages = {
   "server.desktop.stopFailed": "Uzaktan kontrol durdurulamadı.",
   "server.settings.providersTitle": "Model sağlayıcıları",
   "server.settings.providersDescription": "Bu sunucuyu çalıştıran bilgisayarın yapay zekâ sağlayıcılarını yönetin.",
+  "server.settings.modelProfilesTitle": "Model profilleri",
+  "server.settings.modelProfilesDescription":
+    "Farklı sağlayıcıların modellerini birleştirin ve kalan kotaya göre otomatik geçiş yapın.",
   "server.settings.providersSwitchNote": "Yapay zeka sağlayıcılarını yönetmek için {name} sunucusuna geçin.",
   "server.settings.providersSwitch": "Bu sunucuya geçiş yap",
   "server.settings.updatesTitle": "Güncelleme",
@@ -845,6 +852,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "süren bir dosya aktarımı",
   "server.update.reason.browserControl": "bir ajanın tarayıcı denetimi",
   "server.update.reason.updateOperation": "güncellemenin başka bir adımı",
+  "server.update.reason.temporarySpace": "sunucudaki geçici dosyalar için boş alan",
   "server.update.reason.initialization": "OpenBot'un başlaması",
   "server.update.reason.openQuestion": "bir ajanın sorusuna yanıt",
   "server.update.reason.other": "diğer işler",

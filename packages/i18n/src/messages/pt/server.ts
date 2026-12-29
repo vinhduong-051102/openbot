@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Onde o app é executado",
+  "server.mcp.placeLocal": "No computador deste servidor",
+  "server.mcp.placeLocalHint": "Usa um endereço local. Outros computadores não podem se conectar.",
+  "server.mcp.placeRemote": "Em outro computador ou na nuvem",
   "server.mcp.relayHint": "As solicitações e respostas passam pelo OpenBot. O OpenBot não as armazena.",
   "server.connection.planEnded": "O plano de {name} terminou",
   "server.connection.wakeFailed": "Não foi possível iniciar {name}",
@@ -733,6 +737,9 @@ export const messages = {
   "server.desktop.stopFailed": "Não foi possível parar o controle remoto.",
   "server.settings.providersTitle": "Provedores",
   "server.settings.providersDescription": "Administre os provedores de IA do computador que roda este servidor.",
+  "server.settings.modelProfilesTitle": "Perfis de modelos",
+  "server.settings.modelProfilesDescription":
+    "Combine modelos de vários provedores e troque automaticamente conforme a cota restante.",
   "server.settings.providersSwitchNote": "Mude para {name} para gerenciar os provedores de IA dele.",
   "server.settings.providersSwitch": "Trocar para este servidor",
   "server.settings.updatesTitle": "Atualizações",
@@ -851,6 +858,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "uma transferência de arquivos",
   "server.update.reason.browserControl": "o controle do navegador por um agente",
   "server.update.reason.updateOperation": "outro passo da atualização",
+  "server.update.reason.temporarySpace": "espaço livre para arquivos temporários no servidor",
   "server.update.reason.initialization": "o início do OpenBot",
   "server.update.reason.openQuestion": "uma resposta à pergunta de um agente",
   "server.update.reason.other": "outro trabalho",

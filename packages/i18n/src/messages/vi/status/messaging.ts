@@ -11,6 +11,10 @@ export const messages = {
   "status.messaging.stalled":
     "Agent không có tiến triển trong thời gian dài nên OpenBot đã kết thúc yêu cầu này. Hãy gửi lại tin nhắn.",
   "status.messaging.noAnswer": "OpenBot đã hoàn tất mà không có câu trả lời dạng văn bản.",
+  "status.messaging.answerNotPosted":
+    "Agent đã làm xong, nhưng OpenBot không xác nhận được câu trả lời đã đăng ở đây. Nếu không thấy, hãy gửi lại tin nhắn.",
+  "status.messaging.answerNotConfirmed":
+    "OpenBot không xác nhận được câu trả lời này đã được đăng, nên có thể người đó chưa nhận được.",
   "status.messaging.noAgent": "Chưa có agent nào trả lời tại đây. Hãy thêm Điều phối viên Slack trong OpenBot.",
   "status.messaging.delegated": "Một đồng đội đang xử lý việc này. Câu trả lời sẽ gửi tại đây.",
   "status.messaging.delegatedBehindOtherWork":

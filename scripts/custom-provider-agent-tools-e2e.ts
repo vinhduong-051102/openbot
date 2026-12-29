@@ -10,12 +10,11 @@ import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
 import type { ToolApprovalDecision } from "../src/backend/agent/attention-registry";
 import { handleCustomProviderTool } from "../src/backend/agent/custom-provider-tools";
-import { openBotToolFailure } from "../src/backend/agent/routine-tools";
+import { openBotToolFailure } from "../src/backend/agent/openbot-tool-result";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { createCustomProviderChanges } from "../src/main/custom-provider-changes";
 import { type CustomProviderCipher, CustomProviderStore } from "../src/main/custom-provider-store";
 import { createCustomProviderToolHooks } from "../src/main/custom-provider-tool-hooks";
-import { probeModels } from "../src/main/model-server-probe";
 import { createProviderDetection } from "../src/main/provider-detection";
 import { ProviderDetectionSettingsStore } from "../src/main/provider-detection-settings-store";
 
@@ -122,7 +121,6 @@ try {
       settings,
       customProviders: store,
       customAgents: { configs: () => [] },
-      probe: probeModels,
     }),
   );
   detections.push(detection);

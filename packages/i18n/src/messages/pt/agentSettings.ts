@@ -177,7 +177,7 @@ export const messages = {
   "agentSettings.runtime.fullAccessNote":
     "O agente roda com acesso completo ao computador a partir do seu espaço de trabalho e da pasta compartilhada.",
   "agentSettings.runtime.askNote":
-    "Ele pergunta antes de usar uma ferramenta do OpenBot ou publicar um site, e quando o provedor pede aprovação.",
+    "Ele pergunta antes de ações delicadas, como publicar um site, e quando o provedor pede aprovação.",
   "agentSettings.runtime.fullNote": "Ele age sem perguntar, exceto pelas perguntas que faz a você.",
   "agentSettings.access.workspace": "Espaço de trabalho",
   "agentSettings.access.ask": "Perguntar antes",
@@ -210,7 +210,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "Excluir",
   "agentSettings.deleteHistory.confirmTitle": "Excluir o histórico do chat com {name}?",
   "agentSettings.deleteHistory.confirmDescription":
-    "Todas as mensagens e arquivos deste chat são excluídos do OpenBot e o agente os esquece. Não é possível desfazer. Threads paralelas, instruções, modelo, ferramentas, memórias, espaço de trabalho e navegador não mudam.",
+    "Todas as mensagens e arquivos deste chat são excluídos do OpenBot e o agente os esquece. Não é possível desfazer. Threads paralelas, instruções, modelo, ferramentas, memórias, espaço de trabalho e navegador não mudam. O OpenBot também exclui o histórico guardado pelo provedor de CLI. Parte dele pode ficar: o Codex só arquiva os chats dele, alguns provedores não podem excluir o deles, e um servidor com uma versão mais antiga mantém o histórico.",
   "agentSettings.deleteHistory.confirm": "Excluir histórico",
   "agentSettings.deleteHistory.failed": "Não foi possível excluir o histórico.",
   "agentSettings.deleteAgent.title": "Excluir agente",
@@ -321,4 +321,11 @@ export const messages = {
     "Os logins nos sites ficam no perfil antigo. O agente precisa entrar nesses sites novamente.",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "Todo o processo de {provider} roda em uma sandbox, então uma gravação fora dela falha. Disponível apenas no macOS.",
+  "agentSettings.modelProfile.label": "Perfil de modelos",
+  "agentSettings.modelProfile.none": "Nenhum (manual)",
+  "agentSettings.modelProfile.missing": "Perfil excluído",
+  "agentSettings.modelProfile.manage": "Gerenciar",
+  "agentSettings.modelProfile.activeNote":
+    "Este agente usa o perfil compartilhado {name} (troca de forma proativa conforme a % de cota restante), por isso os Modelos de reserva do agente ficam ocultos enquanto houver um perfil aplicado.",
+  "agentSettings.modelProfile.fromGroup": "Da pasta {group}",
 } as const satisfies PartialTranslation<typeof source>;

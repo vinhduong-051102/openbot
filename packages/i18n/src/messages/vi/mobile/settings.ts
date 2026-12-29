@@ -57,6 +57,7 @@ export const messages = {
   "mobile.settings.offers.popular": "Phổ biến nhất",
   "mobile.settings.offers.creditsUnit": "Tín dụng",
   "mobile.settings.offers.rate": "{price} = {credits}",
+  "mobile.settings.offers.pricesExclVat": "Giá chưa gồm VAT.",
   "mobile.settings.offers.regularPrice": "Giá thường {price}",
   "mobile.settings.offers.recommended": "Đề xuất",
   "mobile.settings.offers.packImages": { other: "{amount} ảnh {model} ({resolution})" },

@@ -168,7 +168,7 @@ export const messages = {
   "agentSettings.runtime.workingDirectory": "工作文件夹",
   "agentSettings.runtime.notAvailable": "还不能用",
   "agentSettings.runtime.fullAccessNote": "助手拥有完整的电脑访问权限，从其工作区和共享文件夹运行。",
-  "agentSettings.runtime.askNote": "使用 OpenBot 工具或发布网站之前，以及服务商请求批准时，它会先询问你。",
+  "agentSettings.runtime.askNote": "执行发布网站等敏感操作之前，以及服务商请求批准时，它会先询问你。",
   "agentSettings.runtime.fullNote": "它会直接行动而不询问，向你提出的问题除外。",
   "agentSettings.access.workspace": "仅限工作区",
   "agentSettings.access.ask": "先询问",
@@ -202,7 +202,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "删除",
   "agentSettings.deleteHistory.confirmTitle": "删除与 {name} 的对话历史记录？",
   "agentSettings.deleteHistory.confirmDescription":
-    "此对话的所有消息和文件都会从 OpenBot 中删除，智能体也会忘记它们。此操作无法撤销。侧边线程、指令、模型、工具、记忆、工作区和浏览器不会改变。",
+    "此对话的所有消息和文件都会从 OpenBot 中删除，智能体也会忘记它们。此操作无法撤销。侧边线程、指令、模型、工具、记忆、工作区和浏览器不会改变。OpenBot 还会删除 CLI 服务商保存的历史记录。部分记录可能仍会保留：Codex 只会归档其聊天，部分服务商无法删除其记录，旧版本的服务器会保留这些记录。",
   "agentSettings.deleteHistory.confirm": "删除历史记录",
   "agentSettings.deleteHistory.failed": "无法删除历史记录。",
   "agentSettings.deleteAgent.title": "删除助手",
@@ -304,4 +304,11 @@ export const messages = {
   "agentSettings.browserProfile.movedNote": "网站登录状态保留在旧配置中。助手必须重新登录这些网站。",
   "agentSettings.runtime.workspaceEnforcedProcess":
     "整个 {provider} 进程都在沙盒中运行，因此在外部写入会失败。仅适用于 macOS。",
+  "agentSettings.modelProfile.label": "模型配置",
+  "agentSettings.modelProfile.none": "无（手动）",
+  "agentSettings.modelProfile.missing": "已删除的配置",
+  "agentSettings.modelProfile.manage": "管理",
+  "agentSettings.modelProfile.activeNote":
+    "该助手使用共享配置 {name}（根据剩余配额百分比提前切换），因此在应用配置期间，不显示单个助手的备用模型。",
+  "agentSettings.modelProfile.fromGroup": "来自文件夹 {group}",
 } as const satisfies PartialTranslation<typeof source>;

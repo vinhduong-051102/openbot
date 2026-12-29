@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "ตำแหน่งที่แอปทำงาน",
+  "server.mcp.placeLocal": "บนคอมพิวเตอร์ของเซิร์ฟเวอร์นี้",
+  "server.mcp.placeLocalHint": "ใช้ที่อยู่ภายในเครื่อง คอมพิวเตอร์เครื่องอื่นเชื่อมต่อไม่ได้",
+  "server.mcp.placeRemote": "บนคอมพิวเตอร์เครื่องอื่นหรือบนคลาวด์",
   "server.mcp.relayHint": "คำขอและคำตอบจะผ่าน OpenBot โดย OpenBot ไม่จัดเก็บข้อมูลเหล่านี้",
   "server.connection.planEnded": "แพ็กเกจของ {name} สิ้นสุดแล้ว",
   "server.connection.wakeFailed": "เริ่ม {name} ไม่สำเร็จ",
@@ -745,6 +749,8 @@ export const messages = {
   "server.desktop.stopFailed": "หยุดการควบคุมระยะไกลไม่สำเร็จ",
   "server.settings.providersTitle": "ผู้ให้บริการ",
   "server.settings.providersDescription": "จัดการผู้ให้บริการ AI ของคอมพิวเตอร์ที่เรียกใช้เซิร์ฟเวอร์นี้",
+  "server.settings.modelProfilesTitle": "โปรไฟล์โมเดล",
+  "server.settings.modelProfilesDescription": "รวมโมเดลจากหลายผู้ให้บริการ และสลับอัตโนมัติตามโควตาที่เหลือ",
   "server.settings.providersSwitchNote": "สลับไปที่ {name} เพื่อจัดการผู้ให้บริการ AI",
   "server.settings.providersSwitch": "สลับไปที่เซิร์ฟเวอร์นี้",
   "server.settings.updatesTitle": "อัปเดต",
@@ -853,6 +859,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "การโอนไฟล์",
   "server.update.reason.browserControl": "การควบคุมเบราว์เซอร์โดยเอเจนต์",
   "server.update.reason.updateOperation": "ขั้นตอนอัปเดตอื่น",
+  "server.update.reason.temporarySpace": "พื้นที่ว่างสำหรับไฟล์ชั่วคราวบนเซิร์ฟเวอร์",
   "server.update.reason.initialization": "การเริ่มต้น OpenBot",
   "server.update.reason.openQuestion": "คำตอบสำหรับคำถามของเอเจนต์",
   "server.update.reason.other": "งานอื่น",

@@ -90,7 +90,7 @@ export const messages = {
   "settings.chatBackdrop.removeFailed": "背景を削除できませんでした。",
   "settings.chatColor.title": "チャットの色",
   "settings.chatColor.description":
-    "自分のメッセージの吹き出しに色を付けます。サーバーの他のメンバーにも表示されます。",
+    "自分のメッセージの吹き出しに色を付けます。サーバーの他のメンバーにも表示されます。「なし」にすると、吹き出しがエージェントの色になることがあります。",
   "settings.chatColor.yours": "自分のチャットの色",
   "settings.chatColor.agentLabel": "{name}のチャットの色",
   "settings.chatColor.none": "なし",
@@ -110,7 +110,7 @@ export const messages = {
   "settings.chatColor.blue": "青",
   "settings.bubbleStyle.title": "自分の吹き出し",
   "settings.bubbleStyle.description":
-    "エージェントとのチャットでは、自分の吹き出しがエージェントの色になります。表示されるのは自分だけです。",
+    "エージェントとのチャットでは、「塗りつぶし」と「淡色」は自分のチャットの色を使います。「なし」の場合はエージェントの色を使います。このスタイルが表示されるのは自分だけです。",
   "settings.bubbleStyle.solid": "塗りつぶし",
   "settings.bubbleStyle.tint": "淡色",
   "settings.bubbleStyle.classic": "クラシック",
@@ -471,9 +471,6 @@ export const messages = {
   "settings.telemetryOff.confirm": "オフにする",
   "settings.tab.general.title": "一般",
   "settings.tab.general.description": "チャットの動作と OpenBot が共有する内容を設定します。",
-  "settings.tab.agents.title": "エージェント",
-  "settings.tab.agents.description":
-    "エージェントごとに設定しないときに、このコンピューターのエージェントができることを選びます。",
   "settings.tab.notifications.title": "通知",
   "settings.tab.notifications.description": "OpenBot からの知らせ方を選びます。",
   "settings.tab.voice.title": "音声",
@@ -510,8 +507,6 @@ export const messages = {
   "settings.preferences.loadFailed": "設定を読み込めませんでした。",
   "settings.preferences.saveFailed": "この設定を保存できませんでした。もう一度お試しください。",
   "settings.agentSelect.placeholder": "エージェントを選択",
-  "settings.agentSelect.empty": "ローカルのエージェントがありません",
-  "settings.agentSelect.label": "インストール先",
   "settings.disconnect.action": "接続を解除",
   "settings.disconnect.pending": "接続解除中…",
   "settings.mobileConnect.phones.title": "お使いのスマートフォン",
@@ -679,7 +674,7 @@ export const messages = {
   },
   "settings.profile.deletion.sharedServers": {
     other:
-      "ほかの人が使っているサーバーを {count} 台所有しています。ほかの人を削除するか、サーバーを新しいオーナーに譲渡してください。",
+      "ほかの人が使っているサーバーを {count} 台所有しています。各サーバーの「サーバーの設定」>「メンバー」で、ほかの人を削除してください。そこに「所有権を移す」が表示されている場合は、代わりにそのサーバーを新しいオーナーに譲渡できます。",
   },
   "settings.profile.deletion.openBilling": "お支払いを開く",
   "settings.profile.deletion.action": "アカウントを削除",
@@ -801,9 +796,6 @@ export const messages = {
   "settings.hostedSites.deleting": "削除中…",
   "settings.hostedSites.loadFailed": "公開サイトを読み込めませんでした。",
   "settings.hostedSites.deleteFailed": "サイトを削除できませんでした。",
-  "settings.hostedSites.reloadFailed": "公開サイトを再読み込みできませんでした。",
-  "settings.hostedServers.title": "あなたのサーバー",
-  "settings.hostedServers.description": "各サーバーには専用のエージェント、ファイル、ルーティンがあります。",
   "settings.hostedServers.add": "サーバーを追加",
   "settings.hostedServers.planSpec": "{plan} · {vcpu} vCPU、{memory} GB メモリー、{disk} GB ストレージ",
   "settings.hostedServers.creating": "作成中…",
@@ -889,11 +881,11 @@ export const messages = {
   "settings.voice.language.modelLanguages":
     "話す言語です。このモデルはこれらの言語のみに対応し、言語を自動で判別しません。",
   "settings.voice.language.parakeetChoose":
-    "Parakeet は話している言語を自動で判別します。違う言語で書かれる場合は、ここで言語を選んでください。音声入力は Whisper large-v3 turbo（{size}）を使い、テキストは停止後に表示されます。",
+    "Parakeet は話している言語を自動で判別します。違う言語で書かれる場合は、ここで言語を選んでください。英語は Parakeet Unified EN（{englishSize}）を使います。中国語と広東語は、言語を自動で判別する Qwen3-ASR（{chineseSize}）を使います。ほかの言語は Whisper large-v3 turbo（{size}）を使います。どちらもテキストは停止後に表示されます。",
   "settings.voice.language.englishOnly":
     "Bark は英語のみ認識します。言語を指定するには Whisper、Cohere または ElevenLabs を使用してください。",
-  "settings.voice.language.parakeetUnifiedEnglishOnly":
-    "Parakeet Unified は英語のみ認識します。言語を指定するには Whisper、Cohere または ElevenLabs を使用してください。",
+  "settings.voice.language.parakeetEnglish":
+    "Parakeet Unified は英語のみ認識します。「自動」は Parakeet TDT（{automaticSize}）を使います。中国語と広東語は、言語を自動で判別する Qwen3-ASR（{chineseSize}）を使います。ほかの言語は Whisper large-v3 turbo（{size}）を使います。どちらもテキストは停止後に表示されます。",
   "settings.voice.language.automatic": "自動",
   "settings.voice.pause.title": "送信までの間",
   "settings.voice.pause.description":
@@ -1042,6 +1034,7 @@ export const messages = {
   "settings.voice.model.results": "結果",
   "settings.voice.model.noMatches": "検索に一致するモデルがありません。",
   "settings.voice.model.noSuggested": "あなたのすべての言語に強いモデルはここにありません。",
+  "settings.voice.model.noneKnowsWell": "これらの言語に強いモデルは、まだここにはありません：{languages}",
   "settings.voice.model.gradeHelp":
     "評価は、モデルがあなたの各言語をどれだけよく扱えるかを OpenBot が見積もったもので、A（最良）から C までです。3 つ以上の言語では、行に最も低い評価を表示します。ダッシュは、モデルがその言語に対応していないことを示します。",
   "settings.voice.model.parakeetUltra.description":
@@ -1067,6 +1060,68 @@ export const messages = {
   "settings.voice.languages.all": "すべての言語",
   "settings.voice.languages.noMatches": "検索に一致する言語がありません。",
   "settings.voice.languages.limit": "選べる言語は最大 {limit} 個です。",
+  "settings.session.title": "GitHub セッション同期",
+  "settings.session.setup":
+    "このサーバーの session-sync.json で、非公開リポジトリ、GitHub トークン、復旧キーを設定してください。キーのコピーは別に保管してください。",
+  "settings.session.list": "最新のバックアップを更新",
+  "settings.session.start": "同期を開始",
+  "settings.session.preview": "バックアップを確認",
+  "settings.session.save": "今すぐ保存",
+  "settings.session.handoff": "保存してサーバーを切り替え",
+  "settings.session.restore": "GitHub から復元",
+  "settings.session.auto": "自動保存を有効化",
+  "settings.session.pauseAuto": "自動保存を一時停止",
+  "settings.session.resume": "このサーバーで再開",
+  "settings.session.accept": "確認してスケジュールを有効化",
+  "settings.session.fresh": "再起動後に新しいワークスペースを使用",
+  "settings.session.confirm": "確認",
+  "settings.session.cancel": "キャンセル",
+  "settings.session.working": "同期を確認中…",
+  "settings.session.scope":
+    "履歴、添付ファイル、設定、ワークスペースのファイルが含まれます。開始する前に、ファイルに機密情報がないか確認してください。利用できるのは最新のバックアップのみで、最大 1 GiB です。",
+  "settings.session.saved": "前回のバックアップ {date}",
+  "settings.session.counts": "エージェント {agents} · チャンネル {channels} · プロファイル {profiles} · {size} MiB",
+  "settings.session.automatic": "ターンの後と、データに変更があれば 5 分ごとに保存します。",
+  "settings.session.locked": "別のサーバーが書き込み権限を持っています。先にそのサーバーで引き渡しを完了してください。",
+  "settings.session.occupied":
+    "古いワークスペースを保持し、このサーバーを空のワークスペースで再起動してください。その後、最新のバックアップをもう一度確認してください。まだ送信していないサーバー設定は維持されます。",
+  "settings.session.check": "スケジュールを有効にする前に確認",
+  "settings.session.verified":
+    "バックアップを検証しました。復元するとバックアップのファイルと設定が適用され、このサーバーの未送信の設定は維持されます。",
+  "settings.session.released": "GitHub がバックアップを確認しました。このサーバーは書き込み権限を解放しました。",
+  "settings.session.phase.off": "同期はオフです。",
+  "settings.session.phase.active": "このサーバーが書き込み権限を持っています。",
+  "settings.session.phase.standby":
+    "スケジュールは一時停止中です。切り替える前に前回のバックアップを確認してください。",
+  "settings.session.phase.review": "復元しました。確認するまでスケジュールは一時停止します。",
+  "settings.session.phase.sending":
+    "引き渡しの保留中です。GitHub の確認が取れるまで、このサーバーのままにしてください。",
+  "settings.session.phase.receiving": "復元の保留中です。スケジュールは一時停止中です。",
+  "settings.session.phase.failed": "復元が完了していません。スケジュールは一時停止中です。",
+  "settings.session.phase.restart": "サーバーを再起動してから、最新のバックアップをもう一度確認してください。",
+  "settings.session.error.network":
+    "GitHub の確認が取れませんでした。接続とトークンを確認して、もう一度お試しください。",
+  "settings.session.error.private": "専用の非公開リポジトリを使用してください。",
+  "settings.session.error.busy": "すべての作業が終わるまでお待ちください。",
+  "settings.session.error.conflict": "書き込み権限が変わりました。最新のバックアップを更新してください。",
+  "settings.session.error.integrity": "復旧キーとバックアップの整合性を確認してください。",
+  "settings.session.error.limit": "バックアップが 1 GiB を超えています。",
+  "settings.session.error.incomplete":
+    "データが不完全か、機密情報が含まれる可能性があります。ファイルと警告を確認してください。",
+  "settings.session.error.changed": "データが変更されました。更新して、もう一度お試しください。",
+  "settings.session.error.local": "ローカルのセッションデータを読み書きできません。",
+  "settings.session.error.config": "サーバーの session-sync.json を確認してください。",
+  "settings.session.folders.title": "同期するフォルダー",
+  "settings.session.folders.description":
+    "フォルダーをオフにすると、このコンピューターにのみ保存されます。パスワードやキーが含まれていそうなファイルもここに残ります。",
+  "settings.session.folders.working": "フォルダーを計測中…",
+  "settings.session.folders.estimate": "推定サイズ: {size} / {limit}",
+  "settings.session.folders.over": "上限を超えています。保存する前に大きいフォルダーをオフにしてください。",
+  "settings.session.folders.size": "{size} · ファイル: {count}",
+  "settings.session.folders.sync": "{name} を同期",
+  "settings.session.folders.more": "表示していない小さいフォルダー: {count}",
+  "settings.session.folders.refresh": "もう一度計測",
+  "settings.session.folders.failed": "フォルダーを読み込めません。もう一度お試しください。",
   "settings.session.config.setup": "このサーバーのバックアップを保存する、非公開の GitHub リポジトリを選んでください。",
   "settings.session.config.title": "GitHub 接続",
   "settings.session.config.account": "GitHub アカウント",

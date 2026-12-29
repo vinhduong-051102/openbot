@@ -2,6 +2,59 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "ตรวจสอบบัญชีของ {name}",
+  "error.import.sessionEffort": "{name}: เซิร์ฟเวอร์นี้ไม่มีระดับการใช้เหตุผล {effort} จึงใช้ค่าเริ่มต้น",
+  "error.import.sessionExcluded": "ไฟล์ส่วนตัวที่ไม่รวม: {count}",
+  "error.import.sessionFileLeftOut": "เก็บไว้บนคอมพิวเตอร์ที่บันทึกเซสชันนี้ เพราะอาจมีรหัสผ่านหรือคีย์: {name}",
+  "error.import.sessionFileRefused": "ไม่ได้ซิงค์ เพราะเซสชันเก็บไฟล์บีบอัดไม่ได้: {name}",
+  "error.import.sessionFolderLeftOut": "ไม่ได้ซิงค์ ตามที่คุณเลือกบนคอมพิวเตอร์ที่บันทึกเซสชันนี้: {name}",
+  "error.import.sessionMoreLeftOut": "รายการอื่นที่เก็บไว้บนคอมพิวเตอร์ที่บันทึกเซสชันนี้: {count}",
+  "error.import.sessionFilesStay":
+    "ไฟล์บางไฟล์ไม่อยู่ในข้อมูลที่ซิงค์ OpenBot ไม่ได้เปลี่ยนแปลงไฟล์เหล่านั้น ไฟล์ยังอยู่บนคอมพิวเตอร์เครื่องนี้ใน {path}",
+  "error.import.sessionFileMissing": "ไม่พบไฟล์แนบ {name} ให้นำออกจากแชทหรือกู้คืนไฟล์",
+  "error.import.sessionSecretFound": "รายการนี้อาจมีรหัสผ่านหรือคีย์ จึงไม่ได้ส่งข้อมูลใด: {name}",
+  "error.import.sessionOverLimit":
+    "เซสชันมีขนาด {size} และขีดจำกัดคือ {limit} ปิดการซิงค์ของโฟลเดอร์ขนาดใหญ่ รายการที่ใหญ่ที่สุด: {items}",
+  "error.import.sessionFoldersDamaged":
+    "อ่านรายการโฟลเดอร์ที่ไม่ซิงค์ไม่ได้ จึงไม่ได้ส่งข้อมูลใด ซ่อมแซมหรือลบ {name} ในโฟลเดอร์ข้อมูลของ OpenBot",
+  "error.import.sessionFoldersFailed": "อ่านโฟลเดอร์ของเซสชันนี้ไม่ได้ ลองอีกครั้ง",
+  "error.import.sessionMasked":
+    "รายการที่มีข้อความถูกซ่อนในข้อมูลสำรองนี้: {count} OpenBot แทนที่ข้อความที่ดูเหมือนรหัสผ่านหรือคีย์ด้วย [redacted] ข้อมูลสำรองไม่มีข้อความต้นฉบับ หากต้องใช้ให้เก็บเวิร์กสเปซเดิมไว้",
+  "error.import.sessionMaskedBefore":
+    "ข้อมูลสำรองนี้ต่อเนื่องจากเวอร์ชันที่มีข้อความถูกซ่อน ข้อความต้นฉบับอยู่ในเวิร์กสเปซที่เขียนข้อความนั้นเท่านั้น หากต้องใช้ให้เก็บเวิร์กสเปซนั้นไว้",
+  "error.import.sessionConflict":
+    "อาจมีการเปลี่ยนแปลงในเครื่องที่ยังไม่ได้ส่ง ระบบจะเก็บเวิร์กสเปซปัจจุบันแยกไว้เพื่อเลี่ยงความขัดแย้ง ตรวจสอบการตั้งค่าเซิร์ฟเวอร์ที่ใช้ร่วมกันก่อนกู้คืน",
+  "error.import.sessionSignIn": "ลงชื่อเข้าใช้ {name} อีกครั้ง",
+  "error.import.sessionTimezoneKept": "คงเขตเวลา {local} ของเซิร์ฟเวอร์นี้ที่ยังไม่ได้ส่งไว้ แทน {remote} จากข้อมูลสำรอง",
+  "error.import.sessionSettingKept": "คงการตั้งค่าของเซิร์ฟเวอร์นี้ที่ยังไม่ได้ส่งไว้: {detail}",
+  "error.import.sessionSettingNotApplied": "ไม่ได้ใช้การตั้งค่าตามข้อมูลสำรอง จึงไม่ยอมรับการนำเข้า: {detail}",
+  "error.import.sessionSettingsCopy": "ก่อนนำเข้า OpenBot จะบันทึกสำเนาการตั้งค่าปัจจุบันของเซิร์ฟเวอร์นี้ไว้ใน {path}",
+  "error.import.sessionIdentityKept": "คงชื่อและโลโก้ของเซิร์ฟเวอร์นี้ไว้",
+  "error.import.sessionSetting.timezone": "เขตเวลา",
+  "error.import.sessionSetting.personality": "รูปแบบการตอบ",
+  "error.import.sessionSetting.sharedInstructions": "คำสั่งที่ใช้ร่วมกัน",
+  "error.import.sessionSetting.busyMessageMode": "ข้อความขณะเอเจนต์ทำงาน",
+  "error.import.sessionSetting.agentDefaults": "ค่าเริ่มต้นของเอเจนต์",
+  "error.import.sessionSetting.memoryLimit": "ขีดจำกัดความจำ",
+  "error.import.sessionSetting.skillLimit": "ขีดจำกัดสกิล",
+  "error.import.sessionSetting.memoryReview": "ทบทวนความจำ",
+  "error.import.sessionSetting.skillLearning": "การเรียนรู้สกิล",
+  "error.import.sessionSetting.promptCacheTtl": "แคชพรอมต์",
+  "error.import.sessionSetting.ownerNotificationLevel": "การแจ้งเตือนเจ้าของ",
+  "error.import.sessionSetting.browsingMemory": "ความจำการท่องเว็บ",
+  "error.import.sessionSetting.claudeUserSetup": "การตั้งค่าผู้ใช้ Claude",
+  "error.import.sessionSetting.cacheExpiryCompaction": "การบีบอัดก่อนแคชหมดอายุ",
+  "error.import.sessionSetting.backgroundCompaction": "บีบอัดเบื้องหลัง",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "การแนะนำข้อความถัดไป",
+  "error.import.sessionSetting.mediaApprovalCredits": "เครดิตการอนุมัติสื่อ",
+  "error.import.sessionSetting.claudeCompactWindow": "ขนาดบริบทของ Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "ขนาดบริบท",
+  "error.import.sessionSetting.machineAlerts": "การแจ้งเตือนคอมพิวเตอร์",
+  "error.import.sessionSetting.modelVisibility": "โมเดลที่ซ่อน",
+  "error.import.sessionSetting.turnLimits": "ขีดจำกัดการทำงาน",
+  "error.import.sessionSetting.googleAppsUsage": "ขีดจำกัดเครดิตแอป Google",
+  "error.import.sessionSetting.memberNotifications": "การแจ้งเตือนสมาชิก",
   "error.import.manifestNotJson": "{manifest} ไม่ใช่ JSON ที่ถูกต้อง",
   "error.import.notAgentExport": "{manifest} ไม่ใช่ไฟล์ส่งออกเอเจนต์ของ OpenBot",
   "error.import.newerExportSkill": "ไฟล์ส่งออกนี้สร้างโดยสกิลส่งออกเวอร์ชันใหม่กว่า อัปเดต OpenBot แล้วลองอีกครั้ง",
@@ -13,7 +66,9 @@ export const messages = {
   "error.import.leadNotMember": "{name}: หัวหน้าไม่ใช่สมาชิก ช่องนี้จึงไม่มีหัวหน้า",
   "error.import.routineLimit": "{name}: นำเข้าเฉพาะงานประจำ {limit} รายการแรกเท่านั้น",
   "error.import.routineInvalid": "{name}: ข้ามงานประจำ “{routine}” เนื่องจากชื่อ ข้อความ หรือกำหนดเวลาไม่ถูกต้อง",
-  "error.import.memoriesSkipped": "{name}: ข้ามความจำ {skipped} รายการ เนื่องจากว่างเปล่าหรือยาวเกิน {limit} อักขระ",
+  "error.import.memoriesSkipped": {
+    other: "{name}: ข้ามความจำ {count} รายการ เนื่องจากว่างเปล่าหรือยาวเกิน {limit} อักขระ",
+  },
   "error.import.memoryLimit": "{name}: นำเข้าเฉพาะความจำ {limit} รายการแรกเท่านั้น",
   "error.import.memoryInclusionReset": "{name}: OpenBot กู้คืนความจำที่ใช้ในทุกแชทไม่ได้ จึงเลือกใหม่",
   "error.import.manifestMissing": "ไฟล์ส่งออกต้องมี {manifest}",
@@ -36,7 +91,9 @@ export const messages = {
   "error.import.remoteExpandedTooLarge": "ไฟล์ส่งออกเมื่อแตกไฟล์ต้องมีขนาดไม่ถึง 500 MB และไม่เกิน {limit} ไฟล์",
   "error.import.zipInvalid": "ไฟล์ที่เลือกไม่ใช่ .zip ที่ถูกต้อง หาก Grok Bot ยังบันทึกไฟล์อยู่ ให้รอแล้วเลือกอีกครั้ง",
   "error.import.entryDamaged": "ไฟล์ในไฟล์ส่งออกเสียหาย",
-  "error.import.foldersSkipped": "ไม่รวมไฟล์ {number} ไฟล์ในโฟลเดอร์ .git และ node_modules เครื่องมือสามารถสร้างไฟล์เหล่านี้ใหม่ได้",
+  "error.import.foldersSkipped": {
+    other: "ไม่รวมไฟล์ {count} ไฟล์ในโฟลเดอร์ .git และ node_modules เครื่องมือสามารถสร้างไฟล์เหล่านี้ใหม่ได้",
+  },
   "error.import.fullPathsSkipped": {
     other: "ไม่รวมไฟล์ {count} ไฟล์ เพราะชื่อไฟล์เป็นพาธแบบเต็มของคอมพิวเตอร์",
   },
@@ -79,6 +136,7 @@ export const messages = {
   "error.import.transferSettingsInvalid": "การตั้งค่าแอปในไฟล์ไม่ถูกต้อง จึงไม่ได้นำเข้า",
   "error.import.transferModelMissing":
     "{name}: โมเดล “{model}” ยังไม่มีให้ใช้ที่นี่ เอเจนต์จึงใช้โมเดลเริ่มต้น เลือกโมเดลอีกครั้งเมื่อผู้ให้บริการพร้อม",
+  "error.import.transferModelWaits": "{name}: เอเจนต์ยังคงใช้โมเดล “{model}” เชื่อมต่อ {provider} เพื่อใช้เอเจนต์",
   "error.import.transferAgentSettingSkipped": "{name}: การตั้งค่าหนึ่งของเอเจนต์ไม่ถูกนำไปใช้ {reason}",
   "error.import.transferChannelInstructionsCut":
     "{name}: ไฟล์มีเฉพาะ {limit} อักขระแรกของคำสั่งช่อง เนื่องจากช่องใหม่มีได้ {limit} อักขระ",
@@ -94,6 +152,9 @@ export const messages = {
     other: "บันทึกตัวเลือกของสมาชิก {count} คนไม่สำเร็จ",
   },
   "error.import.transferSharedSkillExists": "เซิร์ฟเวอร์นี้มีสกิลที่แชร์ชื่อนี้ซึ่งมีไฟล์ต่างกันอยู่แล้ว",
+  "error.import.transferServerPreferencesUnsaved": {
+    other: "บันทึกค่ากำหนดเซิร์ฟเวอร์ {count} รายการจากไฟล์ลงในเซิร์ฟเวอร์นี้ไม่ได้",
+  },
   "error.import.transferServerPreferencesSkipped": {
     other: "การตั้งค่าเซิร์ฟเวอร์ {count} รายการในไฟล์ใช้ไม่ได้ที่นี่ จึงไม่ได้นำเข้า",
   },
@@ -103,7 +164,9 @@ export const messages = {
   "error.import.transferOlderSkillLimit": "OpenBot เวอร์ชันเก่านำเข้าเฉพาะ {limit} สกิลแรกของแต่ละเอเจนต์",
   "error.import.transferSkillLimit":
     "{name}: ไฟล์มีเฉพาะ {limit} สกิลแรกจากทั้งหมด {total} สกิล เนื่องจากเอเจนต์มีสกิลได้ {limit} รายการ",
-  "error.import.transferFilesGone": "ไฟล์ {number} ไฟล์ถูกลบระหว่างการส่งออก จึงไม่มีอยู่ในไฟล์",
+  "error.import.transferFilesGone": {
+    other: "ไฟล์ {count} ไฟล์ถูกลบระหว่างการส่งออก จึงไม่มีอยู่ในไฟล์",
+  },
   "error.import.transferFileBusy": "โปรแกรมอื่นกำลังใช้ “{item}” การส่งออกจึงอ่านไม่ได้ ปิดโปรแกรมนั้นแล้วลองอีกครั้ง",
   "error.import.transferFileNoAccess": "OpenBot ไม่มีสิทธิ์อ่าน “{item}” เปลี่ยนสิทธิ์แล้วลองอีกครั้ง",
   "error.import.transferFilePathLong":
@@ -115,7 +178,9 @@ export const messages = {
     "{name}: เพิ่มเซิร์ฟเวอร์ MCP ในสถานะปิด ตรวจสอบคำสั่ง ป้อนค่าและที่อยู่เต็มอีกครั้ง แล้วเปิดใช้ใน มาร์เก็ตเพลส, แอป",
   "error.import.transferMcpSignIn": "{name}: เพิ่มแอปในสถานะปิด เชื่อมต่ออีกครั้งแล้วเปิดใช้ใน มาร์เก็ตเพลส, แอป",
   "error.import.transferValuesCleared": "{name}: ลบค่าที่อาจมีข้อมูลลับออกจากอาร์กิวเมนต์หรือที่อยู่แล้ว ป้อนค่าเหล่านั้นอีกครั้งในการตั้งค่า",
-  "error.import.transferSharedKept": "ไฟล์ {number} ไฟล์ในโฟลเดอร์ Shared มีอยู่ที่นี่แล้ว จึงเก็บไว้ตามเดิม",
+  "error.import.transferSharedKept": {
+    other: "ไฟล์ {count} ไฟล์ในโฟลเดอร์ Shared มีอยู่ที่นี่แล้ว จึงเก็บไว้ตามเดิม",
+  },
   "error.import.transferPartSkipped": "นำเข้าบางส่วนของไฟล์ไม่สำเร็จ ส่วนอื่นอยู่บนเซิร์ฟเวอร์นี้แล้ว อย่านำเข้าไฟล์ซ้ำ",
   "error.import.transferChannelInvalid": "ช่องที่ {number} ในไฟล์ไม่ถูกต้อง จึงถูกข้าม",
   "error.import.transferChannelLimit": "ไฟล์มีเฉพาะ {limit} ช่องแรกเท่านั้น",
@@ -138,11 +203,15 @@ export const messages = {
     "{name}: เอเจนต์นี้เปิด “เอเจนต์เริ่มแชทใหม่” ไว้ เปิดอีกครั้งในการตั้งค่าของเอเจนต์หากคุณเชื่อถือไฟล์นี้",
   "error.import.transferAlwaysAllow":
     "{name}: คุณอนุญาตเอเจนต์นี้เสมอบนคอมพิวเตอร์อีกเครื่อง ที่นี่เอเจนต์จะถามก่อนจนกว่าคุณจะอนุญาตอีกครั้ง",
-  "error.import.transferFolders":
-    "{name}: เอเจนต์ใช้โฟลเดอร์ {number} โฟลเดอร์นอกเวิร์กสเปซ เพิ่มอีกครั้งในการตั้งค่าของเอเจนต์ ที่หัวข้อโฟลเดอร์",
+  "error.import.transferFolders": {
+    other: "{name}: เอเจนต์ใช้โฟลเดอร์ {count} โฟลเดอร์นอกเวิร์กสเปซ เพิ่มอีกครั้งในการตั้งค่าของเอเจนต์ ที่หัวข้อโฟลเดอร์",
+  },
   "error.import.transferPartsClosed": "การย้ายข้อมูลกับเซิร์ฟเวอร์หยุดลง ลองอีกครั้ง",
   "error.import.transferPartInvalid": "บางส่วนของไฟล์ย้ายข้อมูลมาถึงไม่ถูกต้อง ลองอีกครั้ง",
   "error.import.transferStalled": "การอัปโหลดหยุดลงเพราะเซิร์ฟเวอร์ไม่ตอบกลับ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "error.import.transferStepFailed": "เซิร์ฟเวอร์นี้ไม่ได้บันทึกรายการนี้",
   "error.import.transferNoSpace": "พื้นที่ดิสก์ว่างบนเซิร์ฟเวอร์ไม่พอสำหรับไฟล์ย้ายข้อมูลนี้",
+  "error.import.transferDiskFull": "พื้นที่ดิสก์ว่างบนเซิร์ฟเวอร์ไม่พอสำหรับไฟล์ย้าย เพิ่มพื้นที่ว่างบนเซิร์ฟเวอร์ แล้วลองอีกครั้ง",
+  "error.import.transferQuotaReached": "เซิร์ฟเวอร์ใช้พื้นที่จัดเก็บถึงขีดจำกัดแล้ว จึงบันทึกไฟล์ย้ายไม่ได้ เพิ่มพื้นที่ว่างบนเซิร์ฟเวอร์ แล้วลองอีกครั้ง",
+  "error.import.transferStillPreparing": "เซิร์ฟเวอร์ยังเตรียมไฟล์อยู่ รอสักครู่ แล้วลองอีกครั้งด้วยตัวเลือกเดิม",
 } as const satisfies PartialTranslation<typeof source>;

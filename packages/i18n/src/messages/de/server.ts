@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Wo die App läuft",
+  "server.mcp.placeLocal": "Auf dem Computer dieses Servers",
+  "server.mcp.placeLocalHint": "Verwendet eine lokale Adresse. Andere Computer können sich nicht verbinden.",
+  "server.mcp.placeRemote": "Auf einem anderen Computer oder in der Cloud",
   "server.mcp.relayHint": "Anfragen und Antworten laufen über OpenBot. OpenBot speichert sie nicht.",
   "server.connection.planEnded": "Der Tarif für {name} ist beendet",
   "server.connection.wakeFailed": "{name} konnte nicht gestartet werden",
@@ -742,6 +746,9 @@ export const messages = {
   "server.desktop.stopFailed": "Die Fernsteuerung konnte nicht beendet werden.",
   "server.settings.providersTitle": "Anbieter",
   "server.settings.providersDescription": "Verwalte die KI-Anbieter des Computers, auf dem dieser Server läuft.",
+  "server.settings.modelProfilesTitle": "Modellprofile",
+  "server.settings.modelProfilesDescription":
+    "Kombiniere Modelle mehrerer Anbieter und wechsle automatisch je nach verbleibendem Kontingent.",
   "server.settings.providersSwitchNote": "Wechsle zu {name}, um seine KI-Anbieter zu verwalten.",
   "server.settings.providersSwitch": "Zu diesem Server wechseln",
   "server.settings.updatesTitle": "Updates",
@@ -859,6 +866,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "eine Dateiübertragung",
   "server.update.reason.browserControl": "Browsersteuerung durch einen Agenten",
   "server.update.reason.updateOperation": "einen weiteren Update-Schritt",
+  "server.update.reason.temporarySpace": "freien Platz für temporäre Dateien auf dem Server",
   "server.update.reason.initialization": "den Start von OpenBot",
   "server.update.reason.openQuestion": "eine Antwort auf die Frage eines Agenten",
   "server.update.reason.other": "andere Aufgaben",

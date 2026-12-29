@@ -109,6 +109,7 @@ export const messages = {
   "mobile.workflow.status.stopping": "Đang dừng",
   "mobile.workflow.status.done": "Hoàn tất",
   "mobile.workflow.status.failed": "Thất bại",
+  "mobile.workflow.status.failedAttempt": "Thất bại · lần thử {attempt}",
   "mobile.workflow.status.stopped": "Đã dừng",
   "mobile.workflow.status.skipped": "Đã bỏ qua",
   "mobile.workflow.status.notRun": "Chưa chạy",

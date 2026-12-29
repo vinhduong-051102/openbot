@@ -20,6 +20,7 @@ import type { z } from "zod";
 import type { DynamicToolCallParams } from "../protocol";
 import type { ToolApprovalDecision } from "./attention-registry";
 import { type ProviderStatusRow, requestedToolModel } from "./model-tools";
+import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "./openbot-tool-result";
 import {
   applyModelProfileToolSchema,
   createModelProfileToolSchema,
@@ -28,7 +29,6 @@ import {
   profileToolErrorMessage,
   updateModelProfileToolSchema,
 } from "./profile-tools";
-import { type OpenBotToolResponse, openBotToolFailure, openBotToolResult } from "./routine-tools";
 import { ToolOperationFailed } from "./tool-operation";
 
 /** Model profile operations the chat tools need. They only change model routing, never access or Computer Use. */

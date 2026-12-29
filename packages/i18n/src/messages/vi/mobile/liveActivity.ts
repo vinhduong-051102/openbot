@@ -27,8 +27,6 @@ export const messages = {
   "mobile.liveActivity.confirm.cancel": "Huỷ",
   "mobile.liveActivity.confirm.approve": "Phê duyệt",
   "mobile.liveActivity.requestChanged": "Yêu cầu đã thay đổi. Hãy mở cuộc trò chuyện để xem xét.",
-  "mobile.liveActivity.error.openChat": "Không thể mở cuộc trò chuyện",
-  "mobile.liveActivity.error.openChatFallback": "Hãy thử lại.",
   "mobile.liveActivity.error.clearFailure": "Không thể xoá tác vụ thất bại",
   "mobile.liveActivity.error.clearFailureFallback": "Hãy mở cuộc trò chuyện và thử lại.",
   "mobile.liveActivity.error.answer": "Không thể gửi câu trả lời",

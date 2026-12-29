@@ -37,9 +37,28 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Atlandı: kullanım sınırına ulaşıldı",
   "status.agent.routineSkippedNotRunning": "Atlandı: OpenBot çalışmıyordu",
   "status.agent.modelSwitchedForError": "Sağlayıcı hatası. {model} modeline geçildi.",
+  "status.agent.modelSwitchedForErrorReason": "Sağlayıcı hatası nedeniyle {model} modeline geçildi: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Modelin yanıtı üç kez çıktı sınırını aştı.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Bu sohbet modelin bağlam penceresini doldurdu, bu yüzden modelin yanıt verecek yeri kalmadı.",
+  "status.agent.modelSwitchCauseStalled": "{provider} yanıt vermeyi bıraktı.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} bağlantısını kaybetti.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Bir hız sınırına veya planın kotasına ulaşıldığı için Gemini isteği reddetti.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Kayıtlı Gemini API anahtarınız bir hız sınırına veya kotasına ulaştığı için Gemini isteği reddetti.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google'ın önceki model için boş kapasitesi yoktu.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini önceki modeli kullanamadı.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "Google'ın Gemini hizmeti isteği tamamlamadı.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google bu istek için Gemini oturum açma bilgisini kabul etmedi.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini kayıtlı API anahtarını reddetti.",
+  "status.agent.modelSwitchCauseGeminiVerification":
+    "Gemini'nin yanıt verebilmesi için Google'ın hesabınızı doğrulaması gerekiyor.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} turu yanıt vermeden bitirdi. {model} modeline geçildi.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} için kredi kalmadı. {model} modeline geçildi. Yeniden kullanmak için kredi ekleyin ve sonra seçin.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google, bu Google hesabını Gemini için devre dışı bıraktı. {model} modeline geçildi. Google’dan hesabı yeniden etkinleştirmesini istemek için: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google, hesabınızın {previous} kullanamayacağını söylüyor. {model} modeline geçildi. Yeniden denemek için seçin.",
   "status.agent.modelReturnedAfterError": "Sağlayıcı hatasından sonra {model} modeline geri dönüldü.",
@@ -100,6 +119,8 @@ export const messages = {
     "{agents} ajanlarını {profile} tarayıcı profiline taşı. Onun oturum açma bilgilerini ve çerezlerini alırlar. Açık sekmeleri kapanır.",
   "status.agent.commitCoAuthorOff": "Tüm ajanların commit'lerine OpenBot'u ortak yazar olarak eklemeyi durdur.",
   "status.agent.commitCoAuthorOn": "Tüm ajanların commit'lerine OpenBot'u yeniden ortak yazar olarak ekle.",
+  "status.agent.whatsappReadOnly":
+    "{number} WhatsApp numarasında {place} salt okunur yapılsın. OpenBot okumaya devam eder ama orada artık paylaşım yapmaz ve yanıt vermez.",
   "status.agent.browserProfileNew":
     "Yeni {profile} tarayıcı profilini oluştur ve {agents} ajanlarını oraya taşı. Hiç oturum açma bilgisi yoktur. Açık sekmeleri kapanır.",
   "status.agent.browserProfileShared":
@@ -112,6 +133,19 @@ export const messages = {
   "status.agent.workflowDelete":
     "{title} iş akışını çalıştırmaları ve sürümleriyle birlikte silin. Açık adımları durur.",
   "status.agent.deleteAgents": "{agents} ajanlarını sohbetleri ve dosyalarıyla birlikte silin. Bu işlem geri alınamaz.",
+  "status.agent.deleteModelProfile":
+    "{profile} model profilini sil. Onu kullanan ajanlar kendi modellerine döner: {agents}. Varsayılanını kaybeden klasörler: {folders}. Bu işlem geri alınamaz.",
+  "status.agent.modelProfileNone": "yok",
+  "status.agent.createCustomProvider":
+    "{baseUrl} adresindeki {name} özel sağlayıcısını {apiKey} API anahtarı ve {models} modelleriyle ekle. OpenBot, onu yüklemek için model çalışma zamanını yeniden başlatır.",
+  "status.agent.updateCustomProvider":
+    "{name} özel sağlayıcısını değiştir: adres {baseUrl}, API anahtarı {apiKey}, modeller {models}. Kaldırılan modellerdeki ajanlar başka bir modele geçer. OpenBot model çalışma zamanını yeniden başlatır.",
+  "status.agent.deleteCustomProvider":
+    "{baseUrl} adresindeki {name} özel sağlayıcısını sil. Onu kullanan ajanlar başka bir modele geçer: {agents}. Bu işlem geri alınamaz.",
+  "status.agent.customProviderNoKey": "anahtar yok",
+  "status.agent.customProviderKeptKey": "kayıtlı anahtar (değişmedi)",
+  "status.agent.testCustomProvider":
+    "Model listesini okumak için {apiKey} API anahtarını {baseUrl} adresine gönder. OpenBot sohbet mesajı göndermez ve hiçbir şey kaydetmez.",
   "status.agent.deleteAgentsWithProviderHistory":
     "{agents} ajanlarını sohbetleri, dosyaları ve sağlayıcı geçmişiyle birlikte silin. Codex sohbetlerini yalnızca arşivler ve sağlayıcı geçmişinin bir kısmı kalabilir. Bu işlem geri alınamaz.",
   "status.agent.skillReplaceEdits":
@@ -159,6 +193,7 @@ export const messages = {
   "status.agent.browserActing": "Web sayfası kullanılıyor…",
   "status.agent.browserPaying": "Ödeme gönderiliyor…",
   "status.agent.browserReviewing": "Web sayfası inceleniyor…",
+  "status.agent.sharedComputerWaiting": "{computer} bekleniyor. Orada bir istek görünürse işleme orada izin ver.",
   "status.agent.memoriesSearching": "Belleklerinde arıyor…",
   "status.agent.chatsSearching": "Önceki sohbetlerinde arıyor…",
   "status.agent.memoriesSearched": {
@@ -186,7 +221,12 @@ export const messages = {
   "status.agent.agentCoordinating": "Başka bir ajanla eşgüdüm sağlanıyor…",
   "status.agent.agentResponseReviewing": "Diğer ajanın yanıtını inceliyorum…",
   "status.agent.commandRunningUnnamed": "Bir komut çalıştırılıyor…",
+  "status.agent.stepsRunning": { one: "{count} adım çalıştırılıyor…", other: "{count} adım çalıştırılıyor…" },
   "status.agent.toolStepWorking": "Araç destekli sonraki adım yürütülüyor…",
+  "status.agent.toolsFinding": "Uygun araç aranıyor…",
+  "status.agent.toolsReading": "Araçların kullanımı okunuyor…",
+  "status.agent.toolUsing": "“{tool}” aracı kullanılıyor…",
+  "status.agent.appToolUsing": "{app} içinde “{tool}” kullanılıyor…",
   "status.agent.webSearching": "Web’de “{query}” aranıyor…",
   "status.agent.urlFetching": "{host} açılıyor…",
   "status.agent.fileReading": "{name} okunuyor…",
@@ -207,6 +247,7 @@ export const messages = {
   "status.agent.teammateAnswered": "{name} bu soruyu yanıtladı.",
   "status.agent.uiBlockClosedByMessage": "Yeni bir mesajla kapatıldı",
   "status.agent.emailClosedByMessage": "E-posta gönderilmedi. Yeni bir mesajla kapatıldı.",
+  "status.agent.vaultPasswordNotSaved": "Parola Vault’a kaydedilmedi: {name}",
   "status.agent.apiKeyScope.label": "Şunun için kaydet",
   "status.agent.apiKeyScope.vault": "Tüm ajanlar (Vault)",
   "status.agent.apiKeyScope.agent": "Yalnızca bu ajan",
@@ -224,6 +265,16 @@ export const messages = {
   "status.agent.planContinues": "Planda açık adımlar var. Ajan devam ediyor ({current}/{limit}).",
   "status.agent.planStopped": "Ajan, planında açık adımlar varken durdu. Devam etmesi için bir mesaj gönderin.",
   "status.agent.turnStopped": "Ajan durdu.",
+  "status.agent.turnStoppedVideo":
+    "Ajan durdu, ama başlattığı video durmaz. {credits} kredi kullanır ve hazır olunca bu sohbette görünür.",
+  "status.agent.turnStoppedImage":
+    "Ajan durdu, ama başlattığı görsel durmaz. {credits} kredi kullanır ve hazır olunca bu sohbette görünür.",
+  "status.agent.turnStoppedMedia":
+    "Ajan durdu, ama başlattığı {files} video ve görsel durmaz. {credits} kredi kullanırlar ve hazır olunca bu sohbette görünürler.",
+  "status.agent.turnStoppedMediaNotMade":
+    "Ajan durdu. Başlattığı bir video veya görsel oluşturulmadı ve kredi kullanılmadı.",
+  "status.agent.turnStoppedMediaMissing": "Ajan durdu. OpenBot, başlattığı bir videoyu veya görseli alamadı. {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} OpenBot, başlattığı başka bir videoyu veya görseli almadı.",
   "status.agent.restartStopped":
     "OpenBot, ajan işini bitirmeden yeniden başladı. Devam etmesi için bir mesaj gönderin.",
   "status.agent.restartContinues": "OpenBot, ajan işini bitirmeden yeniden başladı. Ajan devam ediyor.",

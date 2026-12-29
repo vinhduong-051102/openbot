@@ -2,6 +2,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "앱이 실행되는 위치",
+  "server.mcp.placeLocal": "이 서버의 컴퓨터",
+  "server.mcp.placeLocalHint": "로컬 주소를 사용합니다. 다른 컴퓨터는 연결할 수 없습니다.",
+  "server.mcp.placeRemote": "다른 컴퓨터 또는 클라우드",
   "server.mcp.relayHint": "요청과 응답은 OpenBot을 거칩니다. OpenBot은 이를 저장하지 않습니다.",
   "server.connection.planEnded": "{name}의 요금제가 종료되었어요",
   "server.connection.wakeFailed": "{name}을(를) 시작하지 못했어요",
@@ -736,6 +740,8 @@ export const messages = {
   "server.desktop.stopFailed": "원격 제어를 중지하지 못했어요.",
   "server.settings.providersTitle": "제공자",
   "server.settings.providersDescription": "이 서버를 실행하는 컴퓨터의 AI 제공자를 관리해요.",
+  "server.settings.modelProfilesTitle": "모델 프로필",
+  "server.settings.modelProfilesDescription": "여러 제공자의 모델을 조합하고 남은 할당량에 따라 자동으로 전환해요.",
   "server.settings.providersSwitchNote": "{name}의 AI 제공자를 관리하려면 해당 서버로 전환하세요.",
   "server.settings.providersSwitch": "이 서버로 전환",
   "server.settings.updatesTitle": "업데이트",
@@ -850,6 +856,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "파일 전송",
   "server.update.reason.browserControl": "에이전트의 브라우저 제어",
   "server.update.reason.updateOperation": "다른 업데이트 단계",
+  "server.update.reason.temporarySpace": "서버의 임시 파일을 위한 여유 공간",
   "server.update.reason.initialization": "OpenBot 시작",
   "server.update.reason.openQuestion": "에이전트 질문에 대한 답변",
   "server.update.reason.other": "기타 작업",

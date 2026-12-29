@@ -20,7 +20,6 @@ export const messages = {
   "error.skill.frontmatterInvalid": "Phần mở đầu (frontmatter) của SKILL.md không phải YAML hợp lệ.",
   "error.skill.descriptionLength": "SKILL.md cần có mô tả dài từ 1 đến {limit} ký tự.",
   "error.skill.nameMismatch": 'SKILL.md cần có "name: {slug}", trùng với tên thư mục của kỹ năng.',
-  "error.skill.draftExpired": "Gói kỹ năng đã chọn đã hết hạn. Hãy chọn lại.",
   "error.skill.localHasNoVersion": "Kỹ năng cục bộ chưa có phiên bản đã xuất bản.",
   "error.skill.publishLocalFirst": "Hãy xuất bản riêng các kỹ năng cục bộ trước khi xuất bản agent này.",
   "error.skill.bundleMismatch": "Kỹ năng tải xuống không khớp với bản ghi danh mục đã ký.",
@@ -29,6 +28,8 @@ export const messages = {
   "error.skill.replaceModified": "Kỹ năng này có thay đổi cục bộ. Hãy xác nhận thay thế để tiếp tục.",
   "error.skill.removeModified": "Kỹ năng này có thay đổi cục bộ. Hãy xác nhận gỡ bỏ để xóa các thay đổi đó.",
   "error.skill.notFound": "Không tìm thấy kỹ năng.",
+  "error.skill.folderSkillToggle":
+    "OpenBot không cài skill này nên không thể bật hoặc tắt. Hãy sửa hoặc xóa skill trong {location}.",
   "error.skill.disableModified":
     "Kỹ năng này có thay đổi cục bộ. Hãy lưu hoặc đồng bộ cả hai bản sao của nhà cung cấp trước khi tắt.",
   "error.skill.disableDifferentChanges":
@@ -49,12 +50,16 @@ export const messages = {
   "error.skill.tooManySkills": "Một agent có thể có tối đa {limit} kỹ năng.",
   "error.skill.ownSkillExists":
     "Agent này đã có kỹ năng riêng mang tên {slug}. Hãy yêu cầu agent đổi tên hoặc xóa kỹ năng đó, rồi thêm lại kỹ năng này.",
+  "error.skill.ownCopyOlder":
+    "Skill {slug} riêng của agent này là bản sửa đổi cũ hơn của skill này. Hãy thay các tệp của nó bằng bản này, rồi thêm lại skill.",
   "error.skill.managedSlug": "OpenBot cấp riêng cho mỗi agent kỹ năng {slug}. Hãy đặt tên khác cho kỹ năng này.",
   "error.skill.templateMarkdownTooLarge": "{name}: SKILL.md lớn hơn 64 KB. Hãy rút gọn tệp trước khi xuất bản.",
   "error.skill.localNoRevisions": "Kỹ năng cục bộ chưa có bản sửa đổi nào được xuất bản.",
   "error.skill.localNotFound": "Kỹ năng cục bộ này không tồn tại. Hãy kiểm tra ID trong danh sách kỹ năng cục bộ.",
   "error.skill.localRevisionNotFound":
     "Kỹ năng cục bộ này không có bản sửa đổi {revision}. Bản sửa đổi mới nhất là {latest}.",
+  "error.skill.localRevisionDamaged":
+    "Bản sửa đổi {revision} của skill này bị hỏng. Hãy lưu lại skill từ thư mục của nó. Nếu không được, hãy sao chép thư mục, gỡ skill, rồi tạo lại từ bản sao.",
   "error.skill.localRevisionAhead":
     "Bản sửa đổi {revision} của kỹ năng này chưa tồn tại. Bản sửa đổi mới nhất là {latest}. Hãy đặt expectedRevision thành {latest}.",
   "error.skill.localRevisionChanged":

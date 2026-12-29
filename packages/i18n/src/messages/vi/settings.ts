@@ -90,7 +90,7 @@ export const messages = {
   "settings.chatBackdrop.removeFailed": "Không gỡ được phông nền.",
   "settings.chatColor.title": "Màu chat",
   "settings.chatColor.description":
-    "Phủ màu cho bong bóng tin nhắn của bạn. Mọi người trên máy chủ của bạn cũng thấy màu này.",
+    "Tô màu bong bóng tin nhắn của bạn. Mọi người trên máy chủ của bạn cũng thấy màu này. Khi chọn Không có, bong bóng của bạn có thể lấy màu của agent.",
   "settings.chatColor.yours": "Màu chat của bạn",
   "settings.chatColor.agentLabel": "Màu chat của {name}",
   "settings.chatColor.none": "Không có",
@@ -110,7 +110,7 @@ export const messages = {
   "settings.chatColor.blue": "Xanh dương",
   "settings.bubbleStyle.title": "Bong bóng tin nhắn",
   "settings.bubbleStyle.description":
-    "Khi chat với một agent, bong bóng tin nhắn của bạn lấy theo màu của agent đó. Chỉ mình bạn thấy.",
+    "Khi chat với một agent, Đậm và Nhạt dùng màu chat của bạn. Nếu màu chat là Không có, chúng dùng màu của agent. Chỉ mình bạn thấy kiểu này.",
   "settings.bubbleStyle.solid": "Đậm",
   "settings.bubbleStyle.tint": "Nhạt",
   "settings.bubbleStyle.classic": "Cổ điển",
@@ -469,9 +469,6 @@ export const messages = {
   "settings.telemetryOff.confirm": "Tắt",
   "settings.tab.general.title": "Chung",
   "settings.tab.general.description": "Chọn cách hoạt động của đoạn chat và dữ liệu OpenBot chia sẻ.",
-  "settings.tab.agents.title": "Agent",
-  "settings.tab.agents.description":
-    "Chọn quyền mặc định cho các agent trên máy tính này khi chưa đặt riêng cho từng agent.",
   "settings.tab.notifications.title": "Thông báo",
   "settings.tab.notifications.description": "Chọn cách OpenBot gửi cảnh báo cho bạn.",
   "settings.tab.voice.title": "Giọng nói",
@@ -509,8 +506,6 @@ export const messages = {
   "settings.preferences.loadFailed": "Không tải được cài đặt của bạn.",
   "settings.preferences.saveFailed": "Không lưu được cài đặt này. Hãy thử lại.",
   "settings.agentSelect.placeholder": "Chọn một agent",
-  "settings.agentSelect.empty": "Không có agent cục bộ",
-  "settings.agentSelect.label": "Cài đặt vào",
   "settings.disconnect.action": "Ngắt kết nối",
   "settings.disconnect.pending": "Đang ngắt kết nối…",
   "settings.mobileConnect.phones.title": "Điện thoại của bạn",
@@ -670,7 +665,7 @@ export const messages = {
   },
   "settings.profile.deletion.sharedServers": {
     other:
-      "Bạn đang sở hữu {count} máy chủ có người khác sử dụng. Hãy gỡ những người đó hoặc chuyển quyền sở hữu cho chủ sở hữu mới.",
+      "Bạn đang sở hữu {count} máy chủ có người khác sử dụng. Với mỗi máy chủ, hãy gỡ những người đó trong Cài đặt máy chủ > Thành viên. Nếu ở đó có “Chuyển quyền sở hữu”, bạn có thể giao máy chủ cho chủ sở hữu mới.",
   },
   "settings.profile.deletion.openBilling": "Mở mục Thanh toán",
   "settings.profile.deletion.action": "Xóa tài khoản",
@@ -791,9 +786,6 @@ export const messages = {
   "settings.hostedSites.deleting": "Đang xóa…",
   "settings.hostedSites.loadFailed": "Không tải được danh sách trang web đã xuất bản.",
   "settings.hostedSites.deleteFailed": "Không xóa được trang web.",
-  "settings.hostedSites.reloadFailed": "Không tải lại được danh sách trang web.",
-  "settings.hostedServers.title": "Máy chủ của bạn",
-  "settings.hostedServers.description": "Mỗi máy chủ có agent, tệp và tác vụ định kỳ riêng.",
   "settings.hostedServers.add": "Thêm máy chủ",
   "settings.hostedServers.planSpec": "{plan} · {vcpu} vCPU, {memory} GB RAM, {disk} GB lưu trữ",
   "settings.hostedServers.creating": "Đang tạo…",
@@ -878,11 +870,11 @@ export const messages = {
   "settings.voice.language.modelLanguages":
     "Ngôn ngữ bạn nói. Mô hình này chỉ hỗ trợ các ngôn ngữ dưới đây và không tự nhận diện ngôn ngữ.",
   "settings.voice.language.parakeetChoose":
-    "Parakeet tự nhận ra ngôn ngữ nói. Nếu nó ghi sai ngôn ngữ, hãy chọn ngôn ngữ của bạn ở đây. Khi đó tính năng đọc chính tả dùng Whisper large-v3 turbo ({size}), và văn bản chỉ hiển thị sau khi bạn dừng.",
+    "Parakeet tự nhận ra ngôn ngữ nói. Nếu nó ghi sai ngôn ngữ, hãy chọn ngôn ngữ của bạn ở đây. Tiếng Anh dùng Parakeet Unified EN ({englishSize}). Tiếng Trung và tiếng Quảng Đông dùng Qwen3-ASR ({chineseSize}), mô hình này tự nhận ra ngôn ngữ. Các ngôn ngữ khác dùng Whisper large-v3 turbo ({size}). Cả hai chỉ hiện văn bản sau khi bạn dừng.",
   "settings.voice.language.englishOnly":
     "Bark chỉ nhận diện tiếng Anh. Để chọn ngôn ngữ khác, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
-  "settings.voice.language.parakeetUnifiedEnglishOnly":
-    "Parakeet Unified chỉ nhận diện tiếng Anh. Để chọn ngôn ngữ khác, hãy dùng Whisper, Cohere hoặc ElevenLabs.",
+  "settings.voice.language.parakeetEnglish":
+    "Parakeet Unified chỉ nhận dạng tiếng Anh. Tự động dùng Parakeet TDT ({automaticSize}). Tiếng Trung và tiếng Quảng Đông dùng Qwen3-ASR ({chineseSize}), mô hình này tự nhận ra ngôn ngữ. Các ngôn ngữ khác dùng Whisper large-v3 turbo ({size}). Cả hai chỉ hiện văn bản sau khi bạn dừng.",
   "settings.voice.language.automatic": "Tự động",
   "settings.voice.pause.title": "Khoảng ngừng trước khi gửi",
   "settings.voice.pause.description":
@@ -1078,6 +1070,7 @@ export const messages = {
   "settings.voice.model.results": "Kết quả",
   "settings.voice.model.noMatches": "Không có mô hình nào khớp tìm kiếm.",
   "settings.voice.model.noSuggested": "Không có mô hình nào ở đây hỗ trợ tốt tất cả ngôn ngữ của bạn.",
+  "settings.voice.model.noneKnowsWell": "Chưa có mô hình nào ở đây nhận dạng tốt {languages}.",
   "settings.voice.model.gradeHelp":
     "Điểm chữ cái là mức ước tính của OpenBot về độ thành thạo của mô hình với từng ngôn ngữ của bạn, từ A (tốt nhất) đến C. Khi chọn từ 3 ngôn ngữ trở lên, hàng sẽ hiện mức điểm thấp nhất. Dấu gạch ngang nghĩa là mô hình không hỗ trợ ngôn ngữ đó.",
   "settings.voice.model.parakeetUltra.description":

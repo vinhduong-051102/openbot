@@ -128,6 +128,8 @@ export const messages = {
   "error.workflow.githubRepositoryMissing": "Hãy chọn một kho mã nguồn cho đầu ra này.",
   "error.workflow.githubItemMissing":
     "Đầu ra này chưa có issue hoặc pull request. Hãy bắt đầu lượt chạy từ sự kiện GitHub hoặc điền mã số vào đầu vào.",
+  "error.workflow.githubItemOtherRepository":
+    "Sự kiện GitHub đến từ {eventRepository}, nhưng đầu ra này được đặt cho {repository}. Hãy đặt kho của đầu ra thành “Giống trình kích hoạt”, hoặc điền số vào đầu vào.",
   "error.workflow.githubPullRequestOnly": "Thao tác này chỉ hoạt động trên pull request.",
   "error.workflow.githubTextMissing": "Đầu ra này chưa có văn bản để gửi. Hãy kết nối một bước tạo văn bản vào.",
   "error.workflow.githubEventText":

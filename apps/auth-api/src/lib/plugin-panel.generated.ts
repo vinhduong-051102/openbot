@@ -19,5 +19,3 @@ export const SITE_PANEL_PLUGINS: readonly SitePanelPlugin[] = [
   { slug: "linear", name: "Linear", tagline: "Issues and project triage" },
   { slug: "openproject", name: "OpenProject", tagline: "Work packages and project tracking" },
 ];
-
-export const SITE_PLUGIN_COUNT = 270;

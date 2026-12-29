@@ -44,12 +44,12 @@ interface ChannelsState {
   selectedId: string | null;
   page: ChannelPage | null;
   loading: boolean;
+  olderLoadingId: string | null;
   pending: boolean;
   error: string | null;
   errorReference: string | null;
   editing: "create" | "settings" | null;
   archived: boolean;
-  collapsed: boolean;
 }
 
 export interface ChannelsEnvironment {
@@ -124,13 +124,14 @@ function channelAction(input: ChannelCommand, creating: boolean, page: ChannelPa
 }
 
 function summaryWith(summary: ChannelSummary, channel: Channel): ChannelSummary {
-  const { unreadCount, activeTasks, openTasks, lastMessage, threads } = summary;
+  const { unreadCount, activeTasks, openTasks, stoppedWork, lastMessage, threads } = summary;
   return {
     ...channel,
     unreadCount,
     activeTasks,
     lastMessage,
     ...(openTasks === undefined ? {} : { openTasks }),
+    ...(stoppedWork === undefined ? {} : { stoppedWork }),
     ...(threads === undefined ? {} : { threads }),
   };
 }
@@ -159,11 +160,11 @@ export function createChannelsController(env: ChannelsEnvironment) {
     drafts: [],
     listed: false,
     ...initialChannelView(null),
+    olderLoadingId: null,
     pending: false,
     error: null,
     errorReference: null,
     archived: false,
-    collapsed: false,
   });
   let disposed = false;
   let pendingCommands = 0;
@@ -739,6 +740,9 @@ export function createChannelsController(env: ChannelsEnvironment) {
     const beforeSequence = state.page?.olderCursor;
     const account = env.scopeKey();
     if (!channelId || !beforeSequence) return;
+    setState((state) => {
+      state.olderLoadingId = channelId;
+    });
     try {
       const older = await env.port().agent.readChannel({ channelId, beforeSequence });
       if (!disposed && account === env.scopeKey() && state.selectedId === channelId)
@@ -756,6 +760,11 @@ export function createChannelsController(env: ChannelsEnvironment) {
       if (!disposed && account === env.scopeKey() && state.selectedId === channelId)
         setState((state) => {
           Object.assign(state, failure(error, "channel.error.loadOlder"));
+        });
+    } finally {
+      if (!disposed)
+        setState((state) => {
+          if (state.olderLoadingId === channelId) state.olderLoadingId = null;
         });
     }
   }
@@ -1011,9 +1020,9 @@ export function createChannelsController(env: ChannelsEnvironment) {
       return channelCompactAvailability ? (await channelCompactAvailability(channelId)).available : true;
     },
     refresh,
-    retry: async (onAccepted?: (accepted: ChannelCommand) => void) => {
+    retry: async () => {
       const previous = failedCommand;
-      if (previous) return (await command(previous, onAccepted)) ? previous : null;
+      if (previous) return (await command(previous)) ? previous : null;
       await refresh();
       return null;
     },
@@ -1072,10 +1081,6 @@ export function createChannelsController(env: ChannelsEnvironment) {
         Object.assign(state, initialChannelView(null));
       });
     },
-    edit: () =>
-      setState((state) => {
-        if (!state.page?.channel.archived) Object.assign(state, { editing: "settings" });
-      }),
     closeEditor: () =>
       setState((state) => {
         state.editing = null;
@@ -1090,10 +1095,6 @@ export function createChannelsController(env: ChannelsEnvironment) {
     toggleArchived: () =>
       setState((state) => {
         Object.assign(state, { archived: !state.archived });
-      }),
-    toggleCollapsed: () =>
-      setState((state) => {
-        Object.assign(state, { collapsed: !state.collapsed });
       }),
   };
 }

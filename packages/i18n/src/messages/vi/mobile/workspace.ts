@@ -44,6 +44,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "Không thể lưu thứ tự máy chủ",
   "mobile.workspace.alert.serverOrderBody": "Thứ tự trước đó đã được giữ nguyên. Vui lòng thử lại.",
   "mobile.workspace.error.connectFailed": "Kết nối máy chủ thất bại.",
-  "mobile.workspace.error.disconnectFailed": "Máy chủ không ngắt kết nối đúng cách.",
   "mobile.workspace.error.queueEditRejected": "Máy host không chấp nhận chỉnh sửa này.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -372,6 +372,7 @@ export const messages = {
   "billing.credits.images": { other: "{amount} ảnh {model} ({resolution})" },
   "billing.credits.videos": { other: "{amount} video {model} ({seconds} giây, {resolution})" },
   "billing.credits.pay": "Thanh toán {amount}",
+  "billing.credits.payExclVat": "Thanh toán {amount} + VAT",
   "billing.credits.confirmPay": "Xác nhận và thanh toán {amount}",
   "billing.credits.discount": "Giảm giá",
   "billing.credits.discountAmount": "−{amount}",

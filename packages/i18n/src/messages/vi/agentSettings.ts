@@ -169,7 +169,7 @@ export const messages = {
   "agentSettings.runtime.fullAccessNote":
     "Agent chạy với toàn quyền truy cập máy tính từ không gian làm việc của nó và thư mục dùng chung.",
   "agentSettings.runtime.askNote":
-    "Agent sẽ hỏi bạn trước khi dùng công cụ OpenBot hoặc xuất bản trang web, cũng như khi nhà cung cấp yêu cầu phê duyệt.",
+    "Agent sẽ hỏi bạn trước các thao tác nhạy cảm, như xuất bản trang web, và khi nhà cung cấp yêu cầu phê duyệt.",
   "agentSettings.runtime.fullNote":
     "Agent tự thực hiện mà không hỏi trước, ngoại trừ các câu hỏi trực tiếp gửi cho bạn.",
   "agentSettings.access.workspace": "Chỉ trong workspace",
@@ -203,7 +203,7 @@ export const messages = {
   "agentSettings.deleteHistory.button": "Xóa",
   "agentSettings.deleteHistory.confirmTitle": "Xóa lịch sử chat với {name}?",
   "agentSettings.deleteHistory.confirmDescription":
-    "Toàn bộ tin nhắn và tệp của đoạn chat này sẽ bị xóa khỏi OpenBot và agent sẽ quên chúng. Bạn không thể hoàn tác thao tác này. Các luồng phụ, chỉ dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi.",
+    "Toàn bộ tin nhắn và tệp của đoạn chat này sẽ bị xóa khỏi OpenBot và agent sẽ quên chúng. Bạn không thể hoàn tác thao tác này. Các luồng phụ, chỉ dẫn, mô hình, công cụ, ghi nhớ, không gian làm việc và trình duyệt không thay đổi. OpenBot cũng xóa lịch sử mà nhà cung cấp CLI lưu cho đoạn chat này. Một phần có thể vẫn còn: Codex chỉ lưu trữ các đoạn chat, một số nhà cung cấp không xóa được, và máy chủ dùng phiên bản cũ vẫn giữ lại.",
   "agentSettings.deleteHistory.confirm": "Xóa lịch sử",
   "agentSettings.deleteHistory.failed": "Không thể xóa lịch sử.",
   "agentSettings.deleteAgent.title": "Xóa agent",

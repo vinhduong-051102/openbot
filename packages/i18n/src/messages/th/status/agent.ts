@@ -44,9 +44,24 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "ข้าม: ถึงขีดจำกัดการใช้งานแล้ว",
   "status.agent.routineSkippedNotRunning": "ข้าม: OpenBot ไม่ได้ทำงานอยู่",
   "status.agent.modelSwitchedForError": "ผู้ให้บริการเกิดข้อผิดพลาด สลับไปใช้ {model}",
+  "status.agent.modelSwitchedForErrorReason": "สลับไปใช้ {model} หลังจากผู้ให้บริการเกิดข้อผิดพลาด: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "คำตอบของโมเดลยาวเกินขีดจำกัดเอาต์พุตสามครั้ง",
+  "status.agent.modelSwitchCauseContextFull": "แชทนี้ใช้หน้าต่างบริบทของโมเดลจนเต็ม โมเดลจึงไม่มีที่เหลือสำหรับตอบ",
+  "status.agent.modelSwitchCauseStalled": "{provider} หยุดตอบสนอง",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} ขาดการเชื่อมต่อ",
+  "status.agent.modelSwitchCauseGeminiLimit": "Gemini ปฏิเสธคำขอเพราะถึงขีดจำกัดอัตราหรือโควตาของแพ็กเกจแล้ว",
+  "status.agent.modelSwitchCauseGeminiKeyLimit": "Gemini ปฏิเสธคำขอเพราะ Gemini API key ที่บันทึกไว้ถึงขีดจำกัดอัตราหรือโควตาแล้ว",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google ไม่มีความจุว่างสำหรับโมเดลก่อนหน้า",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini ใช้โมเดลก่อนหน้าไม่ได้",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "บริการ Gemini ของ Google ทำคำขอไม่เสร็จ",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google ไม่ยอมรับการลงชื่อเข้าใช้ Gemini สำหรับคำขอนี้",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini ปฏิเสธ API key ที่บันทึกไว้",
+  "status.agent.modelSwitchCauseGeminiVerification": "Google ต้องยืนยันบัญชีของคุณก่อน Gemini จะตอบได้",
   "status.agent.modelSwitchedForNoAnswer": "{previous} จบรอบโดยไม่มีคำตอบ สลับไปใช้ {model}",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} ไม่มีเครดิตเหลือ สลับไปใช้ {model} หากต้องการใช้อีกครั้ง ให้เติมเครดิตแล้วเลือกโมเดลนั้น",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google ปิดใช้งาน Gemini สำหรับบัญชี Google นี้ สลับไปใช้ {model} หากต้องการขอให้ Google เปิดใช้งานบัญชีอีกครั้ง: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google แจ้งว่าบัญชีของคุณใช้ {previous} ไม่ได้ สลับไปใช้ {model} หากต้องการลองอีกครั้ง ให้เลือกโมเดลนั้น",
   "status.agent.modelReturnedAfterError": "สลับกลับไปใช้ {model} หลังจากผู้ให้บริการเกิดข้อผิดพลาด",
@@ -106,6 +121,8 @@ export const messages = {
     "ย้าย {agents} ไปยังโปรไฟล์เบราว์เซอร์ {profile} เอเจนต์จะได้รับการลงชื่อเข้าใช้และคุกกี้ของโปรไฟล์นั้น แท็บที่เปิดอยู่จะปิด",
   "status.agent.commitCoAuthorOff": "หยุดเพิ่ม OpenBot เป็นผู้เขียนร่วมในคอมมิตของเอเจนต์ทั้งหมด",
   "status.agent.commitCoAuthorOn": "เพิ่ม OpenBot เป็นผู้เขียนร่วมในคอมมิตของเอเจนต์ทั้งหมดอีกครั้ง",
+  "status.agent.whatsappReadOnly":
+    "ตั้ง {place} เป็นอ่านอย่างเดียวบนหมายเลข WhatsApp {number} OpenBot ยังอ่านต่อ แต่จะไม่โพสต์หรือตอบที่นั่นอีก",
   "status.agent.browserProfileNew":
     "สร้างโปรไฟล์เบราว์เซอร์ใหม่ {profile} และย้าย {agents} ไปยังโปรไฟล์นั้น โปรไฟล์ใหม่ไม่มีการลงชื่อเข้าใช้ แท็บที่เปิดอยู่จะปิด",
   "status.agent.browserProfileShared":
@@ -116,6 +133,19 @@ export const messages = {
   "status.agent.feedbackSending": "กำลังส่งความคิดเห็นของคุณถึงทีม OpenBot…",
   "status.agent.workflowDelete": "ลบเวิร์กโฟลว์ {title} พร้อมการรันและเวอร์ชันทั้งหมด ขั้นตอนที่เปิดอยู่จะหยุด",
   "status.agent.deleteAgents": "ลบ {agents} พร้อมแชทและไฟล์ทั้งหมด ย้อนกลับไม่ได้",
+  "status.agent.deleteModelProfile":
+    "ลบโปรไฟล์โมเดล {profile} เอเจนต์ที่ใช้อยู่จะกลับไปใช้โมเดลของตัวเอง: {agents} โฟลเดอร์ที่จะไม่มีโปรไฟล์นี้เป็นค่าเริ่มต้นอีก: {folders} การลบนี้ย้อนกลับไม่ได้",
+  "status.agent.modelProfileNone": "ไม่มี",
+  "status.agent.createCustomProvider":
+    "เพิ่มผู้ให้บริการแบบกำหนดเอง {name} ที่ {baseUrl} โดยใช้คีย์ API {apiKey} และโมเดล {models} OpenBot จะรีสตาร์ตรันไทม์โมเดลเพื่อโหลด",
+  "status.agent.updateCustomProvider":
+    "เปลี่ยนผู้ให้บริการแบบกำหนดเอง {name}: ที่อยู่ {baseUrl}, คีย์ API {apiKey}, โมเดล {models} เอเจนต์ที่ใช้โมเดลที่ถูกนำออกจะย้ายไปใช้โมเดลอื่น OpenBot จะรีสตาร์ตรันไทม์โมเดล",
+  "status.agent.deleteCustomProvider":
+    "ลบผู้ให้บริการแบบกำหนดเอง {name} ที่ {baseUrl} เอเจนต์ที่ใช้อยู่จะย้ายไปใช้โมเดลอื่น: {agents} การลบนี้ย้อนกลับไม่ได้",
+  "status.agent.customProviderNoKey": "ไม่มีคีย์",
+  "status.agent.customProviderKeptKey": "คีย์ที่บันทึกไว้ (ไม่เปลี่ยน)",
+  "status.agent.testCustomProvider":
+    "ส่งคีย์ API {apiKey} ไปยัง {baseUrl} เพื่ออ่านรายการโมเดล OpenBot ไม่ส่งข้อความแชทและไม่บันทึกข้อมูลใด",
   "status.agent.deleteAgentsWithProviderHistory":
     "ลบ {agents} พร้อมแชท ไฟล์ และประวัติของผู้ให้บริการ Codex จะเก็บแชทไว้ในคลังเท่านั้น และประวัติบางส่วนของผู้ให้บริการอาจยังอยู่ ย้อนกลับไม่ได้",
   "status.agent.skillReplaceEdits": "แทนที่สกิล {skill} ด้วย v{version} ไหม การแก้ไขของคุณใน {files} จะหายไป",
@@ -161,6 +191,7 @@ export const messages = {
   "status.agent.browserActing": "กำลังใช้งานหน้าเว็บ…",
   "status.agent.browserPaying": "กำลังส่งการชำระเงิน…",
   "status.agent.browserReviewing": "กำลังตรวจสอบหน้าเว็บ…",
+  "status.agent.sharedComputerWaiting": "กำลังรอ {computer} หากมีคำขอแสดงขึ้นที่เครื่องนั้น ให้อนุญาตการทำงานที่นั่น",
   "status.agent.memoriesSearching": "กำลังค้นหาในความจำ…",
   "status.agent.chatsSearching": "กำลังค้นหาในแชทที่ผ่านมา…",
   "status.agent.memoriesSearched": { other: "ค้นหาในความจำแล้ว: พบ {count} รายการ" },
@@ -184,7 +215,12 @@ export const messages = {
   "status.agent.agentCoordinating": "กำลังประสานงานกับเอเจนต์อื่น…",
   "status.agent.agentResponseReviewing": "กำลังตรวจสอบคำตอบของเอเจนต์อื่น…",
   "status.agent.commandRunningUnnamed": "กำลังรันคำสั่ง…",
+  "status.agent.stepsRunning": { other: "กำลังดำเนินการ {count} ขั้นตอน…" },
   "status.agent.toolStepWorking": "กำลังดำเนินการขั้นตอนถัดไปด้วยเครื่องมือ…",
+  "status.agent.toolsFinding": "กำลังหาเครื่องมือที่เหมาะสม…",
+  "status.agent.toolsReading": "กำลังอ่านวิธีใช้เครื่องมือ…",
+  "status.agent.toolUsing": "กำลังใช้เครื่องมือ “{tool}”…",
+  "status.agent.appToolUsing": "กำลังใช้ “{tool}” ใน {app}…",
   "status.agent.webSearching": "กำลังค้นหาเว็บสำหรับ “{query}”…",
   "status.agent.urlFetching": "กำลังเข้าชม {host}…",
   "status.agent.fileReading": "กำลังอ่านไฟล์ {name}…",
@@ -217,6 +253,7 @@ export const messages = {
   "status.agent.vaultAdded": "บันทึกในห้องนิรภัยแล้ว: {name}",
   "status.agent.vaultUpdated": "เปลี่ยนในห้องนิรภัยแล้ว: {name}",
   "status.agent.vaultDeleted": "ลบออกจากห้องนิรภัยแล้ว: {name}",
+  "status.agent.vaultPasswordNotSaved": "ไม่ได้บันทึกรหัสผ่านในห้องนิรภัย: {name}",
   "status.agent.vaultSave": "บันทึกในห้องนิรภัย",
   "status.agent.apiKeyScope.label": "บันทึกสำหรับ",
   "status.agent.apiKeyScope.vault": "เอเจนต์ทั้งหมด (ห้องนิรภัย)",
@@ -253,6 +290,13 @@ export const messages = {
   "status.agent.planContinues": "แผนยังมีขั้นตอนที่ค้างอยู่ เอเจนต์กำลังทำต่อ ({current} จาก {limit})",
   "status.agent.planStopped": "เอเจนต์หยุดโดยที่แผนยังมีขั้นตอนค้างอยู่ ส่งข้อความเพื่อทำต่อ",
   "status.agent.turnStopped": "เอเจนต์หยุดแล้ว",
+  "status.agent.turnStoppedVideo": "เอเจนต์หยุดแล้ว แต่วิดีโอที่เริ่มไว้จะไม่หยุด ใช้ {credits} เครดิต และจะแสดงในแชตนี้เมื่อพร้อม",
+  "status.agent.turnStoppedImage": "เอเจนต์หยุดแล้ว แต่รูปภาพที่เริ่มไว้จะไม่หยุด ใช้ {credits} เครดิต และจะแสดงในแชตนี้เมื่อพร้อม",
+  "status.agent.turnStoppedMedia":
+    "เอเจนต์หยุดแล้ว แต่วิดีโอและรูปภาพ {files} รายการที่เริ่มไว้จะไม่หยุด ใช้ {credits} เครดิต และจะแสดงในแชตนี้เมื่อพร้อม",
+  "status.agent.turnStoppedMediaNotMade": "เอเจนต์หยุดแล้ว วิดีโอหรือรูปภาพที่เริ่มไว้ไม่ได้ถูกสร้าง และไม่ได้ใช้เครดิต",
+  "status.agent.turnStoppedMediaMissing": "เอเจนต์หยุดแล้ว OpenBot รับวิดีโอหรือรูปภาพที่เริ่มไว้ไม่ได้ {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} OpenBot ไม่ได้รับวิดีโอหรือรูปภาพอื่นที่เริ่มไว้",
   "status.agent.restartStopped": "OpenBot รีสตาร์ตก่อนที่เอเจนต์จะทำเสร็จ ส่งข้อความเพื่อทำต่อ",
   "status.agent.restartContinues": "OpenBot รีสตาร์ตก่อนที่เอเจนต์จะทำเสร็จ เอเจนต์กำลังทำต่อ",
   "status.agent.continuationLimitReached": "เอเจนต์หยุดก่อนที่คำขอจะเสร็จ และทำต่อเองไม่ได้อีกแล้ว ส่งข้อความเพื่อทำต่อ",

@@ -50,8 +50,14 @@ export const messages = {
     "Claude đã trả lời ở tốc độ tiêu chuẩn. Claude Code không thể dùng chế độ nhanh ở lượt này.",
   "status.provider.claudeOwnApiKey":
     "Claude Code đang được cấu hình dùng khóa API Anthropic. Anthropic sẽ tính phí từng yêu cầu vào tín dụng API của khóa này thay vì gói Claude của bạn. Để dùng gói thuê bao, hãy gỡ khóa khỏi cài đặt Claude Code hoặc biến môi trường rồi khởi động lại OpenBot.",
+  "status.provider.claudeCustomApiHost":
+    "Claude Code gửi yêu cầu của tài khoản này tới {host}, không phải tới Anthropic. Cài đặt Claude Code hoặc biến môi trường đặt địa chỉ này.",
   "status.provider.codexAccountShared":
     "Tài khoản {provider} này cũng được kết nối ở một hàng khác ({account}), nên cả hai hàng dùng chung hạn mức của gói. Để dùng tài khoản khác tại đây, hãy chọn Ngắt kết nối, đăng xuất khỏi chatgpt.com trong trình duyệt, rồi chọn Đăng nhập lại.",
   "status.provider.accountRemovesAfterTurn":
     "OpenBot sẽ gỡ tài khoản này khi các lượt đang chạy kết thúc. Sau đó các agent sẽ dùng những tài khoản khác.",
+  "status.provider.usageNoConnection":
+    "Không kết nối được tới {provider}. Hãy kiểm tra kết nối internet và VPN của máy tính chạy OpenBot.",
+  "status.provider.usageRateLimited": "{provider} giới hạn tần suất đọc mức sử dụng. OpenBot sẽ thử lại sau.",
+  "status.provider.usageRefused": "{provider} từ chối gửi mức sử dụng của bạn. OpenBot sẽ thử lại sau.",
 } as const satisfies PartialTranslation<typeof source>;

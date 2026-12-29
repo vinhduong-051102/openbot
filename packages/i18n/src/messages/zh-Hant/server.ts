@@ -3,6 +3,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "應用執行位置",
+  "server.mcp.placeLocal": "在此伺服器的電腦上",
+  "server.mcp.placeLocalHint": "使用本機地址。其他電腦無法連線。",
+  "server.mcp.placeRemote": "在另一台電腦或雲端",
   "server.mcp.relayHint": "請求和回覆會經過 OpenBot。OpenBot 不會儲存它們。",
   "server.connection.planEnded": "{name} 的方案已到期",
   "server.connection.wakeFailed": "{name} 啟動失敗",
@@ -724,6 +728,8 @@ export const messages = {
   "server.desktop.stopFailed": "無法停止遠端控制。",
   "server.settings.providersTitle": "供應商",
   "server.settings.providersDescription": "管理執行此伺服器的電腦上的 AI 供應商。",
+  "server.settings.modelProfilesTitle": "模型配置",
+  "server.settings.modelProfilesDescription": "組合多個供應商的模型，並根據剩餘配額自動切換。",
   "server.settings.providersSwitchNote": "請切換到 {name} 來管理它的 AI 供應商。",
   "server.settings.providersSwitch": "切換到此伺服器",
   "server.settings.updatesTitle": "軟體更新",
@@ -832,6 +838,7 @@ export const messages = {
   "server.update.reason.fileTransfer": "檔案傳輸結束",
   "server.update.reason.browserControl": "助手對瀏覽器的控制",
   "server.update.reason.updateOperation": "另一個更新步驟完成",
+  "server.update.reason.temporarySpace": "伺服器臨時檔案空間的釋放",
   "server.update.reason.initialization": "OpenBot 的啟動",
   "server.update.reason.openQuestion": "助手所提問題的回答",
   "server.update.reason.other": "其他工作結束",

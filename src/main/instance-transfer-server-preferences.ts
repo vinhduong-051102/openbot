@@ -251,10 +251,9 @@ export const applyServerPreferences = Effect.fn("InstanceTransfer.applyServerPre
 ) {
   let skipped = 0;
   let unsaved = 0;
-  const saveKey = savers(port);
-  for (const key of SERVER_PREFERENCE_KEYS) {
+  for (const [key, saveValue] of Object.entries(savers(port))) {
     if (!(key in preferences) || (key === "ownerNotificationLevel" && !owner)) continue;
-    yield* saveKey[key](preferences[key]).pipe(
+    yield* saveValue(preferences[key]).pipe(
       Effect.catch((cause) =>
         Effect.sync(() => {
           if (cause instanceof InvalidPreference) skipped += 1;

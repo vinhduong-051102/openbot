@@ -39,9 +39,28 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Пропущено: достигнут лимит использования",
   "status.agent.routineSkippedNotRunning": "Пропущено: OpenBot не был запущен",
   "status.agent.modelSwitchedForError": "Ошибка провайдера. Переключено на {model}.",
+  "status.agent.modelSwitchedForErrorReason": "Переключено на {model} после ошибки провайдера: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Ответ модели три раза превысил её лимит вывода.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Этот чат заполнил контекстное окно модели, поэтому модели не хватило места для ответа.",
+  "status.agent.modelSwitchCauseStalled": "{provider} перестал отвечать.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} потерял соединение.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Gemini отклонил запрос: достигнут лимит частоты запросов или квота тарифа.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini отклонил запрос: сохранённый ключ Gemini API достиг лимита частоты запросов или своей квоты.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "У Google не было свободных мощностей для предыдущей модели.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini не смог использовать предыдущую модель.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "Сервис Gemini от Google не выполнил запрос.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google не принял вход в Gemini для этого запроса.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini отклонил сохранённый ключ API.",
+  "status.agent.modelSwitchCauseGeminiVerification":
+    "Google нужно подтвердить ваш аккаунт, прежде чем Gemini сможет ответить.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} завершил ход без ответа. Переключено на {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "У {previous} закончились кредиты. Выполнено переключение на {model}. Чтобы снова использовать эту модель, пополните кредиты и выберите её.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google отключил этот аккаунт Google для Gemini. Выполнено переключение на {model}. Чтобы попросить Google снова включить аккаунт: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google сообщает, что ваш аккаунт не может использовать {previous}. Выполнено переключение на {model}. Чтобы попробовать снова, выберите эту модель.",
   "status.agent.modelReturnedAfterError": "После ошибки провайдера снова используется {model}.",
@@ -101,6 +120,8 @@ export const messages = {
     "Перенести {agents} в профиль браузера {profile}. Они получат его входы в аккаунты и файлы cookie. Их открытые вкладки закроются.",
   "status.agent.commitCoAuthorOff": "Больше не добавлять OpenBot как соавтора в коммиты всех агентов.",
   "status.agent.commitCoAuthorOn": "Снова добавлять OpenBot как соавтора в коммиты всех агентов.",
+  "status.agent.whatsappReadOnly":
+    "Сделать {place} только для чтения на номере WhatsApp {number}. OpenBot продолжит читать, но больше не будет писать и отвечать там.",
   "status.agent.browserProfileNew":
     "Создать новый профиль браузера {profile} и перенести в него {agents}. В нём нет входов в аккаунты. Их открытые вкладки закроются.",
   "status.agent.browserProfileShared":
@@ -113,6 +134,19 @@ export const messages = {
   "status.agent.workflowDelete":
     "Удалить рабочий процесс {title} вместе с его запусками и версиями. Его открытые шаги остановятся.",
   "status.agent.deleteAgents": "Удалить {agents} вместе с их чатами и файлами. Это нельзя отменить.",
+  "status.agent.deleteModelProfile":
+    "Удалить профиль моделей {profile}. Агенты, которые его используют, вернутся к своей модели: {agents}. Папки, у которых он был профилем по умолчанию: {folders}. Это действие нельзя отменить.",
+  "status.agent.modelProfileNone": "нет",
+  "status.agent.createCustomProvider":
+    "Добавить собственного провайдера {name} по адресу {baseUrl} с API-ключом {apiKey} и моделями {models}. OpenBot перезапустит среду выполнения моделей, чтобы загрузить его.",
+  "status.agent.updateCustomProvider":
+    "Изменить собственного провайдера {name}: адрес {baseUrl}, API-ключ {apiKey}, модели {models}. Агенты на удалённых моделях перейдут на другую модель. OpenBot перезапустит среду выполнения моделей.",
+  "status.agent.deleteCustomProvider":
+    "Удалить собственного провайдера {name} по адресу {baseUrl}. Агенты, которые его используют, перейдут на другую модель: {agents}. Это действие нельзя отменить.",
+  "status.agent.customProviderNoKey": "без ключа",
+  "status.agent.customProviderKeptKey": "сохранённый ключ (без изменений)",
+  "status.agent.testCustomProvider":
+    "Отправить API-ключ {apiKey} на {baseUrl}, чтобы прочитать список моделей. OpenBot не отправляет сообщений в чат и ничего не сохраняет.",
   "status.agent.deleteAgentsWithProviderHistory":
     "Удалить {agents} вместе с их чатами, файлами и историей провайдера. Codex только архивирует свои чаты, и часть истории провайдера может остаться. Это нельзя отменить.",
   "status.agent.skillReplaceEdits": "Заменить навык {skill} версией v{version}? Ваши правки в {files} будут потеряны.",
@@ -161,6 +195,7 @@ export const messages = {
   "status.agent.browserActing": "Работа с веб-страницей…",
   "status.agent.browserPaying": "Отправка платежа…",
   "status.agent.browserReviewing": "Просмотр веб-страницы…",
+  "status.agent.sharedComputerWaiting": "Ожидание {computer}. Если там появится запрос, разрешите действие там.",
   "status.agent.memoriesSearching": "Поиск в памяти…",
   "status.agent.chatsSearching": "Поиск в прошлых чатах…",
   "status.agent.memoriesSearched": {
@@ -189,7 +224,17 @@ export const messages = {
   "status.agent.agentCoordinating": "Согласую действия с другим агентом…",
   "status.agent.agentResponseReviewing": "Изучаю ответ другого агента…",
   "status.agent.commandRunningUnnamed": "Выполнение команды…",
+  "status.agent.stepsRunning": {
+    one: "Выполнение {count} шага…",
+    few: "Выполнение {count} шагов…",
+    many: "Выполнение {count} шагов…",
+    other: "Выполнение {count} шага…",
+  },
   "status.agent.toolStepWorking": "Выполняю следующий шаг с инструментом…",
+  "status.agent.toolsFinding": "Поиск подходящего инструмента…",
+  "status.agent.toolsReading": "Чтение инструкций к инструментам…",
+  "status.agent.toolUsing": "Использование инструмента «{tool}»…",
+  "status.agent.appToolUsing": "Использование «{tool}» в {app}…",
   "status.agent.webSearching": "Поиск в интернете: «{query}»…",
   "status.agent.urlFetching": "Открытие {host}…",
   "status.agent.fileReading": "Чтение {name}…",
@@ -210,6 +255,7 @@ export const messages = {
   "status.agent.teammateAnswered": "На этот вопрос отвечает {name}.",
   "status.agent.uiBlockClosedByMessage": "Закрыто новым сообщением",
   "status.agent.emailClosedByMessage": "Письмо не отправлено. Закрыто новым сообщением.",
+  "status.agent.vaultPasswordNotSaved": "Пароль не сохранён в Vault: {name}",
   "status.agent.apiKeyScope.label": "Сохранить для",
   "status.agent.apiKeyScope.vault": "Все агенты (Vault)",
   "status.agent.apiKeyScope.agent": "Только этот агент",
@@ -228,6 +274,17 @@ export const messages = {
   "status.agent.planStopped":
     "Агент остановился, в плане остались незавершённые шаги. Отправьте сообщение, чтобы продолжить.",
   "status.agent.turnStopped": "Агент остановился.",
+  "status.agent.turnStoppedVideo":
+    "Агент остановился, но начатое им видео продолжает создаваться. Стоимость в кредитах: {credits}. Оно появится в этом чате, когда будет готово.",
+  "status.agent.turnStoppedImage":
+    "Агент остановился, но начатое им изображение продолжает создаваться. Стоимость в кредитах: {credits}. Оно появится в этом чате, когда будет готово.",
+  "status.agent.turnStoppedMedia":
+    "Агент остановился, но начатые им видео и изображения (всего: {files}) продолжают создаваться. Стоимость в кредитах: {credits}. Они появятся в этом чате, когда будут готовы.",
+  "status.agent.turnStoppedMediaNotMade":
+    "Агент остановился. Начатое им видео или изображение не создано, кредиты не потрачены.",
+  "status.agent.turnStoppedMediaMissing":
+    "Агент остановился. OpenBot не смог получить начатое им видео или изображение. {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} Другое начатое им видео или изображение OpenBot не получил.",
   "status.agent.restartStopped":
     "OpenBot перезапустился до того, как агент закончил. Отправьте сообщение, чтобы продолжить.",
   "status.agent.restartContinues": "OpenBot перезапустился до того, как агент закончил. Агент продолжает.",

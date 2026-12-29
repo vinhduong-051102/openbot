@@ -119,7 +119,6 @@ export const messages = {
   "mcp.panel.signInWaiting": {
     other: "Hoàn tất đăng nhập trong trình duyệt của bạn. OpenBot ngừng chờ sau {count} phút.",
   },
-  "mcp.panel.signInWaitingOn": { other: "Đang mở trang đăng nhập trên {host}. OpenBot ngừng chờ sau {count} phút." },
   "mcp.panel.addSignInApp": "Thêm ứng dụng đăng nhập",
   "mcp.panel.appTitle": "Ứng dụng đăng nhập",
   "mcp.panel.appDescription":

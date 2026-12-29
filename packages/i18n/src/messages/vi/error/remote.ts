@@ -241,7 +241,6 @@ export const messages = {
   "error.remote.ownerTransferInvalid":
     "Yêu cầu chuyển quyền sở hữu này không còn hiệu lực. Hãy nhờ chủ sở hữu gửi lại.",
   "error.remote.channelsUnsupported": "Hãy cập nhật máy chủ trên máy tính này để sử dụng kênh.",
-  "error.remote.channelDeleteUnsupported": "Hãy cập nhật máy chủ trên máy tính này để xóa kênh.",
   "error.remote.historyRefreshFailed": "Tin nhắn đã gửi nhưng không thể làm mới lịch sử đoạn chat.",
   "error.remote.taskHistoryRefreshFailed": "Tác vụ đã thay đổi nhưng không thể làm mới lịch sử đoạn chat.",
   "error.remote.serverNotLoaded": "OpenBot không thể tải máy chủ. Hãy thử lại.",

@@ -155,6 +155,7 @@ export const messages = {
   "followUps.reserveUnknown":
     "Nhà cung cấp không báo hạn mức còn lại. Hãy đặt phần dành lại thành 0% để cho phép kiểm tra.",
   "followUps.modelPause": "Hãy chọn lại agent và mô hình để tiếp tục kiểm tra.",
+  "followUps.selectAgain": "Chọn lại",
   "followUps.reviewFailed": "Mô hình không thể hoàn tất lần kiểm tra này.",
   "followUps.conflict": "Trùng lịch",
   "followUps.conflictTiming": "Cuộc họp của bạn bắt đầu lúc {meeting}. Bạn đến nơi lúc {arrival}.",

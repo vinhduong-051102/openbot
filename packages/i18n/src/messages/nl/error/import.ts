@@ -2,6 +2,69 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "Controleer het account voor {name}",
+  "error.import.sessionEffort":
+    "{name}: deze server biedt redeneerniveau {effort} niet aan, dus de standaard wordt gebruikt.",
+  "error.import.sessionExcluded": "Uitgesloten privébestanden: {count}",
+  "error.import.sessionFileLeftOut":
+    "Achtergebleven op de computer die deze sessie heeft opgeslagen, omdat het een wachtwoord of sleutel kan bevatten: {name}",
+  "error.import.sessionFileRefused":
+    "Niet gesynchroniseerd, omdat een sessie geen gecomprimeerde bestanden kan bevatten: {name}",
+  "error.import.sessionFolderLeftOut":
+    "Niet gesynchroniseerd, door jouw keuze op de computer die deze sessie heeft opgeslagen: {name}",
+  "error.import.sessionMoreLeftOut":
+    "Meer items achtergebleven op de computer die deze sessie heeft opgeslagen: {count}",
+  "error.import.sessionFilesStay":
+    "Sommige bestanden zaten niet in de gesynchroniseerde gegevens. OpenBot heeft ze niet gewijzigd. Ze staan nog op deze computer in {path}",
+  "error.import.sessionFileMissing":
+    "Kan het bijgevoegde bestand {name} niet vinden. Verwijder het uit de chat of herstel het bestand.",
+  "error.import.sessionSecretFound":
+    "Dit item kan een wachtwoord of sleutel bevatten, dus er is niets verzonden: {name}",
+  "error.import.sessionOverLimit":
+    "De sessie is {size} en de limiet is {limit}. Schakel synchronisatie uit voor een grote map. Grootste: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Kan de lijst met mappen die niet worden gesynchroniseerd niet lezen, dus er is niets verzonden. Herstel of verwijder {name} in de OpenBot-gegevensmap.",
+  "error.import.sessionFoldersFailed": "Kan de mappen van deze sessie niet lezen. Probeer het opnieuw.",
+  "error.import.sessionMasked":
+    "Items met verborgen tekst in deze back-up: {count}. OpenBot heeft tekst die op een wachtwoord of sleutel lijkt vervangen door [redacted]. De back-up bevat de oorspronkelijke tekst niet, dus bewaar de oorspronkelijke werkruimte als je die nodig hebt.",
+  "error.import.sessionMaskedBefore":
+    "Deze back-up bouwt voort op een versie met verborgen tekst. De oorspronkelijke tekst staat alleen in de werkruimte waar die is geschreven, dus bewaar die werkruimte als je de tekst nodig hebt.",
+  "error.import.sessionConflict":
+    "Mogelijk zijn lokale wijzigingen niet verzonden. Om een conflict te voorkomen, wordt de huidige werkruimte apart bewaard. Controleer de gedeelde serverinstellingen voordat je herstelt.",
+  "error.import.sessionSignIn": "Meld je opnieuw aan bij {name}",
+  "error.import.sessionTimezoneKept":
+    "Behoudt de niet-verzonden tijdzone {local} van deze server in plaats van {remote} uit de back-up.",
+  "error.import.sessionSettingKept": "Behoudt de niet-verzonden instelling van deze server: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Instelling niet toegepast zoals in de back-up, dus de import wordt niet geaccepteerd: {detail}",
+  "error.import.sessionSettingsCopy":
+    "Vóór de import slaat OpenBot een kopie van de huidige instellingen van deze server op in {path}",
+  "error.import.sessionIdentityKept": "Behoudt de eigen naam en het logo van deze server.",
+  "error.import.sessionSetting.timezone": "Tijdzone",
+  "error.import.sessionSetting.personality": "Antwoordstijl",
+  "error.import.sessionSetting.sharedInstructions": "Gedeelde instructies",
+  "error.import.sessionSetting.busyMessageMode": "Berichten terwijl een agent werkt",
+  "error.import.sessionSetting.agentDefaults": "Standaarden voor agents",
+  "error.import.sessionSetting.memoryLimit": "Geheugenlimiet",
+  "error.import.sessionSetting.skillLimit": "Vaardighedenlimiet",
+  "error.import.sessionSetting.memoryReview": "Geheugencontrole",
+  "error.import.sessionSetting.skillLearning": "Vaardigheden leren",
+  "error.import.sessionSetting.promptCacheTtl": "Promptcache",
+  "error.import.sessionSetting.ownerNotificationLevel": "Meldingen voor eigenaar",
+  "error.import.sessionSetting.browsingMemory": "Browsegeheugen",
+  "error.import.sessionSetting.claudeUserSetup": "Claude-gebruikersconfiguratie",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Comprimeren voordat de cache verloopt",
+  "error.import.sessionSetting.backgroundCompaction": "Comprimeren op de achtergrond",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "Promptsuggesties",
+  "error.import.sessionSetting.mediaApprovalCredits": "Credits voor mediagoedkeuring",
+  "error.import.sessionSetting.claudeCompactWindow": "Contextgrootte van Claude",
+  "error.import.sessionSetting.contextCompactionSizes": "Contextgroottes",
+  "error.import.sessionSetting.machineAlerts": "Computerwaarschuwingen",
+  "error.import.sessionSetting.modelVisibility": "Verborgen modellen",
+  "error.import.sessionSetting.turnLimits": "Werklimieten",
+  "error.import.sessionSetting.googleAppsUsage": "Creditlimiet voor Google-apps",
+  "error.import.sessionSetting.memberNotifications": "Meldingen voor leden",
   "error.import.manifestNotJson": "{manifest} is geen geldige JSON.",
   "error.import.notAgentExport": "{manifest} is geen agentexport van OpenBot.",
   "error.import.newerExportSkill":
@@ -15,8 +78,10 @@ export const messages = {
   "error.import.routineLimit": "{name}: alleen de eerste {limit} routines zijn geïmporteerd.",
   "error.import.routineInvalid":
     "{name}: routine “{routine}” is overgeslagen, omdat de naam, tekst of planning ongeldig is.",
-  "error.import.memoriesSkipped":
-    "{name}: {skipped} herinneringen zijn overgeslagen, omdat ze leeg zijn of langer dan {limit} tekens.",
+  "error.import.memoriesSkipped": {
+    one: "{name}: {count} herinnering is overgeslagen, omdat ze leeg is of langer dan {limit} tekens.",
+    other: "{name}: {count} herinneringen zijn overgeslagen, omdat ze leeg zijn of langer dan {limit} tekens.",
+  },
   "error.import.memoryLimit": "{name}: alleen de eerste {limit} herinneringen zijn geïmporteerd.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot kon niet herstellen welke herinneringen in elke chat worden gebruikt en heeft ze opnieuw gekozen.",
@@ -43,8 +108,10 @@ export const messages = {
   "error.import.zipInvalid":
     "Het gekozen bestand is geen geldige .zip. Als Grok Bot het nog opslaat, wacht dan en kies het opnieuw.",
   "error.import.entryDamaged": "Het bestand is beschadigd in de export.",
-  "error.import.foldersSkipped":
-    "{number} bestanden in .git- en node_modules-mappen worden weggelaten. Een tool kan ze opnieuw maken.",
+  "error.import.foldersSkipped": {
+    one: "{count} bestand in .git- en node_modules-mappen wordt weggelaten. Een tool kan het opnieuw maken.",
+    other: "{count} bestanden in .git- en node_modules-mappen worden weggelaten. Een tool kan ze opnieuw maken.",
+  },
   "error.import.fullPathsSkipped": {
     one: "{count} bestand wordt overgeslagen, omdat de naam een volledig computerpad is.",
     other: "{count} bestanden worden overgeslagen, omdat hun namen volledige computerpaden zijn.",
@@ -98,6 +165,8 @@ export const messages = {
     "De app-instellingen in het bestand zijn ongeldig, dus ze zijn niet geïmporteerd.",
   "error.import.transferModelMissing":
     "{name}: het model “{model}” is hier nog niet beschikbaar, dus de agent gebruikt het standaardmodel. Kies het model opnieuw als de aanbieder klaar is.",
+  "error.import.transferModelWaits":
+    "{name}: de agent houdt het model “{model}”. Verbind {provider} om de agent te gebruiken.",
   "error.import.transferSettingSkipped": "{name} is niet geïmporteerd. {reason}",
   "error.import.transferRoutineModelMissing":
     "{name}: het model “{model}” van routine “{routine}” is hier nog niet beschikbaar. De routine gebruikt het model van de agent.",
@@ -114,6 +183,10 @@ export const messages = {
   },
   "error.import.transferSharedSkillExists":
     "Er staat al een gedeelde vaardigheid met deze naam en andere bestanden op deze server.",
+  "error.import.transferServerPreferencesUnsaved": {
+    one: "{count} servervoorkeur uit het bestand kon niet op deze server worden opgeslagen.",
+    other: "{count} servervoorkeuren uit het bestand konden niet op deze server worden opgeslagen.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     one: "{count} servervoorkeur in het bestand is hier niet geldig en wordt daarom niet geïmporteerd.",
     other: "{count} servervoorkeuren in het bestand zijn hier niet geldig en worden daarom niet geïmporteerd.",
@@ -125,8 +198,10 @@ export const messages = {
     "Een oudere OpenBot-versie importeert alleen de eerste {limit} vaardigheden van elke agent.",
   "error.import.transferSkillLimit":
     "{name}: alleen de eerste {limit} van de {total} vaardigheden staan in het bestand, omdat een agent {limit} vaardigheden kan hebben.",
-  "error.import.transferFilesGone":
-    "{number} bestanden zijn verwijderd terwijl de export liep, dus ze staan niet in het bestand.",
+  "error.import.transferFilesGone": {
+    one: "{count} bestand is verwijderd terwijl de export liep, dus het staat niet in het bestand.",
+    other: "{count} bestanden zijn verwijderd terwijl de export liep, dus ze staan niet in het bestand.",
+  },
   "error.import.transferFileBusy":
     "Een ander programma gebruikt “{item}”, dus de export kan het niet lezen. Sluit dat programma en probeer het opnieuw.",
   "error.import.transferFileNoAccess":
@@ -143,9 +218,18 @@ export const messages = {
     "{name}: de app is uitgeschakeld toegevoegd. Verbind hem opnieuw en zet hem aan in Marktplaats, Apps.",
   "error.import.transferValuesCleared":
     "{name}: waarden die een geheim kunnen bevatten, zijn verwijderd uit de argumenten of het adres. Voer ze opnieuw in bij Instellingen.",
-  "error.import.transferSharedKept": "{number} bestanden in de map Shared staan hier al, dus ze blijven zoals ze zijn.",
+  "error.import.transferSharedKept": {
+    one: "{count} bestand in de map Shared staat hier al, dus het blijft zoals het is.",
+    other: "{count} bestanden in de map Shared staan hier al, dus ze blijven zoals ze zijn.",
+  },
   "error.import.transferPartSkipped":
     "Sommige delen van het bestand konden niet worden geïmporteerd. De andere delen staan op deze server, dus importeer het bestand niet opnieuw.",
   "error.import.transferStalled":
     "Het uploaden is gestopt omdat de server niet reageerde. Controleer de verbinding en probeer het opnieuw.",
+  "error.import.transferDiskFull":
+    "Er is niet genoeg vrije schijfruimte op de server voor het overdrachtsbestand. Maak ruimte vrij op de server en probeer het opnieuw.",
+  "error.import.transferQuotaReached":
+    "De server heeft de opslaglimiet bereikt en kan het overdrachtsbestand niet opslaan. Maak ruimte vrij op de server en probeer het opnieuw.",
+  "error.import.transferStillPreparing":
+    "De server bereidt het bestand nog voor. Wacht een paar minuten en probeer het dan opnieuw met dezelfde keuzes.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -18,6 +18,8 @@ export const messages = {
   "mobile.email.page.failed": "Không thể lưu thay đổi.",
   "mobile.email.list.empty": "Không có thư",
   "mobile.email.list.noMatch": "Không có thư phù hợp",
+  "mobile.email.list.unsearchable":
+    "Máy chủ thư của {mailboxes} không tìm kiếm được thư. Hãy tìm trong trang webmail của nhà cung cấp thư.",
   "mobile.email.list.clear": "Xóa tìm kiếm và bộ lọc",
   "mobile.email.list.loading": "Đang tải thư",
   "mobile.email.place.inbox": "Hộp thư đến",

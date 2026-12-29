@@ -12,6 +12,44 @@ import type { ServerTransferCalls } from "./server-transfer-store";
 
 import { createSessionSyncSetupStore } from "./session-sync-setup-store";
 
+const ACTION_KEYS = {
+  list: "settings.session.list",
+  start: "settings.session.start",
+  preview: "settings.session.preview",
+  save: "settings.session.save",
+  handoff: "settings.session.handoff",
+  restore: "settings.session.restore",
+  auto: "settings.session.auto",
+  pauseAuto: "settings.session.pauseAuto",
+  resume: "settings.session.resume",
+  accept: "settings.session.accept",
+  fresh: "settings.session.fresh",
+} as const satisfies Record<Exclude<SessionRequest["action"], "status">, string>;
+
+const PHASE_KEYS = {
+  off: "settings.session.phase.off",
+  active: "settings.session.phase.active",
+  standby: "settings.session.phase.standby",
+  review: "settings.session.phase.review",
+  sending: "settings.session.phase.sending",
+  receiving: "settings.session.phase.receiving",
+  failed: "settings.session.phase.failed",
+  restart: "settings.session.phase.restart",
+} as const satisfies Record<SessionStatus["phase"], string>;
+
+const ERROR_KEYS = {
+  network: "settings.session.error.network",
+  private: "settings.session.error.private",
+  busy: "settings.session.error.busy",
+  conflict: "settings.session.error.conflict",
+  integrity: "settings.session.error.integrity",
+  limit: "settings.session.error.limit",
+  incomplete: "settings.session.error.incomplete",
+  changed: "settings.session.error.changed",
+  local: "settings.session.error.local",
+  config: "settings.session.error.config",
+} as const satisfies Record<NonNullable<SessionStatus["error"]>, string>;
+
 export function SessionSyncPanel(props: {
   serverId: string;
   calls: Pick<ServerTransferCalls, "session" | "sessionConfig" | "sessionFolders">;
@@ -79,7 +117,7 @@ export function SessionSyncPanel(props: {
     return () => clearInterval(timer);
   });
   function label(name: SessionRequest["action"]) {
-    return name === "status" ? null : t(`settings.session.${name}`);
+    return name === "status" ? null : t(ACTION_KEYS[name]);
   }
   function action(
     input: Exclude<SessionRequest, { action: "preview" | "restore" }>["action"] | "restore" | "preview",
@@ -102,7 +140,7 @@ export function SessionSyncPanel(props: {
           else void run(request);
         }}
       >
-        {t(`settings.session.${input}`)}
+        {t(ACTION_KEYS[input])}
       </Button>
     );
   }
@@ -119,7 +157,7 @@ export function SessionSyncPanel(props: {
               {(status) => (
                 <>
                   <Show when={!stopped() || status().phase === "off"}>
-                    <ItemDescription>{t(`settings.session.phase.${status().phase}`)}</ItemDescription>
+                    <ItemDescription>{t(PHASE_KEYS[status().phase])}</ItemDescription>
                   </Show>
                   <Show when={status().lastSaved}>
                     {(saved) => (
@@ -145,9 +183,7 @@ export function SessionSyncPanel(props: {
             </Show>
             <div role="status">
               <Show when={state.busy}>{t("settings.session.working")}</Show>
-              <Show when={errorCode()}>
-                {(error) => <ItemDescription>{t(`settings.session.error.${error()}`)}</ItemDescription>}
-              </Show>
+              <Show when={errorCode()}>{(error) => <ItemDescription>{t(ERROR_KEYS[error()])}</ItemDescription>}</Show>
             </div>
           </ItemContent>
           <Show when={!stopped() && (!props.config || state.status?.repository)}>

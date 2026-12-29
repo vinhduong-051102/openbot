@@ -15,4 +15,6 @@ export const messages = {
   "error.computerUse.socketNotReady": "Không chấp nhận kết nối sau {seconds} giây. {reason}",
   "error.computerUse.stoppedByUser":
     "Người dùng đã dừng Điều khiển máy tính cho agent này. Không dùng lại Điều khiển máy tính trong lượt này.",
+  "error.computerUse.pressUnconfirmed":
+    "{detail}. Ứng dụng không xác nhận lần nhấn này, nên có thể nó đã có hiệu lực. Trước khi nhấn lại, hãy đọc cửa sổ và kiểm tra kết quả, ví dụ hàng đợi in.",
 } as const satisfies PartialTranslation<typeof source>;

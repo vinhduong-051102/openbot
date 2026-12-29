@@ -6,9 +6,7 @@ export const messages = {
   "error.team.ownerEmailRequired": "Hãy đăng nhập bằng email OpenBot đã tạo máy host này.",
   "error.team.hostNotConfigured": "Máy host nhóm chưa được cấu hình.",
   "error.team.alreadyConfigured": "Máy chủ nhóm đã được cấu hình.",
-  "error.team.identityCreateFailed": "Không thể tạo danh tính nhóm.",
   "error.team.accountChangedDuringCreate": "Tài khoản đang đăng nhập đã thay đổi trong lúc tạo máy chủ này.",
-  "error.team.notConfigured": "OpenBot này chưa được cấu hình.",
   "error.team.keyRotationMissing": "Không có thay đổi khóa máy chủ nào đang chờ.",
   "error.team.serverNotActive": "Máy chủ này không còn là máy chủ đang hoạt động cho tài khoản đã đăng nhập.",
   "error.team.newServerHasWallet":

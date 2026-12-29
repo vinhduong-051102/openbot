@@ -48,6 +48,11 @@ export const messages = {
   "webClient.otherTab.title": "{name} đang mở trong thẻ khác",
   "webClient.otherTab.description": "OpenBot chỉ có thể dùng một máy chủ trong một thẻ tại một thời điểm.",
   "webClient.otherTab.useHere": "Dùng tại đây",
+  "webClient.identityChanged.title": "{name} có danh tính mới",
+  "webClient.identityChanged.description":
+    "Trình duyệt này đang lưu một danh tính khác của {name}. Điều này bình thường khi chủ sở hữu thiết lập lại máy chủ. Hãy hỏi chủ sở hữu trước khi tin cậy danh tính mới.",
+  "webClient.identityChanged.code": "Mã danh tính mới: {code}",
+  "webClient.identityChanged.trust": "Tin cậy danh tính mới",
   "webClient.agent.modelsFailed": "Không thể tải các mô hình của máy chủ.",
   "webClient.agent.refreshFailed":
     "Đã tạo agent nhưng không thể làm mới không gian làm việc. Hãy tải lại trang trước khi thử lại.",
@@ -59,6 +64,8 @@ export const messages = {
     "Nhận dạng giọng nói chưa được thiết lập trên máy chủ này. Chủ sở hữu hoặc quản trị viên có thể chọn một mô hình trong Cài đặt máy chủ → Agent → Nhận dạng giọng nói.",
   "webClient.voice.notUnderstood":
     "OpenBot không hiểu được bản ghi này. Hãy nói lại. Nếu lỗi vẫn tiếp diễn, chủ sở hữu hoặc quản trị viên của máy chủ này có thể chọn mô hình khác trong Cài đặt máy chủ → Agent → Nhận dạng giọng nói.",
+  "webClient.voice.liveTimedOut":
+    "Đàm thoại trực tiếp Codex không khởi động kịp thời. Hãy kiểm tra kết nối internet rồi thử lại.",
   "webClient.settings.preferences.title": "Tùy chọn",
   "webClient.settings.preferences.description": "Chọn ngôn ngữ và âm thanh của OpenBot trong trình duyệt này.",
   "webClient.error.checkConversation": "Hãy kiểm tra cuộc trò chuyện trước khi gửi lại.",

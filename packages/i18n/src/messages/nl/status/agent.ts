@@ -41,10 +41,29 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "Overgeslagen: gebruikslimiet bereikt",
   "status.agent.routineSkippedNotRunning": "Overgeslagen: OpenBot was niet actief",
   "status.agent.modelSwitchedForError": "Fout bij de aanbieder. Overgeschakeld naar {model}.",
+  "status.agent.modelSwitchedForErrorReason": "Overgeschakeld naar {model} na een fout bij de aanbieder: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "Het antwoord van het model was drie keer langer dan de outputlimiet.",
+  "status.agent.modelSwitchCauseContextFull":
+    "Deze chat heeft het contextvenster van het model gevuld, dus het model had geen ruimte meer om te antwoorden.",
+  "status.agent.modelSwitchCauseStalled": "{provider} reageerde niet meer.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} heeft de verbinding verloren.",
+  "status.agent.modelSwitchCauseGeminiLimit":
+    "Gemini heeft het verzoek geweigerd, omdat een limiet op het aantal verzoeken of het quotum van het abonnement is bereikt.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini heeft het verzoek geweigerd, omdat je opgeslagen Gemini API-sleutel een limiet op het aantal verzoeken of zijn quotum heeft bereikt.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "Google had geen vrije capaciteit voor het vorige model.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini kon het vorige model niet gebruiken.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "De Gemini-service van Google heeft het verzoek niet voltooid.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused":
+    "Google heeft de Gemini-aanmelding voor dit verzoek niet geaccepteerd.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini heeft de opgeslagen API-sleutel geweigerd.",
+  "status.agent.modelSwitchCauseGeminiVerification": "Google moet je account verifiëren voordat Gemini kan antwoorden.",
   "status.agent.modelSwitchedForNoAnswer":
     "{previous} beëindigde de beurt zonder antwoord. Overgeschakeld naar {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} heeft geen tegoed meer. Overgeschakeld naar {model}. Voeg tegoed toe en selecteer het daarna om het weer te gebruiken.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google heeft dit Google-account uitgeschakeld voor Gemini. Overgeschakeld naar {model}. Vraag Google hier om het account weer in te schakelen: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google zegt dat je account {previous} niet kan gebruiken. Overgeschakeld naar {model}. Selecteer het om het opnieuw te proberen.",
   "status.agent.modelReturnedAfterError": "Teruggeschakeld naar {model} na de fout bij de aanbieder.",
@@ -107,6 +126,8 @@ export const messages = {
     "Verplaats {agents} naar het browserprofiel {profile}. Ze krijgen de aanmeldingen en cookies ervan. Hun open tabbladen sluiten.",
   "status.agent.commitCoAuthorOff": "Stop met OpenBot als co-auteur toevoegen aan de commits van alle agenten.",
   "status.agent.commitCoAuthorOn": "Voeg OpenBot weer als co-auteur toe aan de commits van alle agenten.",
+  "status.agent.whatsappReadOnly":
+    "Zet {place} op alleen lezen op het WhatsApp-nummer {number}. OpenBot blijft het lezen, maar plaatst en antwoordt daar niet meer.",
   "status.agent.browserProfileNew":
     "Maak het nieuwe browserprofiel {profile} en verplaats {agents} ernaartoe. Het heeft geen aanmeldingen. Hun open tabbladen sluiten.",
   "status.agent.browserProfileShared":
@@ -117,6 +138,19 @@ export const messages = {
   "status.agent.feedbackSending": "Je feedback wordt naar het OpenBot-team gestuurd…",
   "status.agent.workflowDelete": "Verwijder de workflow {title} met zijn runs en versies. Zijn open stappen stoppen.",
   "status.agent.deleteAgents": "Verwijder {agents} met hun chats en bestanden. Je kunt dit niet ongedaan maken.",
+  "status.agent.deleteModelProfile":
+    "Modelprofiel {profile} verwijderen. Agents die het gebruiken, gaan terug naar hun eigen model: {agents}. Mappen die het als standaard verliezen: {folders}. Je kunt dit niet ongedaan maken.",
+  "status.agent.modelProfileNone": "geen",
+  "status.agent.createCustomProvider":
+    "Eigen aanbieder {name} toevoegen op {baseUrl} met API-sleutel {apiKey} en modellen {models}. OpenBot herstart de modelruntime om de aanbieder te laden.",
+  "status.agent.updateCustomProvider":
+    "Eigen aanbieder {name} wijzigen: adres {baseUrl}, API-sleutel {apiKey}, modellen {models}. Agents op verwijderde modellen gaan over op een ander model. OpenBot herstart de modelruntime.",
+  "status.agent.deleteCustomProvider":
+    "Eigen aanbieder {name} op {baseUrl} verwijderen. Agents die deze gebruiken, gaan over op een ander model: {agents}. Je kunt dit niet ongedaan maken.",
+  "status.agent.customProviderNoKey": "geen sleutel",
+  "status.agent.customProviderKeptKey": "de opgeslagen sleutel (ongewijzigd)",
+  "status.agent.testCustomProvider":
+    "API-sleutel {apiKey} naar {baseUrl} sturen om de modellijst te lezen. OpenBot verstuurt geen chatbericht en slaat niets op.",
   "status.agent.deleteAgentsWithProviderHistory":
     "Verwijder {agents} met hun chats, bestanden en aanbiedersgeschiedenis. Codex archiveert zijn chats alleen, en een deel van de aanbiedersgeschiedenis kan blijven. Je kunt dit niet ongedaan maken.",
   "status.agent.skillReplaceEdits":
@@ -165,6 +199,8 @@ export const messages = {
   "status.agent.browserActing": "Gebruikt de webpagina…",
   "status.agent.browserPaying": "Betaling wordt verzonden…",
   "status.agent.browserReviewing": "Bekijkt de webpagina…",
+  "status.agent.sharedComputerWaiting":
+    "Wachten op {computer}. Als daar een verzoek verschijnt, sta de actie daar toe.",
   "status.agent.memoriesSearching": "Doorzoekt de herinneringen…",
   "status.agent.chatsSearching": "Doorzoekt eerdere chats…",
   "status.agent.memoriesSearched": {
@@ -192,7 +228,12 @@ export const messages = {
   "status.agent.agentCoordinating": "Ik stem af met een andere agent…",
   "status.agent.agentResponseReviewing": "Ik bekijk het antwoord van de andere agent…",
   "status.agent.commandRunningUnnamed": "Een opdracht wordt uitgevoerd…",
+  "status.agent.stepsRunning": { one: "{count} stap wordt uitgevoerd…", other: "{count} stappen worden uitgevoerd…" },
   "status.agent.toolStepWorking": "Ik werk de volgende stap met een tool af…",
+  "status.agent.toolsFinding": "Zoekt de juiste tool…",
+  "status.agent.toolsReading": "Leest hoe de tools werken…",
+  "status.agent.toolUsing": "Gebruikt de tool ‘{tool}’…",
+  "status.agent.appToolUsing": "Gebruikt ‘{tool}’ in {app}…",
   "status.agent.webSearching": "Zoekt op het web naar ‘{query}’…",
   "status.agent.urlFetching": "Opent {host}…",
   "status.agent.fileReading": "Leest {name}…",
@@ -226,6 +267,7 @@ export const messages = {
   "status.agent.vaultAdded": "Opgeslagen in de Kluis: {name}",
   "status.agent.vaultUpdated": "Gewijzigd in de Kluis: {name}",
   "status.agent.vaultDeleted": "Verwijderd uit de Kluis: {name}",
+  "status.agent.vaultPasswordNotSaved": "Wachtwoord niet opgeslagen in de Kluis: {name}",
   "status.agent.vaultSave": "Opslaan in de Kluis",
   "status.agent.apiKeyScope.label": "Opslaan voor",
   "status.agent.apiKeyScope.vault": "Alle agents (Kluis)",
@@ -262,6 +304,18 @@ export const messages = {
   "status.agent.planContinues": "Het plan heeft open stappen. De agent gaat verder ({current} van {limit}).",
   "status.agent.planStopped": "De agent is gestopt met open stappen in het plan. Stuur een bericht om verder te gaan.",
   "status.agent.turnStopped": "De agent is gestopt.",
+  "status.agent.turnStoppedVideo":
+    "De agent is gestopt, maar de video die hij startte stopt niet. Die kost {credits} credits en verschijnt in deze chat als hij klaar is.",
+  "status.agent.turnStoppedImage":
+    "De agent is gestopt, maar de afbeelding die hij startte stopt niet. Die kost {credits} credits en verschijnt in deze chat als hij klaar is.",
+  "status.agent.turnStoppedMedia":
+    "De agent is gestopt, maar de {files} video's en afbeeldingen die hij startte stoppen niet. Ze kosten {credits} credits en verschijnen in deze chat als ze klaar zijn.",
+  "status.agent.turnStoppedMediaNotMade":
+    "De agent is gestopt. Een video of afbeelding die hij startte is niet gemaakt en heeft geen credits gekost.",
+  "status.agent.turnStoppedMediaMissing":
+    "De agent is gestopt. OpenBot kon een video of afbeelding die hij startte niet ophalen. {reason}",
+  "status.agent.turnStoppedMediaPart":
+    "{detail} OpenBot heeft een andere video of afbeelding die hij startte niet ontvangen.",
   "status.agent.restartStopped":
     "OpenBot is opnieuw gestart voordat de agent klaar was. Stuur een bericht om verder te gaan.",
   "status.agent.restartContinues": "OpenBot is opnieuw gestart voordat de agent klaar was. De agent gaat verder.",

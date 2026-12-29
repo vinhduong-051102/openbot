@@ -34,9 +34,25 @@ export const messages = {
   "status.agent.routineSkippedUsageLimit": "דולגה ריצה: הגעת למכסת השימוש",
   "status.agent.routineSkippedNotRunning": "דולגה ריצה: OpenBot לא פעל",
   "status.agent.modelSwitchedForError": "שגיאת ספק. עבר אל {model}.",
+  "status.agent.modelSwitchedForErrorReason": "עבר אל {model} אחרי שגיאת ספק: {reason}",
+  "status.agent.modelSwitchCauseOutputLimit": "התשובה של המודל הייתה ארוכה ממגבלת הפלט שלו שלוש פעמים.",
+  "status.agent.modelSwitchCauseContextFull": "הצ׳אט הזה מילא את חלון ההקשר של המודל, ולכן לא נשאר למודל מקום לענות.",
+  "status.agent.modelSwitchCauseStalled": "{provider} הפסיק להגיב.",
+  "status.agent.modelSwitchCauseConnectionLost": "{provider} איבד את החיבור שלו.",
+  "status.agent.modelSwitchCauseGeminiLimit": "Gemini דחה את הבקשה כי הושגה מגבלת קצב או מכסת התוכנית.",
+  "status.agent.modelSwitchCauseGeminiKeyLimit":
+    "Gemini דחה את הבקשה כי מפתח ה-API השמור של Gemini הגיע למגבלת קצב או למכסה שלו.",
+  "status.agent.modelSwitchCauseGeminiCapacity": "ל-Google לא הייתה קיבולת פנויה למודל הקודם.",
+  "status.agent.modelSwitchCauseGeminiModelUnavailable": "Gemini לא הצליח להשתמש במודל הקודם.",
+  "status.agent.modelSwitchCauseGeminiServiceFailure": "השירות Gemini של Google לא השלים את הבקשה.",
+  "status.agent.modelSwitchCauseGeminiSignInRefused": "Google לא קיבלה את ההתחברות ל-Gemini עבור הבקשה הזו.",
+  "status.agent.modelSwitchCauseGeminiKeyRefused": "Gemini דחה את מפתח ה-API השמור.",
+  "status.agent.modelSwitchCauseGeminiVerification": "נדרש אימות של החשבון שלך ב-Google לפני ש-Gemini יוכל לענות.",
   "status.agent.modelSwitchedForNoAnswer": "{previous} סיים את התור בלי תשובה. עבר אל {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "ל-{previous} לא נשארו קרדיטים. עבר ל-{model}. כדי להשתמש בו שוב, הוסף קרדיטים ואז בחר בו.",
+  "status.agent.modelSwitchedForDisabledAccount":
+    "Google השביתה את חשבון Google הזה עבור Gemini. עבר ל-{model}. כדי לבקש מ-Google להפעיל שוב את החשבון: {link}",
   "status.agent.modelSwitchedForNoLicense":
     "Google מציינת שהחשבון שלך לא יכול להשתמש ב-{previous}. עבר ל-{model}. כדי לנסות שוב, בחר בו.",
   "status.agent.modelReturnedAfterError": "חזר אל {model} אחרי שגיאת הספק.",
@@ -93,6 +109,8 @@ export const messages = {
     "העבר את {agents} לפרופיל הדפדפן {profile}. הם יקבלו את ההתחברויות והעוגיות שלו. הכרטיסיות הפתוחות שלהם ייסגרו.",
   "status.agent.commitCoAuthorOff": "להפסיק להוסיף את OpenBot כמחבר שותף בקומיטים של כל הסוכנים.",
   "status.agent.commitCoAuthorOn": "להוסיף שוב את OpenBot כמחבר שותף בקומיטים של כל הסוכנים.",
+  "status.agent.whatsappReadOnly":
+    "להפוך את {place} לקריאה בלבד במספר WhatsApp {number}. OpenBot ממשיך לקרוא אותו, אבל לא מפרסם ולא עונה בו יותר.",
   "status.agent.browserProfileNew":
     "צור את פרופיל הדפדפן החדש {profile} והעבר אליו את {agents}. אין בו התחברויות. הכרטיסיות הפתוחות שלהם ייסגרו.",
   "status.agent.browserProfileShared":
@@ -103,6 +121,19 @@ export const messages = {
   "status.agent.feedbackSending": "שולח את המשוב שלך לצוות OpenBot…",
   "status.agent.workflowDelete": "מחיקת תהליך העבודה {title} יחד עם ההרצות והגרסאות שלו. השלבים הפתוחים שלו ייעצרו.",
   "status.agent.deleteAgents": "מחיקת {agents} יחד עם הצ'אטים והקבצים שלהם. לא ניתן לבטל פעולה זו.",
+  "status.agent.deleteModelProfile":
+    "מחיקת פרופיל המודלים {profile}. סוכנים שמשתמשים בו חוזרים למודל שלהם: {agents}. תיקיות שמאבדות אותו כברירת מחדל: {folders}. לא ניתן לבטל פעולה זו.",
+  "status.agent.modelProfileNone": "אין",
+  "status.agent.createCustomProvider":
+    "להוסיף את הספק המותאם אישית {name} בכתובת {baseUrl} עם מפתח ה-API {apiKey} והמודלים {models}. OpenBot מפעיל מחדש את סביבת ההרצה של המודלים כדי לטעון אותו.",
+  "status.agent.updateCustomProvider":
+    "לשנות את הספק המותאם אישית {name}: כתובת {baseUrl}, מפתח API {apiKey}, מודלים {models}. סוכנים על מודלים שהוסרו עוברים למודל אחר. OpenBot מפעיל מחדש את סביבת ההרצה של המודלים.",
+  "status.agent.deleteCustomProvider":
+    "מחיקת הספק המותאם אישית {name} בכתובת {baseUrl}. סוכנים שמשתמשים בו עוברים למודל אחר: {agents}. לא ניתן לבטל פעולה זו.",
+  "status.agent.customProviderNoKey": "אין מפתח",
+  "status.agent.customProviderKeptKey": "המפתח השמור (ללא שינוי)",
+  "status.agent.testCustomProvider":
+    "לשלוח את מפתח ה-API {apiKey} אל {baseUrl} כדי לקרוא את רשימת המודלים שלו. OpenBot לא שולח הודעת צ'אט ולא שומר דבר.",
   "status.agent.deleteAgentsWithProviderHistory":
     "מחיקת {agents} יחד עם הצ'אטים, הקבצים והיסטוריית הספק שלהם. Codex רק מעביר את הצ'אטים שלו לארכיון, וחלק מהיסטוריית הספק עשוי להישאר. לא ניתן לבטל פעולה זו.",
   "status.agent.skillReplaceEdits": "להחליף את המיומנות {skill} בגרסה v{version}? העריכות שלך ב-{files} יאבדו.",
@@ -148,6 +179,7 @@ export const messages = {
   "status.agent.browserActing": "משתמש בדף האינטרנט…",
   "status.agent.browserPaying": "שולח את התשלום…",
   "status.agent.browserReviewing": "בודק את דף האינטרנט…",
+  "status.agent.sharedComputerWaiting": "ממתין ל-{computer}. אם מופיעה שם בקשה, יש לאשר שם את הפעולה.",
   "status.agent.memoriesSearching": "מחפש בזיכרונות שלו…",
   "status.agent.chatsSearching": "מחפש בצ'אטים הקודמים שלו…",
   "status.agent.memoriesSearched": {
@@ -175,7 +207,12 @@ export const messages = {
   "status.agent.agentCoordinating": "מתאם עם סוכן אחר…",
   "status.agent.agentResponseReviewing": "בודק את התשובה של הסוכן האחר…",
   "status.agent.commandRunningUnnamed": "מריץ פקודה…",
+  "status.agent.stepsRunning": { one: "מריץ שלב אחד…", two: "מריץ שני שלבים…", other: "מריץ {count} שלבים…" },
   "status.agent.toolStepWorking": "עובד על השלב הבא בעזרת כלים…",
+  "status.agent.toolsFinding": "מחפש את הכלי המתאים…",
+  "status.agent.toolsReading": "קורא איך להשתמש בכלים…",
+  "status.agent.toolUsing": "משתמש בכלי ״{tool}״…",
+  "status.agent.appToolUsing": "משתמש ב־״{tool}״ ב־{app}…",
   "status.agent.webSearching": "מחפש ברשת את ״{query}״…",
   "status.agent.urlFetching": "מבקר ב-{host}…",
   "status.agent.fileReading": "קורא את הקובץ {name}…",
@@ -208,6 +245,7 @@ export const messages = {
   "status.agent.vaultAdded": "נשמר בכספת: {name}",
   "status.agent.vaultUpdated": "שונה בכספת: {name}",
   "status.agent.vaultDeleted": "נמחק מהכספת: {name}",
+  "status.agent.vaultPasswordNotSaved": "הסיסמה לא נשמרה בכספת: {name}",
   "status.agent.vaultSave": "שמירה בכספת",
   "status.agent.apiKeyScope.label": "שמירה עבור",
   "status.agent.apiKeyScope.vault": "כל הסוכנים (כספת)",
@@ -244,6 +282,15 @@ export const messages = {
   "status.agent.planContinues": "בתוכנית יש שלבים פתוחים. הסוכן ממשיך ({current} מתוך {limit}).",
   "status.agent.planStopped": "הסוכן עצר כשבתוכנית שלו יש שלבים פתוחים. שלחו הודעה כדי להמשיך.",
   "status.agent.turnStopped": "הסוכן עצר.",
+  "status.agent.turnStoppedVideo":
+    "הסוכן עצר, אבל הסרטון שהוא התחיל לא נעצר. הוא עולה {credits} קרדיטים ויופיע בצ׳אט הזה כשיהיה מוכן.",
+  "status.agent.turnStoppedImage":
+    "הסוכן עצר, אבל התמונה שהוא התחיל לא נעצרת. היא עולה {credits} קרדיטים ותופיע בצ׳אט הזה כשתהיה מוכנה.",
+  "status.agent.turnStoppedMedia":
+    "הסוכן עצר, אבל {files} הסרטונים והתמונות שהוא התחיל לא נעצרים. הם עולים {credits} קרדיטים ויופיעו בצ׳אט הזה כשיהיו מוכנים.",
+  "status.agent.turnStoppedMediaNotMade": "הסוכן עצר. סרטון או תמונה שהוא התחיל לא נוצרו ולא נוצלו קרדיטים.",
+  "status.agent.turnStoppedMediaMissing": "הסוכן עצר. OpenBot לא הצליח לקבל סרטון או תמונה שהוא התחיל. {reason}",
+  "status.agent.turnStoppedMediaPart": "{detail} OpenBot לא קיבל סרטון נוסף או תמונה נוספת שהוא התחיל.",
   "status.agent.restartStopped": "OpenBot הופעל מחדש לפני שהסוכן סיים. שלחו הודעה כדי להמשיך.",
   "status.agent.restartContinues": "OpenBot הופעל מחדש לפני שהסוכן סיים. הסוכן ממשיך.",
   "status.agent.continuationLimitReached":

@@ -92,7 +92,7 @@ export const messages = {
   "settings.chatBackdrop.removeFailed": "Der Fensterhintergrund wurde nicht entfernt.",
   "settings.chatColor.title": "Chatfarbe",
   "settings.chatColor.description":
-    "Färbt die Blasen deiner Nachrichten ein. Personen auf deinen Servern sehen sie auch.",
+    "Färbt die Blasen deiner Nachrichten ein. Personen auf deinen Servern sehen sie auch. Mit „Keine“ können deine Blasen die Farbe des Agenten haben.",
   "settings.chatColor.yours": "Deine Chatfarbe",
   "settings.chatColor.agentLabel": "Chatfarbe von {name}",
   "settings.chatColor.none": "Keine",
@@ -112,7 +112,7 @@ export const messages = {
   "settings.chatColor.blue": "Blau",
   "settings.bubbleStyle.title": "Deine Blasen",
   "settings.bubbleStyle.description":
-    "Im Chat mit einem Agenten haben deine Blasen die Farbe des Agenten. Nur du siehst das.",
+    "Im Chat mit einem Agenten nutzen „Voll“ und „Getönt“ deine Chatfarbe. Steht sie auf „Keine“, nutzen sie die Farbe des Agenten. Nur du siehst diesen Stil.",
   "settings.bubbleStyle.solid": "Voll",
   "settings.bubbleStyle.tint": "Getönt",
   "settings.bubbleStyle.classic": "Klassisch",
@@ -489,9 +489,6 @@ export const messages = {
   "settings.telemetryOff.confirm": "Ausschalten",
   "settings.tab.general.title": "Allgemein",
   "settings.tab.general.description": "Lege fest, wie Chats funktionieren und was OpenBot teilt.",
-  "settings.tab.agents.title": "Agenten",
-  "settings.tab.agents.description":
-    "Lege fest, was die Agenten auf diesem Computer tun dürfen, wenn du es nicht für einen Agenten festlegst.",
   "settings.tab.notifications.title": "Mitteilungen",
   "settings.tab.notifications.description": "Lege fest, wie OpenBot dich benachrichtigt.",
   "settings.tab.voice.title": "Diktat",
@@ -527,8 +524,6 @@ export const messages = {
   "settings.preferences.loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
   "settings.preferences.saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Versuche es erneut.",
   "settings.agentSelect.placeholder": "Agenten auswählen",
-  "settings.agentSelect.empty": "Keine lokalen Agenten",
-  "settings.agentSelect.label": "Installieren für",
   "settings.disconnect.action": "Trennen",
   "settings.disconnect.pending": "Wird getrennt…",
   "settings.mobileConnect.phones.title": "Deine Telefone",
@@ -700,9 +695,9 @@ export const messages = {
     other: "Du zahlst für {count} Tarife. Kündige sie unter „Abrechnung“ und warte, bis ihre bezahlte Zeit endet.",
   },
   "settings.profile.deletion.sharedServers": {
-    one: "Dir gehört {count} Server, den andere Personen nutzen. Entferne die anderen Personen oder übergib den Server an einen neuen Eigentümer.",
+    one: "Dir gehört {count} Server, den andere Personen nutzen. Entferne die anderen Personen unter Servereinstellungen > Mitglieder. Wenn dort „Eigentum übertragen“ angezeigt wird, kannst du den Server stattdessen an einen neuen Eigentümer übergeben.",
     other:
-      "Dir gehören {count} Server, die andere Personen nutzen. Entferne die anderen Personen oder übergib die Server an neue Eigentümer.",
+      "Dir gehören {count} Server, die andere Personen nutzen. Entferne bei jedem Server die anderen Personen unter Servereinstellungen > Mitglieder. Wenn dort „Eigentum übertragen“ angezeigt wird, kannst du diesen Server stattdessen an einen neuen Eigentümer übergeben.",
   },
   "settings.profile.deletion.openBilling": "Abrechnung öffnen",
   "settings.profile.deletion.action": "Konto löschen",
@@ -832,9 +827,6 @@ export const messages = {
   "settings.hostedSites.deleting": "Wird gelöscht…",
   "settings.hostedSites.loadFailed": "Die gehosteten Websites konnten nicht geladen werden.",
   "settings.hostedSites.deleteFailed": "Die Website konnte nicht gelöscht werden.",
-  "settings.hostedSites.reloadFailed": "Die gehosteten Websites konnten nicht erneut geladen werden.",
-  "settings.hostedServers.title": "Deine Server",
-  "settings.hostedServers.description": "Jeder Server hat eigene Agenten, Dateien und Routinen.",
   "settings.hostedServers.add": "Server hinzufügen",
   "settings.hostedServers.planSpec": "{plan} · {vcpu} vCPU, {memory} GB Arbeitsspeicher, {disk} GB Speicherplatz",
   "settings.hostedServers.creating": "Wird erstellt…",
@@ -928,11 +920,11 @@ export const messages = {
   "settings.voice.language.modelLanguages":
     "Die Sprache, die du sprichst. Dieses Modell kennt nur diese Sprachen und erkennt die Sprache nicht selbst.",
   "settings.voice.language.parakeetChoose":
-    "Parakeet erkennt die gesprochene Sprache selbst. Wenn es die falsche Sprache schreibt, wähle hier deine Sprache. Das Diktat verwendet dann Whisper large-v3 turbo ({size}), und der Text erscheint erst nach dem Stoppen.",
+    "Parakeet erkennt die gesprochene Sprache selbst. Wenn es die falsche Sprache schreibt, wähle hier deine Sprache. Englisch verwendet Parakeet Unified EN ({englishSize}). Chinesisch und Kantonesisch verwenden Qwen3-ASR ({chineseSize}), das die Sprache selbst erkennt. Andere Sprachen verwenden Whisper large-v3 turbo ({size}). Beide zeigen den Text erst nach dem Stoppen.",
   "settings.voice.language.englishOnly":
     "Bark erkennt nur Englisch. Um eine Sprache festzulegen, verwende Whisper, Cohere oder ElevenLabs.",
-  "settings.voice.language.parakeetUnifiedEnglishOnly":
-    "Parakeet Unified erkennt nur Englisch. Um eine Sprache festzulegen, verwende Whisper, Cohere oder ElevenLabs.",
+  "settings.voice.language.parakeetEnglish":
+    "Parakeet Unified erkennt nur Englisch. „Automatisch“ verwendet Parakeet TDT ({automaticSize}). Chinesisch und Kantonesisch verwenden Qwen3-ASR ({chineseSize}), das die Sprache selbst erkennt. Andere Sprachen verwenden Whisper large-v3 turbo ({size}). Beide zeigen den Text erst nach dem Stoppen.",
   "settings.voice.language.automatic": "Automatisch",
   "settings.voice.pause.title": "Pause vor dem Senden",
   "settings.voice.pause.description":
@@ -1082,6 +1074,7 @@ export const messages = {
   "settings.voice.model.results": "Ergebnisse",
   "settings.voice.model.noMatches": "Kein Modell passt zur Suche.",
   "settings.voice.model.noSuggested": "Kein Modell hier kann alle deine Sprachen gut.",
+  "settings.voice.model.noneKnowsWell": "Noch kein Modell hier kann diese Sprachen gut: {languages}.",
   "settings.voice.model.gradeHelp":
     "Die Noten sind OpenBots Einschätzung, wie gut ein Modell jede deiner Sprachen kann, von A (am besten) bis C. Bei 3 oder mehr Sprachen zeigt die Zeile die schwächste Note. Ein Strich bedeutet, dass das Modell die Sprache nicht unterstützt.",
   "settings.voice.model.parakeetUltra.description":
@@ -1109,6 +1102,66 @@ export const messages = {
   "settings.voice.languages.all": "Alle Sprachen",
   "settings.voice.languages.noMatches": "Keine Sprache passt zur Suche.",
   "settings.voice.languages.limit": "Du kannst bis zu {limit} Sprachen wählen.",
+  "settings.session.title": "GitHub-Sitzungssynchronisierung",
+  "settings.session.setup":
+    "Lege das private Repository, das GitHub-Token und den Wiederherstellungsschlüssel in session-sync.json auf diesem Server fest. Bewahre eine separate Kopie deines Schlüssels auf.",
+  "settings.session.list": "Neuestes Backup aktualisieren",
+  "settings.session.start": "Synchronisierung starten",
+  "settings.session.preview": "Backup prüfen",
+  "settings.session.save": "Jetzt speichern",
+  "settings.session.handoff": "Speichern und Server wechseln",
+  "settings.session.restore": "Aus GitHub wiederherstellen",
+  "settings.session.auto": "Automatisches Speichern aktivieren",
+  "settings.session.pauseAuto": "Automatisches Speichern pausieren",
+  "settings.session.resume": "Auf diesem Server fortsetzen",
+  "settings.session.accept": "Bestätigen und Zeitpläne aktivieren",
+  "settings.session.fresh": "Nach dem Neustart neuen Arbeitsbereich verwenden",
+  "settings.session.confirm": "Bestätigen",
+  "settings.session.cancel": "Abbrechen",
+  "settings.session.working": "Synchronisierung wird geprüft…",
+  "settings.session.scope":
+    "Enthält Verlauf, Anhänge, Einstellungen und Dateien des Arbeitsbereichs. Prüfe die Dateien vor dem Start auf Geheimnisse. Nur das neueste Backup ist verfügbar, bis zu 1 GiB.",
+  "settings.session.saved": "Letztes Backup: {date}",
+  "settings.session.counts": "{agents} Agenten · {channels} Kanäle · {profiles} Profile · {size} MiB",
+  "settings.session.automatic": "Speichert nach jedem Durchlauf und bei Datenänderungen alle 5 Minuten.",
+  "settings.session.locked": "Ein anderer Server hat den Schreibzugriff. Schließe dort zuerst die Übergabe ab.",
+  "settings.session.occupied":
+    "Behalte den alten Arbeitsbereich und starte diesen Server mit einem leeren neu. Prüfe dann erneut das neueste Backup. Noch nicht gesendete Servereinstellungen bleiben erhalten.",
+  "settings.session.check": "Vor dem Aktivieren der Zeitpläne prüfen",
+  "settings.session.verified":
+    "Backup geprüft. Beim Wiederherstellen werden seine Dateien und Einstellungen angewendet. Nicht gesendete Einstellungen auf diesem Server bleiben erhalten.",
+  "settings.session.released": "GitHub hat das Backup bestätigt. Dieser Server hat den Schreibzugriff freigegeben.",
+  "settings.session.phase.off": "Die Synchronisierung ist aus.",
+  "settings.session.phase.active": "Dieser Server hat den Schreibzugriff.",
+  "settings.session.phase.standby": "Zeitpläne pausiert. Prüfe vor dem Wechsel das letzte Backup.",
+  "settings.session.phase.review": "Wiederhergestellt. Zeitpläne sind bis zu deiner Bestätigung pausiert.",
+  "settings.session.phase.sending": "Übergabe ausstehend. Bleib auf diesem Server, bis GitHub bestätigt.",
+  "settings.session.phase.receiving": "Wiederherstellung ausstehend. Zeitpläne sind pausiert.",
+  "settings.session.phase.failed": "Wiederherstellung unvollständig. Zeitpläne sind pausiert.",
+  "settings.session.phase.restart": "Starte den Server neu und prüfe dann erneut das neueste Backup.",
+  "settings.session.error.network":
+    "GitHub hat nicht bestätigt. Prüfe die Verbindung und das Token und versuche es erneut.",
+  "settings.session.error.private": "Verwende ein eigenes privates Repository.",
+  "settings.session.error.busy": "Warte, bis alle Arbeiten abgeschlossen sind.",
+  "settings.session.error.conflict": "Der Schreibzugriff hat sich geändert. Aktualisiere das neueste Backup.",
+  "settings.session.error.integrity": "Prüfe den Wiederherstellungsschlüssel und die Integrität des Backups.",
+  "settings.session.error.limit": "Das Backup ist größer als 1 GiB.",
+  "settings.session.error.incomplete":
+    "Unvollständige Daten oder ein mögliches Geheimnis. Prüfe die Dateien und Warnungen.",
+  "settings.session.error.changed": "Die Daten haben sich geändert. Aktualisiere und versuche es erneut.",
+  "settings.session.error.local": "Lokale Sitzungsdaten können nicht gelesen oder geschrieben werden.",
+  "settings.session.error.config": "Prüfe session-sync.json auf dem Server.",
+  "settings.session.folders.title": "Zu synchronisierende Ordner",
+  "settings.session.folders.description":
+    "Deaktiviere einen Ordner, um ihn nur auf diesem Computer zu behalten. Dateien, die ein Passwort oder einen Schlüssel zu enthalten scheinen, bleiben ebenfalls hier.",
+  "settings.session.folders.working": "Ordner werden gemessen…",
+  "settings.session.folders.estimate": "Geschätzte Größe: {size} von {limit}",
+  "settings.session.folders.over": "Das liegt über dem Limit. Deaktiviere vor dem Speichern einen großen Ordner.",
+  "settings.session.folders.size": "{size} · Dateien: {count}",
+  "settings.session.folders.sync": "{name} synchronisieren",
+  "settings.session.folders.more": "Nicht angezeigte kleinere Ordner: {count}",
+  "settings.session.folders.refresh": "Neu messen",
+  "settings.session.folders.failed": "Die Ordner können nicht gelesen werden. Versuche es erneut.",
   "settings.session.config.setup": "Wähle ein privates GitHub-Repository für das Backup dieses Servers.",
   "settings.session.config.title": "GitHub-Verbindung",
   "settings.session.config.account": "GitHub-Konto",

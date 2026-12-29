@@ -68,6 +68,7 @@ export const messages = {
   "workflow.node.stop": "Dừng",
   "workflow.node.retry": "Thử lại",
   "workflow.node.failed": "Thất bại",
+  "workflow.node.failedAttempt": "Thất bại · lần thử {attempt}",
   "workflow.node.runTime": "{seconds} giây",
   "workflow.node.name": "Tên bước",
   "workflow.node.stepsDone": { other: "Đã xong {count} bước" },
@@ -687,6 +688,7 @@ export const messages = {
   "workflow.runs.cancelConfirm": "Hủy",
   "workflow.runs.stopRun": "Dừng {item}",
   "workflow.runs.retryRun": "Thử lại {item}",
+  "workflow.runs.retriedAt": "Đã thử lại · {time}",
   "workflow.runs.removeQueued": "Bỏ {item} khỏi hàng đợi",
   "workflow.runs.next": "Tiếp theo",
   "workflow.runs.stopped": "Đã dừng",
@@ -798,7 +800,9 @@ export const messages = {
   "workflow.builder.change.linked": "Đã nối",
   "workflow.page.failed": "OpenBot không thể thực hiện thao tác này. Hãy thử lại.",
   "workflow.page.needsNewerApp":
-    "Quy trình này có các bước từ phiên bản OpenBot mới hơn. Hãy cập nhật OpenBot để chỉnh sửa.",
+    "Quy trình này có các bước từ phiên bản OpenBot mới hơn. Hãy cập nhật ứng dụng OpenBot trên máy tính này để chỉnh sửa.",
+  "workflow.page.needsReload":
+    "Quy trình này có các bước từ phiên bản OpenBot mới hơn. Hãy tải lại trang này để chỉnh sửa.",
   "workflow.page.manageOnly":
     "Để chỉnh sửa quy trình này, bạn cần quyền “Có thể quản lý” trên tất cả agent của quy trình.",
 } as const satisfies PartialTranslation<typeof source>;

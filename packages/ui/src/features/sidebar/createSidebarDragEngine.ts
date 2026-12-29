@@ -226,6 +226,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
     const startScrollTop = list?.scrollTop ?? 0;
     sectionDragStartScrollTop = startScrollTop;
     chatDragStartScrollTop = startScrollTop;
+    if (dragSession) dragSession.startScrollTop = startScrollTop;
     if (!list) return;
     const measurement = measureSidebarDragSlots(list, assignedSectionId);
     sectionDragSlots = measurement.sections;
@@ -305,7 +306,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
       createPreview: createSidebarChatDragCard,
       data: `openbot-chat:${chatId}`,
       previewSize: { height: 102, width: 72 },
-      source: { kind: "chat", id: chatId, origin: "section" },
+      source: { kind: "chat", id: chatId },
     });
   }
 
@@ -317,7 +318,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
         createPreview: createSidebarChatDragCard,
         data: `openbot-person:${member.id}`,
         previewSize: { height: 102, width: 72 },
-        source: { kind: "person", id: member.id, origin: "people" },
+        source: { kind: "person", id: member.id },
       },
       () => personDragSlots.get(member.id)?.element.classList.add("sidebar-person-item-dragging"),
     );

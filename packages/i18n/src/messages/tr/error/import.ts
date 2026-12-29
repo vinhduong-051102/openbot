@@ -2,6 +2,65 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/import";
 
 export const messages = {
+  "error.import.sessionAccount": "{name} hesabını kontrol edin",
+  "error.import.sessionEffort":
+    "{name}: bu sunucu {effort} akıl yürütme eforunu sunmuyor, bu yüzden varsayılan kullanılır.",
+  "error.import.sessionExcluded": "Hariç tutulan özel dosyalar: {count}",
+  "error.import.sessionFileLeftOut":
+    "Parola veya anahtar içerebileceği için bu oturumu kaydeden bilgisayarda bırakıldı: {name}",
+  "error.import.sessionFileRefused": "Oturum sıkıştırılmış dosya içeremediği için eşitlenmedi: {name}",
+  "error.import.sessionFolderLeftOut": "Bu oturumu kaydeden bilgisayardaki tercihiniz nedeniyle eşitlenmedi: {name}",
+  "error.import.sessionMoreLeftOut": "Bu oturumu kaydeden bilgisayarda bırakılan diğer öğeler: {count}",
+  "error.import.sessionFilesStay":
+    "Bazı dosyalar eşitlenen verilerde yoktu. OpenBot onları değiştirmedi. Hâlâ bu bilgisayarda, şurada: {path}",
+  "error.import.sessionFileMissing":
+    "{name} adlı ekli dosya bulunamadı. Dosyayı sohbetten kaldırın veya geri yükleyin.",
+  "error.import.sessionSecretFound": "Bu öğe parola veya anahtar içerebilir, bu yüzden hiçbir şey gönderilmedi: {name}",
+  "error.import.sessionOverLimit":
+    "Oturum {size}, sınır ise {limit}. Büyük bir klasör için eşitlemeyi kapatın. En büyükler: {items}",
+  "error.import.sessionFoldersDamaged":
+    "Eşitlenmeyen klasörlerin listesi okunamadı, bu yüzden hiçbir şey gönderilmedi. OpenBot veri klasöründeki {name} öğesini onarın veya silin.",
+  "error.import.sessionFoldersFailed": "Bu oturumun klasörleri okunamadı. Tekrar deneyin.",
+  "error.import.sessionMasked":
+    "Bu yedekte gizlenmiş metin içeren öğeler: {count}. OpenBot, parola veya anahtara benzeyen metni [redacted] ile değiştirdi. Yedekte özgün metin yok; ihtiyacınız olursa özgün çalışma alanını saklayın.",
+  "error.import.sessionMaskedBefore":
+    "Bu yedek, gizlenmiş metin içeren bir sürümün devamıdır. Özgün metin yalnızca yazıldığı çalışma alanındadır; ihtiyacınız olursa o çalışma alanını saklayın.",
+  "error.import.sessionConflict":
+    "Yerel değişiklikler gönderilmemiş olabilir. Çakışmayı önlemek için mevcut çalışma alanı ayrı tutulacak. Geri yüklemeden önce paylaşılan sunucu ayarlarını kontrol edin.",
+  "error.import.sessionSignIn": "{name} için yeniden oturum açın",
+  "error.import.sessionTimezoneKept":
+    "Yedekteki {remote} yerine bu sunucunun gönderilmemiş {local} zaman dilimi korunur.",
+  "error.import.sessionSettingKept": "Bu sunucunun gönderilmemiş ayarı korunur: {detail}",
+  "error.import.sessionSettingNotApplied":
+    "Ayar yedekteki gibi uygulanmadığı için içe aktarma kabul edilmedi: {detail}",
+  "error.import.sessionSettingsCopy":
+    "OpenBot, içe aktarmadan önce bu sunucunun mevcut ayarlarının bir kopyasını şuraya kaydeder: {path}",
+  "error.import.sessionIdentityKept": "Bu sunucunun kendi adı ve logosu korunur.",
+  "error.import.sessionSetting.timezone": "Zaman dilimi",
+  "error.import.sessionSetting.personality": "Yanıt stili",
+  "error.import.sessionSetting.sharedInstructions": "Paylaşılan talimatlar",
+  "error.import.sessionSetting.busyMessageMode": "Ajan çalışırken gönderilen mesajlar",
+  "error.import.sessionSetting.agentDefaults": "Ajan varsayılanları",
+  "error.import.sessionSetting.memoryLimit": "Bellek sınırı",
+  "error.import.sessionSetting.skillLimit": "Beceri sınırı",
+  "error.import.sessionSetting.memoryReview": "Bellek incelemesi",
+  "error.import.sessionSetting.skillLearning": "Beceri öğrenme",
+  "error.import.sessionSetting.promptCacheTtl": "İstem önbelleği",
+  "error.import.sessionSetting.ownerNotificationLevel": "Sahip bildirimleri",
+  "error.import.sessionSetting.browsingMemory": "Gezinme belleği",
+  "error.import.sessionSetting.claudeUserSetup": "Claude kullanıcı kurulumu",
+  "error.import.sessionSetting.cacheExpiryCompaction": "Önbelleğin süresi dolmadan sıkıştırma",
+  "error.import.sessionSetting.backgroundCompaction": "Arka planda sıkıştırma",
+  "error.import.sessionSetting.appStudio": "App Studio",
+  "error.import.sessionSetting.promptSuggestions": "İstem önerileri",
+  "error.import.sessionSetting.mediaApprovalCredits": "Medya onayı kredileri",
+  "error.import.sessionSetting.claudeCompactWindow": "Claude bağlam boyutu",
+  "error.import.sessionSetting.contextCompactionSizes": "Bağlam boyutları",
+  "error.import.sessionSetting.machineAlerts": "Bilgisayar uyarıları",
+  "error.import.sessionSetting.modelVisibility": "Gizli modeller",
+  "error.import.sessionSetting.turnLimits": "Çalışma sınırları",
+  "error.import.sessionSetting.googleAppsUsage": "Google uygulamaları kredi sınırı",
+  "error.import.sessionSetting.memberNotifications": "Üye bildirimleri",
   "error.import.manifestNotJson": "{manifest} içeriği geçerli JSON değil.",
   "error.import.notAgentExport": "{manifest} bir OpenBot ajanı dışa aktarım dosyası değil.",
   "error.import.newerExportSkill":
@@ -15,7 +74,10 @@ export const messages = {
   "error.import.routineLimit": "{name}: yalnızca ilk {limit} rutin içe aktarılır.",
   "error.import.routineInvalid":
     "{name}: “{routine}” rutininin adı, metni veya zamanlaması geçersiz olduğu için atlandı.",
-  "error.import.memoriesSkipped": "{name}: {skipped} anı boş veya {limit} karakterden uzun olduğu için atlandı.",
+  "error.import.memoriesSkipped": {
+    one: "{name}: {count} anı boş veya {limit} karakterden uzun olduğu için atlandı.",
+    other: "{name}: {count} anı boş veya {limit} karakterden uzun olduğu için atlandı.",
+  },
   "error.import.memoryLimit": "{name}: yalnızca ilk {limit} anı içe aktarılır.",
   "error.import.memoryInclusionReset":
     "{name}: OpenBot her sohbette kullanılan anıları geri yükleyemedi, bu yüzden onları yeniden seçti.",
@@ -41,8 +103,11 @@ export const messages = {
   "error.import.zipInvalid":
     "Seçilen dosya geçerli bir .zip değil. Grok Bot hâlâ kaydediyorsa bekleyin ve yeniden seçin.",
   "error.import.entryDamaged": "Dosya, dışa aktarımda bozuk.",
-  "error.import.foldersSkipped":
-    ".git ve node_modules klasörlerindeki {number} dosya dışarıda bırakıldı. Bir araç bunları yeniden oluşturabilir.",
+  "error.import.foldersSkipped": {
+    one: ".git ve node_modules klasörlerindeki {count} dosya dışarıda bırakıldı. Bir araç bunu yeniden oluşturabilir.",
+    other:
+      ".git ve node_modules klasörlerindeki {count} dosya dışarıda bırakıldı. Bir araç bunları yeniden oluşturabilir.",
+  },
   "error.import.fullPathsSkipped": {
     one: "Adı tam bir bilgisayar yolu olduğu için {count} dosya dışarıda bırakıldı.",
     other: "Adları tam bilgisayar yolları olduğu için {count} dosya dışarıda bırakıldı.",
@@ -85,6 +150,8 @@ export const messages = {
   "error.import.transferSettingsInvalid": "Dosyadaki uygulama ayarları geçersiz, bu yüzden içe aktarılmıyor.",
   "error.import.transferModelMissing":
     '{name}: "{model}" modeli burada henüz kullanılamıyor, bu yüzden ajan varsayılan modeli kullanıyor. Sağlayıcısı hazır olduğunda modeli yeniden seçin.',
+  "error.import.transferModelWaits":
+    '{name}: ajan "{model}" modelini koruyor. Ajanı kullanmak için {provider} sağlayıcısını bağlayın.',
   "error.import.transferSettingSkipped": "{name} içe aktarılmadı. {reason}",
   "error.import.transferRoutineModelMissing":
     '{name}: "{routine}" rutininin "{model}" modeli burada henüz kullanılamıyor, bu yüzden rutin ajanın modelini kullanıyor.',
@@ -99,6 +166,10 @@ export const messages = {
   },
   "error.import.transferSharedSkillExists":
     "Bu sunucuda bu ada ve farklı dosyalara sahip paylaşılan bir beceri zaten var.",
+  "error.import.transferServerPreferencesUnsaved": {
+    one: "Dosyadaki {count} sunucu tercihi bu sunucuya kaydedilemedi.",
+    other: "Dosyadaki {count} sunucu tercihi bu sunucuya kaydedilemedi.",
+  },
   "error.import.transferServerPreferencesSkipped": {
     one: "Dosyadaki {count} sunucu tercihi burada geçerli değil, bu yüzden içe aktarılmaz.",
     other: "Dosyadaki {count} sunucu tercihi burada geçerli değil, bu yüzden içe aktarılmaz.",
@@ -110,7 +181,10 @@ export const messages = {
     "Daha eski bir OpenBot sürümü her ajanın yalnızca ilk {limit} becerisini içe aktarır.",
   "error.import.transferSkillLimit":
     "{name}: bir ajan en fazla {limit} beceriye sahip olabildiği için {total} becerisinden yalnızca ilk {limit} tanesi dosyada.",
-  "error.import.transferFilesGone": "Dışa aktarma sürerken {number} dosya silindi, bu yüzden dosyada değiller.",
+  "error.import.transferFilesGone": {
+    one: "Dışa aktarma sürerken {count} dosya silindi, bu yüzden dosyada değil.",
+    other: "Dışa aktarma sürerken {count} dosya silindi, bu yüzden dosyada değiller.",
+  },
   "error.import.transferFileBusy":
     "Başka bir program “{item}” öğesini kullanıyor, bu yüzden dışa aktarma onu okuyamıyor. O programı kapatın ve yeniden deneyin.",
   "error.import.transferFileNoAccess":
@@ -127,10 +201,18 @@ export const messages = {
     "{name}: uygulama kapalı olarak eklendi. Yeniden bağlayın, ardından Pazaryeri, Uygulamalar bölümünde açın.",
   "error.import.transferValuesCleared":
     "{name}: bağımsız değişkenlerinden veya adresinden gizli bilgi içerebilecek değerler kaldırıldı. Bunları Ayarlar'da yeniden girin.",
-  "error.import.transferSharedKept":
-    "Paylaşılan klasördeki {number} dosya zaten burada, bu yüzden oldukları gibi korunuyor.",
+  "error.import.transferSharedKept": {
+    one: "Paylaşılan klasördeki {count} dosya zaten burada, bu yüzden olduğu gibi korunuyor.",
+    other: "Paylaşılan klasördeki {count} dosya zaten burada, bu yüzden oldukları gibi korunuyor.",
+  },
   "error.import.transferPartSkipped":
     "Dosyanın bazı bölümleri içe aktarılamadı. Diğer bölümler bu sunucuda, bu yüzden dosyayı yeniden içe aktarmayın.",
   "error.import.transferStalled":
     "Sunucu yanıt vermediği için yükleme durdu. Bağlantıyı kontrol edin, sonra tekrar deneyin.",
+  "error.import.transferDiskFull":
+    "Sunucuda aktarım dosyası için yeterli boş disk alanı yok. Sunucuda yer açın, sonra yeniden deneyin.",
+  "error.import.transferQuotaReached":
+    "Sunucu depolama sınırına ulaştı, bu yüzden aktarım dosyasını kaydedemiyor. Sunucuda yer açın, sonra yeniden deneyin.",
+  "error.import.transferStillPreparing":
+    "Sunucu dosyayı hâlâ hazırlıyor. Birkaç dakika bekleyin, sonra aynı seçimlerle yeniden deneyin.",
 } as const satisfies PartialTranslation<typeof source>;

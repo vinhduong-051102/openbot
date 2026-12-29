@@ -20,6 +20,8 @@ export const messages = {
   "email.list.label": "Luồng thư",
   "email.list.empty": "Không có thư",
   "email.list.noMatch": "Không có thư phù hợp",
+  "email.list.unsearchable":
+    "Máy chủ thư của {mailboxes} không tìm kiếm được thư. Hãy tìm trong trang webmail của nhà cung cấp thư.",
   "email.list.clear": "Xóa tìm kiếm và bộ lọc",
   "email.list.loading": "Đang tải thư",
 
@@ -214,6 +216,9 @@ export const messages = {
   "email.compose.send": "Gửi",
   "email.compose.sent": "Đã gửi",
   "email.compose.saveFailed": "Chưa lưu được bản nháp",
+  "email.compose.senderReplaced": "Đã gửi từ {address}",
+  "email.compose.senderReplacedHint":
+    "Gmail không dùng {alias}. Trong Gmail, hãy kiểm tra địa chỉ này đã được thêm và xác minh ở Cài đặt > Tài khoản > Gửi thư bằng địa chỉ.",
   "email.compose.failed": "Không thể gửi email.",
   "email.compose.tooManyRecipients": "Dùng tối đa {limit} địa chỉ trong mục Đến và Cc.",
   "email.compose.invalidRecipients": "Hãy sửa các địa chỉ được tô đỏ.",

@@ -34,7 +34,7 @@ export function createSidebarPreferences(options: {
   scope: () => string;
   folderPinsSupported: () => boolean;
   layout: () => SidebarLayoutSnapshot;
-  sync?: SidebarPinSync;
+  sync: SidebarPinSync;
   sectionStyleSync?: SidebarSectionStyleSync;
 }) {
   let pinsByServer = readSidebarPins();
@@ -181,13 +181,13 @@ export function createSidebarPreferences(options: {
 
   function scopePins(scope: string): SetSidebarPinsInput {
     const items = syncedPins(pinsByServer[scope] ?? []);
-    if (!options.sync?.supportsFolderPins(scope)) return { items };
+    if (!options.sync.supportsFolderPins(scope)) return { items };
     return { items, folderItems: syncedPins(folderPinsByServer[scope] ?? []) };
   }
 
   function pushScopePins(scope: string): void {
     const sync = options.sync;
-    if (!sync?.supports(scope)) return;
+    if (!sync.supports(scope)) return;
     const change = (localChanges.get(scope) ?? 0) + 1;
     localChanges.set(scope, change);
     setPending(scope, true);
@@ -200,7 +200,7 @@ export function createSidebarPreferences(options: {
   async function syncActiveServerPins(): Promise<void> {
     const sync = options.sync;
     const scope = options.scope();
-    if (!sync?.supports(scope)) return;
+    if (!sync.supports(scope)) return;
     const local = scopePins(scope);
     if (pendingScopes.has(scope)) {
       pushScopePins(scope);
